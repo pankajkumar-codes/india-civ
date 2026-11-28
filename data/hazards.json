@@ -987,7 +987,7 @@
   {
    "id": "fl-brahmaputra",
    "kind": "flood",
-   "label": "Brahmaputra & Barak valley flood plains (Assam)",
+   "label": "Brahmaputra valley flood plains (Assam)",
    "severity": 5,
    "polygon": [
     [
@@ -2333,7 +2333,7 @@
    "lat": 11.49,
    "lon": 76.14,
    "deaths": 250,
-   "blurb": "Debris flows destroyed Mundakkai and Chooralmala (approx.; over 100 more missing)."
+   "blurb": "Debris flows destroyed Mundakkai and Chooralmala (toll approx.; dozens more were listed missing)."
   }
  ]
 }

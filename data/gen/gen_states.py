@@ -32,10 +32,10 @@ S = [
  ("WB","West Bengal","Kolkata","state",91276115,100000000,88752,17.0,76.3,950,1750,["Bengali"],31.9,"Poetry on the delta, tea on the hills."),
  ("AN","Andaman and Nicobar Islands","Sri Vijaya Puram","ut",380581,400000,8249,0.13,86.6,876,2900,["Hindi","Bengali","Tamil","Telugu"],37.7,"Emerald islands guarding the eastern sea."),
  ("CH","Chandigarh","Chandigarh","ut",1055450,1250000,114,0.55,86.0,818,1100,["Hindi","Punjabi"],97.3,"A modernist grid beneath the Shivaliks."),
- ("DH","Dadra and Nagar Haveli and Daman and Diu","Daman","ut",586956,750000,603,0.45,80.8,711,2200,["Gujarati","Hindi","Marathi"],58.5,"Old Portuguese shores, new factory floors."),
+ ("DH","Dadra and Nagar Haveli and Daman and Diu","Daman","ut",586956,750000,603,0.45,80.8,706,2200,["Gujarati","Hindi","Marathi"],58.5,"Old Portuguese shores, new factory floors."),
  ("DL","Delhi","New Delhi","ut",16787941,22000000,1484,11.1,86.2,868,790,["Hindi","Punjabi","Urdu"],97.5,"Seven cities layered into one capital."),
- ("JK","Jammu and Kashmir","Srinagar (summer), Jammu (winter)","ut",12267013,14000000,42241,2.4,67.2,889,1100,["Kashmiri","Dogri","Urdu","Hindi"],27.4,"Saffron valleys under Himalayan crowns."),
- ("LA","Ladakh","Leh","ut",274289,300000,59146,0.07,77.2,853,100,["Ladakhi","Purgi","Hindi"],16.8,"A cold desert on the roof of the nation."),
+ ("JK","Jammu and Kashmir","Srinagar (summer), Jammu (winter)","ut",12267013,14000000,42241,2.4,67.0,892,1100,["Kashmiri","Dogri","Urdu","Hindi"],27.5,"Saffron valleys under Himalayan crowns."),
+ ("LA","Ladakh","Leh","ut",274289,300000,59146,0.07,74.2,750,100,["Ladakhi","Purgi","Hindi"],22.6,"A cold desert on the roof of the nation."),
  ("LD","Lakshadweep","Kavaratti","ut",64473,70000,30,0.02,91.8,946,1600,["Malayalam","Jeseri","Mahl"],78.1,"Thirty-six coral jewels in a turquoise sea."),
  ("PY","Puducherry","Puducherry","ut",1247953,1700000,479,0.48,85.8,1037,1200,["Tamil","Malayalam","Telugu","French"],68.3,"Boulevards of a French past by the Bay of Bengal."),
 ]

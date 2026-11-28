@@ -76,7 +76,7 @@ desert-np|Desert National Park|national-park|26.65|70.55|3162|Great Indian busta
 dachigam-np|Dachigam National Park|national-park|34.13|74.95|141|Hangul (Kashmir stag);Himalayan black bear|Valley above Srinagar that shelters the critically endangered hangul.
 kudremukh-np|Kudremukh National Park|national-park|13.25|75.25|600|Lion-tailed macaque;Malabar civet|Horse-face peak grasslands once scarred by iron mining.
 bhitarkanika-np|Bhitarkanika National Park|national-park|20.70|87.00|145|Saltwater crocodile;Olive ridley turtle|Second-largest mangrove system in India, with giant estuarine crocodiles.
-mgmnp|Mahatma Gandhi Marine National Park|national-park|11.55|92.60|281|Coral reefs;Hawksbill turtle;Dugong|Wandoor's coral islets south-west of Port Blair.
+mgmnp|Mahatma Gandhi Marine National Park|national-park|11.55|92.60|281|Coral reefs;Hawksbill turtle;Dugong|Wandoor's coral islets south-west of Sri Vijaya Puram (Port Blair).
 jaldapara-np|Jaldapara National Park|national-park|26.70|89.30|216|Greater one-horned rhinoceros;Asian elephant|Torsa river grasslands in the Dooars with the second-largest rhino population.
 gorumara-np|Gorumara National Park|national-park|26.72|88.80|80|Indian rhinoceros;Gaur|Small Dooars park on the Murti and Jaldhaka rivers.
 neora-valley-np|Neora Valley National Park|national-park|27.05|88.70|88|Red panda;Clouded leopard|Dense, little-visited Kalimpong forest with red pandas.
@@ -145,10 +145,14 @@ Nanda Devi|30.376|79.971|7816
 Kamet|30.920|79.592|7756
 Saltoro Kangri|35.399|76.848|7742
 Saser Kangri I|34.867|77.752|7672
+Saser Kangri II East|34.806|77.806|7518
 Mamostong Kangri|35.142|77.578|7516
+Jongsong Peak|27.881|88.136|7462
 Kabru North|27.633|88.117|7412
 Rimo I|35.355|77.368|7385
 Abi Gamin|30.933|79.603|7355
+Mana Peak|30.881|79.616|7272
+Mukut Parvat|30.949|79.570|7242
 Chaukhamba I|30.749|79.288|7138
 Nun|33.980|76.020|7135
 Trisul I|30.311|79.777|7120
@@ -159,6 +163,7 @@ Kangto|27.860|92.530|7060
 Siniolchu|27.690|88.420|6888
 Panchachuli II|30.220|80.420|6904
 Kedarnath|30.790|79.060|6940
+Changabang|30.497|79.925|6864
 Nanda Kot|30.280|80.070|6861
 Reo Purgyil|31.880|78.740|6816
 Pandim|27.570|88.220|6691

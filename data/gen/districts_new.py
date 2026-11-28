@@ -37,13 +37,13 @@ NEW = {
     ("AR", "Shi Yomi"): ("2018", "West Siang", "Tato", None),
     ("AR", "Siang"): ("2015", "West Siang", "Pangin", "Also took parts of East Siang."),
     # Assam
-    ("AS", "Bajali"): ("2020", "Barpeta", "Pathsala", "The Assam cabinet re-merged it into Barpeta on 31 Dec 2023 ahead of delimitation; OSM still maps it separately."),
-    ("AS", "Biswanath"): ("2015", "Sonitpur", "Biswanath Chariali", "The Assam cabinet re-merged it into Sonitpur on 31 Dec 2023 ahead of delimitation; OSM still maps it separately."),
+    ("AS", "Bajali"): ("2020", "Barpeta", "Pathsala", "NOT A CURRENT DISTRICT: the Assam cabinet merged it back into Barpeta on 31 Dec 2023, ahead of the delimitation boundary freeze, and Assam has had 31 districts since; no restoration had been notified as of our latest information. The record is kept only because OSM still maps it as a separate polygon; treat its area as part of Barpeta."),
+    ("AS", "Biswanath"): ("2015", "Sonitpur", "Biswanath Chariali", "NOT A CURRENT DISTRICT: the Assam cabinet merged it back into Sonitpur on 31 Dec 2023, ahead of the delimitation boundary freeze, and Assam has had 31 districts since; no restoration had been notified as of our latest information. The record is kept only because OSM still maps it as a separate polygon; treat its area as part of Sonitpur."),
     ("AS", "Charaideo"): ("2015", "Sivasagar", "Sonari", None),
-    ("AS", "Hojai"): ("2015", "Nagaon", "Hojai", "The Assam cabinet re-merged it into Nagaon on 31 Dec 2023 ahead of delimitation; OSM still maps it separately."),
+    ("AS", "Hojai"): ("2015", "Nagaon", "Hojai", "NOT A CURRENT DISTRICT: the Assam cabinet merged it back into Nagaon on 31 Dec 2023, ahead of the delimitation boundary freeze, and Assam has had 31 districts since; no restoration had been notified as of our latest information. The record is kept only because OSM still maps it as a separate polygon; treat its area as part of Nagaon."),
     ("AS", "Majuli"): ("2016", "Jorhat", "Garamur", "India's first river-island district."),
     ("AS", "South Salmara-Mankachar"): ("2015", "Dhubri", "Hatsingimari", None),
-    ("AS", "Tamulpur"): ("2022", "Baksa", "Tamulpur", "The Assam cabinet re-merged it into Baksa on 31 Dec 2023 ahead of delimitation; OSM still maps it separately."),
+    ("AS", "Tamulpur"): ("2022", "Baksa", "Tamulpur", "NOT A CURRENT DISTRICT: the Assam cabinet merged it back into Baksa on 31 Dec 2023, ahead of the delimitation boundary freeze, and Assam has had 31 districts since; no restoration had been notified as of our latest information. The record is kept only because OSM still maps it as a separate polygon; treat its area as part of Baksa."),
     ("AS", "West Karbi Anglong"): ("2015", "Karbi Anglong", "Hamren", None),
     # Chhattisgarh
     ("CT", "Balod"): ("2012", "Durg", "Balod", None),

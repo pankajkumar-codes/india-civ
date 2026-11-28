@@ -70,7 +70,7 @@ zone("cy-arabian-konkan-malabar", "cyclone", "Moderate cyclone risk — Konkan, 
 72.8,18.9 72.8,20.0"""), 0.4))
 
 # --- Flood (Rashtriya Barh Ayog flood-prone areas, generalised)
-zone("fl-brahmaputra", "flood", "Brahmaputra & Barak valley flood plains (Assam)", 5, P("""
+zone("fl-brahmaputra", "flood", "Brahmaputra valley flood plains (Assam)", 5, P("""
 89.8,26.0 89.9,26.5 91.0,26.7 92.0,26.9 93.0,27.0 94.0,27.4 95.0,27.9 95.8,27.9 95.6,27.4 94.6,26.9
 93.8,26.4 92.8,26.1 92.0,25.9 91.0,25.9 90.2,25.8"""))
 zone("fl-ganga-kosi", "flood", "Ganga–Ghaghara–Gandak–Kosi plains (east UP & north Bihar)", 5, P("""
@@ -160,7 +160,7 @@ biparjoy-2023|cyclone|Cyclone Biparjoy|2023|23.20|68.60|2|Landfall near Jakhau a
 south-lhonak-2023|flood|South Lhonak GLOF (Teesta)|2023|27.90|88.20|100|Glacial lake outburst washed away the Teesta-III dam (dead and missing, approx.).
 himachal-2023|flood|Himachal monsoon floods|2023|31.60|77.10||Record July rain on the Beas and its tributaries caused widespread landslides.
 michaung-2023|cyclone|Cyclone Michaung|2023|15.90|80.47||Stalled near Chennai bringing extreme rain before landfall at Bapatla.
-wayanad-2024|landslide|Wayanad landslides|2024|11.49|76.14|250|Debris flows destroyed Mundakkai and Chooralmala (approx.; over 100 more missing).
+wayanad-2024|landslide|Wayanad landslides|2024|11.49|76.14|250|Debris flows destroyed Mundakkai and Chooralmala (toll approx.; dozens more were listed missing).
 """
 events = []
 for line in EV.strip().splitlines():

@@ -1876,10 +1876,22 @@
    "elevationM": 7672
   },
   {
+   "name": "Saser Kangri II East",
+   "lat": 34.806,
+   "lon": 77.806,
+   "elevationM": 7518
+  },
+  {
    "name": "Mamostong Kangri",
    "lat": 35.142,
    "lon": 77.578,
    "elevationM": 7516
+  },
+  {
+   "name": "Jongsong Peak",
+   "lat": 27.881,
+   "lon": 88.136,
+   "elevationM": 7462
   },
   {
    "name": "Kabru North",
@@ -1898,6 +1910,18 @@
    "lat": 30.933,
    "lon": 79.603,
    "elevationM": 7355
+  },
+  {
+   "name": "Mana Peak",
+   "lat": 30.881,
+   "lon": 79.616,
+   "elevationM": 7272
+  },
+  {
+   "name": "Mukut Parvat",
+   "lat": 30.949,
+   "lon": 79.57,
+   "elevationM": 7242
   },
   {
    "name": "Chaukhamba I",
@@ -1958,6 +1982,12 @@
    "lat": 30.79,
    "lon": 79.06,
    "elevationM": 6940
+  },
+  {
+   "name": "Changabang",
+   "lat": 30.497,
+   "lon": 79.925,
+   "elevationM": 6864
   },
   {
    "name": "Nanda Kot",

@@ -213,7 +213,7 @@
  {
   "dataset": "indicators.json: DPIIT-recognised startups",
   "source": "DPIIT Startup India",
-  "vintage": "2024",
+  "vintage": "mid-2024",
   "url": "https://www.startupindia.gov.in/"
  },
  {
@@ -243,7 +243,7 @@
  {
   "dataset": "indicators.json: rural tap water",
   "source": "Ministry of Jal Shakti, Jal Jeevan Mission dashboard",
-  "vintage": "2024",
+  "vintage": "late 2024",
   "url": "https://ejalshakti.gov.in/jjmreport/JJMIndia.aspx"
  },
  {
@@ -354,7 +354,7 @@
  {
   "dataset": "military.json",
   "source": "Public sources: MoD annual reports, service websites, Wikipedia-level public listings (city-level locations only)",
-  "vintage": "2024"
+  "vintage": "2025"
  },
  {
   "dataset": "hazards.json: zones",
@@ -371,7 +371,7 @@
  {
   "dataset": "commerce.json: freight corridors",
   "source": "DFCCIL, NHAI/NHDP, IWAI, Sagarmala programme",
-  "vintage": "2024",
+  "vintage": "2024-25",
   "url": "https://dfccil.com/"
  },
  {
@@ -385,5 +385,15 @@
   "source": "Airports Authority of India traffic statistics",
   "vintage": "FY2023-24",
   "url": "https://www.aai.aero/en/business-opportunities/aai-traffic-news"
+ },
+ {
+  "dataset": "indicators.json: IITs, IIMs, AIIMS counts",
+  "source": "Ministry of Education institute lists; MoHFW PMSSY AIIMS status",
+  "vintage": "2024"
+ },
+ {
+  "dataset": "indicators.json: derived counts (wonders, defence establishments, port cargo by state)",
+  "source": "Derived from India Civ wonders.json, military.json and commerce.json",
+  "vintage": "2025"
  }
 ]

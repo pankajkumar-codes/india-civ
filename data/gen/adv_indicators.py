@@ -155,9 +155,9 @@ ind("clean_cooking_fuel_pct", "Clean cooking fuel", "prosperity", "% of househol
        TN 82.9 TG 91.8 TR 41.3 UP 49.5 UT 66.0 WB 40.2 AN 87.2 CH 98.0 DH 89.3 DL 99.8 JK 66.3
        LA 66.3 LD 97.7 PY 98.8""")
 ind("rural_tap_water_pct", "Rural tap-water connections", "prosperity", "% of rural households", True,
-    "Rural households with a functional household tap connection under Jal Jeevan Mission (approx., dashboard snapshot; urban Delhi/Chandigarh not covered). India ≈ 79%.",
+    "Rural households with a functional household tap connection under Jal Jeevan Mission (approx., dashboard snapshot; urban Delhi/Chandigarh not covered; Sikkim and Lakshadweep omitted as uncertain). India ≈ 79%.",
     "Ministry of Jal Shakti — Jal Jeevan Mission dashboard", "late 2024",
-    """GA 100 TG 100 HR 100 GJ 100 PB 100 HP 100 MZ 100 AR 100 AN 100 DH 100 PY 100 SK 100 LD 100
+    """GA 100 TG 100 HR 100 GJ 100 PB 100 HP 100 MZ 100 AR 100 AN 100 DH 100 PY 100
        BR 96 UT 95 LA 90 MH 87 KA 85 NL 84 TR 83 MN 81 CT 80 TN 80 JK 80 UP 79 OR 79 AS 78
        ML 78 AP 72 MP 66 KL 54 JH 54 WB 53 RJ 52""")
 
@@ -210,7 +210,7 @@ TR 0.0 1.1 0.0 0.0 0.0 0.0 0.0
 """)
 cap = BRK[-1]["values"]
 ind("installed_capacity_mw", "Installed power capacity", "energy", "MW", True,
-    "Total installed generating capacity located in the state, all sectors and sources (approx.; sum of the capacity-by-source breakdown).",
+    "Total installed generating capacity located in the state, all sectors and sources (approx.; sum of the capacity-by-source breakdown; smaller states/UTs omitted). India ≈ 442 GW (31 Mar 2024).",
     "CEA Installed Capacity Report + MNRE state-wise RE capacity", "31 Mar 2024",
     {k: int(round(sum(v) * 1000)) for k, v in cap.items() if k != "IN"})
 ind("solar_capacity_mw", "Solar capacity", "energy", "MW", True,
@@ -228,7 +228,7 @@ ind("per_capita_electricity_kwh", "Per-capita electricity consumption", "energy"
        DL 1670 MH 1590 JK 1580 UT 1520 AP 1420 KA 1410 CH 1300 RJ 1280 MP 1230 SK 1000 KL 900
        JH 900 WB 760 ML 700 UP 660 AR 600 LD 600 MZ 550 AN 380 AS 360 MN 340 TR 340 BR 330 NL 300""")
 ind("coal_production_mt", "Coal production", "energy", "million tonnes", True,
-    "Raw coal production by state (approx., rounded). India ≈ 997 MT.",
+    "Raw coal production by state (approx., rounded; state figures sum to slightly above the national total). India ≈ 997 MT.",
     "Ministry of Coal — Provisional Coal Statistics 2023-24", "2023-24",
     "OR 239 CT 207 JH 191 MP 160 TG 75 MH 66 WB 41 UP 21 ML 1 AS 0.2")
 
@@ -254,7 +254,7 @@ ind("decadal_growth_2001_11", "Population growth 2001–11", "people", "%", None
        JH 22.4 AS 17.1 PB 13.9 CT 22.6 HR 19.9 DL 21.2 JK 23.6 UT 18.8 HP 12.9 TR 14.8 ML 27.9
        MN 24.5 NL -0.6 GA 8.2 AR 26.0 PY 28.0 MZ 23.5 CH 17.2 SK 12.9 AN 6.9 DH 55.0 LD 6.3""")
 ind("urban_pct_2011", "Urban population share", "people", "%", None,
-    "Share of population living in statutory and census towns, Census 2011.",
+    "Share of population living in statutory and census towns, Census 2011. JK and LA re-tabulated from 2011 district figures (Leh 34.2%, Kargil 11.6%; approx.).",
     "Census of India 2011", "2011", {k: s["urbanPct"] for k, s in STATES.items()})
 ind("elderly_pct_2021", "Population aged 60+", "people", "%", None,
     "Share of population aged 60 and above, projected for 2021 (approx., rounded; large states). India 10.1%.",
@@ -269,7 +269,7 @@ ind("tfr", "Total fertility rate", "people", "children per woman", None,
        TN 1.76 TG 1.75 TR 1.66 UP 2.35 UT 1.85 WB 1.64 AN 1.30 CH 1.40 DH 1.75 DL 1.62 JK 1.42
        LA 1.30 LD 1.42 PY 1.50""")
 ind("sex_ratio_2011", "Sex ratio", "people", "females per 1000 males", True,
-    "Females per 1,000 males, Census 2011. India 943.", "Census of India 2011", "2011",
+    "Females per 1,000 males, Census 2011. India 943. JK and LA re-tabulated from the 2011 district totals (Leh 690, Kargil 810); DH = DNH + Daman & Diu combined.", "Census of India 2011", "2011",
     {k: s["sexRatio"] for k, s in STATES.items()})
 ind("child_sex_ratio_2011", "Child sex ratio (0–6)", "people", "girls per 1000 boys", True,
     "Girls per 1,000 boys aged 0–6, Census 2011. India 918. JK = undivided J&K; AP/TG/LA/DH omitted (post-2011 boundary changes).",
@@ -286,7 +286,7 @@ ind("sex_ratio_at_birth", "Sex ratio at birth", "people", "girls per 1000 boys",
 
 # ------------------------------------------------------------------ KNOWLEDGE
 ind("literacy_2011", "Literacy rate", "knowledge", "%", True,
-    "Literacy rate, population aged 7+, Census 2011. India 74.0%.", "Census of India 2011", "2011",
+    "Literacy rate, population aged 7+, Census 2011. India 74.0%. JK, LA and DH are re-tabulated from 2011 district figures (approx., ±0.3 pt).", "Census of India 2011", "2011",
     {k: s["literacy"] for k, s in STATES.items()})
 ind("ger_higher_ed", "Higher-education enrolment (GER)", "knowledge", "%", True,
     "Gross Enrolment Ratio in higher education, ages 18-23 (approx. for smaller states/UTs). India 28.4%.",
@@ -366,14 +366,16 @@ ind("full_immunization_pct", "Full immunisation", "health", "% of children 12-23
 cl = cities()
 wonders = load("wonders.json")
 wc = {k: 0 for k in STATE_ORDER}
-for w in wonders: wc[nearest_state(w["lat"], w["lon"], cl)] += 1
+# Fact-check round 2: sites whose nearest listed city lies across a state border.
+STATE_FIX = {"keoladeo": "RJ", "army-western": "HR", "afs-pathankot": "PB", "afs-chandigarh": "CH", "itr-chandipur": "OR"}
+for w in wonders: wc[STATE_FIX.get(w["id"]) or nearest_state(w["lat"], w["lon"], cl)] += 1
 ind("wonders_count", "Wonders on the map", "culture", "count", True,
-    "Number of India Civ wonders (data/wonders.json) located in the state, assigned by nearest listed city (derived).",
+    "Number of India Civ wonders (data/wonders.json) located in the state (derived; Keoladeo is counted in Rajasthan).",
     "Derived: India Civ wonders.json", "2024", wc)
 ind("unesco_whs_count", "UNESCO World Heritage Sites", "culture", "count", True,
     "UNESCO World Heritage properties with a component in the state (serial/transnational sites counted once in each state they touch: Mountain Railways, Western Ghats, Maratha Military Landscapes). India has 44 properties.",
     "UNESCO World Heritage List", "2025",
-    counts("MH 7 TN 5 KA 4 RJ 4 GJ 4 UP 3 MP 3 DL 3 AS 3 WB 3 BR 2 HP 2 GA 2 KL 1 OR 1 UT 1 SK 1 CH 1 TG 1"))
+    counts("MH 7 TN 5 KA 4 RJ 4 GJ 4 UP 3 MP 3 DL 3 AS 3 WB 3 BR 2 HP 2 GA 1 KL 1 OR 1 UT 1 SK 1 CH 1 TG 1"))
 ind("domestic_tourist_visits_mn", "Domestic tourist visits", "culture", "million visits", True,
     "Domestic tourist visits in calendar 2023 (approx., rounded; top states; state-reported counts include pilgrim footfall and repeat visits).",
     "Ministry of Tourism — India Tourism Statistics 2024", "2023",
@@ -410,9 +412,9 @@ mil_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 if os.path.exists(mil_path):
     ms = json.load(open(mil_path, encoding="utf-8"))
     mc = {k: 0 for k in STATE_ORDER}
-    for m in ms: mc[nearest_state(m["lat"], m["lon"], cl)] += 1
+    for m in ms: mc[STATE_FIX.get(m["id"]) or nearest_state(m["lat"], m["lon"], cl)] += 1
     ind("military_sites_count", "Major defence establishments", "military", "count", None,
-        "Publicly known HQs, bases, academies, labs and defence PSUs in data/military.json located in the state (derived, nearest listed city).",
+        "Publicly known HQs, bases, academies, labs and defence PSUs in data/military.json located in the state (derived; each site assigned to the state it actually lies in, e.g. Chandimandir → Haryana).",
         "Derived: India Civ military.json (public sources)", "2024", mc)
 
 # ------------------------------------------------------------------ HAZARDS

@@ -646,7 +646,7 @@
   "gsdpYear": "2023-24 (est.)",
   "perCapitaUsd": 7200,
   "literacy": 80.8,
-  "sexRatio": 711,
+  "sexRatio": 706,
   "rainfallMm": 2200,
   "languages": [
    "Gujarati",
@@ -689,8 +689,8 @@
   "gsdpUsdBn": 28.9,
   "gsdpYear": "2023-24",
   "perCapitaUsd": 2060,
-  "literacy": 67.2,
-  "sexRatio": 889,
+  "literacy": 67.0,
+  "sexRatio": 892,
   "rainfallMm": 1100,
   "languages": [
    "Kashmiri",
@@ -698,7 +698,7 @@
    "Urdu",
    "Hindi"
   ],
-  "urbanPct": 27.4,
+  "urbanPct": 27.5,
   "motto": "Saffron valleys under Himalayan crowns."
  },
  {
@@ -712,15 +712,15 @@
   "gsdpUsdBn": 0.84,
   "gsdpYear": "2023-24 (est.)",
   "perCapitaUsd": 2800,
-  "literacy": 77.2,
-  "sexRatio": 853,
+  "literacy": 74.2,
+  "sexRatio": 750,
   "rainfallMm": 100,
   "languages": [
    "Ladakhi",
    "Purgi",
    "Hindi"
   ],
-  "urbanPct": 16.8,
+  "urbanPct": 22.6,
   "motto": "A cold desert on the roof of the nation."
  },
  {
