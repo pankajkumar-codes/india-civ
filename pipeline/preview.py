@@ -44,9 +44,10 @@ def main():
             px, py = P(cx, cy); rr = scale * hr * 0.25 * riv[i]
             d.ellipse([px - rr, py - rr, px + rr, py + rr], fill=(90, 170, 255))
     lw = max(1, int(scale * 2))
-    for b in w["borders"]:
-        col = {"international": (255, 40, 40), "state": (255, 255, 0), "coast": (0, 0, 0)}[b["kind"]]
-        d.line([P(*p) for p in b["points"]], fill=col, width=lw)
+    for b in sorted(w["borders"], key=lambda b: b["kind"] != "district"):  # district lines underneath
+        col = {"international": (255, 40, 40), "state": (255, 255, 0), "coast": (0, 0, 0),
+               "district": (255, 255, 255)}[b["kind"]]
+        d.line([P(*p) for p in b["points"]], fill=col, width=1 if b["kind"] == "district" else lw)
     for rv in w["rivers"]:
         d.line([P(*p) for p in rv["points"]], fill=(0, 220, 255), width=max(1, lw * rv["size"] // 2))
     out = os.path.join(HERE, "cache", "preview.png")

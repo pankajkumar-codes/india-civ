@@ -86,3 +86,39 @@ export interface StateCulture { state: string; dances: string[]; festivals: stri
 export interface CultureFile { states: StateCulture[]; languages: { name: string; family: string; speakersMn: number; script: string; color: string }[]; unescoIntangible: { name: string; year: number; state?: string }[] }
 export interface ParkOrReserve { id: string; name: string; kind: "national-park" | "tiger-reserve" | "biosphere" | "wildlife-sanctuary" | "ramsar"; lat: number; lon: number; areaKm2?: number; flagship?: string[]; blurb?: string }
 export interface NatureFile { parks: ParkOrReserve[]; peaks: { name: string; lat: number; lon: number; elevationM: number }[]; passes: { name: string; lat: number; lon: number; elevationM: number }[] }
+
+// ===== District layer (data/districts.json + world.district per-cell array) =====
+// WorldFile gains (optional for backward compat): district?: string (base64 Uint16, 0 = none, else 1-based index into districts[]),
+// districts?: { id: string; name: string; state: string }[], and borders entries of kind "district".
+export interface DistrictInfo {
+  id: string;              // kebab-case unique, e.g. "mh-pune"
+  name: string; state: string; // state id
+  hq?: string; lat: number; lon: number; // HQ or centroid
+  formed?: string;         // year created; "pre-2011" if in Census 2011
+  parent?: string;         // district id it was carved from (post-2011 districts)
+  areaKm2?: number;
+  census2011?: { population: number; male?: number; female?: number; literacy?: number; sexRatio?: number; urbanPct?: number; density?: number; scPct?: number; stPct?: number; households?: number; workersPct?: number; childSexRatio?: number; religion?: Record<string, number> };
+  nfhs5?: Record<string, number>; // NFHS-5 (2019-21) district indicators, key -> value (e.g. "institutional_births_pct")
+  economy?: { gddpUsdBn?: number; gddpYear?: string; mainCrops?: string[]; industries?: string[] };
+  notes?: string[];        // famous for, landmarks
+  dataNote?: string;       // e.g. "Carved from X in 2016; Census 2011 figures belong to parent"
+}
+// data/sources.json: [{ dataset: string, source: string, vintage: string, url?: string, license?: string }]
+export interface SourceInfo { dataset: string; source: string; vintage: string; url?: string; license?: string }
+
+// ===== Advisors / indicators layer (data/indicators.json, military.json, hazards.json, commerce.json) =====
+export type Theme = "economy" | "prosperity" | "commerce" | "energy" | "people" | "knowledge" | "culture" | "land" | "military" | "health" | "hazards";
+export interface Indicator {
+  id: string; label: string; theme: Theme; unit: string; // e.g. "%", "USD bn", "per 1000", "MW"
+  level: "state" | "district" | "city";
+  higherIsBetter?: boolean; description: string;
+  source: string; vintage: string;            // e.g. "PLFS 2023-24"
+  values: Record<string, number>;             // key = state id / district id / city id
+}
+// indicators.json: { indicators: Indicator[]; breakdowns: Breakdown[] }
+export interface Breakdown { id: string; label: string; theme: Theme; level: "state" | "national"; source: string; vintage: string; unit: string; categories: string[]; values: Record<string, number[]> } // e.g. GSDP by sector shares per state, installed capacity by fuel per state; key "IN" for national
+export interface MilitarySite { id: string; name: string; branch: "army" | "navy" | "air-force" | "joint" | "coast-guard" | "paramilitary" | "defence-industry" | "research"; kind: string; lat: number; lon: number; blurb?: string } // only publicly known HQs, commands, academies, cantonments, PSUs
+export interface HazardZone { id: string; kind: "earthquake" | "cyclone" | "flood" | "drought" | "landslide" | "heatwave"; label: string; severity: 1 | 2 | 3 | 4 | 5; polygon: [number, number][] } // [lon,lat]
+export interface HazardEvent { id: string; kind: string; name: string; year: number; lat: number; lon: number; deaths?: number; blurb: string }
+export interface FreightFlow { id: string; kind: "rail-dfc" | "rail" | "road" | "waterway" | "coastal"; name: string; cities: string[]; volume?: string; vintage?: string }
+export interface Traffic { id: string; kind: "port" | "airport"; name: string; lat: number; lon: number; value: number; unit: string; vintage: string } // port cargo MT, airport passengers mn

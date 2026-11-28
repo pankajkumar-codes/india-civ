@@ -359,6 +359,9 @@ def main():
                         elevation=elevation, estd=estd)
     log(f"wrote {OUT} ({os.path.getsize(OUT)/1e6:.2f} MB) in {time.time()-t0:.1f}s")
     print_stats(terrain, state, states, river)
+    # district layer (district/districts arrays + 'district' borders) is added on top of world.json
+    import build_districts
+    build_districts.main()
 
 
 def print_stats(terrain, state, states, river):
