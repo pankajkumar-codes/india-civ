@@ -1,0 +1,185 @@
+// Shader patches + custom materials for the 3D view.
+// Every mesh in the scene stores its *unexaggerated* relief height in an `aH` attribute (per vertex, or per
+// instance for InstancedMesh); the vertex shader lifts it by `aH * uEx`, so the relief slider is a uniform
+// change only (no geometry rebuild).
+import * as THREE from "three";
+
+export interface SharedUniforms {
+  uEx: { value: number }; uNight: { value: number }; uLineW: { value: number }; uTime: { value: number };
+}
+export const makeShared = (): SharedUniforms => ({ uEx: { value: 1 }, uNight: { value: 0 }, uLineW: { value: 1 }, uTime: { value: 0 } });
+
+export interface PatchOpts {
+  key: string;
+  side?: boolean;    // ribbons: transformed.xz += aSide * uLineW^sideExp (screen-ish constant width)
+  sideExp?: number;
+  vcol?: boolean;    // terrain: aCol (sRGB rgba8, a = hex-edge factor) multiplies diffuse, darkened at hex edges
+  windows?: boolean; // city buildings: procedural lit windows at night + aGlow towers
+  grow?: boolean;    // footprint grows with camera distance (uLineW), e.g. night glow pools
+}
+
+const PROJECT = /* glsl */`
+vec4 mvPosition = vec4( transformed, 1.0 );
+#ifdef USE_INSTANCING
+  mvPosition = instanceMatrix * mvPosition;
+#endif
+mvPosition.y += aH * uEx;
+mvPosition = modelViewMatrix * mvPosition;
+gl_Position = projectionMatrix * mvPosition;
+`;
+const WORLDPOS = /* glsl */`
+vec4 worldPosition = vec4( transformed, 1.0 );
+#ifdef USE_INSTANCING
+  worldPosition = instanceMatrix * worldPosition;
+#endif
+worldPosition.y += aH * uEx;
+worldPosition = modelMatrix * worldPosition;
+`;
+
+export function patch<M extends THREE.Material>(m: M, U: SharedUniforms, o: PatchOpts): M {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uEx = U.uEx; sh.uniforms.uNight = U.uNight; sh.uniforms.uLineW = U.uLineW;
+    let decl = "attribute float aH;\nuniform float uEx;\nuniform float uLineW;\nuniform float uNight;\n";
+    let begin = "vec3 transformed = vec3( position );\n";
+    let proj = PROJECT, wp = WORLDPOS;
+    if (o.grow) begin += "transformed.xz *= 0.6 + 0.4 * uLineW;\n";
+    if (o.side) { decl += "attribute vec2 aSide;\n"; begin += `transformed.xz += aSide * pow(uLineW, ${(o.sideExp ?? 1).toFixed(2)});\n`; }
+    if (o.vcol) { decl += "attribute vec4 aCol;\nvarying vec4 vCol;\n"; begin += "vCol = aCol;\n"; }
+    if (o.windows) {
+      decl += "attribute float aGlow;\nvarying float vGlow;\nvarying vec3 vWP;\nvarying vec3 vWN;\n";
+      begin += "vGlow = aGlow;\n";
+      proj += "\n#ifdef USE_INSTANCING\n vWN = normalize((instanceMatrix * vec4(objectNormal, 0.0)).xyz);\n#else\n vWN = objectNormal;\n#endif\n";
+      wp += "\nvWP = worldPosition.xyz;\n";
+    }
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\n" + decl)
+      .replace("#include <begin_vertex>", begin)
+      .replace("#include <project_vertex>", proj)
+      .replace("#include <worldpos_vertex>", wp);
+    let fdecl = "uniform float uNight;\n";
+    if (o.vcol) {
+      fdecl += "varying vec4 vCol;\n";
+      sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+        float eFade = 1.0 - smoothstep(0.08, 0.3, fwidth(vCol.a));
+        diffuseColor.rgb *= pow(vCol.rgb, vec3(2.2)) * mix(1.0, 0.66, smoothstep(0.78, 1.0, vCol.a) * eFade);`);
+    }
+    if (o.windows) {
+      fdecl += "varying float vGlow;\nvarying vec3 vWP;\nvarying vec3 vWN;\n";
+      sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        {
+          float sideF = 1.0 - smoothstep(0.25, 0.6, abs(vWN.y));
+          vec2 g = vec2((vWP.x + vWP.z) * 2.2, vWP.y * 3.0);
+          float win = step(0.38, fract(g.x)) * step(0.42, fract(g.y));
+          float rnd = fract(sin(dot(floor(g), vec2(12.9898, 78.233))) * 43758.5453);
+          float lit = step(0.38 - 0.25 * vGlow, rnd);
+          diffuseColor.rgb *= mix(1.0, 0.72, win * sideF * (1.0 - uNight));
+          totalEmissiveRadiance += vec3(1.0, 0.72, 0.38) * win * lit * sideF * uNight * (1.3 + vGlow);
+          totalEmissiveRadiance += mix(vec3(0.9, 0.62, 0.2), vec3(0.35, 0.85, 1.0), uNight) * vGlow * (0.18 + 0.7 * uNight) * (1.0 - sideF * 0.5);
+        }`);
+    }
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + fdecl);
+  };
+  m.customProgramCacheKey = () => "v3d-" + o.key;
+  return m;
+}
+
+/** depth material for shadow casting with the same vertex lift */
+export function depthMat(U: SharedUniforms, key: string, side = false) {
+  return patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), U, { key: "depth-" + key, side });
+}
+
+// ---------- water ----------
+export interface GridInfo { ox: number; oy: number; hw: number; rs: number; cols: number; rows: number }
+export function waterMaterial(U: SharedUniforms, coast: THREE.Texture, g: GridInfo) {
+  const uniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
+    uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) },
+    uDeep: { value: new THREE.Color("#163f66") }, uShallow: { value: new THREE.Color("#3f9cb5") },
+    uSky: { value: new THREE.Color("#9cc4e4") }, uFoam: { value: new THREE.Color("#e8f2f2") },
+    uGrid: { value: new THREE.Vector4(g.ox, g.oy, g.hw, g.rs) }, uDims: { value: new THREE.Vector2(g.cols, g.rows) },
+    uCoast: { value: coast },
+  }]);
+  uniforms.uTime = U.uTime; uniforms.uNight = U.uNight;
+  uniforms.uCoast.value = coast;
+  const m = new THREE.ShaderMaterial({
+    uniforms, fog: true,
+    vertexShader: /* glsl */`
+      #include <common>
+      #include <fog_pars_vertex>
+      varying vec3 vW;
+      void main() {
+        vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
+        vec4 mvPosition = viewMatrix * w;
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */`
+      #include <common>
+      #include <fog_pars_fragment>
+      uniform vec3 uSunDir, uSunCol, uDeep, uShallow, uSky, uFoam;
+      uniform vec4 uGrid; uniform vec2 uDims; uniform sampler2D uCoast; uniform float uTime, uNight;
+      varying vec3 vW;
+      vec2 wave(vec2 p, vec2 d, float k, float sp, float a) {
+        float ph = dot(p, d) * k + uTime * sp; return d * cos(ph) * a * k;
+      }
+      void main() {
+        vec2 uv = vec2(((vW.x - uGrid.x) / uGrid.z + 0.5) / uDims.x, ((vW.z - uGrid.y) / uGrid.w + 0.5) / uDims.y);
+        float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+        vec4 c = texture2D(uCoast, uv);
+        float sh = c.r * inside;
+        float dist = length(cameraPosition - vW);
+        float fade = 1.0 - smoothstep(250.0, 2200.0, dist);
+        vec2 p = vW.xz;
+        vec2 s = wave(p, normalize(vec2(1.0, 0.4)), 0.9, 1.6, 0.35) + wave(p, normalize(vec2(-0.3, 1.0)), 1.7, 2.1, 0.22)
+               + wave(p, normalize(vec2(0.7, -0.8)), 0.31, 0.9, 0.6) + wave(p, normalize(vec2(-1.0, -0.2)), 0.13, 0.6, 0.9);
+        vec3 n = normalize(vec3(-s.x * 0.3 * fade, 1.0, -s.y * 0.3 * fade));
+        vec3 V = normalize(cameraPosition - vW);
+        float fres = pow(1.0 - max(dot(n, V), 0.0), 4.0);
+        vec3 base = mix(uDeep, uShallow, smoothstep(0.1, 1.0, sh) * 0.9);
+        // shore foam band, gently pulsing
+        float foam = smoothstep(0.9, 0.99, sh) * (0.55 + 0.45 * sin(uTime * 1.3 + (p.x + p.y) * 0.21));
+        base = mix(base, uFoam * (1.0 - 0.75 * uNight), foam * 0.2);
+        vec3 col = mix(base, uSky, fres * 0.22);
+        vec3 H = normalize(uSunDir + V);
+        float spec = pow(max(dot(n, H), 0.0), 300.0) * 1.4 + pow(max(dot(n, H), 0.0), 30.0) * 0.06;
+        col += uSunCol * spec * smoothstep(-0.05, 0.1, uSunDir.y);
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  return m;
+}
+
+// ---------- sky dome ----------
+export function skyMaterial() {
+  return new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: {
+      uTop: { value: new THREE.Color("#3d6fb0") }, uHorizon: { value: new THREE.Color("#c9dcea") },
+      uBottom: { value: new THREE.Color("#7f9bb3") }, uSunDir: { value: new THREE.Vector3(0, 1, 0) },
+      uSunCol: { value: new THREE.Color("#fff3d8") }, uNight: { value: 0 },
+    },
+    vertexShader: /* glsl */`
+      varying vec3 vDir;
+      void main() { vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 uTop, uHorizon, uBottom, uSunDir, uSunCol; uniform float uNight;
+      varying vec3 vDir;
+      float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+      void main() {
+        vec3 d = normalize(vDir);
+        float h = d.y;
+        vec3 col = h > 0.0 ? mix(uHorizon, uTop, pow(smoothstep(0.0, 0.6, h), 0.8)) : mix(uHorizon, uBottom, smoothstep(0.0, -0.2, h));
+        float sd = max(dot(d, normalize(uSunDir)), 0.0);
+        col += uSunCol * (pow(sd, 600.0) * 3.0 + pow(sd, 12.0) * 0.25) * step(0.0, h + 0.02);
+        // stars at night
+        vec3 q = floor(d * 380.0);
+        float st = step(0.9965, hash(q)) * smoothstep(0.05, 0.3, h) * uNight;
+        col += vec3(st);
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+}
