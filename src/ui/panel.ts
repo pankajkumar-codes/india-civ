@@ -313,10 +313,10 @@ function districtPanel(id: string) {
     }
   } else h += `<h3>Census 2011</h3><p class="muted">${formed ? "This district did not exist in 2011; see its parent district for census figures." : "No census figures for this district."}</p>`;
   if (nf && Object.keys(nf).length) {
-    h += `<h3>Health & household (NFHS-5)</h3>`;
+    h += `<h3>Health & household (NFHS-5)</h3><div class="nfb">`;
     const keys = Object.keys(NFHS_META).filter((k) => typeof nf[k] === "number");
     for (const k of keys) { const m = NFHS_META[k]; const v = nf[k]; if (m.unit.includes("1000")) h += `<div class="bar"><span>${esc(m.label)}</span><div class="tr"><div class="fi" style="width:${Math.max(1, Math.min(100, (v - 800) / 3))}%;background:#8a6a3a"></div></div><span class="v">${n0(v)}</span></div>`; else h += pctBar(m.label, v, m.good); }
-    h += srcCap(srcOf("District health"));
+    h += `</div>` + srcCap(srcOf("District health"));
   }
   const ec = d?.economy;
   if (ec?.mainCrops?.length || ec?.industries?.length || d?.notes?.length || ec?.gddpUsdBn) {

@@ -74,6 +74,34 @@ export function glyph(ctx: C, name: string, fg: string) {
     case "fort": P(); ctx.moveTo(-0.7, 0.6); ctx.lineTo(-0.7, -0.4); for (let k = 0; k < 4; k++) { const x = -0.7 + k * 0.4; ctx.lineTo(x, -0.6); ctx.lineTo(x + 0.2, -0.6); ctx.lineTo(x + 0.2, -0.4); ctx.lineTo(x + 0.4, -0.4); } ctx.lineTo(0.7, -0.6); ctx.lineTo(0.7, 0.6); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = "destination-out"; P(); ctx.arc(0, 0.6, 0.22, Math.PI, TAU); ctx.fill(); ctx.globalCompositeOperation = "source-over"; break;
     case "natural": case "peak": P(); ctx.moveTo(-0.75, 0.55); ctx.lineTo(-0.15, -0.6); ctx.lineTo(0.15, -0.1); ctx.lineTo(0.35, -0.35); ctx.lineTo(0.8, 0.55); ctx.closePath(); ctx.fill(); break;
     case "modern": P(); ctx.rect(-0.55, -0.2, 0.35, 0.85); ctx.rect(-0.12, -0.75, 0.32, 1.4); ctx.rect(0.28, -0.4, 0.3, 1.05); ctx.fill(); break;
+    // ---- wonder silhouettes (per monument, see WONDER_LOOK) ----
+    case "w-dome": // onion dome on a plinth, two minarets (Taj, Humayun's tomb, Victoria Memorial, Gol Gumbaz)
+      P(); ctx.moveTo(-0.34, -0.05); ctx.bezierCurveTo(-0.42, -0.45, -0.05, -0.5, 0, -0.78); ctx.bezierCurveTo(0.05, -0.5, 0.42, -0.45, 0.34, -0.05); ctx.closePath(); ctx.fill();
+      P(); ctx.rect(-0.46, -0.05, 0.92, 0.62); ctx.fill(); P(); ctx.rect(-0.78, -0.45, 0.12, 1.02); ctx.rect(0.66, -0.45, 0.12, 1.02); ctx.fill(); break;
+    case "w-minar": // tapering fluted tower (Qutub Minar, Charminar)
+      P(); ctx.moveTo(-0.3, 0.7); ctx.lineTo(-0.14, -0.72); ctx.lineTo(0.14, -0.72); ctx.lineTo(0.3, 0.7); ctx.closePath(); ctx.fill();
+      P(); for (const y of [-0.35, 0.0, 0.35]) { ctx.rect(-0.3 + (0.7 - y) * 0.0, y - 0.04, 0.6, 0.08); } ctx.fill(); break;
+    case "w-gopuram": // stepped gateway tower (Meenakshi, Brihadeeswarar, Rameswaram)
+      P(); for (let k = 0; k < 5; k++) { const w = 0.72 - k * 0.13, y = 0.62 - k * 0.27; ctx.rect(-w, y - 0.25, w * 2, 0.25); } ctx.fill();
+      P(); ctx.moveTo(-0.12, -0.73); ctx.lineTo(0, -0.9); ctx.lineTo(0.12, -0.73); ctx.fill(); break;
+    case "w-stupa": // hemispherical stupa with harmika (Sanchi, moidams)
+      P(); ctx.arc(0, 0.35, 0.62, Math.PI, TAU); ctx.fill(); P(); ctx.rect(-0.78, 0.35, 1.56, 0.22); ctx.fill(); P(); ctx.rect(-0.14, -0.5, 0.28, 0.22); ctx.fill(); P(); ctx.moveTo(0, -0.5); ctx.lineTo(0, -0.8); ctx.stroke(); break;
+    case "w-arch": // triumphal arch / gateway (Gateway of India, Buland Darwaza)
+      P(); ctx.rect(-0.7, -0.55, 1.4, 1.15); ctx.fill(); ctx.globalCompositeOperation = "destination-out"; P(); ctx.moveTo(-0.3, 0.6); ctx.lineTo(-0.3, -0.05); ctx.arc(0, -0.05, 0.3, Math.PI, TAU); ctx.lineTo(0.3, 0.6); ctx.fill(); ctx.globalCompositeOperation = "source-over";
+      P(); ctx.rect(-0.78, -0.72, 0.2, 0.2); ctx.rect(0.58, -0.72, 0.2, 0.2); ctx.fill(); break;
+    case "w-statue": // standing figure on a plinth (Statue of Unity, Gommateshwara)
+      P(); ctx.arc(0, -0.6, 0.15, 0, TAU); ctx.fill(); P(); ctx.moveTo(-0.24, -0.42); ctx.lineTo(0.24, -0.42); ctx.lineTo(0.18, 0.42); ctx.lineTo(-0.18, 0.42); ctx.closePath(); ctx.fill(); P(); ctx.rect(-0.45, 0.42, 0.9, 0.24); ctx.fill(); break;
+    case "w-bridge": // cantilever truss (Howrah Bridge)
+      P(); ctx.moveTo(-0.85, 0.35); ctx.lineTo(0.85, 0.35); ctx.moveTo(-0.55, 0.35); ctx.lineTo(-0.55, -0.6); ctx.moveTo(0.55, 0.35); ctx.lineTo(0.55, -0.6); ctx.moveTo(-0.55, -0.6); ctx.quadraticCurveTo(0, 0.05, 0.55, -0.6); ctx.moveTo(-0.85, 0.0); ctx.lineTo(-0.55, -0.6); ctx.moveTo(0.85, 0.0); ctx.lineTo(0.55, -0.6); ctx.stroke(); break;
+    case "w-stepwell": // inverted stepped pyramid (Rani ki Vav)
+      P(); for (let k = 0; k < 4; k++) { const w = 0.3 + k * 0.17, y = 0.45 - k * 0.3; ctx.rect(-w, y - 0.12, w * 2, 0.14); } ctx.fill(); break;
+    case "w-lattice": // honeycomb palace façade (Hawa Mahal)
+      P(); ctx.moveTo(-0.7, 0.65); ctx.lineTo(-0.7, -0.2); ctx.lineTo(-0.35, -0.5); ctx.lineTo(0, -0.78); ctx.lineTo(0.35, -0.5); ctx.lineTo(0.7, -0.2); ctx.lineTo(0.7, 0.65); ctx.closePath(); ctx.fill();
+      ctx.globalCompositeOperation = "destination-out"; P(); for (let r = 0; r < 4; r++) for (let c = -2; c <= 2; c++) { const x = c * 0.24 + (r % 2 ? 0.12 : 0), y = -0.25 + r * 0.24; if (Math.abs(x) < 0.62 - (r === 0 ? 0.2 : 0)) { ctx.moveTo(x + 0.06, y); ctx.arc(x, y, 0.06, 0, TAU); } } ctx.fill(); ctx.globalCompositeOperation = "source-over"; break;
+    case "w-lotus": // petals (Lotus Temple)
+      P(); for (const [a, h] of [[0, 0.8], [-0.5, 0.62], [0.5, 0.62], [-0.95, 0.45], [0.95, 0.45]] as [number, number][]) { ctx.save(); ctx.translate(0, 0.45); ctx.rotate(a); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-0.28, -h * 0.6, 0, -h * 1.15); ctx.quadraticCurveTo(0.28, -h * 0.6, 0, 0); ctx.restore(); } ctx.fill(); break;
+    case "w-water": // lake / falls ripple
+      P(); for (const y of [-0.3, 0.05, 0.4]) { ctx.moveTo(-0.65, y); ctx.quadraticCurveTo(-0.32, y - 0.2, 0, y); ctx.quadraticCurveTo(0.32, y + 0.2, 0.65, y); } ctx.lineWidth = 0.15; ctx.stroke(); break;
     // ---- history ----
     case "indus": P(); ctx.rect(-0.55, -0.55, 1.1, 1.1); ctx.stroke(); P(); ctx.moveTo(-0.3, 0.25); ctx.lineTo(-0.1, -0.1); ctx.lineTo(0.3, -0.1); ctx.lineTo(0.35, 0.25); ctx.moveTo(-0.3, -0.3); ctx.lineTo(-0.3, -0.3); ctx.moveTo(0, -0.3); ctx.lineTo(0.3, -0.35); ctx.stroke(); break;
     case "vedic": P(); ctx.moveTo(0, -0.7); ctx.bezierCurveTo(0.45, -0.25, 0.35, 0.1, 0, 0.15); ctx.bezierCurveTo(-0.35, 0.1, -0.45, -0.25, 0, -0.7); ctx.fill(); P(); ctx.rect(-0.6, 0.3, 1.2, 0.3); ctx.fill(); break;
@@ -149,3 +177,37 @@ export function shadeHex(h: string, f: number): string {
 export function badgeURL(name: string, color: string, size = 22, shape: "circle" | "hex" | "diamond" = "circle"): string {
   return badge(name, color, size * 2, shape).toDataURL();
 }
+
+/** Per-wonder look: a silhouette plus the monument's real material colour (marble white, red sandstone, gold leaf,
+ *  Jaipur pink, bronze …), so wonders are recognisable at a glance instead of sharing one generic badge. */
+export interface WonderLook { glyph: string; bg: string; fg: string }
+const W = (glyph: string, bg: string, fg = "#fff8e8"): WonderLook => ({ glyph, bg, fg });
+const MARBLE = "#f2efe6", RED_SST = "#b4472f", INK = "#4a3a2a";
+export const WONDER_LOOK: Record<string, WonderLook> = {
+  "taj-mahal": W("w-dome", MARBLE, "#7a6a55"), "red-fort": W("fort", RED_SST), "qutub-minar": W("w-minar", "#b0573a"),
+  "humayuns-tomb": W("w-dome", "#a9523a", MARBLE), "lotus-temple": W("w-lotus", MARBLE, "#6a7a8a"), hampi: W("temple", "#8d7a62"),
+  konark: W("temple", "#6e5844"), khajuraho: W("temple", "#c79a62", "#4a2e10"), ajanta: W("cave", "#8a6e4e"), ellora: W("temple", "#6f6152"),
+  "golden-temple": W("w-dome", "#d4a017", "#5a3a00"), meenakshi: W("w-gopuram", "#c8553d", "#ffe08a"), brihadeeswarar: W("w-gopuram", "#b89a68", "#3a2a10"),
+  sanchi: W("w-stupa", "#c8b28a", "#4a3a20"), mahabodhi: W("temple", "#a89060"), nalanda: W("monument", "#a0522d"),
+  "jaisalmer-fort": W("fort", "#d8a94a", "#4a2e08"), "amber-fort": W("fort", "#e0b867", "#5a3a10"), "chittorgarh-fort": W("fort", "#9c8668"), kumbhalgarh: W("fort", "#8e7c64"),
+  "hawa-mahal": W("w-lattice", "#e0846c"), "jantar-mantar": W("monument", "#d9984f", "#4a2a08"), "mysore-palace": W("w-dome", "#c9b48a", "#8a2a3a"),
+  "gateway-of-india": W("w-arch", "#c9a46a", "#3a2a10"), "cst-mumbai": W("w-dome", "#b07a4a"), elephanta: W("cave", "#6e6355"),
+  "victoria-memorial": W("w-dome", MARBLE, "#5a6a7a"), "howrah-bridge": W("w-bridge", "#5f6b78"), "statue-of-unity": W("w-statue", "#8a5a32", "#ffe0b0"),
+  charminar: W("w-minar", "#c9b38a", "#4a3a20"), golconda: W("fort", "#9a8b74"), "rani-ki-vav": W("w-stepwell", "#c4a46e", "#3a2a10"),
+  champaner: W("w-dome", "#b59c72", "#3a2a10"), somnath: W("temple", "#e2c79a", "#5a3a10"), dwarkadhish: W("temple", "#d9b77e", "#5a3a10"),
+  kedarnath: W("temple", "#8a8a86"), "vaishno-devi": W("cave", "#b8413a", "#ffe08a"), rameswaram: W("w-gopuram", "#c9b48a", "#4a3a20"),
+  "shore-temple": W("temple", "#8a7a66"), "jagannath-puri": W("temple", "#ece6d6", "#8a2a1a"), "gol-gumbaz": W("w-dome", "#8e8a80"),
+  "fatehpur-sikri": W("w-arch", RED_SST), bhimbetka: W("cave", "#8a6a4a"), shravanabelagola: W("w-statue", "#cfc6b5", INK),
+  "tawang-monastery": W("temple", "#b8413a", "#ffd76a"), "agra-fort": W("fort", RED_SST), "churches-of-goa": W("w-arch", "#a8603a"),
+  pattadakal: W("temple", "#b89a6a", "#3a2a10"), "darjeeling-railway": W("modern", "#2f5a3a"), "capitol-complex": W("modern", "#9a9a92", INK),
+  "ahmedabad-old-city": W("w-dome", "#b59c72", "#3a2a10"), ramappa: W("temple", "#b07c5a"), dholavira: W("monument", "#c9a46a", "#3a2a10"),
+  santiniketan: W("monument", "#b0623a"), "hoysala-belur": W("temple", "#6a6a60"), "charaideo-moidams": W("w-stupa", "#5a7a3a"), "maratha-forts": W("fort", "#6e6355"),
+  // natural wonders: colour by what you would see there
+  kaziranga: W("natural", "#4d7a3a"), sundarbans: W("national-park", "#2f6a4a"), "valley-of-flowers": W("natural", "#b05a8a"),
+  "nanda-devi": W("natural", "#dfe6ee", "#3a4a5a"), kanchenjunga: W("natural", "#dfe6ee", "#3a4a5a"), "dal-lake": W("w-water", "#3a78a8"), pangong: W("w-water", "#2f86b8"),
+  "living-root-bridges": W("national-park", "#5a7a3a"), "rann-of-kutch": W("w-water", "#e8e2d0", "#7a6a4a"), gir: W("tiger-reserve", "#b08a3a"),
+  chilika: W("w-water", "#3a78a8"), loktak: W("w-water", "#3f8a90"), dudhsagar: W("w-water", "#3a8ac0"), "jog-falls": W("w-water", "#3a8ac0"),
+  "western-ghats": W("national-park", "#3f7a3a"), keoladeo: W("bird", "#4a8a5a"), manas: W("national-park", "#3f7a3a"), "great-himalayan-np": W("natural", "#4a6a4a"),
+};
+const WONDER_KIND_LOOK: Record<string, WonderLook> = { monument: W("monument", "#8a5a3a"), temple: W("temple", "#b0703a"), fort: W("fort", "#8e3a2a"), modern: W("modern", "#4a5a6a"), natural: W("natural", "#3f7a3a") };
+export const wonderLook = (id: string, kind: string): WonderLook => WONDER_LOOK[id] ?? WONDER_KIND_LOOK[kind] ?? W(kind, "#6a2a5a");

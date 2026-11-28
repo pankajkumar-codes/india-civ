@@ -78,7 +78,9 @@ const SECTIONS: Sec[] = [
       <li><b>Terrain.</b> Each hex samples the elevation model (SRTM / GMTED / ETOPO via terrain tiles), then rule-based classification by height, relief and hand-drawn climate regions (desert, jungle, farmland belts, cold desert…). Relief shading is lit from the north-west.</li>
       <li><b>States.</b> Each hex takes the state or UT covering its centre (DataMeet boundaries, post-2020: 36 states & UTs).</li>
       <li><b>Districts.</b> ${n0(worldDistricts.length)} districts from OpenStreetMap boundaries; each hex is assigned the district covering its centre, giving ${n0(districtGeo.length)} districts with hexes. Small ones (${pointDistricts.length}) are shown as point markers. ${n0(districts.length)} districts carry Census 2011 and/or NFHS-5 figures; districts created after 2011 are hatched on census lenses and say which parent they were carved from.</li>
-      <li><b>Cities.</b> ${cities.length} cities placed on the hex containing their coordinates; their industries appear as "districts" (game-style badges) on neighbouring hexes. ${wonders.length} wonders, plus resources, infrastructure, routes, parks and peaks as markers.</li>
+      <li><b>Exact positions.</b> Every point marker — the ${cities.length} cities, ${wonders.length} wonders, resources, infrastructure (ports, airports, plants), parks, peaks and passes, historic sites, defence sites and disaster events — is drawn at its own projected latitude/longitude, not snapped to a hex centre. Selecting one rings its hex and marks the exact spot inside it.</li>
+      <li><b>City "districts" are a game abstraction.</b> The industry badges around a city (port, tech park, film studio …) sit on neighbouring hexes to keep them readable; they stand for what the city is known for, not for surveyed sites. Administrative districts (borders, names, the district panel) are real boundaries.</li>
+      <li><b>Wonder badges</b> use each monument's own silhouette and material colour — white marble for the Taj Mahal and Victoria Memorial, red sandstone for the Red Fort, Qutub Minar and Agra Fort, gold for the Golden Temple, Jaipur pink for the Hawa Mahal, bronze for the Statue of Unity.</li>
       <li><b>Rendering.</b> Plain TypeScript + Canvas 2D: terrain is drawn into cached 256-px chunks per zoom level; labels are laid out with collision avoidance every frame; the 3D diorama uses three.js and loads only when you open it.</li>
     </ul>
     <p class="muted">Grid generated ${esc(m.generated)}. ${esc(CREDITS.inspiration)}</p>
@@ -86,7 +88,7 @@ const SECTIONS: Sec[] = [
   } },
   { id: "help", label: "Help & controls", html: () => `<h2>Help & controls</h2>
     <table class="atable"><tbody>
-      <tr><td>Pan</td><td>Drag · arrow keys / WASD</td></tr><tr><td>Zoom</td><td>Wheel · pinch · + / − · double-click</td></tr>
+      <tr><td>Pan</td><td>Drag · arrow keys</td></tr><tr><td>Zoom</td><td>Wheel · pinch · + / − · double-click</td></tr>
       <tr><td>Select</td><td>Click a city, wonder or marker; click any hex to open its district (or its state on state-level lenses)</td></tr>
       <tr><td>Search</td><td><kbd>/</kbd> then type a city, district, state, wonder, language…</td></tr>
       <tr><td>Lenses</td><td>Quick bar at the bottom, or <b>Lenses ▾</b> for all ${LENSES.length} lenses grouped by theme</td></tr>

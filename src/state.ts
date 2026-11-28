@@ -20,6 +20,8 @@ export const app = {
   W: 800, H: 600, dpr: 1,
   lens: "terrain" as string,
   view3d: false,
+  /** open advisor ("" = council list, null = drawer closed); mirrored into the URL hash */
+  advisor: null as string | null,
   highlight: null as null | { kind: HighlightKind; ids: Set<string>; v: number },
   mode: "map" as Mode,
   year: 1600,

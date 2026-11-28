@@ -3,7 +3,7 @@ import { app, type Selection } from "../state";
 import { cities, wonders, resources, infra, routes, history, nature, stateById, military, hazards, districtById } from "../core/data";
 import { projectLonLat } from "../core/geo";
 import { COLS, ROWS, stateIdx, cellAt, cellX, cellY, inGrid, idx, terrain, isWater, hexRing, HW, R, CORNER, stateGeo, hash2, neighbor, districtIdx, districtGeo, districtGeoById, pointDistricts, worldStates } from "../core/world";
-import { badge, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, MIL_COLOR, star } from "./icons";
+import { badge, wonderLook, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, MIL_COLOR, star } from "./icons";
 import { lensById, HAZARD_COLOR, hazardZonePts } from "./lens";
 import { hexYields } from "../core/territory";
 import type { City, Empire } from "../core/types";
@@ -35,7 +35,8 @@ export const cityGeo: CityGeo[] = [];
 export const cityGeoById = new Map(cityGeo.map((g) => [g.c.id, g]));
 const P = (lon: number, lat: number) => projectLonLat(lon, lat);
 const wonderGeo = wonders.map((w) => ({ w, p: P(w.lon, w.lat) }));
-const resGeo = resources.map((r) => { const p = P(r.lon, r.lat); const [c, rr] = cellAt(p[0], p[1]); return { r, p: [cellX(c, rr) - R * 0.45, cellY(rr) + R * 0.4] as [number, number] }; });
+// every point marker sits at its true projected lat/lon (only city "district" badges are placed on neighbouring hexes)
+const resGeo = resources.map((r) => ({ r, p: P(r.lon, r.lat) }));
 const infraGeo = infra.map((f) => ({ f, p: P(f.lon, f.lat) }));
 const parkGeo = nature.parks.map((p) => ({ p, xy: P(p.lon, p.lat) }));
 const peakGeo = nature.peaks.map((p) => ({ p, xy: P(p.lon, p.lat), pass: false })).concat(nature.passes.map((p) => ({ p, xy: P(p.lon, p.lat), pass: true })));
@@ -342,12 +343,12 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   for (const [nm, lx, ly] of distLabels) labelText(ctx, nm, lx, ly, Math.min(12.5, hexPx * 0.09), "#fff6dc", col, true);
 
   // ---- markers (badges) ----
-  const drawBadge = (name: string, color: string, x: number, y: number, size: number, sel: Selection, shape: "circle" | "hex" | "diamond" = "circle", pri = 1, alpha = 1, collide = false): [number, number] | null => {
+  const drawBadge = (name: string, color: string, x: number, y: number, size: number, sel: Selection, shape: "circle" | "hex" | "diamond" = "circle", pri = 1, alpha = 1, collide = false, fg?: string): [number, number] | null => {
     const [sx, sy] = tx(x, y);
     const isSel = !!sel && !!app.selection && app.selection.kind === sel.kind && app.selection.id === sel.id;
     const bx = { x0: sx - size / 2, y0: sy - size / 2, x1: sx + size / 2, y1: sy + size / 2 };
     if (collide && !isSel) { if (!col.test(bx)) return null; col.add(bx); } else if (pri >= 3) col.add(bx);
-    const b = badge(name, color, size * app.dpr, shape);
+    const b = badge(name, color, size * app.dpr, shape, fg);
     if (alpha < 1) ctx.globalAlpha = alpha;
     ctx.drawImage(b, sx - b.width / 2 / app.dpr, sy - b.height / 2 / app.dpr, b.width / app.dpr, b.height / app.dpr);
     ctx.globalAlpha = 1;
@@ -356,7 +357,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   if (!hist) {
     const resLens = lensDef.overlay === "resources";
     if ((L.resources && hexPx >= 13) || (resLens && hexPx >= 2.5)) { const sz = resLens ? Math.min(30, 15 + hexPx * 0.14) : Math.min(26, 12 + hexPx * 0.12); for (const g of resGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.r.kind, RESOURCE_COLOR[g.r.kind] ?? "#777", g.p[0], g.p[1], sz, { kind: "resource", id: g.r.id }, "circle", 1, 1, true); }
-    if (L.infra && hexPx >= 18) { const sz = Math.min(24, 12 + hexPx * 0.1); for (const g of infraGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.f.kind, INFRA_COLOR[g.f.kind] ?? "#556", g.p[0] + R * 0.4, g.p[1] - R * 0.35, sz, { kind: "infra", id: g.f.id }, "diamond", 1, 1, true); }
+    if (L.infra && hexPx >= 18) { const sz = Math.min(24, 12 + hexPx * 0.1); for (const g of infraGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.f.kind, INFRA_COLOR[g.f.kind] ?? "#556", g.p[0], g.p[1], sz, { kind: "infra", id: g.f.id }, "diamond", 1, 1, true); }
     if (L.nature) {
       const sz = Math.min(26, 10 + hexPx * 0.14);
       if (hexPx >= 6) for (const g of parkGeo) if (vis(g.xy[0], g.xy[1])) {
@@ -373,13 +374,16 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
     hits.push({ x: sx, y: sy, r: 8, sel: { kind: "peak", id: g.p.name }, pri: 1 });
     if (L.labels && hexPx >= 14) labelText(ctx, `${g.p.name} ${g.p.elevationM.toLocaleString()} m`, sx, sy + 8, 10.5, g.pass ? "#f3e6c4" : "#ffffff", col, true);
   }
-  if (!hist && L.wonders && hexPx >= 4) {
-    const sz = Math.min(34, 14 + hexPx * 0.2);
+  // wonders sit at their true coordinates, often inside a city's footprint (Taj Mahal, Red Fort), so they are drawn
+  // after the city glyphs (see below) to stay visible
+  const drawWonders = () => { if (!hist && L.wonders && hexPx >= 4) {
+    const sz = Math.min(38, 15 + hexPx * 0.3);
     for (const g of wonderGeo) if (vis(g.p[0], g.p[1])) {
-      const [sx, sy] = drawBadge(g.w.kind, "#6a2a5a", g.p[0], g.p[1], sz, { kind: "wonder", id: g.w.id }, "diamond", 3)!;
+      const lk = wonderLook(g.w.id, g.w.kind);
+      const [sx, sy] = drawBadge(lk.glyph, lk.bg, g.p[0], g.p[1], sz, { kind: "wonder", id: g.w.id }, "diamond", 3, 1, false, lk.fg)!;
       if (L.labels && hexPx >= 10) labelText(ctx, g.w.name, sx, sy + sz / 2 + 1, 11.5, "#ffe9a8", col, true, true);
     }
-  }
+  } };
   if (!hist && (lensDef.overlay === "military" || L.defence) && hexPx >= 2.5) {
     const sz = Math.min(26, (lensDef.overlay === "military" ? 14 : 11) + hexPx * 0.12);
     for (const g of (_mil ??= milGeo())) if (vis(g.xy[0], g.xy[1])) {
@@ -499,15 +503,16 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
         hits.push({ x: sx, y: sy, r: size * 0.5, sel: { kind: "city", id: g.c.id }, pri: 4 });
       }
     }
+    drawWonders();
     // banners (labels) with collision, by priority (sorted tier then pop)
     for (const b of bannerList) banner(ctx, b.g.c, b.x, b.y, col, b.sel, false);
-  }
+  } else drawWonders();
 
   // ---- selection highlight ----
   const sel = app.selection;
   if (sel) {
     let p: [number, number] | null = null;
-    if (sel.kind === "city") { const g = cityGeoById.get(sel.id); if (g) p = [cellX(g.col, g.row), cellY(g.row)]; }
+    if (sel.kind === "city") { const g = cityGeoById.get(sel.id); if (g) p = [g.x, g.y]; }
     else if (sel.kind === "wonder") p = wonderGeo.find((g) => g.w.id === sel.id)?.p ?? null;
     else if (sel.kind === "site") p = siteGeo.find((g) => g.s.id === sel.id)?.xy ?? null;
     else if (sel.kind === "park") p = parkGeo.find((g) => g.p.id === sel.id)?.xy ?? null;
@@ -538,7 +543,10 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
       const pulse = 1 + 0.06 * Math.sin(t / 250);
       ctx.beginPath(); for (let k = 0; k < 6; k++) ctx.lineTo(sx + CORNER[k][0] * R * s * pulse, sy + CORNER[k][1] * R * s * pulse); ctx.closePath();
       ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 3; ctx.shadowColor = "rgba(255,210,90,0.9)"; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0;
-      if (hexPx < 20) { ctx.beginPath(); ctx.arc(sx, sy, 14 * pulse, 0, Math.PI * 2); ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 2.5; ctx.stroke(); }
+      // the hex ring marks the game cell; the ring/dot below marks the item's exact location inside it
+      const [ex, ey] = tx(p[0], p[1]);
+      if (hexPx < 20) { ctx.beginPath(); ctx.arc(ex, ey, 14 * pulse, 0, Math.PI * 2); ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 2.5; ctx.stroke(); }
+      else { ctx.beginPath(); ctx.arc(ex, ey, 3, 0, Math.PI * 2); ctx.fillStyle = "#ffe08a"; ctx.fill(); ctx.strokeStyle = "rgba(20,10,0,.7)"; ctx.lineWidth = 1; ctx.stroke(); }
       app.dirty = true;
     }
   }

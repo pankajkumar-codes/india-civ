@@ -13,8 +13,14 @@ export function writeHashSoon() {
     if (app.lens !== "terrain") p.set("lens", app.lens);
     if (app.mode !== "map") { p.set("mode", app.mode); p.set("year", String(app.year)); }
     if (app.selection) p.set("sel", `${app.selection.kind}:${app.selection.id}`);
+    if (app.advisor !== null) p.set("adv", app.advisor || "council");
     history.replaceState(null, "", "#" + p.toString());
   }, 250);
+}
+/** advisor named in the hash ("" = the council list), or null */
+export function hashAdvisor(): string | null {
+  const v = new URLSearchParams(location.hash.slice(1)).get("adv");
+  return v === null ? null : v === "council" ? "" : v;
 }
 export function readHash(): boolean {
   const h = location.hash.slice(1); if (!h) return false;

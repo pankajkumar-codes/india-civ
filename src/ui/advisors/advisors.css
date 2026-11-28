@@ -5,7 +5,7 @@
   --a-parch: var(--parch, #f1e6c8); --a-ink: var(--ink, #2a1f14); --a-ink2: var(--ink2, #5a4630); --a-red: var(--red, #a8402e);
   --a-serif: var(--serif, Georgia, "Palatino Linotype", Palatino, serif); --a-sans: var(--sans, system-ui, sans-serif);
   --a-bar: #2b4670; --a-hot: #c8902e;
-  position: fixed; z-index: 30; top: var(--adv-top, 62px); left: 12px; bottom: 12px; width: min(420px, calc(100vw - 24px));
+  position: fixed; z-index: 15; /* above the side panel (8), below dialogs (.modal 20) */ top: var(--adv-top, 62px); left: 12px; bottom: 12px; width: min(420px, calc(100vw - 24px));
   display: flex; flex-direction: column; color: var(--a-ink); font-family: var(--a-sans); font-size: 13.5px;
   background: linear-gradient(rgba(255,250,235,.35), rgba(0,0,0,0)), radial-gradient(ellipse at 30% 20%, #f6ecd2, #e8d8b0 70%, #dcc898);
   border: 2px solid var(--a-bronze); border-radius: 10px; overflow: hidden;

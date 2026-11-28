@@ -31,6 +31,8 @@ const scrollMemo = new Map<string, number>();
 const isPhone = () => window.matchMedia("(max-width: 700px)").matches;
 
 export function isAdvisorsOpen(): boolean { return !!el && !el.hidden; }
+/** tell the app which advisor is showing (null = closed, "" = council list) so it can keep the URL hash in sync */
+const announce = () => window.dispatchEvent(new CustomEvent("advisor-change", { detail: el && !el.hidden ? current ?? "" : null }));
 
 export function openAdvisors(h: AdvisorHooks, advisorId?: string): void {
   hooks = h;
@@ -50,6 +52,7 @@ export function closeAdvisors(): void {
   el.classList.remove("open");
   el.hidden = true;
   hideTip();
+  announce();
 }
 
 function build() {
@@ -67,7 +70,7 @@ function build() {
     <nav class="adv-strip" aria-label="Switch advisor"></nav>
     <div class="adv-scroll" tabindex="-1"></div>
     <div class="adv-tip" role="tooltip" hidden></div>`;
-  document.body.appendChild(el);
+  (document.getElementById("app") ?? document.body).appendChild(el); // inside #app so dialogs (.modal) stack above it
   scroller = el.querySelector(".adv-scroll")!;
   tip = el.querySelector(".adv-tip")!;
   el.querySelector<HTMLButtonElement>(".adv-x")!.onclick = () => closeAdvisors();
@@ -126,6 +129,7 @@ function showList() {
     `<p class="adv-foot">Figures are rounded and carry their source and year beneath each chart; “≈ approx.” marks estimates.</p>`;
   scroller.querySelectorAll<HTMLElement>(".adv-card").forEach((b) => (b.onclick = () => showAdvisor(b.dataset.adv!)));
   scroller.scrollTop = 0;
+  announce();
 }
 
 function showAdvisor(id: string) {
@@ -146,6 +150,7 @@ function showAdvisor(id: string) {
   try { DASH[id]?.(root, { hooks }); }
   catch (err) { console.error("[advisors]", id, err); root.insertAdjacentHTML("beforeend", `<p class="hint">This ledger could not be opened.</p>`); }
   scroller.scrollTop = scrollMemo.get(id) ?? 0;
+  announce();
 }
 
 // ---- linking ----

@@ -16,7 +16,7 @@ import { initCompare } from "./ui/compare";
 import { initIntro } from "./ui/intro";
 import { initPedia } from "./ui/pedia";
 import { initRankings } from "./ui/rankings";
-import { readHash, writeHashSoon } from "./ui/hash";
+import { readHash, writeHashSoon, hashAdvisor } from "./ui/hash";
 import { initAlmanac } from "./ui/almanac";
 import { initShare } from "./ui/share";
 import { init3D, fly3D, toast } from "./ui/view3dctl";
@@ -140,13 +140,16 @@ export const advisorHooks = {
   onHoverMap(cb: (hit: HoverHit) => void) { hoverSubs.add(cb); return () => { hoverSubs.delete(cb); }; },
 };
 const advisorModule = import.meta.glob("./ui/advisors/index.ts");
-async function openAdvisorsPanel() {
+async function openAdvisorsPanel(advisorId?: string) {
   const load = advisorModule["./ui/advisors/index.ts"];
   if (!load) { toast("The Advisors module is not part of this build yet."); return; }
-  try { const m = (await load()) as { openAdvisors?: (h: typeof advisorHooks) => void }; if (m.openAdvisors) m.openAdvisors(advisorHooks); else toast("Advisors are unavailable."); }
+  try { const m = (await load()) as { openAdvisors?: (h: typeof advisorHooks, id?: string) => void }; if (m.openAdvisors) m.openAdvisors(advisorHooks, advisorId || undefined); else toast("Advisors are unavailable."); }
   catch (e) { console.error("advisors failed", e); toast("Advisors could not be opened."); }
 }
 document.getElementById("btnAdvisors")?.addEventListener("click", () => void openAdvisorsPanel());
+// the open advisor rides along in the URL hash (#…&adv=economy) so a shared link reopens it
+window.addEventListener("open-advisor", (e) => void openAdvisorsPanel((e as CustomEvent<string>).detail));
+window.addEventListener("advisor-change", (e) => { app.advisor = (e as CustomEvent<string | null>).detail; writeHashSoon(); setTimeout(measureUi, 260); });
 if (app.debug) Object.assign(window as unknown as Record<string, unknown>, { __hooks: advisorHooks });
 
 // ---- HUD chrome rects: labels avoid the top bar, quick bar, legend and minimap ----
@@ -162,7 +165,7 @@ function measureUi() {
 }
 const uiRO = new ResizeObserver(() => measureUi());
 for (const id of ["topbar", "quickbar", "legend", "minimapWrap", "asof", "timeline", "events"]) { const el = document.getElementById(id); if (el) uiRO.observe(el); }
-window.addEventListener("resize", measureUi); on("mode", () => setTimeout(measureUi, 50)); on("lens", () => setTimeout(measureUi, 50));
+window.addEventListener("resize", measureUi); on("mode", () => setTimeout(measureUi, 50)); on("lens", () => setTimeout(measureUi, 50)); on("select", () => setTimeout(measureUi, 50)); on("view3d", () => setTimeout(measureUi, 50));
 
 // keep the lens bar just under the (wrapping) top bar on narrow screens
 const topbar = document.getElementById("topbar");
@@ -197,6 +200,7 @@ initAlmanac();
 initShare();
 init3D({ colors: () => terrainLayer.colors, select: (sel) => select(sel as Selection) });
 const hadHash = readHash();
+{ const adv = hashAdvisor(); if (adv !== null) void openAdvisorsPanel(adv); }
 setTimeout(measureUi, 0);
 initIntro(!hadHash);
 window.addEventListener("keydown", (e) => {

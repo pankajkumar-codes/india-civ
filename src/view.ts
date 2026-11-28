@@ -120,9 +120,21 @@ export function attachInput(cv: HTMLCanvasElement, onClick: (x: number, y: numbe
   // keyboard
   const keys = new Set<string>();
   window.addEventListener("keydown", (e) => {
-    const tgt = e.target as HTMLElement; if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "SELECT" || tgt.tagName === "TEXTAREA")) return;
+    const tgt = e.target as HTMLElement; if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "SELECT" || tgt.tagName === "TEXTAREA" || tgt.isContentEditable)) return;
+    // keys belong to an open dialog / the advisors drawer / the 3D view's own controls, not the 2D camera
+    if (e.ctrlKey || e.metaKey || e.altKey || app.view3d || tgt?.closest?.(".modal:not([hidden]), .adv, #panel, #results")) return;
+    if (Array.from(document.querySelectorAll<HTMLElement>(".modal")).some((m) => !m.hidden)) return;
     const k = e.key.toLowerCase();
-    if (["arrowleft", "arrowright", "arrowup", "arrowdown", "w", "a", "s", "d"].includes(k)) { keys.add(k); e.preventDefault(); kick(); }
+    // arrows only: "A" opens the advisors, so WASD panning would fight it
+    if (["arrowleft", "arrowright", "arrowup", "arrowdown"].includes(k)) {
+      e.preventDefault();
+      if (!e.repeat && !keys.has(k)) { // a single tap nudges the view a visible step
+        const n = 60 / app.s; stopMotion();
+        if (k === "arrowleft") app.cx -= n; else if (k === "arrowright") app.cx += n; else if (k === "arrowup") app.cy -= n; else app.cy += n;
+        clampPos(); emit("camera");
+      }
+      keys.add(k); kick();
+    }
     else if (k === "+" || k === "=") zoomBy(1.6); else if (k === "-" || k === "_") zoomBy(1 / 1.6);
   });
   window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
@@ -132,8 +144,8 @@ export function attachInput(cv: HTMLCanvasElement, onClick: (x: number, y: numbe
   const tick = (now: number) => {
     const dt = Math.min(50, now - last); last = now; const sp = 0.9 * dt;
     let dx = 0, dy = 0;
-    if (keys.has("arrowleft") || keys.has("a")) dx -= sp; if (keys.has("arrowright") || keys.has("d")) dx += sp;
-    if (keys.has("arrowup") || keys.has("w")) dy -= sp; if (keys.has("arrowdown") || keys.has("s")) dy += sp;
+    if (keys.has("arrowleft")) dx -= sp; if (keys.has("arrowright")) dx += sp;
+    if (keys.has("arrowup")) dy -= sp; if (keys.has("arrowdown")) dy += sp;
     if (dx || dy) { stopMotion(); app.cx += dx / app.s; app.cy += dy / app.s; clampPos(); emit("camera"); }
     if (keys.size) raf = requestAnimationFrame(tick); else raf = 0;
   };

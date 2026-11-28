@@ -82,7 +82,7 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
   $("btnLayers").addEventListener("click", (e) => { e.stopPropagation(); $("layers").hidden = !$("layers").hidden; $("btnLayers").setAttribute("aria-expanded", String(!$("layers").hidden)); });
   document.addEventListener("pointerdown", (e) => { if (!$("layersWrap").contains(e.target as Node)) $("layers").hidden = true; });
 
-  $("legend").addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("[data-more]")) $("legend").classList.toggle("open"); });
+  $("legend").addEventListener("click", (e) => { const t = e.target as HTMLElement; if (t.closest("[data-more]") || (t.closest("h5") && matchMedia("(max-width: 900px), (max-height: 700px)").matches)) $("legend").classList.toggle("open"); });
   $("zin").onclick = z.zoomIn; $("zout").onclick = z.zoomOut; $("zhome").onclick = z.home;
 
   // data-as-of chip
@@ -113,6 +113,13 @@ function initQuickbar() {
     h += `<button class="qbtn ${hist ? "on" : ""}" data-lens="mode:history" title="History: empires through time">⏳ History</button>`;
     h += `<button class="qbtn qmore" id="btnLenses" aria-haspopup="dialog" title="Choose from all ${LENSES.length} lenses">Lenses ▾</button>`;
     qb.innerHTML = h;
+    // keep the active lens visible next to the sticky "Lenses ▾" button when the bar scrolls
+    requestAnimationFrame(() => {
+      const on = qb.querySelector<HTMLElement>(".qbtn.on"), more = qb.querySelector<HTMLElement>("#btnLenses"); if (!on || !more || qb.scrollWidth <= qb.clientWidth) return;
+      if (getComputedStyle(more).order === "-1") { qb.scrollLeft = Math.max(0, on.offsetLeft - more.offsetWidth - 12); return; }
+      const over = on.offsetLeft + on.offsetWidth - (qb.scrollLeft + qb.clientWidth - more.offsetWidth - 14);
+      if (over > 0) qb.scrollLeft += over; else if (on.offsetLeft < qb.scrollLeft) qb.scrollLeft = on.offsetLeft - 6;
+    });
   };
   qb.addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>("button"); if (!b) return;
@@ -162,8 +169,9 @@ export function renderLegend() {
   let h = `<h5>${esc(L.title)}<button class="lmore" data-more title="Show more / less" aria-label="Toggle legend details">⋯</button></h5>`;
   if (L.kind === "ramp" && L.stops) h += `<div class="ramp" style="background:linear-gradient(90deg,${L.stops.join(",")})"></div><div class="rl"><span>${esc(L.min)}</span><span>${esc(L.max)}</span></div>`;
   if (L.cats?.length) h += `<div class="cats">${L.cats.map((c) => `<div class="cat" title="${esc(c.label)}"><i style="background:${c.color}"></i>${esc(c.label)}</div>`).join("")}</div>`;
-  if (L.hatch) h += `<div class="note"><i class="hatchsw"></i> no data (district formed after the survey)</div>`;
-  if (L.note) h += `<div class="note">${esc(L.note)}</div>`;
+  if (L.hatch) h += `<div class="note hatchnote"><i class="hatchsw"></i> no data (newer district)</div>`;
+  // a legend with no ramp or swatches (e.g. Political) keeps its note visible even when compact
+  if (L.note) h += `<div class="note${!(L.kind === "ramp" && L.stops) && !L.cats?.length ? " hatchnote" : ""}">${esc(L.note)}</div>`;
   h += srcCap(L.source, L.approx);
   el.innerHTML = h;
 }

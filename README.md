@@ -1,6 +1,6 @@
 # India Civ
 
-An original, Civilization-style strategy map of India that you explore rather than play. The whole country is drawn as a hex grid: terrain from the Himalaya to Kanyakumari, cities with yields, GDP shown as gold, industries as districts, wonders, resources, parks and peaks, lenses for people and prosperity, and a history mode where empires rise and fall across 4,600 years.
+An original, Civilization-style strategy map of India that you explore rather than play. The whole country is drawn as a hex grid: terrain from the Himalaya to Kanyakumari, all of India's districts with Census and NFHS-5 figures, cities with yields, GDP shown as gold, wonders, resources, parks and peaks, over 100 lenses on people, prosperity, health, hazards and defence, a council of advisors with linked charts, a 3D diorama view, and a history mode where empires rise and fall across 4,600 years.
 
 It was inspired by Andrej Karpathy's "USA civ" map. Everything here is written from scratch. The code, the procedurally drawn art, the icons and the text are all original, and no game assets, fonts, icons or text from any commercial game are used.
 
@@ -17,10 +17,15 @@ The phone layout is in [`docs/screens/17-mobile-india.png`](docs/screens/17-mobi
 ## Features
 
 - **Hex map of India.** About 8 km hexes, built from real elevation, coastline, rivers and state boundaries. The terrain classes are grassland, plains, farmland, desert, salt flat, forest, jungle, mangrove, hills, mountains, snow and cold desert. Hill shading, rivers and borders are drawn on top. Beyond the edge of the grid, soft parchment-white clouds mark the "unexplored" area, as at the edge of a strategy-game map.
-- **Smooth camera.** You can drag, fling, use the mouse wheel or trackpad, pinch, double-click, or pan with the arrow keys / WASD and zoom with +/−. The view flies between selections, and a minimap supports click and drag.
+- **Smooth camera.** You can drag, fling, use the mouse wheel or trackpad, pinch, double-click, or pan with the arrow keys and zoom with +/−. The view flies between selections, and a minimap supports click and drag.
 - **Level of detail.** Zoomed out, you see the metros and a few far-zoom extras: water shimmer and light high-altitude cloud wisps. Zoomed in, you see every city, its districts, resources, infrastructure, parks, peaks with heights, and per-hex yield pips.
-- **Cities.** 237 cities with tiered city glyphs, population banners, capitals, six yields (food, production, gold, science, culture and faith) and named districts such as ports, tech parks and film studios.
-- **Lenses.** Terrain, political, population, GDP, literacy, rainfall, language and elevation, each with its own legend.
+- **Districts.** About 790 administrative districts with their own borders and names (shown from mid zoom; toggle under Layers → Administrative). Clicking one opens a district panel with Census 2011 figures (population, density, literacy, sex ratio, urbanisation, SC/ST, religion) and NFHS-5 health and household indicators, each block with its source caption. Districts formed after 2011 are flagged and point to their parent district. Districts are searchable, listed in the Civilopedia and the Rankings, and each state panel has a Districts tab you can sort.
+- **Cities.** 237 cities with tiered city glyphs, population banners, capitals, six yields (food, production, gold, science, culture and faith) and named city "districts" such as ports, tech parks and film studios (a game abstraction drawn on neighbouring hexes). Every other marker (cities, wonders, resources, infrastructure, parks, peaks, sites, defence and disaster events) sits at its true latitude/longitude, and wonders use their own silhouette and material colour (white marble Taj, red-sandstone Red Fort, golden Golden Temple, pink Hawa Mahal and so on).
+- **Lenses.** 105 lenses in eleven groups (base map, people, prosperity, knowledge, health, daily life, faith & culture, hazards, land, energy, history). The quick bar at the bottom holds the common ones; **Lenses ▾** opens a filterable picker. State lenses colour whole states, district lenses colour each district (districts with no data are hatched), and overlay lenses add markers such as defence sites or earthquake, cyclone, flood, drought, landslide and heatwave zones. Every legend carries a source caption, with "≈ approx." on estimates.
+- **Advisors.** Press <kbd>A</kbd> (or the 🏛 button) for a council of ten advisors (economy, prosperity & housing, commerce, energy & resources, people, knowledge, culture, land, defence and an Explorer). Each is a dashboard of charts linked to the map: hovering a bar lights up the place on the map, hovering the map lights up its bars, clicking flies there, and **Map it** switches to the matching lens.
+- **Explorer.** Pick any column for states, districts or cities and view it as a sortable table, a bar chart, a scatter plot or on the map (colour the map, or light up the top N). **Copy CSV** copies the current table.
+- **3D view.** The **3D** button turns the map into a three.js diorama with relief, trees, cities, labels, borders and rivers, a time-of-day slider and the current lens colouring. Selections and searches fly the 3D camera; **Back to 2D** returns to the 2D view where you left it.
+- **Almanac.** How the map is built, yields, states, terrain, every lens with its source, resources, the full sources and credits table, and the automatic data-refresh status. The "Data as of" chip at the bottom opens its Sources page.
 - **Layers.** Cities, districts, wonders, resources, infrastructure, labels, railways, expressways, air routes, rivers, parks & reserves, peaks & passes, city territories, yield pips, animated trains / ships / planes, weather, and the hex grid.
 - **Panels.** Panels open for a city, a state (Economy, People and Culture tabs), a wonder, a historic site, a park, a peak or pass, a resource, an infrastructure item and an empire. On phones the panel becomes a bottom sheet.
 - **History mode.** A timeline from 2600 BCE to the present with play, ±25-year steps and dragging. It shows empire extents and capitals, historic sites that fade in and out with their era, a chronicle of events you can click to fly there, and the list of realms that exist in the selected year. Cloud wisps are turned off in this mode.
@@ -28,9 +33,10 @@ The phone layout is in [`docs/screens/17-mobile-india.png`](docs/screens/17-mobi
 - **Civilopedia.** Every dataset in sortable, filterable tables. A "Show on map" button, or a click on the row, opens the item on the map.
 - **Demographics.** National summary cards plus leaderboards of states and cities by GSDP, per-capita income, literacy, population, yields and more.
 - **Compare.** Any two states or cities side by side.
-- **Shareable links.** The URL hash stores the camera, lens, mode, year and selection, for example `#x=-985&y=330&z=6&sel=city:mumbai` or `#mode=history&year=1650`.
+- **Share.** The URL hash stores the camera, lens, mode, year, selection and open advisor, for example `#x=-985&y=330&z=6&sel=city:mumbai`, `#lens=d:literacy&sel=district:mh-pune&adv=people` or `#mode=history&year=1650`. The Share dialog copies the link and makes a captioned picture of the map (2D or 3D) that you can copy to the clipboard or download. In the single-file build, which usually runs inside a sandboxed frame, it copies a view code instead of a link (paste it back into Share → **Go to view**) and offers copy and right-click save instead of a download.
+- **Keyboard.** <kbd>/</kbd> search · <kbd>A</kbd> advisors · <kbd>Esc</kbd> closes dialogs, then the panel · arrow keys pan · <kbd>+</kbd>/<kbd>−</kbd> zoom.
 - **Responsive HUD.** At narrow widths the lower-priority top-bar chips hide themselves instead of being clipped. The layout works on desktop, tablet and phone.
-- **One offline file.** The whole app, with all data inlined, builds to a single `dist/index.html` (under 2 MB, about 550 kB gzipped) that runs from `file://` with no network.
+- **Two builds.** `npm run build` makes one offline file, `dist/index.html` (about 3.5 MB, about 930 kB gzipped, all data inlined) that runs from `file://` or as a sandboxed artifact with no network. `npm run build:web` makes `dist-web/` for hosting: hashed JS chunks (three.js and the advisors load only when used) and every data JSON as a separate content-hashed, long-cacheable file.
 
 ## Run it
 
@@ -41,6 +47,8 @@ npm i
 npm run dev        # Vite dev server with hot reload
 npm run build      # type-check (tsc, strict) + build -> dist/index.html (single self-contained file)
 npm run preview    # serve the built file
+npm run build:web  # type-check + multi-file web build -> dist-web/ (what Vercel deploys)
+npm run preview:web  # serve dist-web/ at http://localhost:4173
 ```
 
 You can also open `dist/index.html` directly in a browser. Add `?debug` to the URL to expose the debug globals that the helper scripts use (`window.__app`, `__frames`).
@@ -75,11 +83,29 @@ python3 data/validate_history.py
 
 For the projection, grid and terrain rules, see [`pipeline/README.md`](pipeline/README.md). For per-field sourcing, see [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md), and for the fact-check log, see [`docs/FACTCHECK.md`](docs/FACTCHECK.md).
 
+## Deploy to Vercel
+
+The repo already has a `vercel.json` (build command `npm run build:web`, output `dist-web`, long cache headers for `/assets/*`), so there is nothing to configure.
+
+1. Go to [vercel.com](https://vercel.com) and **sign in with GitHub**.
+2. Click **Add New → Project**.
+3. Import the **pankajkumar-codes/india-civ** repository (grant Vercel access to it if it is not listed).
+4. Framework preset: **Other** (or **Vite**). Leave the build command and output directory empty: they come from `vercel.json`.
+5. Click **Deploy**. Every push to the default branch redeploys, including the monthly data-refresh commits.
+
+Vercel's free **Hobby** plan is for personal, non-commercial use only; a commercial site needs a Pro plan.
+
+## Data refresh (owner only)
+
+A monthly GitHub Action re-fetches open feeds (World Bank national figures, optionally data.gov.in), validates them, keeps the last good data if anything fails, and commits only real changes, which Vercel then redeploys. The status appears in the Almanac. Setup, feeds and API-key secrets are described in [`refresh/README.md`](refresh/README.md).
+
 ## Data sources and licenses
 
 | Data | Source | License / terms |
 | --- | --- | --- |
 | State and UT boundaries | DataMeet India community, `datameet/maps` | **CC BY 4.0**. "India state boundaries by DataMeet India community (CC BY 4.0)" |
+| District boundaries | OpenStreetMap, via the vardhan-maps package (with Government of India depiction patches) | **ODbL 1.0**. "© OpenStreetMap contributors (ODbL)" |
+| District statistics | Census of India 2011 (Primary Census Abstract, religion tables); NFHS-5 district fact sheets 2019-21 (IIPS / MoHFW) | Government of India open data |
 | Coastline, rivers, lakes, neighbouring countries | Natural Earth 1:10m | Public domain |
 | Elevation and bathymetry | AWS Terrain Tiles (Mapzen terrarium) | Free to use, with attribution to the underlying sources: SRTM (NASA), GMTED2010 (USGS), ETOPO1 (NOAA) and others ([list](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)) |
 | Population, literacy, sex ratio, urbanisation, languages, religion | Census of India 2011 (Office of the Registrar General & Census Commissioner) | Government of India open data |
@@ -91,7 +117,7 @@ For the projection, grid and terrain rules, see [`pipeline/README.md`](pipeline/
 | Infrastructure and routes | Ministry of Ports, AAI, CEA, CWC, ISRO, Ministry of Education, PPAC, Indian Railways, NHAI / MoRTH, DGCA | Facts only |
 | History | Standard survey histories (Thapar, Singh, Chandra and others), with NCERT cross-checks. Empire extents loosely follow Schwartzberg's *Historical Atlas of South Asia* | Facts only; all text and outlines are original |
 
-**Credit lines:** India state boundaries by DataMeet India community (CC BY 4.0). Natural Earth (public domain). Terrain: AWS Terrain Tiles, with SRTM (NASA), GMTED2010 (USGS) and ETOPO1 (NOAA). Statistics: Census of India 2011, MoSPI, RBI and IMD. Heritage and nature: UNESCO, ASI, NTCA, MoEFCC and Ramsar.
+**Credit lines:** District boundaries © OpenStreetMap contributors (ODbL). India state boundaries by DataMeet India community (CC BY 4.0). Natural Earth (public domain). Terrain: AWS Terrain Tiles, with SRTM (NASA), GMTED2010 (USGS) and ETOPO1 (NOAA). Statistics: Census of India 2011, NFHS-5, MoSPI, RBI and IMD. Heritage and nature: UNESCO, ASI, NTCA, MoEFCC and Ramsar.
 
 ## Disclaimer
 
@@ -110,14 +136,18 @@ src/
   view.ts             camera: pan / zoom / inertia / fly-to, pointer, touch and keyboard input
   core/               data loading, hex grid & projection, territories, lore text, data contract (types.ts)
   render/             terrain chunks, lenses, fog/clouds, scene overlay (cities, labels, markers), animation, icons
-  ui/                 HUD, panel, search, minimap, history timeline, compare, Civilopedia, rankings, intro, URL hash
+  ui/                 HUD + lens picker, panel, search, minimap, history timeline, compare, Civilopedia, rankings,
+                      almanac, share, 3D toggle, intro, URL hash
+  ui/advisors/        council of advisors drawer, charts, Explorer
+  view3d/             three.js diorama (lazy-loaded)
   style.css
 data/                 curated datasets (*.json), generators (gen/), validators (validate*.py)
 pipeline/             geography pipeline -> data/world.json (see pipeline/README.md)
+refresh/              monthly data-refresh job (see refresh/README.md)
 scripts/              screenshot + perf helpers (Playwright), stub-data generators
 docs/                 DATA_SOURCES.md, FACTCHECK.md, screens/
 ```
 
 ## License
 
-Code: MIT, see [LICENSE](LICENSE). Data keeps its source licenses (see above). In particular, the boundary data is CC BY 4.0 and needs the DataMeet attribution.
+Code: MIT, see [LICENSE](LICENSE). Data keeps its source licenses (see above). In particular, the state boundaries are CC BY 4.0 and need the DataMeet attribution, and the district boundaries are ODbL and need "© OpenStreetMap contributors".

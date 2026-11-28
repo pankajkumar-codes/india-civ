@@ -49,11 +49,6 @@ button { font: inherit; color: inherit; }
 .res .sub { font-size: 12px; color: var(--ink2); margin-left: auto; text-align: right; }
 .top-actions { display: flex; gap: 8px; }
 
-/* lens bar */
-#lensbar { position: absolute; top: 62px; left: 12px; display: flex; flex-wrap: wrap; gap: 5px; z-index: 6; max-width: calc(100% - 140px); }
-#lensbar .sep { width: 10px; }
-#lensbar .btn { font-size: 13px; padding: 5px 10px; display: flex; align-items: center; gap: 6px; }
-#lensbar .sw { width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(0,0,0,.4); }
 #layersWrap { position: absolute; top: 62px; right: 12px; z-index: 7; }
 #layers { position: absolute; right: 0; top: 38px; background: var(--parch); color: var(--ink); border: 1px solid var(--bronze); border-radius: 8px; padding: 8px 10px; width: 210px; box-shadow: 0 8px 24px rgba(0,0,0,.5); max-height: 70vh; overflow: auto; }
 #layers h4 { margin: 6px 0 3px; font-family: var(--serif); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink2); }
@@ -215,9 +210,6 @@ button { font: inherit; color: inherit; }
   .search { order: 1; flex: 1; width: auto; min-width: 100px; }
   #search { padding-right: 8px; font-size: 13px; }
   .top-actions { order: 2; gap: 4px; } .top-actions .btn { width: 32px; height: 32px; padding: 0; font-size: 15px; }
-  #lensbar { top: calc(var(--tb-h, 90px) + 6px); left: 6px; right: 104px; max-width: none; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-  #lensbar::-webkit-scrollbar { display: none; }
-  #lensbar .btn { flex: none; font-size: 12px; padding: 4px 8px; }
   #layersWrap { top: calc(var(--tb-h, 90px) + 6px); right: 6px; }
   #panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 58%; border-radius: 14px 14px 0 0; animation: sheet .25s ease-out; }
   @keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
@@ -470,3 +462,38 @@ kbd { background: #fff; border: 1px solid #b8a77a; border-bottom-width: 2px; bor
 .qbtn { flex-shrink: 0; }
 #btnLenses { position: sticky; right: 0; z-index: 1; background: #2a3b5c; box-shadow: -4px 0 8px rgba(13,22,38,.9); }
 @media (min-width: 1181px) { #quickbar { max-width: calc(100% - 460px); } }
+
+/* ===== QA pass ===== */
+/* Desktop: keep the quick bar, data chip and hint row centred in the map area left clear by the side panel
+   (right) and the advisors drawer (left), instead of sliding underneath them. */
+@media (min-width: 901px) {
+  #app { --qb-l: 228px; --qb-r: 76px; }
+  body.v3d #app { --qb-l: 326px; }
+  #app:has(> .adv:not([hidden])) { --qb-l: 446px; }
+  #app:has(> #panel:not([hidden])) { --qb-r: 394px; }
+  #app:has(> .adv:not([hidden])) #quickbar, #app:has(> #panel:not([hidden])) #quickbar,
+  #app:has(> .adv:not([hidden])) #asof, #app:has(> #panel:not([hidden])) #asof,
+  #app:has(> .adv:not([hidden])) #hint, #app:has(> #panel:not([hidden])) #hint {
+    left: var(--qb-l); right: var(--qb-r); transform: none; max-width: calc(100% - var(--qb-l) - var(--qb-r)); width: fit-content; margin-inline: auto;
+  }
+  #app:has(> .adv:not([hidden])) .asof, #app:has(> #panel:not([hidden])) .asof { max-width: 100%; }
+  #app:has(> #panel:not([hidden])) #zoomctl { right: 394px; bottom: 96px; }
+  #app:has(> #panel:not([hidden])) #layersWrap { right: 394px; }
+  body.v3d #app:has(> #panel:not([hidden])) #legend { right: 394px; }
+}
+/* the sticky "Lenses ▾" button must cover the scrolled buttons right up to the bar's edge */
+@media (min-width: 901px) {
+  #quickbar { padding-right: 0; }
+  #btnLenses { margin-right: 6px; }
+  #btnLenses::after { content: ""; position: absolute; top: -6px; bottom: -6px; left: 100%; width: 8px; background: rgba(13,22,38,.98); }
+}
+/* district lenses: the "no data" hatch key is short and always relevant, so show it even when the legend is compact */
+#legend .note.hatchnote { display: block; font-style: normal; }
+/* phones/tablets: the whole legend title toggles it; the ⋯ button already shows that, so drop the extra arrow */
+@media (max-width: 900px), (max-height: 700px) { #legend h5::after { content: none; } #legend.open h5::after { content: none; } }
+/* district panel NFHS bars: give the long indicator names room */
+#panel .nfb .bar { grid-template-columns: minmax(118px, 46%) 1fr 46px; }
+/* 3D on tablets/phones: the desktop 3D quick-bar width cap would squeeze the bar to nothing */
+@media (max-width: 900px) { body.v3d #quickbar { max-width: none; bottom: 12px; left: 326px; right: 12px; } }
+@media (max-width: 640px) { body.v3d #quickbar { top: calc(var(--tb-h, 90px) + 6px); bottom: auto; left: 6px; right: 6px; } }
+@media (max-width: 640px) { #lensFilter { min-width: 0; max-width: none; } .lp-title { font-size: 16px; letter-spacing: .04em; } }
