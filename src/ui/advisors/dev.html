@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Advisors (dev)</title>
+<style>
+#fakemap{position:fixed;inset:0;background:radial-gradient(ellipse at 60% 50%,#24456b,#0b1830 70%);}
+#devlog{position:fixed;right:8px;bottom:8px;width:320px;max-height:40vh;overflow:auto;font:11px/1.4 ui-monospace,monospace;color:#cfe;background:rgba(0,0,0,.55);padding:6px 8px;border-radius:6px;z-index:5;white-space:pre-wrap}
+#devbar{position:fixed;right:8px;top:8px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;max-width:420px;justify-content:flex-end}
+#devbar button{font:12px system-ui;padding:4px 8px;border-radius:5px;border:1px solid #b08d57;background:#15233b;color:#f1e6c8;cursor:pointer}
+@media (max-width:700px){#devlog,#devbar{display:none}}
+</style></head>
+<body><div id="fakemap"></div><div id="devbar"></div><div id="devlog"></div><script type="module" src="./dev.ts"></script></body>
+</html>
