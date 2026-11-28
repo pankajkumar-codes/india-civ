@@ -1,0 +1,38 @@
+{
+  "_doc": "Feeds checked by refresh/run.py. A feed's output replaces its target only if the fetch succeeds AND validation passes; otherwise the last good data stays. Status is written to data/refresh-status.json.",
+  "feeds": [
+    {
+      "id": "worldbank-national",
+      "dataset": "National headline indicators (population, GDP, GDP per capita, life expectancy, literacy, electricity access, internet users, forest area)",
+      "fetcher": "worldbank",
+      "target": "data/live/national.json",
+      "cadence": "monthly",
+      "enabled": true,
+      "params": {
+        "country": "IND",
+        "indicators": {
+          "population": "SP.POP.TOTL",
+          "gdp_usd": "NY.GDP.MKTP.CD",
+          "gdp_per_capita_usd": "NY.GDP.PCAP.CD",
+          "gdp_growth_pct": "NY.GDP.MKTP.KD.ZG",
+          "life_expectancy": "SP.DYN.LE00.IN",
+          "literacy_adult_pct": "SE.ADT.LITR.ZS",
+          "electricity_access_pct": "EG.ELC.ACCS.ZS",
+          "internet_users_pct": "IT.NET.USER.ZS",
+          "forest_area_pct": "AG.LND.FRST.ZS",
+          "urban_pct": "SP.URB.TOTL.IN.ZS"
+        }
+      }
+    },
+    {
+      "id": "datagovin-resources",
+      "dataset": "State-level tables published on data.gov.in (Open Government Data Platform India)",
+      "fetcher": "datagovin",
+      "target": "data/live/datagovin.json",
+      "cadence": "monthly",
+      "enabled": false,
+      "_note": "Enable after adding the DATA_GOV_IN_API_KEY repository secret and filling resources below with data.gov.in resource ids.",
+      "params": { "resources": {} }
+    }
+  ]
+}

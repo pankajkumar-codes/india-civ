@@ -1,0 +1,25 @@
+# Data refresh (owner only)
+
+The site is static. Fresh data reaches it through a scheduled GitHub Action in this private repo:
+
+1. `.github/workflows/refresh-data.yml` runs on the 1st of each month (07:00 IST) or when you press **Actions → Refresh data → Run workflow**.
+2. `refresh/run.py` runs every enabled feed in `refresh/registry.json`: fetch → validate (plausible ranges, coverage, no going backwards) → write.
+3. **Last-known-good:** if a source is down, slow, or returns odd values, its file is left untouched. All data validators run afterwards; if any fails, `data/` is restored.
+4. `data/refresh-status.json` records `lastChecked`, `lastUpdated`, `status` and `message` per feed; the app shows "data as of" from it.
+5. A commit is pushed only when something changed, and Vercel redeploys automatically.
+
+Only you (repo owner/collaborators) can see or trigger it. API keys live in **Settings → Secrets and variables → Actions** and never ship to the site.
+
+## Feeds
+| id | source | key needed | default |
+|---|---|---|---|
+| worldbank-national | World Bank WDI API | no | on |
+| datagovin-resources | data.gov.in OGD API | `DATA_GOV_IN_API_KEY` | off until configured |
+
+To enable data.gov.in: get a free key at data.gov.in (My Account → API key), add it as the `DATA_GOV_IN_API_KEY` secret, add resource ids under `params.resources` in `registry.json`, set `"enabled": true`.
+
+## Sources that are not machine-readable
+Census 2011, NFHS-5, PLFS, MoSPI GSDP, ISFR, CEA capacity, AISHE, SRS and similar are published as PDF/Excel on release schedules (mostly yearly). They are curated by hand: update the relevant `data/gen/*.py` script, run it and its validator, and commit. Release calendar reminders:
+- MoSPI GSDP: ~August each year · PLFS annual: ~September · CEA installed capacity: monthly · ISFR: every 2 years · AISHE: yearly · SRS bulletins: yearly · NFHS-6: expected 2026 · Census: next round pending.
+
+Run locally: `python3 refresh/run.py` (all) or `python3 refresh/run.py worldbank-national`.

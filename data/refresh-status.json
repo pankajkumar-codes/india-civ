@@ -1,0 +1,12 @@
+{
+ "worldbank-national": {
+  "dataset": "National headline indicators (population, GDP, GDP per capita, life expectancy, literacy, electricity access, internet users, forest area)",
+  "status": "pending",
+  "message": "Not run yet: first scheduled refresh runs on GitHub Actions"
+ },
+ "datagovin-resources": {
+  "dataset": "State-level tables published on data.gov.in (Open Government Data Platform India)",
+  "status": "disabled",
+  "message": "Enable after adding the DATA_GOV_IN_API_KEY repository secret and filling resources below with data.gov.in resource ids."
+ }
+}
