@@ -497,3 +497,222 @@ kbd { background: #fff; border: 1px solid #b8a77a; border-bottom-width: 2px; bor
 @media (max-width: 900px) { body.v3d #quickbar { max-width: none; bottom: 12px; left: 326px; right: 12px; } }
 @media (max-width: 640px) { body.v3d #quickbar { top: calc(var(--tb-h, 90px) + 6px); bottom: auto; left: 6px; right: 6px; } }
 @media (max-width: 640px) { #lensFilter { min-width: 0; max-width: none; } .lp-title { font-size: 16px; letter-spacing: .04em; } }
+
+/* ===================================================================================================
+   Mobile-first pass. html.phone / html.land / html.touch are set by src/ui/device.ts.
+   Phones: one-row header (logo · scrolling yield chips · search icon · ☰ menu), quick lens bar docked at the
+   bottom, legend pill + layers/home buttons floating just above it, every panel and dialog a bottom sheet.
+   =================================================================================================== */
+html, body { overscroll-behavior: none; }
+body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.ph-only, #btnSearchClose { display: none; }
+#menuSheet[hidden], #sheetScrim[hidden] { display: none !important; }
+#layers > .sh-h { display: none; }
+.top-actions .btn.round .tl { display: none; }
+html.touch button, html.touch .qbtn, html.touch .res, html.touch [role="button"] { touch-action: manipulation; }
+/* touch (phones and tablets): finger-sized controls */
+html.touch .qbtn { min-height: 44px; }
+html.touch .btn.round { width: 44px; height: 44px; }
+html.touch #panel .close { width: 44px; height: 44px; top: 6px; right: 6px; font-size: 20px; }
+html.touch .adv-x, html.touch .adv-back { width: 44px; height: 44px; }
+html.touch .adv-x { margin-top: -22px; right: 6px; }
+html.touch .adv-h { padding-right: 56px; }
+html.touch #panel .ph { padding-right: 56px; }
+html.touch .tab, html.touch .mbtn, html.touch .anav, html.touch .pnav, html.touch .mode-sw button { min-height: 40px; }
+html.touch #layers label { min-height: 40px; }
+@keyframes sheetup { from { transform: translateY(60px); opacity: .4; } }
+
+/* shared sheet chrome */
+#sheetScrim { position: absolute; inset: 0; z-index: 23; background: rgba(5,10,20,.55); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 24; display: flex; flex-direction: column; max-height: 85vh; max-height: 85dvh;
+  background: linear-gradient(#1a2b48, #0d1626); color: var(--parch); border-top: 2px solid var(--bronze); border-radius: 16px 16px 0 0;
+  box-shadow: 0 -10px 30px rgba(0,0,0,.6); padding-bottom: env(safe-area-inset-bottom, 0px); animation: sheetup .22s ease-out; }
+.sh-h { position: relative; flex: none; display: flex; align-items: center; gap: 10px; padding: 18px calc(10px + env(safe-area-inset-right, 0px)) 8px calc(16px + env(safe-area-inset-left, 0px)); touch-action: none; }
+.sh-t { font-family: var(--serif); font-size: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); flex: 1; }
+.sh-b { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px calc(12px + env(safe-area-inset-right, 0px)) 16px calc(12px + env(safe-area-inset-left, 0px)); }
+#menuSheet { max-width: 560px; margin: 0 auto; }
+#menuBody .top-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#menuBody .top-actions .btn { width: auto; height: auto; min-height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 8px 14px; font-size: 16px; text-align: left; }
+#menuBody .top-actions .btn .tl, #menuBody .top-actions .btn.round .tl { display: inline; }
+#menuBody #btn3d::after { content: " diorama"; font-weight: normal; }
+#menuBody #btn3d[aria-pressed="true"]::after { content: " map (leave 3D)"; }
+#menuBody #asof { position: static; transform: none; display: block; margin-top: 12px; }
+#menuBody .asof { white-space: normal; max-width: none; width: 100%; text-align: left; font-size: 13px; padding: 10px 12px; min-height: 44px; border-radius: 10px; }
+html.phone .mh::before, html.phone #panel .ph::before, html.phone .sh-h::before, html.phone #legend.open h5::before, html.phone #events.open h4::before {
+  content: ""; position: absolute; top: 6px; left: 50%; width: 42px; height: 5px; margin-left: -21px; border-radius: 3px; background: rgba(232,195,106,.6); }
+
+@media all {
+  /* ---------- phone: header ---------- */
+  html.phone #topbar { height: auto; flex-wrap: nowrap; gap: 6px; padding: calc(5px + env(safe-area-inset-top, 0px)) calc(6px + env(safe-area-inset-right, 0px)) 5px calc(8px + env(safe-area-inset-left, 0px)); }
+  html.phone .brand { flex: none; } html.phone .emblem { width: 24px; height: 26px; }
+  html.phone .stats { order: 0; flex: 1 1 auto; flex-basis: auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x; gap: 5px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
+  html.phone .stats::-webkit-scrollbar { display: none; }
+  html.phone .stat { flex: none; font-size: 12.5px; padding: 3px 8px; min-height: 30px; }
+  html.phone .stat b { font-size: 13.5px; }
+  html.phone .ph-only { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 10px; }
+  html.phone #topbar > .top-actions { display: none; }
+  html.phone .search { display: none; }
+  html.phone.searching .search { display: flex; align-items: center; gap: 6px; position: absolute; inset: 0; width: auto; z-index: 3; background: linear-gradient(#1a2b48, #0d1626);
+    padding: calc(5px + env(safe-area-inset-top, 0px)) calc(6px + env(safe-area-inset-right, 0px)) 5px calc(8px + env(safe-area-inset-left, 0px)); }
+  html.phone.searching #search { flex: 1; min-width: 0; height: 44px; font-size: 16px; padding: 8px 12px 8px 32px; }
+  html.phone.searching #btnSearchClose { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; }
+  html.phone #results { position: fixed; top: var(--tb-h, 54px); left: 0; right: 0; max-height: calc(100vh - var(--tb-h, 54px) - 40px); max-height: calc(100dvh - var(--tb-h, 54px) - 40px); border-radius: 0 0 12px 12px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; z-index: 30; }
+  html.phone .res { min-height: 48px; font-size: 15px; padding: 8px 12px; }
+  html.phone .res .sub { font-size: 12.5px; max-width: 48%; }
+  html.phone #toast { top: calc(var(--tb-h, 54px) + 8px); max-width: calc(100% - 24px); text-align: center; }
+
+  /* ---------- phone: quick lens bar docked at the bottom (2D and 3D) ---------- */
+  html.phone #quickbar, html.phone body.v3d #quickbar, html.phone #app.hist #quickbar {
+    left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; max-width: none; margin: 0; z-index: 6;
+    flex-direction: row; flex-wrap: nowrap; gap: 6px; border-radius: 14px 14px 0 0; border-width: 1px 0 0;
+    padding: 6px calc(6px + env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) calc(6px + env(safe-area-inset-left, 0px));
+    overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x; background: rgba(13,22,38,.96); }
+  html.phone .qbtn { min-height: 44px; padding: 0 12px; font-size: 14.5px; border-radius: 10px; }
+  html.phone #btnLenses { order: -1; position: sticky; left: 0; right: auto; z-index: 2; margin: 0; background: #2a3b5c; box-shadow: 6px 0 10px rgba(13,22,38,.95); }
+  html.phone #btnLenses::after { content: none; }
+  html.phone #asof, html.phone #minimapWrap { display: none; }
+  html.phone #menuBody #asof { display: block; }
+
+  /* ---------- phone: floating controls just above the quick bar ---------- */
+  html.phone #zoomctl { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(var(--qb-h, 58px) + 8px); }
+  html.phone.touch #zin, html.phone.touch #zout { display: none; }
+  html.phone #layersWrap, html.phone #app:has(> #panel:not([hidden])) #layersWrap { top: auto; right: calc(60px + env(safe-area-inset-right, 0px)); bottom: calc(var(--qb-h, 58px) + 8px); }
+  html.phone #btnLayers { min-height: 44px; border-radius: 22px; padding: 0 14px; }
+  html.phone body.v3d #layersWrap { display: none; }
+  html.phone #hint { bottom: calc(var(--qb-h, 58px) + 62px); max-width: calc(100% - 20px); }
+  html.phone #hint span { font-size: 12px; }
+
+  /* ---------- phone: legend pill -> sheet ---------- */
+  html.phone #legend, html.phone body.v3d #legend { left: calc(8px + env(safe-area-inset-left, 0px)); right: auto; top: auto; bottom: calc(var(--qb-h, 58px) + 8px);
+    max-width: calc(100% - 140px); min-height: 44px; padding: 0 16px; border-radius: 22px; display: flex; align-items: center; cursor: pointer; font-size: 14px; z-index: 5; }
+  html.phone #legend:not(.open) > :not(h5) { display: none !important; }
+  html.phone #legend:not(.open) h5 { margin: 0; font-size: 15px; min-width: 0; white-space: nowrap; }
+  html.phone #legend:not(.open) h5 { overflow: hidden; text-overflow: ellipsis; display: block; }
+  html.phone #legend:not(.open) h5::after { content: " ⓘ"; color: var(--gold2); }
+  html.phone #legend:not(.open) .lmore { display: none; }
+  html.phone #legend.open, html.phone body.v3d #legend.open { left: 0; right: 0; bottom: 0; max-width: none; display: block; z-index: 24; cursor: default; border-radius: 16px 16px 0 0; border-width: 2px 0 0;
+    padding: 22px calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    max-height: 70vh; max-height: 70dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: #111d33; animation: sheetup .22s ease-out; }
+  html.phone #legend.open h5 { position: relative; font-size: 17px; margin: 0 0 10px; padding-top: 4px; touch-action: none; }
+  html.phone #legend.open h5::before { top: -16px; }
+  html.phone #legend.open .lmore { width: 44px; height: 44px; border-radius: 50%; font-size: 0; flex: none; }
+  html.phone #legend.open .lmore::before { content: "✕"; font-size: 18px; }
+  html.phone #legend.open .cats { grid-template-columns: 1fr 1fr; max-height: none; overflow: visible; gap: 6px 12px; }
+  html.phone #legend.open .cat { font-size: 13.5px; white-space: normal; }
+  html.phone #legend.open .cat:nth-child(n) { display: flex; }
+  html.phone #legend.open .ramp { height: 14px; }
+  html.phone #legend.open .rl, html.phone #legend.open .note, html.phone #legend.open .src { font-size: 13px; }
+  html.phone #legend.open .src { white-space: normal; max-width: none; }
+
+  /* ---------- phone: layers sheet (moved out of its wrapper by mobile.ts so it stacks above everything) ---------- */
+  html.phone #app > #layers { position: absolute; left: 0; right: 0; top: auto; bottom: 0; width: auto; z-index: 24; border-radius: 16px 16px 0 0; border: 0; border-top: 2px solid var(--bronze);
+    max-height: 80vh; max-height: 80dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    background: #f3e7c8; box-shadow: 0 -10px 30px rgba(0,0,0,.6); animation: sheetup .22s ease-out; column-gap: 18px; }
+  html.phone #app > #layers > .sh-h { display: flex; position: sticky; top: 0; z-index: 1; background: #f3e7c8; margin: 0 -4px; padding: 18px 0 6px 4px; }
+  html.phone #app > #layers .sh-t { color: #6a4a22; }
+  html.phone #app > #layers h4 { font-size: 13px; margin: 12px 0 2px; }
+  html.phone #app > #layers label { min-height: 44px; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; gap: 12px; border-bottom: 1px solid rgba(106,74,34,.12); }
+  html.phone #app > #layers input { width: 22px; height: 22px; flex: none; }
+
+  /* ---------- phone: selection panel = bottom sheet (half height; drag/tap handle for 85%) ---------- */
+  html.phone #panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 52vh; max-height: 52dvh; border-radius: 16px 16px 0 0; border-width: 2px 0 0; animation: sheetup .25s ease-out; transition: max-height .25s ease-out; z-index: 9; }
+  html.phone #panel.full { max-height: 85vh; max-height: 85dvh; }
+  html.phone #panel .ph { padding-top: 18px; touch-action: none; }
+  html.phone #panel .ph h2 { font-size: 20px; }
+  html.phone #panel .close { top: 12px; }
+  html.phone #panel .pb { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  html.phone #panel .tabs { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+  html.phone #panel .tab { flex: none; }
+  html.phone #panel .pbtn { min-height: 40px; }
+  html.phone #panel .list li.link, html.phone #panel .dlist li { min-height: 40px; }
+  html.phone #panel .bar { grid-template-columns: minmax(80px, 34%) 1fr 48px; }
+  html.phone #panel .yields { gap: 3px; }
+
+  /* ---------- phone: dialogs = bottom sheets ---------- */
+  html.phone .modal, html.phone #pedia { align-items: flex-end; justify-content: stretch; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html.phone .modal > .mbox, html.phone .modal > .lp-box, html.phone .modal > .alm-box, html.phone .modal > .pedia-box {
+    flex: none; width: 100%; max-width: none; margin: 0; max-height: 85vh; max-height: 85dvh; border-radius: 16px 16px 0 0; border-width: 2px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px); animation: sheetup .24s ease-out; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  html.phone .modal > .alm-box, html.phone .modal > .pedia-box { height: 85vh; height: 85dvh; }
+  html.phone .modal > .lp-box { height: calc(100vh - 20px); height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px); max-height: none; }
+  html.phone .modal .mh { position: sticky; top: 0; z-index: 2; padding-top: 18px; touch-action: none; flex-wrap: wrap; }
+  html.phone .pedia-box .mh, html.phone .lp-box .mh, html.phone .alm-box .mh { position: relative; flex-wrap: nowrap; }
+  html.phone .modal .mh .x { width: 44px; height: 44px; font-size: 20px; flex: none; margin-left: auto; }
+  html.phone .mbox .mh .mode-sw { order: 3; flex-basis: 100%; display: flex; }
+  html.phone .mbox .mh .mode-sw button { flex: 1; min-height: 40px; }
+  html.phone .lp-body, html.phone #pediaBody, html.phone #almBody, html.phone #pediaNav, html.phone #almNav { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  html.phone .lp-body { padding: 4px 12px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  html.phone .lgrid { grid-template-columns: 1fr 1fr; gap: 6px; }
+  html.phone .lcard { min-height: 64px; padding: 8px; }
+  html.phone #pediaNav, html.phone #almNav { scrollbar-width: none; }
+  html.phone .pnav, html.phone .anav { min-height: 44px; }
+  html.phone #almBody { padding: 6px 14px 20px; }
+  html.phone .atable { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  html.phone .cmp-pick select, html.phone .mbox select { min-height: 44px; }
+  html.phone .sh-row input { min-width: 0; min-height: 44px; }
+  html.phone .sh-row .pbtn { min-height: 44px; }
+  html.phone .board li { min-height: 44px; }
+  /* iOS zooms into any focused field under 16px */
+  html.phone input:not([type=checkbox]):not([type=radio]):not([type=range]), html.phone select, html.phone textarea { font-size: 16px !important; }
+
+  /* ---------- phone: history (timeline above the quick bar, chronicle strip -> sheet) ---------- */
+  html.phone #timeline { left: 0; right: 0; transform: none; width: auto; bottom: var(--qb-h, 58px); border-radius: 12px 12px 0 0; border-width: 1px 0 0;
+    padding: 6px calc(10px + env(safe-area-inset-right, 0px)) 6px calc(10px + env(safe-area-inset-left, 0px)); z-index: 6; }
+  html.phone .tl-top { gap: 8px; }
+  html.phone .tl-top .btn:not(.round) { min-height: 44px; padding: 0 10px; }
+  html.phone .tl-year { font-size: 20px; min-width: 0; }
+  html.phone .tl-era { font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.phone .tl-track { height: 40px; }
+  html.phone #tlSlider, html.phone #tlSlider::-webkit-slider-runnable-track { height: 30px; }
+  html.phone #tlSlider::-webkit-slider-thumb { width: 22px; height: 30px; }
+  html.phone .tl-eras { top: 8px; height: 14px; }
+  html.phone .tl-ticks { top: 28px; }
+  html.phone #events { top: calc(var(--tb-h, 54px) + 6px); left: calc(8px + env(safe-area-inset-left, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); bottom: auto; width: auto; height: auto; max-height: 112px; }
+  html.phone #events h4 { position: relative; min-height: 40px; display: flex; align-items: center; padding: 6px 12px; cursor: pointer; font-size: 14px; }
+  html.phone #events h4 .ev-tog::after { content: "Open ▾"; margin-left: auto; font-family: var(--sans); font-size: 12px; color: var(--gold2); }
+  html.phone #events h4 .ev-tog { margin-left: auto; }
+  html.phone #events:not(.open) #evList { max-height: 68px; }
+  html.phone #events.open { top: auto; left: 0; right: 0; bottom: 0; max-height: 75vh; max-height: 75dvh; height: 75dvh; z-index: 24; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); animation: sheetup .22s ease-out; background: #111d33; }
+  html.phone #events.open h4 { padding-top: 18px; touch-action: none; }
+  html.phone #events.open h4 .ev-tog::after { content: "Close ✕"; }
+  html.phone #events.open #empList { display: block; max-height: 30%; }
+  html.phone #events.open .ev { padding: 8px 14px; }
+  html.phone #evList { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
+  /* ---------- phone: intro card ---------- */
+  html.phone .card { padding: 26px 18px 20px; margin: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+  html.phone .card p { font-size: 14.5px; }
+  html.phone .card .go { min-height: 48px; }
+  html.phone .card .hint { display: none; }
+
+  /* ---------- landscape phone: side panel / drawer instead of tall sheets ---------- */
+  html.phone.land #panel { top: var(--tb-h, 54px); bottom: 0; left: auto; right: 0; width: min(400px, 50vw); max-height: none; border-radius: 12px 0 0 0; border-width: 2px 0 0 2px; padding-right: env(safe-area-inset-right, 0px); }
+  html.phone.land #panel.full { max-height: none; }
+  html.phone.land #panel .ph::before { content: none; }
+  html.phone.land #panel .ph { padding-top: 10px; }
+  html.phone.land .modal > .mbox, html.phone.land .modal > .alm-box, html.phone.land .modal > .pedia-box { width: min(760px, 100%); margin: 0 auto; max-height: calc(100dvh - 8px); height: auto; }
+  html.phone.land .modal > .alm-box, html.phone.land .modal > .pedia-box, html.phone.land .modal > .lp-box { height: calc(100dvh - 8px); }
+  html.phone.land #legend.open, html.phone.land #app > #layers { left: auto; right: auto; width: min(520px, 100%); margin: 0 auto; inset-inline: 0; }
+  html.phone.land #events { width: min(360px, 45vw); right: auto; }
+  html.phone.land #events.open { width: auto; right: 0; left: 0; }
+}
+
+/* tablets (touch, not phone): finger-sized lens bar, bottom-anchored over the safe area */
+html.touch:not(.phone) #quickbar { padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px) * .5); }
+@media (max-width: 900px) { html.touch:not(.phone) .top-actions .btn { min-height: 40px; } }
+#btnLayersM { display: none; }
+#menuBody #btnLayersM { display: flex; }
+/* history on phones: the timeline owns the bottom; layers stay reachable from the ☰ menu */
+html.phone #app.hist #layersWrap, html.phone #app.hist #zoomctl { display: none; }
+/* tablets (not phone layout, ≤900px): lens bar beside the minimap, not on top of the legend */
+@media (max-width: 900px) {
+  html:not(.phone) #quickbar, html:not(.phone) body.v3d #quickbar { left: 174px; right: 70px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); top: auto; transform: none; max-width: none; }
+  html:not(.phone) body.v3d #quickbar { left: 326px; }
+  html.touch:not(.phone) body.v3d #quickbar { left: 12px; }
+  html:not(.phone) #app.hist #quickbar { left: 12px; right: 12px; bottom: calc(var(--tl-h, 104px) + 22px); }
+  html:not(.phone) #app.hist #minimapWrap, html:not(.phone) #app.hist #zoomctl { display: none; }
+  html:not(.phone) #app.hist #events { bottom: calc(var(--tl-h, 104px) + 90px); }
+}
+/* touch: no page pinch-zoom anywhere in the app (the map has its own pinch; panels still scroll) */
+html.touch #app { touch-action: pan-x pan-y; }

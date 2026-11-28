@@ -69,11 +69,14 @@ let dragging = false;
 const pointers = new Map<number, { x: number; y: number }>();
 let downAt = { x: 0, y: 0, t: 0 }, movedFar = false, lastMoves: { x: number; y: number; t: number }[] = [];
 let pinch: { d: number; s: number; mx: number; my: number } | null = null;
+/** "mouse" | "touch" | "pen" of the last pointer that touched the map (touch gets bigger hit areas, double-tap zoom) */
+export let lastPointerType = "mouse";
+let lastTap = { x: -99, y: -99, t: 0 };
 
 export function attachInput(cv: HTMLCanvasElement, onClick: (x: number, y: number) => void, onHover: (x: number, y: number) => void) {
   const rel = (e: PointerEvent | WheelEvent | MouseEvent) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   cv.addEventListener("pointerdown", (e) => {
-    cv.setPointerCapture(e.pointerId); const p = rel(e); pointers.set(e.pointerId, p);
+    cv.setPointerCapture(e.pointerId); const p = rel(e); pointers.set(e.pointerId, p); lastPointerType = e.pointerType || "mouse";
     stopMotion(); dragging = true;
     if (pointers.size === 1) { downAt = { ...p, t: performance.now() }; movedFar = false; lastMoves = [{ ...p, t: performance.now() }]; }
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: app.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; movedFar = true; }
@@ -101,7 +104,12 @@ export function attachInput(cv: HTMLCanvasElement, onClick: (x: number, y: numbe
     if (pointers.size < 2) pinch = null;
     if (pointers.size === 0) {
       dragging = false;
-      if (!movedFar && e.type === "pointerup") onClick(p.x, p.y);
+      if (!movedFar && e.type === "pointerup") {
+        // touch: a second tap close in time and place zooms in (the first tap already selected)
+        const now = performance.now();
+        if (e.pointerType !== "mouse" && now - lastTap.t < 320 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 36) { lastTap.t = 0; zoomBy(2, p.x, p.y); }
+        else { lastTap = { x: p.x, y: p.y, t: now }; onClick(p.x, p.y); }
+      }
       else if (lastMoves.length >= 2) {
         const a = lastMoves[0], b = lastMoves[lastMoves.length - 1], dt = Math.max(8, b.t - a.t);
         if (performance.now() - b.t < 60) { vx = (b.x - a.x) / dt; vy = (b.y - a.y) / dt; const sp = Math.hypot(vx, vy); if (sp > 4) { vx *= 4 / sp; vy *= 4 / sp; } }
@@ -116,7 +124,7 @@ export function attachInput(cv: HTMLCanvasElement, onClick: (x: number, y: numbe
     const dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
     zoomBy(Math.exp(-Math.max(-300, Math.min(300, dy)) * (e.ctrlKey ? 0.01 : 0.0022)), p.x, p.y);
   }, { passive: false });
-  cv.addEventListener("dblclick", (e) => { const p = rel(e); zoomBy(2, p.x, p.y); });
+  cv.addEventListener("dblclick", (e) => { if (lastPointerType !== "mouse") return; const p = rel(e); zoomBy(2, p.x, p.y); });
   // keyboard
   const keys = new Set<string>();
   window.addEventListener("keydown", (e) => {

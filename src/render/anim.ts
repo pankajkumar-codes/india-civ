@@ -5,6 +5,7 @@ import { projectLonLat } from "../core/geo";
 import { N, COLS, ROWS, terrain, cellAt, cellX, cellY, inGrid, neighbor, hash2, HW, MAP_X0, MAP_Y0, MAP_W, MAP_H, isWater, hexRing } from "../core/world";
 import { Terrain } from "../core/types";
 import { routeGeo, type RouteGeo } from "./scene";
+import { isSmall } from "../ui/device";
 
 type C = CanvasRenderingContext2D;
 type Pt = [number, number];
@@ -120,7 +121,8 @@ export function drawAnim(ctx: C, now: number) {
     ctx.save();
     ctx.strokeStyle = "rgba(220,240,255,0.55)"; ctx.lineWidth = 1;
     ctx.beginPath();
-    for (let k = 0; k < sparkles.length; k++) {
+    const small = isSmall(), step = small ? 2 : 1;
+    for (let k = 0; k < sparkles.length; k += step) {
       const [x, y] = sparkles[k]; if (!vis(x, y, 4)) continue;
       const ph = Math.sin(t * 1.3 + k * 1.7); if (ph < 0.75) continue;
       const [sx, sy] = tx(x, y); const l = (ph - 0.75) * 16;
@@ -130,7 +132,7 @@ export function drawAnim(ctx: C, now: number) {
     const cl = getCloud(); const fade = Math.min(1, (10 - hexPx) / 4);
     // light, high-altitude cloud wisps (not dark shadows): low opacity so the land stays readable
     ctx.globalAlpha = 0.16 * fade;
-    for (let k = 0; k < 14; k++) {
+    for (let k = 0; k < (small ? 7 : 14); k++) {
       const wx = MAP_X0 + ((hash2(k, 11) * MAP_W + t * 14 * (0.7 + hash2(k, 12) * 0.6)) % (MAP_W + 600)) - 300;
       const wy = MAP_Y0 + hash2(k, 13) * MAP_H + Math.sin(t * 0.05 + k) * 30;
       const w = (380 + hash2(k, 14) * 420) * s; if (!vis(wx, wy, w)) continue;
@@ -144,7 +146,7 @@ export function drawAnim(ctx: C, now: number) {
     const sz = Math.max(7, Math.min(24, hexPx * 0.3));
     for (const r of routeGeo as RouteGeo[]) {
       if (r.kind !== "rail" || (!r.trunk && hexPx < 6)) continue;
-      const n = Math.max(1, Math.round(r.len / 700)), cyc = r.len * 2;
+      const n = Math.max(1, Math.round(r.len / (isSmall() ? 1400 : 700))), cyc = r.len * 2;
       for (let k = 0; k < n; k++) {
         let d = (t * 45 + (k / n) * cyc + hash2(r.len | 0, k) * 300) % cyc; let back = false;
         if (d > r.len) { d = cyc - d; back = true; }

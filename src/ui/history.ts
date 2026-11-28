@@ -6,6 +6,7 @@ import { fmtYear } from "../render/scene";
 import { flyTo } from "../view";
 import { $, esc } from "./hud";
 import { select } from "./panel";
+import { isPhone } from "./device";
 
 const Y0 = -2600, Y1 = 2024;
 const SEG: [number, number, number, number][] = [[-2600, -500, 0, 260], [-500, 1000, 260, 560], [1000, 2024, 560, 1000]];
@@ -32,14 +33,18 @@ export function initHistory() {
     if (cur < 1000) h += `<div style="flex:1;background:#333"></div>`;
     return h;
   }
-  evp.innerHTML = `<h4>Chronicle</h4><div id="evList">${history.events.map((e, i) => `<div class="ev" data-i="${i}"><span class="y">${fmtYear(e.year)}</span> · <span class="t">${esc(e.title)}</span>${e.blurb ? `<div class="b">${esc(e.blurb)}</div>` : ""}</div>`).join("") || `<div class="ev near">No events catalogued.</div>`}</div><div id="empList"></div>`;
+  evp.innerHTML = `<h4 role="button" tabindex="0" aria-expanded="false">Chronicle<span class="ev-tog" aria-hidden="true"></span></h4><div id="evList">${history.events.map((e, i) => `<div class="ev" data-i="${i}"><span class="y">${fmtYear(e.year)}</span> · <span class="t">${esc(e.title)}</span>${e.blurb ? `<div class="b">${esc(e.blurb)}</div>` : ""}</div>`).join("") || `<div class="ev near">No events catalogued.</div>`}</div><div id="empList"></div>`;
+  // phones: the chronicle is a slim strip; tapping its title opens it as a sheet (with the realms list)
+  const h4 = evp.querySelector("h4")!;
+  const tog = () => { if (!isPhone()) return; const o = evp.classList.toggle("open"); h4.setAttribute("aria-expanded", String(o)); lastNear = -1; requestAnimationFrame(update); };
+  h4.addEventListener("click", tog); h4.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } });
   const slider = $<HTMLInputElement>("tlSlider");
   slider.addEventListener("input", () => { app.yearTouched = true; app.year = posToYear(+slider.value); stop(); emit("year"); });
   $("tlBack").onclick = () => { stop(); app.yearTouched = true; app.year = Math.max(Y0, app.year - 25); emit("year"); };
   $("tlFwd").onclick = () => { stop(); app.yearTouched = true; app.year = Math.min(Y1, app.year + 25); emit("year"); };
   $("evList").addEventListener("click", (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>(".ev[data-i]"); if (!el) return;
-    const ev = history.events[+el.dataset.i!]; stop(); app.yearTouched = true; app.year = ev.year; emit("year");
+    const ev = history.events[+el.dataset.i!]; stop(); if (isPhone()) evp.classList.remove("open"); app.yearTouched = true; app.year = ev.year; emit("year");
     if (ev.lat !== undefined && ev.lon !== undefined) { const [x, y] = projectLonLat(ev.lon, ev.lat); flyTo(x, y, Math.max(app.s, 0.6)); }
   });
   $("empList").addEventListener("click", (e) => { const el = (e.target as HTMLElement).closest<HTMLElement>(".emp[data-id]"); if (el) select({ kind: "empire", id: el.dataset.id! }); });

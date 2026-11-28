@@ -618,12 +618,13 @@ function banner(ctx: C, c: City, x: number, y: number, col: Collide, selected: b
   return true;
 }
 
-export function hitTest(x: number, y: number): Selection {
+/** slop: extra px of tolerance around every target (fingers are wider than a mouse pointer) */
+export function hitTest(x: number, y: number, slop = 0): Selection {
   let best: Hit | null = null, bd = 1e9;
   for (const h of hits) {
     let d: number;
-    if (h.w !== undefined) { if (Math.abs(x - h.x) > h.w || Math.abs(y - h.y) > (h.h ?? 8)) continue; d = 0; }
-    else { d = Math.hypot(x - h.x, y - h.y); if (d > h.r) continue; }
+    if (h.w !== undefined) { if (Math.abs(x - h.x) > h.w + slop || Math.abs(y - h.y) > (h.h ?? 8) + slop) continue; d = 0; }
+    else { d = Math.hypot(x - h.x, y - h.y); if (d > Math.max(h.r + slop, slop ? 22 : 0)) continue; }
     const score = d - h.pri * 4; if (score < bd) { bd = score; best = h; }
   }
   return best?.sel ?? null;

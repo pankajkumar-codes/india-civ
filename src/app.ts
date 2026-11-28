@@ -20,6 +20,9 @@ import { readHash, writeHashSoon, hashAdvisor } from "./ui/hash";
 import { initAlmanac } from "./ui/almanac";
 import { initShare } from "./ui/share";
 import { init3D, fly3D, toast } from "./ui/view3dctl";
+import { initMobile } from "./ui/mobile";
+import { isSmall, isTouch } from "./ui/device";
+import { lastPointerType } from "./view";
 import type { Selection, HighlightKind } from "./state";
 
 const cv = document.getElementById("map") as HTMLCanvasElement;
@@ -66,13 +69,15 @@ function updateLoading() {
   }
 }
 
-let last = performance.now(), lastAnim = 0;
+let last = performance.now(), lastAnim = 0, smallScreen = isSmall();
+window.addEventListener("resize", () => (smallScreen = isSmall()));
 function frame(now: number) {
   const dt = Math.min(64, now - last); last = now;
-  if (app.view3d) { requestAnimationFrame(frame); return; }
+  if (app.view3d || document.hidden) { requestAnimationFrame(frame); return; }
   const moved = stepCamera(dt, now);
   const key = `${app.cx}|${app.cy}|${app.s}|${base.width}|${base.height}|${app.mode}|${terrainLayer.version}|${terrainLayer.colors.lens}`;
-  const anim = animActive() && now - lastAnim > (moved ? 0 : 30);
+  // animation frames: ~30 fps, ~20 fps on small (phone) screens to save battery
+  const anim = animActive() && now - lastAnim > (moved ? 0 : smallScreen ? 48 : 30);
   if (key !== prevKey || moved) lastMoveT = now; prevKey = key;
   if (key !== drawnKey || basePending || app.dirty || moved || anim) {
     const t0 = performance.now();
@@ -94,7 +99,7 @@ function frame(now: number) {
 
 attachInput(cv, (x, y) => {
   hideHint();
-  const sel = hitTest(x, y);
+  const sel = hitTest(x, y, lastPointerType === "mouse" ? 0 : 12);
   if (sel) { hideTooltip(); select(sel); return; }
   const [wx, wy] = screenToWorld(x, y); const [c, r] = cellAt(wx, wy);
   if (!inGrid(c, r)) { hideTooltip(); return; }
@@ -170,6 +175,7 @@ window.addEventListener("resize", measureUi); on("mode", () => setTimeout(measur
 // keep the lens bar just under the (wrapping) top bar on narrow screens
 const topbar = document.getElementById("topbar");
 if (topbar) new ResizeObserver(() => document.documentElement.style.setProperty("--tb-h", topbar.offsetHeight + "px")).observe(topbar);
+void isTouch;
 
 // onboarding hint row
 const hint = document.getElementById("hint")!;
@@ -198,6 +204,7 @@ initPedia();
 initRankings();
 initAlmanac();
 initShare();
+initMobile();
 init3D({ colors: () => terrainLayer.colors, select: (sel) => select(sel as Selection) });
 const hadHash = readHash();
 { const adv = hashAdvisor(); if (adv !== null) void openAdvisorsPanel(adv); }

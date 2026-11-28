@@ -3,6 +3,7 @@ import { app, emit, on, type Layers } from "../state";
 import { states, cities, wonders, history, nature, indicators, indicatorById, breakdowns, military, hazards, sources, sourceFor } from "../core/data";
 import { LENSES, LENS_GROUPS, QUICK_LENSES, lensById, hasLens, resolveLensId, type LensDef } from "../render/lens";
 import { liveValue, liveNational } from "../core/live";
+import { isPhone } from "./device";
 export const fmtDate = (iso?: string) => { if (!iso) return ""; const d = new Date(iso); return isNaN(+d) ? iso : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); };
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -47,6 +48,7 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
   const fitStats = () => {
     const chips = Array.from(statsEl.children) as HTMLElement[];
     chips.forEach((c) => (c.style.display = ""));
+    if (isPhone()) return; // phones: the chips scroll sideways instead
     for (let k = chips.length - 1; k >= 1 && statsEl.scrollWidth > statsEl.clientWidth + 1; k--) chips[k].style.display = "none";
   };
   if (typeof ResizeObserver === "function") new ResizeObserver(fitStats).observe(statsEl);
@@ -80,7 +82,7 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
   $("layers").addEventListener("change", (e) => { const i = e.target as HTMLInputElement; const k = i.dataset.layer as keyof Layers; if (k) { app.layers[k] = i.checked; emit("layers"); } });
   on("layers", () => $("layers").querySelectorAll<HTMLInputElement>("input[data-layer]").forEach((i) => (i.checked = !!app.layers[i.dataset.layer as keyof Layers])));
   $("btnLayers").addEventListener("click", (e) => { e.stopPropagation(); $("layers").hidden = !$("layers").hidden; $("btnLayers").setAttribute("aria-expanded", String(!$("layers").hidden)); });
-  document.addEventListener("pointerdown", (e) => { if (!$("layersWrap").contains(e.target as Node)) $("layers").hidden = true; });
+  document.addEventListener("pointerdown", (e) => { if (!$("layersWrap").contains(e.target as Node) && !$("layers").contains(e.target as Node)) { $("layers").hidden = true; $("btnLayers").setAttribute("aria-expanded", "false"); } });
 
   $("legend").addEventListener("click", (e) => { const t = e.target as HTMLElement; if (t.closest("[data-more]") || (t.closest("h5") && matchMedia("(max-width: 900px), (max-height: 700px)").matches)) $("legend").classList.toggle("open"); });
   $("zin").onclick = z.zoomIn; $("zout").onclick = z.zoomOut; $("zhome").onclick = z.home;

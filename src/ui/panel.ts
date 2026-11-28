@@ -12,6 +12,8 @@ import { RESOURCE_INFO, INFRA_INFO, INFRA_LABEL } from "../core/lore";
 import { $, esc, fmtBig, srcCap, srcOf, setLens } from "./hud";
 import { openCompare } from "./compare";
 import { follow3D } from "./view3dctl";
+import { panelInsets } from "./mobile";
+import { isPhone } from "./device";
 
 const panel = () => $("panel");
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, " ");
@@ -48,13 +50,13 @@ export function select(sel: Selection, fly = true) {
   else if (fly) {
     const p = selPos(sel);
     if (p) {
-      const wide = app.W > 640; const offX = wide && app.W > 900 ? 185 : 0, offY = wide ? 0 : app.H * 0.22;
+      const ins = panelInsets(); const { offX, offY } = ins;
       let ss = sel.kind === "empire" ? Math.min(app.s, 0.35) : Math.max(app.s, 1.6);
       let tx = p[0], ty = p[1];
       const dg = sel.kind === "district" ? districtGeoById.get(sel.id) : undefined;
       if (dg) {
         const bw = dg.x1 - dg.x0 + 50, bh = dg.y1 - dg.y0 + 50;
-        const aw = app.W - (wide && app.W > 900 ? 420 : 40), ah = wide ? app.H - 170 : app.H * 0.42 - 110;
+        const { aw, ah } = ins;
         ss = Math.max(0.5, Math.min(6, aw / bw, ah / bh)); tx = (dg.x0 + dg.x1) / 2; ty = (dg.y0 + dg.y1) / 2;
         if (keepZoomForHex) { ss = Math.max(app.s, Math.min(ss, app.s * 1.6)); tx = app.cx - offX / ss; ty = app.cy - offY / ss; }
       } else if (sel.kind === "military" || (sel.kind === "hazard" && hazards.events.some((e) => e.id === sel.id))) ss = Math.max(app.s, 1.2);
@@ -64,7 +66,7 @@ export function select(sel: Selection, fly = true) {
         const g = stateGeo.find((x) => x.id === sel.id);
         if (g) {
           const bw = g.x1 - g.x0 + 60, bh = g.y1 - g.y0 + 60;
-          const aw = app.W - (wide && app.W > 900 ? 420 : 40), ah = wide ? app.H - 150 : app.H * 0.42 - 110;
+          const { aw, ah } = ins;
           ss = Math.max(0.12, Math.min(2.2, aw / bw, ah / bh)); tx = (g.x0 + g.x1) / 2; ty = (g.y0 + g.y1) / 2;
         } else ss = Math.max(0.3, app.s);
       }
@@ -368,7 +370,7 @@ export function showTooltip(_x: number, _y: number, i: number) {
   keepZoomForHex = true;
   try {
     if (app.mode === "map" && (L.level === "state" || app.lens === "political") || !did) select({ kind: "state", id: sid }, false);
-    else select({ kind: "district", id: did }, app.W <= 640);
+    else select({ kind: "district", id: did }, isPhone());
   } finally { keepZoomForHex = false; }
 }
 /** small floating label for hover (desktop) */

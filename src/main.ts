@@ -1,8 +1,16 @@
 // Boot. Single-file build: data is already inlined (see core/data.ts). Web build: fetch the hashed data assets first.
 import "./style.css";
+import "./ui/device";
 import { initData } from "./core/data";
 
 const bar = () => document.querySelector<HTMLElement>("#loading .lbar i");
+// Vercel/web build: a web app manifest + touch icon so "Add to Home Screen" gives a proper app (the single-file build has no sibling files)
+if (import.meta.env.MODE === "web") {
+  const link = (rel: string, href: string, extra: Record<string, string> = {}) => { const l = document.createElement("link"); l.rel = rel; l.href = href; for (const k in extra) l.setAttribute(k, extra[k]); document.head.appendChild(l); };
+  link("manifest", "/manifest.webmanifest");
+  link("apple-touch-icon", "/apple-touch-icon.png", { sizes: "180x180" });
+  link("icon", "/icon-192.png", { type: "image/png", sizes: "192x192" });
+}
 async function boot() {
   if (import.meta.env.MODE === "web") {
     const { loadRaw } = await import("./core/data-web");

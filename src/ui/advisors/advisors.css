@@ -232,4 +232,17 @@
   .adv-scroll { padding: 10px 10px 24px; }
   .xt tbody th { max-width: 110px; }
 }
+@media (max-width: 700px) {
+  .adv { height: 78vh; height: 78dvh; max-height: 85dvh; padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 16; }
+  .adv.peek { height: calc(132px + env(safe-area-inset-bottom, 0px)); }
+  .adv-h { touch-action: none; }
+  .adv-strip button { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+  .adv-scroll { -webkit-overflow-scrolling: touch; }
+  .adv input:not([type=checkbox]):not([type=radio]):not([type=range]), .adv select, .adv textarea { font-size: 16px; }
+  .seg button, .lensbtn, .chip, .adv .more { min-height: 36px; }
+  .tblwrap { max-height: 56vh; max-height: 56dvh; }
+}
+/* landscape phones: a left drawer under the compact header */
+html.phone.land .adv { top: var(--tb-h, 54px); bottom: 0; left: env(safe-area-inset-left, 0px); border-radius: 0 12px 0 0; width: min(420px, 55vw); }
+html.phone.land .adv input:not([type=checkbox]):not([type=radio]):not([type=range]), html.phone.land .adv select { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { .adv, .adv * { transition: none !important; } }
