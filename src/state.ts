@@ -1,0 +1,33 @@
+// Global app state + tiny event bus.
+import type { LensId } from "./core/types";
+
+export type Mode = "map" | "history";
+export interface Layers {
+  cities: boolean; districts: boolean; wonders: boolean; resources: boolean; infra: boolean;
+  rail: boolean; expressway: boolean; air: boolean; rivers: boolean; grid: boolean;
+  nature: boolean; peaks: boolean; sites: boolean; empires: boolean; labels: boolean;
+}
+export type Selection =
+  | { kind: "city"; id: string } | { kind: "state"; id: string } | { kind: "wonder"; id: string }
+  | { kind: "site"; id: string } | { kind: "park"; id: string } | { kind: "infra"; id: string }
+  | { kind: "resource"; id: string } | { kind: "empire"; id: string } | { kind: "peak"; id: string } | null;
+
+export const app = {
+  cx: 0, cy: 0, s: 0.3, // camera centre km, css px per km
+  W: 800, H: 600, dpr: 1,
+  lens: "terrain" as LensId,
+  mode: "map" as Mode,
+  year: 1600,
+  playing: false,
+  layers: {
+    cities: true, districts: true, wonders: true, resources: true, infra: true, rail: true, expressway: true, air: false,
+    rivers: true, grid: false, nature: true, peaks: true, sites: true, empires: true, labels: true,
+  } as Layers,
+  selection: null as Selection,
+  hoverCell: -1,
+  dirty: true,
+};
+type Fn = () => void;
+const subs = new Map<string, Fn[]>();
+export function on(ev: string, fn: Fn) { (subs.get(ev) ?? subs.set(ev, []).get(ev)!).push(fn); }
+export function emit(ev: string) { app.dirty = true; for (const f of subs.get(ev) ?? []) f(); }

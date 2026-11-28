@@ -1,0 +1,33 @@
+// URL hash <-> state (camera, lens, mode, year, selection) for shareable links.
+import { app, emit, type Selection } from "../state";
+import type { LensId } from "../core/types";
+import { LENSES } from "../render/lens";
+import { select } from "./panel";
+
+let timer = 0, applying = false;
+export function writeHashSoon() {
+  if (applying) return;
+  clearTimeout(timer);
+  timer = window.setTimeout(() => {
+    const p = new URLSearchParams();
+    p.set("x", app.cx.toFixed(1)); p.set("y", app.cy.toFixed(1)); p.set("z", app.s.toFixed(4));
+    if (app.lens !== "terrain") p.set("lens", app.lens);
+    if (app.mode !== "map") { p.set("mode", app.mode); p.set("year", String(app.year)); }
+    if (app.selection) p.set("sel", `${app.selection.kind}:${app.selection.id}`);
+    history.replaceState(null, "", "#" + p.toString());
+  }, 250);
+}
+export function readHash(): boolean {
+  const h = location.hash.slice(1); if (!h) return false;
+  const p = new URLSearchParams(h); applying = true;
+  try {
+    const x = parseFloat(p.get("x") ?? ""), y = parseFloat(p.get("y") ?? ""), z = parseFloat(p.get("z") ?? "");
+    if (isFinite(x) && isFinite(y)) { app.cx = x; app.cy = y; }
+    if (isFinite(z) && z > 0) app.s = z;
+    const lens = p.get("lens") as LensId | null; if (lens && LENSES.some((l) => l.id === lens)) { app.lens = lens; emit("lens"); }
+    const mode = p.get("mode"); if (mode === "history") { app.mode = "history"; const yr = parseInt(p.get("year") ?? "", 10); if (isFinite(yr)) app.year = yr; emit("mode"); emit("year"); }
+    const sel = p.get("sel"); if (sel && sel.includes(":")) { const i = sel.indexOf(":"); select({ kind: sel.slice(0, i), id: sel.slice(i + 1) } as Selection, false); }
+    emit("camera");
+  } finally { applying = false; }
+  return true;
+}

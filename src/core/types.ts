@@ -76,3 +76,13 @@ export interface Route { id: string; kind: "rail" | "expressway" | "air"; name?:
 
 // data/*.json files: states.json StateInfo[], cities.json City[], wonders.json Wonder[], resources.json Resource[], infra.json Infra[], routes.json Route[]
 export type LensId = "terrain" | "political" | "population" | "gdp" | "literacy" | "rainfall" | "language" | "elevation";
+
+// ===== History & culture layer (data/history.json, data/culture.json, data/nature.json) =====
+export interface HistoricSite { id: string; name: string; lat: number; lon: number; era: string; period: string; kind: "indus" | "vedic" | "buddhist" | "capital" | "battle" | "port" | "cave" | "temple" | "fort" | "colonial" | "freedom"; blurb: string }
+export interface Empire { id: string; name: string; start: number; end: number; capital: string; capitalLatLon: [number, number]; color: string; extent: [number, number][]; rulers: string[]; blurb: string } // extent = rough lon/lat polygon, years negative = BCE
+export interface HistoryEvent { year: number; title: string; lat?: number; lon?: number; blurb: string }
+export interface HistoryFile { eras: { id: string; name: string; start: number; end: number; blurb: string }[]; empires: Empire[]; sites: HistoricSite[]; events: HistoryEvent[] }
+export interface StateCulture { state: string; dances: string[]; festivals: string[]; cuisine: string[]; crafts: string[]; music?: string[]; attire?: string[]; sports?: string[]; languagesSpoken: { name: string; pct: number }[]; religionPct?: Record<string, number> }
+export interface CultureFile { states: StateCulture[]; languages: { name: string; family: string; speakersMn: number; script: string; color: string }[]; unescoIntangible: { name: string; year: number; state?: string }[] }
+export interface ParkOrReserve { id: string; name: string; kind: "national-park" | "tiger-reserve" | "biosphere" | "wildlife-sanctuary" | "ramsar"; lat: number; lon: number; areaKm2?: number; flagship?: string[]; blurb?: string }
+export interface NatureFile { parks: ParkOrReserve[]; peaks: { name: string; lat: number; lon: number; elevationM: number }[]; passes: { name: string; lat: number; lon: number; elevationM: number }[] }

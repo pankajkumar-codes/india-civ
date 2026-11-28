@@ -1,0 +1,391 @@
+// Per-frame vector overlays: routes, cities, districts, markers, history, labels, selection.
+import { app, type Selection } from "../state";
+import { cities, wonders, resources, infra, routes, history, nature, stateById } from "../core/data";
+import { projectLonLat } from "../core/geo";
+import { COLS, cellAt, cellX, cellY, inGrid, idx, terrain, isWater, hexRing, HW, R, CORNER, stateGeo, hash2 } from "../core/world";
+import { badge, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, star } from "./icons";
+import { lensById } from "./lens";
+import type { City, Empire } from "../core/types";
+
+export const SERIF = 'Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif';
+export const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+type C = CanvasRenderingContext2D;
+export interface Hit { x: number; y: number; r: number; sel: Selection; w?: number; h?: number; pri: number }
+export const hits: Hit[] = [];
+
+// ---- precomputed positions ----
+export interface CityGeo { c: City; x: number; y: number; col: number; row: number; districts: { col: number; row: number; type: string; name: string }[] }
+export const cityGeo: CityGeo[] = [];
+{
+  const occupied = new Set<number>();
+  for (const c of cities) { const [x, y] = projectLonLat(c.lon, c.lat); const [col, row] = cellAt(x, y); cityGeo.push({ c, x, y, col, row, districts: [] }); if (inGrid(col, row)) occupied.add(idx(col, row)); }
+  for (const g of cityGeo) {
+    if (!g.c.districts.length || !inGrid(g.col, g.row)) continue;
+    const cand: [number, number][] = [...hexRing(g.col, g.row, 1), ...hexRing(g.col, g.row, 2)];
+    let di = 0;
+    for (const [c, r] of cand) {
+      if (di >= g.c.districts.length) break;
+      if (!inGrid(c, r)) continue; const i = idx(c, r);
+      if (occupied.has(i) || isWater(terrain[i])) continue;
+      occupied.add(i); const d = g.c.districts[di++]; g.districts.push({ col: c, row: r, type: d.type, name: d.name });
+    }
+  }
+}
+export const cityGeoById = new Map(cityGeo.map((g) => [g.c.id, g]));
+const P = (lon: number, lat: number) => projectLonLat(lon, lat);
+const wonderGeo = wonders.map((w) => ({ w, p: P(w.lon, w.lat) }));
+const resGeo = resources.map((r) => { const p = P(r.lon, r.lat); const [c, rr] = cellAt(p[0], p[1]); return { r, p: [cellX(c, rr) - R * 0.45, cellY(rr) + R * 0.4] as [number, number] }; });
+const infraGeo = infra.map((f) => ({ f, p: P(f.lon, f.lat) }));
+const parkGeo = nature.parks.map((p) => ({ p, xy: P(p.lon, p.lat) }));
+const peakGeo = nature.peaks.map((p) => ({ p, xy: P(p.lon, p.lat), pass: false })).concat(nature.passes.map((p) => ({ p, xy: P(p.lon, p.lat), pass: true })));
+const siteGeo = history.sites.map((s) => ({ s, xy: P(s.lon, s.lat) }));
+export const llOf = (a: [number, number]): [number, number] => (Math.abs(a[0]) > 45 ? [a[0], a[1]] : [a[1], a[0]]); // -> [lon,lat]
+const empireGeo = history.empires.map((e) => {
+  const pts = e.extent.map((q) => P(q[0], q[1]));
+  let ax = 0, ay = 0; for (const [x, y] of pts) { ax += x; ay += y; }
+  const cap = e.capitalLatLon ? P(...llOf(e.capitalLatLon)) : null;
+  return { e, pts, lx: ax / pts.length, ly: ay / pts.length, cap };
+});
+interface RouteGeo { kind: string; pts: [number, number][] }
+const routeGeo: RouteGeo[] = routes.map((rt) => ({ kind: rt.kind, pts: rt.cities.map((id) => cityGeoById.get(id)).filter((g): g is CityGeo => !!g).map((g) => [g.x, g.y] as [number, number]) })).filter((r) => r.pts.length > 1);
+
+// ---- city glyph cache ----
+const cityCache = new Map<string, HTMLCanvasElement>();
+function cityGlyph(tier: number, variant: number, size: number, capital: boolean): HTMLCanvasElement {
+  const sz = Math.max(10, Math.round(size / 2) * 2);
+  const key = `${tier}|${variant}|${sz}|${capital}`;
+  let cv = cityCache.get(key); if (cv) return cv;
+  cv = document.createElement("canvas"); cv.width = cv.height = sz * 2;
+  const ctx = cv.getContext("2d")!; ctx.translate(sz, sz); const u = sz / 2;
+  // ground plate
+  ctx.beginPath(); ctx.ellipse(0, u * 0.25, u * 0.95, u * 0.62, 0, 0, Math.PI * 2); ctx.fillStyle = "rgba(60,45,30,0.35)"; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, u * 0.15, u * 0.88, u * 0.56, 0, 0, Math.PI * 2); ctx.fillStyle = "#c8b48a"; ctx.fill();
+  if (tier <= 2) { // walls
+    ctx.beginPath(); ctx.ellipse(0, u * 0.15, u * 0.86, u * 0.54, 0, 0, Math.PI * 2); ctx.strokeStyle = "#7d6a52"; ctx.lineWidth = Math.max(1.5, u * 0.09); ctx.stroke();
+    ctx.strokeStyle = "#e9dcc0"; ctx.lineWidth = Math.max(0.6, u * 0.03); ctx.stroke();
+  }
+  const n = [0, 12, 9, 6, 4][tier];
+  const blds: [number, number, number][] = [];
+  for (let k = 0; k < n; k++) {
+    const a = hash2(variant * 31 + k, 5) * Math.PI * 2, rr = Math.sqrt(hash2(k, variant + 9)) * 0.62;
+    blds.push([Math.cos(a) * rr * u, u * 0.15 + Math.sin(a) * rr * u * 0.6, 0.18 + hash2(k + 3, variant) * 0.14 + (rr < 0.25 ? 0.12 : 0)]);
+  }
+  blds.sort((a, b) => a[1] - b[1]);
+  const roofs = ["#b5523a", "#c96a3f", "#8e3b2e", "#e8e0d0", "#d9a441"];
+  for (const [bx, by, h] of blds) {
+    const w = u * 0.27, hh = u * h * (tier === 1 ? 1.7 : 1.2);
+    ctx.fillStyle = "#efe6d2"; ctx.fillRect(bx - w / 2, by - hh, w, hh);
+    ctx.fillStyle = "#c9bca0"; ctx.fillRect(bx, by - hh, w / 2, hh);
+    ctx.beginPath(); ctx.moveTo(bx - w * 0.6, by - hh); ctx.lineTo(bx, by - hh - w * 0.5); ctx.lineTo(bx + w * 0.6, by - hh); ctx.closePath();
+    ctx.fillStyle = roofs[(hash2(bx | 0, by | 0) * roofs.length) | 0]; ctx.fill();
+    if (u > 14) { ctx.fillStyle = "rgba(60,50,40,0.5)"; for (let wy = by - hh + w * 0.3; wy < by - w * 0.2; wy += w * 0.45) ctx.fillRect(bx - w * 0.3, wy, w * 0.15, w * 0.18); }
+  }
+  if (tier <= 2) for (const a of [0.2, 1.2, 2.2, 3.4, 4.4, 5.4]) { // towers
+    const tx = Math.cos(a) * u * 0.86, ty = u * 0.15 + Math.sin(a) * u * 0.54;
+    ctx.fillStyle = "#8b7558"; ctx.fillRect(tx - u * 0.07, ty - u * 0.22, u * 0.14, u * 0.24);
+    ctx.fillStyle = "#6a3a2a"; ctx.beginPath(); ctx.moveTo(tx - u * 0.1, ty - u * 0.22); ctx.lineTo(tx, ty - u * 0.36); ctx.lineTo(tx + u * 0.1, ty - u * 0.22); ctx.fill();
+  }
+  if (capital) { // flag
+    ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = Math.max(1, u * 0.04); ctx.beginPath(); ctx.moveTo(0, -u * 0.25); ctx.lineTo(0, -u * 0.95); ctx.stroke();
+    ctx.fillStyle = "#e8c36a"; ctx.beginPath(); ctx.moveTo(0, -u * 0.95); ctx.lineTo(u * 0.35, -u * 0.83); ctx.lineTo(0, -u * 0.7); ctx.fill();
+  }
+  cityCache.set(key, cv); return cv;
+}
+
+const fmtPop = (p: number) => (p >= 1e6 ? (p / 1e6).toFixed(p >= 1e7 ? 0 : 1) : p >= 1e3 ? Math.round(p / 1e3) + "k" : String(p));
+function roundRect(ctx: C, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+interface Box { x0: number; y0: number; x1: number; y1: number }
+class Collide {
+  boxes: Box[] = [];
+  test(b: Box) { for (const o of this.boxes) if (b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0) return false; return true; }
+  add(b: Box) { this.boxes.push(b); }
+  try(b: Box) { if (!this.test(b)) return false; this.add(b); return true; }
+}
+
+function curve(ctx: C, pts: [number, number][], tx: (x: number, y: number) => [number, number], bend: number) {
+  ctx.beginPath(); const [sx, sy] = tx(pts[0][0], pts[0][1]); ctx.moveTo(sx, sy);
+  for (let k = 1; k < pts.length; k++) {
+    const [ax, ay] = tx(pts[k - 1][0], pts[k - 1][1]), [bx, by] = tx(pts[k][0], pts[k][1]);
+    const mx = (ax + bx) / 2, my = (ay + by) / 2, dx = bx - ax, dy = by - ay, sgn = k % 2 ? 1 : -1;
+    ctx.quadraticCurveTo(mx - dy * bend * sgn, my + dx * bend * sgn, bx, by);
+  }
+}
+
+export function drawScene(ctx: C, t: number) {
+  hits.length = 0;
+  const { s, W, H, cx, cy, layers: L } = app;
+  const tx = (x: number, y: number): [number, number] => [(x - cx) * s + W / 2, (y - cy) * s + H / 2];
+  const vis = (x: number, y: number, m = 60) => { const sx = (x - cx) * s + W / 2, sy = (y - cy) * s + H / 2; return sx > -m && sx < W + m && sy > -m && sy < H + m; };
+  const hexPx = HW * s;
+  const col = new Collide();
+  const hist = app.mode === "history";
+
+  // ---- history: empires ----
+  if (hist && L.empires) {
+    for (const g of empireGeo) {
+      const e = g.e; if (app.year < e.start || app.year > e.end) continue;
+      const span = Math.max(1, e.end - e.start), edge = Math.min(app.year - e.start, e.end - app.year), fade = Math.min(1, 0.35 + edge / Math.min(60, span / 3));
+      ctx.beginPath(); g.pts.forEach(([x, y], k) => { const [a, b] = tx(x, y); k ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath();
+      ctx.globalAlpha = 0.28 * fade; ctx.fillStyle = e.color || "#c0392b"; ctx.fill();
+      ctx.globalAlpha = 0.9 * fade; ctx.strokeStyle = e.color || "#c0392b"; ctx.lineWidth = 2.5; ctx.setLineDash([8, 5]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // ---- routes ----
+  if (!hist) for (const r of routeGeo) {
+    if (r.kind === "rail" && L.rail) {
+      curve(ctx, r.pts, tx, 0.06); ctx.strokeStyle = "rgba(40,28,20,0.85)"; ctx.lineWidth = Math.max(2.5, Math.min(5, hexPx * 0.12)); ctx.stroke();
+      ctx.setLineDash([Math.max(3, hexPx * 0.12), Math.max(3, hexPx * 0.1)]); ctx.strokeStyle = "rgba(235,225,200,0.9)"; ctx.lineWidth = Math.max(1, Math.min(2.5, hexPx * 0.05)); ctx.stroke(); ctx.setLineDash([]);
+    } else if (r.kind === "expressway" && L.expressway) {
+      curve(ctx, r.pts, tx, 0.03); ctx.strokeStyle = "rgba(90,40,10,0.8)"; ctx.lineWidth = Math.max(3, Math.min(7, hexPx * 0.16)); ctx.stroke();
+      ctx.strokeStyle = "#f08a24"; ctx.lineWidth = Math.max(1.6, Math.min(4.5, hexPx * 0.09)); ctx.stroke();
+    } else if (r.kind === "air" && L.air) {
+      curve(ctx, r.pts, tx, 0.18); ctx.setLineDash([2, 5]); ctx.lineCap = "round"; ctx.strokeStyle = "rgba(230,245,255,0.85)"; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+
+  // ---- districts ----
+  const distLabels: [string, number, number][] = [];
+  if (!hist && L.districts && hexPx >= 30) {
+    const sz = Math.min(hexPx * 0.62, 70);
+    for (const g of cityGeo) for (const d of g.districts) {
+      const x = cellX(d.col, d.row), y = cellY(d.row); if (!vis(x, y)) continue;
+      const [sx, sy] = tx(x, y);
+      // plate
+      ctx.beginPath(); for (let k = 0; k < 6; k++) ctx.lineTo(sx + CORNER[k][0] * R * s * 0.86, sy + CORNER[k][1] * R * s * 0.86); ctx.closePath();
+      ctx.fillStyle = "rgba(30,25,20,0.18)"; ctx.fill(); ctx.strokeStyle = "rgba(232,195,106,0.55)"; ctx.lineWidth = 1.5; ctx.stroke();
+      const b = badge(d.type, DISTRICT_COLOR[d.type] ?? "#777", sz * app.dpr, "hex");
+      ctx.drawImage(b, sx - b.width / 2 / app.dpr, sy - b.height / 2 / app.dpr, b.width / app.dpr, b.height / app.dpr);
+      if (hexPx > 90 && L.labels) distLabels.push([d.name, sx, sy + sz * 0.5 + 2]);
+      hits.push({ x: sx, y: sy, r: sz / 2, sel: { kind: "city", id: g.c.id }, pri: 2 });
+    }
+  }
+
+  // ---- label layout: tier-1 banners, then state labels (choropleth lenses), then other banners ----
+  const bannerList: { g: CityGeo; x: number; y: number; sel: boolean }[] = [];
+  const stateLabels: { sg: (typeof stateGeo)[number]; x: number; y: number; fs: number }[] = [];
+  const choro = !hist && app.lens !== "terrain" && app.lens !== "elevation" && L.labels;
+  const selId = app.selection?.kind === "city" ? app.selection.id : "";
+  const layoutBanners = (pass: number) => {
+    if (!(L.cities && L.labels && !hist)) return;
+    const showTier = hexPx < 4 ? 1 : hexPx < 7 ? 2 : hexPx < 14 ? 3 : 4;
+    for (const g of cityGeo) {
+      const sel = g.c.id === selId;
+      if (pass === 0 ? !(sel || g.c.tier === 1) : (sel || g.c.tier === 1)) continue;
+      if (g.c.tier > showTier && !sel) continue; if (!vis(g.x, g.y)) continue;
+      const [sx, sy] = tx(g.x, g.y);
+      const off = hexPx < 12 ? 7 : Math.min(150, hexPx) * [0, 1, 0.85, 0.7, 0.58][g.c.tier] * 0.42;
+      if (banner(ctx, g.c, sx, sy + off, col, sel, true)) bannerList.push({ g, x: sx, y: sy + off, sel });
+      else if (hexPx < 12 && banner(ctx, g.c, sx, sy - off - (g.c.tier === 1 ? 21.5 : 19.5), col, sel, true)) bannerList.push({ g, x: sx, y: sy - off - (g.c.tier === 1 ? 21.5 : 19.5), sel });
+    }
+  };
+  layoutBanners(0);
+  if (choro) for (const sg of stateGeo) {
+    if (!vis(sg.cx, sg.cy, 200)) continue; const [sx, sy] = tx(sg.cx, sg.cy);
+    const fs = Math.max(9, Math.min(22, Math.sqrt(sg.cells) * hexPx * 0.09));
+    if (fs < 9.5 && sg.cells < 40) continue;
+    ctx.font = `bold ${fs}px ${SERIF}`; const name = (stateById.get(sg.id)?.name ?? sg.name).toUpperCase();
+    const w = ctx.measureText(fs > 12 ? name.split("").join("\u2009") : name).width;
+    const box = { x0: sx - w / 2, y0: sy - fs * 0.6, x1: sx + w / 2, y1: sy + fs * 1.5 };
+    let placed = false;
+    for (const dy of [0, -fs * 1.7, fs * 1.9, -fs * 3.2]) {
+      const bb = { ...box, y0: box.y0 + dy, y1: box.y1 + dy };
+      if (col.test(bb)) { col.add(bb); stateLabels.push({ sg, x: sx, y: sy + dy, fs }); placed = true; break; }
+    }
+    if (!placed && fs >= 14) { col.add(box); stateLabels.push({ sg, x: sx, y: sy, fs }); }
+  }
+  layoutBanners(1);
+
+  for (const [nm, lx, ly] of distLabels) labelText(ctx, nm, lx, ly, Math.min(12.5, hexPx * 0.09), "#fff6dc", col, true);
+
+  // ---- markers (badges) ----
+  const drawBadge = (name: string, color: string, x: number, y: number, size: number, sel: Selection, shape: "circle" | "hex" | "diamond" = "circle", pri = 1, alpha = 1) => {
+    const [sx, sy] = tx(x, y); const b = badge(name, color, size * app.dpr, shape);
+    if (alpha < 1) ctx.globalAlpha = alpha;
+    ctx.drawImage(b, sx - b.width / 2 / app.dpr, sy - b.height / 2 / app.dpr, b.width / app.dpr, b.height / app.dpr);
+    ctx.globalAlpha = 1;
+    hits.push({ x: sx, y: sy, r: size / 2 + 2, sel, pri }); return [sx, sy];
+  };
+  if (!hist) {
+    if (L.resources && hexPx >= 13) { const sz = Math.min(26, 12 + hexPx * 0.12); for (const g of resGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.r.kind, RESOURCE_COLOR[g.r.kind] ?? "#777", g.p[0], g.p[1], sz, { kind: "resource", id: g.r.id }); }
+    if (L.infra && hexPx >= 18) { const sz = Math.min(24, 12 + hexPx * 0.1); for (const g of infraGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.f.kind, INFRA_COLOR[g.f.kind] ?? "#556", g.p[0] + R * 0.4, g.p[1] - R * 0.35, sz, { kind: "infra", id: g.f.id }, "diamond"); }
+    if (L.nature) {
+      const sz = Math.min(26, 10 + hexPx * 0.14);
+      if (hexPx >= 6) for (const g of parkGeo) if (vis(g.xy[0], g.xy[1])) {
+        const [sx, sy] = drawBadge(g.p.kind, PARK_COLOR[g.p.kind] ?? "#2f7a3a", g.xy[0], g.xy[1], sz, { kind: "park", id: g.p.id });
+        if (hexPx >= 26 && L.labels) { const lb = labelText(ctx, g.p.name, sx, sy + sz / 2 + 2, 11, "#e8f5e0", col, true); if (lb) hits.push({ x: sx, y: sy + sz / 2 + 8, r: 10, sel: { kind: "park", id: g.p.id }, pri: 1 }); }
+      }
+    }
+  }
+  if (L.peaks && hexPx >= 5) for (const g of peakGeo) if (vis(g.xy[0], g.xy[1])) {
+    const [sx, sy] = tx(g.xy[0], g.xy[1]);
+    ctx.beginPath(); const k = g.pass ? 5 : 6; ctx.moveTo(sx - k, sy + k * 0.7); ctx.lineTo(sx, sy - k * 0.9); ctx.lineTo(sx + k, sy + k * 0.7); ctx.closePath();
+    ctx.fillStyle = g.pass ? "#d9c7a0" : "#ffffff"; ctx.fill(); ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 1.2; ctx.stroke();
+    hits.push({ x: sx, y: sy, r: 8, sel: { kind: "peak", id: g.p.name }, pri: 1 });
+    if (L.labels && hexPx >= 14) labelText(ctx, `${g.p.name} ${g.p.elevationM.toLocaleString()} m`, sx, sy + 8, 10.5, g.pass ? "#f3e6c4" : "#ffffff", col, true);
+  }
+  if (!hist && L.wonders && hexPx >= 4) {
+    const sz = Math.min(34, 14 + hexPx * 0.2);
+    for (const g of wonderGeo) if (vis(g.p[0], g.p[1])) {
+      const [sx, sy] = drawBadge(g.w.kind, "#6a2a5a", g.p[0], g.p[1], sz, { kind: "wonder", id: g.w.id }, "diamond", 3);
+      if (L.labels && hexPx >= 10) labelText(ctx, g.w.name, sx, sy + sz / 2 + 1, 11.5, "#ffe9a8", col, true, true);
+    }
+  }
+  if (hist && L.sites) {
+    const sz = Math.min(28, 12 + hexPx * 0.16);
+    const eraOf = new Map(history.eras.map((e) => [e.id, e]));
+    for (const g of siteGeo) if (vis(g.xy[0], g.xy[1])) {
+      const er = eraOf.get(g.s.era); const active = !er || (app.year >= er.start - 50 && app.year <= er.end + 50);
+      const [sx, sy] = drawBadge(g.s.kind, SITE_COLOR[g.s.kind] ?? "#7a5a3a", g.xy[0], g.xy[1], sz, { kind: "site", id: g.s.id }, "circle", 2, active ? 1 : 0.35);
+      if (active && L.labels && hexPx >= 7) labelText(ctx, g.s.name, sx, sy + sz / 2 + 1, 11, "#ffe9c8", col, true, true);
+    }
+    // events near the year: pulsing rings
+    for (const ev of history.events) {
+      if (ev.lat === undefined || ev.lon === undefined) continue; const dy = Math.abs(ev.year - app.year); if (dy > 25) continue;
+      const [x, y] = P(ev.lon, ev.lat); if (!vis(x, y)) continue; const [sx, sy] = tx(x, y);
+      const ph = (t / 1200) % 1; ctx.beginPath(); ctx.arc(sx, sy, 6 + ph * 18, 0, Math.PI * 2); ctx.strokeStyle = `rgba(255,220,120,${(1 - ph) * (1 - dy / 26)})`; ctx.lineWidth = 2.5; ctx.stroke();
+      app.dirty = true;
+    }
+  }
+
+  // ---- state labels (choropleth/political lenses) ----
+  const lens = lensById(app.lens);
+  for (const { sg, x: sx, y: sy, fs } of stateLabels) {
+    ctx.font = `bold ${fs}px ${SERIF}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const name = (stateById.get(sg.id)?.name ?? sg.name).toUpperCase();
+    const spaced = fs > 12 ? name.split("").join("\u2009") : name;
+    ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(20,15,10,0.55)"; ctx.strokeText(spaced, sx, sy); ctx.fillStyle = "rgba(255,250,235,0.95)"; ctx.fillText(spaced, sx, sy);
+    if (lens.value && fs >= 10) { ctx.font = `600 ${Math.max(10, fs * 0.65)}px ${SANS}`; const v = lens.value(sg.k); ctx.strokeText(v, sx, sy + fs * 0.95); ctx.fillStyle = "#ffe9a8"; ctx.fillText(v, sx, sy + fs * 0.95); }
+    ctx.textBaseline = "alphabetic";
+  }
+
+  // ---- history labels ----
+  if (hist && L.empires) for (const g of empireGeo) {
+    const e = g.e; if (app.year < e.start || app.year > e.end) continue;
+    if (g.cap && vis(g.cap[0], g.cap[1])) drawBadge("capital", e.color || "#7a2f3a", g.cap[0], g.cap[1], 20, { kind: "empire", id: e.id }, "circle", 3);
+    if (vis(g.lx, g.ly, 300)) {
+      const [sx, sy] = tx(g.lx, g.ly);
+      ctx.font = `bold ${Math.max(13, Math.min(26, 18 * Math.sqrt(s / 0.3)))}px ${SERIF}`; ctx.textAlign = "center";
+      const nm = e.name.toUpperCase().split("").join(" ");
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(20,10,5,0.7)"; ctx.strokeText(nm, sx, sy); ctx.fillStyle = "#fff4d6"; ctx.fillText(nm, sx, sy);
+      ctx.font = `italic 12px ${SERIF}`; const yr = `${fmtYear(e.start)} – ${fmtYear(e.end)}`; ctx.lineWidth = 3; ctx.strokeText(yr, sx, sy + 16); ctx.fillStyle = "#f3d9a0"; ctx.fillText(yr, sx, sy + 16);
+      const w = ctx.measureText(nm).width; hits.push({ x: sx, y: sy - 6, r: 0, w: w / 2 + 4, h: 14, sel: { kind: "empire", id: e.id }, pri: 1 });
+    }
+  }
+
+  // ---- cities ----
+  if (L.cities && !hist) {
+    const showTier = hexPx < 4 ? 1 : hexPx < 7 ? 2 : hexPx < 14 ? 3 : 4;
+    // lens extras under city glyphs
+    for (const g of cityGeo) {
+      if (!vis(g.x, g.y, 100)) continue; const [sx, sy] = tx(g.x, g.y);
+      if (app.lens === "population") { const pop = g.c.populationEst || g.c.population; const rr = Math.max(3, Math.sqrt(pop / 1e6) * 7 * Math.sqrt(s / 0.3)); ctx.beginPath(); ctx.arc(sx, sy, rr, 0, Math.PI * 2); ctx.fillStyle = "rgba(190,40,40,0.35)"; ctx.fill(); ctx.strokeStyle = "rgba(255,230,220,0.8)"; ctx.lineWidth = 1; ctx.stroke(); }
+      if (app.lens === "gdp" && g.c.tier <= showTier) { const n = Math.max(1, Math.min(10, Math.round((g.c.gdpUsdBn ? Math.sqrt(g.c.gdpUsdBn) : g.c.yields.gold / 3)))); coins(ctx, sx + 12, sy + 4, n, Math.max(4, Math.min(9, hexPx * 0.14))); }
+    }
+    for (const g of cityGeo) {
+      if (g.c.tier > showTier && !(app.selection?.kind === "city" && app.selection.id === g.c.id)) continue;
+      if (!vis(g.x, g.y)) continue;
+      const [sx, sy] = tx(g.x, g.y);
+      const tf = [0, 1, 0.85, 0.7, 0.58][g.c.tier];
+      const cap = g.c.capital === "national" || g.c.capital === "state";
+      if (hexPx < 12) {
+        const rr = [0, 5, 4, 3.2, 2.6][g.c.tier];
+        ctx.beginPath(); ctx.arc(sx, sy, rr + 1.5, 0, Math.PI * 2); ctx.fillStyle = "#1a1410"; ctx.fill();
+        ctx.beginPath(); ctx.arc(sx, sy, rr, 0, Math.PI * 2); ctx.fillStyle = g.c.capital === "national" ? "#ffd75e" : "#f2ead8"; ctx.fill();
+        hits.push({ x: sx, y: sy, r: rr + 5, sel: { kind: "city", id: g.c.id }, pri: 4 });
+      } else {
+        const size = Math.min(150, hexPx * 1.0) * tf;
+        const gl = cityGlyph(g.c.tier, (hash2(g.col, g.row) * 4) | 0, size * app.dpr, cap);
+        const dw = gl.width / app.dpr;
+        ctx.drawImage(gl, sx - dw / 2, sy - dw / 2 - size * 0.08, dw, dw);
+        hits.push({ x: sx, y: sy, r: size * 0.5, sel: { kind: "city", id: g.c.id }, pri: 4 });
+      }
+    }
+    // banners (labels) with collision, by priority (sorted tier then pop)
+    for (const b of bannerList) banner(ctx, b.g.c, b.x, b.y, col, b.sel, false);
+  }
+
+  // ---- selection highlight ----
+  const sel = app.selection;
+  if (sel) {
+    let p: [number, number] | null = null;
+    if (sel.kind === "city") { const g = cityGeoById.get(sel.id); if (g) p = [cellX(g.col, g.row), cellY(g.row)]; }
+    else if (sel.kind === "wonder") p = wonderGeo.find((g) => g.w.id === sel.id)?.p ?? null;
+    else if (sel.kind === "site") p = siteGeo.find((g) => g.s.id === sel.id)?.xy ?? null;
+    else if (sel.kind === "park") p = parkGeo.find((g) => g.p.id === sel.id)?.xy ?? null;
+    else if (sel.kind === "infra") p = infraGeo.find((g) => g.f.id === sel.id)?.p ?? null;
+    else if (sel.kind === "peak") p = peakGeo.find((g) => g.p.name === sel.id)?.xy ?? null;
+    if (p) {
+      const [c, r] = cellAt(p[0], p[1]); const [sx, sy] = tx(cellX(c, r), cellY(r));
+      const pulse = 1 + 0.06 * Math.sin(t / 250);
+      ctx.beginPath(); for (let k = 0; k < 6; k++) ctx.lineTo(sx + CORNER[k][0] * R * s * pulse, sy + CORNER[k][1] * R * s * pulse); ctx.closePath();
+      ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 3; ctx.shadowColor = "rgba(255,210,90,0.9)"; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0;
+      if (hexPx < 20) { ctx.beginPath(); ctx.arc(sx, sy, 14 * pulse, 0, Math.PI * 2); ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 2.5; ctx.stroke(); }
+      app.dirty = true;
+    }
+  }
+  // hover hex
+  if (app.hoverCell >= 0 && hexPx >= 14) {
+    const c = app.hoverCell % COLS, r = Math.floor(app.hoverCell / COLS);
+    const [sx, sy] = tx(cellX(c, r), cellY(r));
+    ctx.beginPath(); for (let k = 0; k < 6; k++) ctx.lineTo(sx + CORNER[k][0] * R * s, sy + CORNER[k][1] * R * s); ctx.closePath();
+    ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+}
+
+export function fmtYear(y: number) { return y < 0 ? `${-y} BCE` : y === 0 ? "1 CE" : `${y} CE`; }
+
+function coins(ctx: C, x: number, y: number, n: number, r: number) {
+  for (let k = 0; k < n; k++) {
+    const cy = y - k * r * 0.45;
+    ctx.beginPath(); ctx.ellipse(x, cy, r, r * 0.45, 0, 0, Math.PI * 2); ctx.fillStyle = "#a87a1e"; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x, cy - r * 0.12, r, r * 0.45, 0, 0, Math.PI * 2); ctx.fillStyle = k === n - 1 ? "#ffd75e" : "#e8b83a"; ctx.fill();
+    ctx.strokeStyle = "rgba(90,60,10,0.8)"; ctx.lineWidth = 0.8; ctx.stroke();
+  }
+}
+
+function labelText(ctx: C, text: string, x: number, y: number, size: number, color: string, col: Collide, below: boolean, italic = false): boolean {
+  ctx.font = `${italic ? "italic " : ""}600 ${size}px ${SERIF}`; const w = ctx.measureText(text).width;
+  const y0 = below ? y : y - size; const box = { x0: x - w / 2 - 2, y0, x1: x + w / 2 + 2, y1: y0 + size + 3 };
+  if (!col.try(box)) return false;
+  ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(15,10,5,0.8)"; ctx.strokeText(text, x, y0); ctx.fillStyle = color; ctx.fillText(text, x, y0);
+  ctx.textBaseline = "alphabetic"; return true;
+}
+
+function banner(ctx: C, c: City, x: number, y: number, col: Collide, selected: boolean, layout: boolean): boolean {
+  const fs = c.tier === 1 ? 13.5 : c.tier === 2 ? 12.5 : 11.5;
+  ctx.font = `bold ${fs}px ${SERIF}`; const name = c.name; const tw = ctx.measureText(name).width;
+  const h = fs + 8, bw = h, isCap = !!c.capital, sw = isCap ? fs * 0.95 : 0;
+  const w = bw + tw + sw + 14; const x0 = x - w / 2, y0 = y;
+  if (layout) { const box = { x0: x0 - 2, y0: y0 - 2, x1: x0 + w + 2, y1: y0 + h + 2 }; if (col.test(box) || selected) { col.add(box); return true; } return false; }
+  ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+  roundRect(ctx, x0, y0, w, h, h / 2); ctx.fillStyle = selected ? "rgba(70,40,15,0.95)" : "rgba(16,26,46,0.9)"; ctx.fill(); ctx.shadowColor = "transparent";
+  ctx.strokeStyle = selected ? "#ffe08a" : "#b08d57"; ctx.lineWidth = 1.2; ctx.stroke();
+  // population badge
+  ctx.beginPath(); ctx.arc(x0 + h / 2, y0 + h / 2, h / 2 - 1.5, 0, Math.PI * 2);
+  ctx.fillStyle = c.tier === 1 ? "#b8862e" : c.tier === 2 ? "#8a6a3a" : "#5a6a7a"; ctx.fill();
+  ctx.font = `bold ${fs * 0.72}px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff8e8";
+  ctx.fillText(fmtPop(c.populationEst || c.population), x0 + h / 2, y0 + h / 2 + 0.5);
+  let tx0 = x0 + bw + 5;
+  if (isCap) { star(ctx, tx0 + sw / 2, y0 + h / 2, sw / 2, 5, 0.45); ctx.fillStyle = c.capital === "national" ? "#ffd75e" : "#d8dde6"; ctx.fill(); tx0 += sw + 3; }
+  ctx.font = `bold ${fs}px ${SERIF}`; ctx.textAlign = "left"; ctx.fillStyle = "#f6ecd2"; ctx.fillText(name, tx0, y0 + h / 2 + 0.5);
+  ctx.textBaseline = "alphabetic";
+  hits.push({ x: x0 + w / 2, y: y0 + h / 2, r: 0, w: w / 2, h: h / 2, sel: { kind: "city", id: c.id }, pri: 5 });
+  return true;
+}
+
+export function hitTest(x: number, y: number): Selection {
+  let best: Hit | null = null, bd = 1e9;
+  for (const h of hits) {
+    let d: number;
+    if (h.w !== undefined) { if (Math.abs(x - h.x) > h.w || Math.abs(y - h.y) > (h.h ?? 8)) continue; d = 0; }
+    else { d = Math.hypot(x - h.x, y - h.y); if (d > h.r) continue; }
+    const score = d - h.pri * 4; if (score < bd) { bd = score; best = h; }
+  }
+  return best?.sel ?? null;
+}
+export type { Empire };
