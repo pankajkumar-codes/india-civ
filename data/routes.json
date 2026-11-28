@@ -1,0 +1,632 @@
+[
+ {
+  "id": "rail-delhi-mumbai-trunk-rajdhani-route",
+  "kind": "rail",
+  "name": "Delhi-Mumbai Trunk (Rajdhani route)",
+  "cities": [
+   "delhi",
+   "mathura",
+   "kota",
+   "ratlam",
+   "vadodara",
+   "surat",
+   "vasai-virar",
+   "mumbai"
+  ]
+ },
+ {
+  "id": "rail-grand-chord-delhi-kolkata",
+  "kind": "rail",
+  "name": "Grand Chord: Delhi-Kolkata",
+  "cities": [
+   "delhi",
+   "aligarh",
+   "kanpur",
+   "prayagraj",
+   "varanasi",
+   "gaya",
+   "dhanbad",
+   "asansol",
+   "durgapur",
+   "kolkata"
+  ]
+ },
+ {
+  "id": "rail-mumbai-chennai-line",
+  "kind": "rail",
+  "name": "Mumbai-Chennai Line",
+  "cities": [
+   "mumbai",
+   "pune",
+   "solapur",
+   "kalaburagi",
+   "raichur",
+   "tirupati",
+   "chennai"
+  ]
+ },
+ {
+  "id": "rail-east-coast-line-chennai-kolkata",
+  "kind": "rail",
+  "name": "East Coast Line: Chennai-Kolkata",
+  "cities": [
+   "chennai",
+   "nellore",
+   "vijayawada",
+   "rajahmundry",
+   "visakhapatnam",
+   "berhampur",
+   "bhubaneswar",
+   "cuttack",
+   "kharagpur",
+   "kolkata"
+  ]
+ },
+ {
+  "id": "rail-grand-trunk-delhi-chennai",
+  "kind": "rail",
+  "name": "Grand Trunk: Delhi-Chennai",
+  "cities": [
+   "delhi",
+   "agra",
+   "gwalior",
+   "jhansi",
+   "bhopal",
+   "nagpur",
+   "chandrapur",
+   "warangal",
+   "vijayawada",
+   "chennai"
+  ]
+ },
+ {
+  "id": "rail-howrah-nagpur-mumbai-line",
+  "kind": "rail",
+  "name": "Howrah-Nagpur-Mumbai Line",
+  "cities": [
+   "mumbai",
+   "nashik",
+   "jalgaon",
+   "akola",
+   "amravati",
+   "nagpur",
+   "bhilai",
+   "raipur",
+   "bilaspur",
+   "rourkela",
+   "jamshedpur",
+   "kharagpur",
+   "kolkata"
+  ]
+ },
+ {
+  "id": "rail-delhi-guwahati-north-east-corridor",
+  "kind": "rail",
+  "name": "Delhi-Guwahati (North East corridor)",
+  "cities": [
+   "delhi",
+   "moradabad",
+   "bareilly",
+   "lucknow",
+   "gorakhpur",
+   "muzaffarpur",
+   "begusarai",
+   "purnia",
+   "siliguri",
+   "guwahati"
+  ]
+ },
+ {
+  "id": "rail-upper-assam-line",
+  "kind": "rail",
+  "name": "Upper Assam Line",
+  "cities": [
+   "guwahati",
+   "dimapur",
+   "jorhat",
+   "dibrugarh",
+   "digboi"
+  ]
+ },
+ {
+  "id": "rail-delhi-jammu-srinagar-incl-usbrl",
+  "kind": "rail",
+  "name": "Delhi-Jammu-Srinagar (incl. USBRL)",
+  "cities": [
+   "delhi",
+   "panipat",
+   "ambala",
+   "ludhiana",
+   "jalandhar",
+   "jammu",
+   "katra",
+   "srinagar"
+  ]
+ },
+ {
+  "id": "rail-delhi-amritsar-line",
+  "kind": "rail",
+  "name": "Delhi-Amritsar Line",
+  "cities": [
+   "delhi",
+   "panipat",
+   "ambala",
+   "ludhiana",
+   "jalandhar",
+   "amritsar"
+  ]
+ },
+ {
+  "id": "rail-konkan-railway",
+  "kind": "rail",
+  "name": "Konkan Railway",
+  "cities": [
+   "mumbai",
+   "ratnagiri",
+   "margao",
+   "karwar",
+   "udupi",
+   "mangaluru"
+  ]
+ },
+ {
+  "id": "rail-west-coast-line-mangaluru-kanyakumari",
+  "kind": "rail",
+  "name": "West Coast Line: Mangaluru-Kanyakumari",
+  "cities": [
+   "mangaluru",
+   "kannur",
+   "kozhikode",
+   "malappuram",
+   "thrissur",
+   "kochi",
+   "alappuzha",
+   "kollam",
+   "thiruvananthapuram",
+   "kanyakumari"
+  ]
+ },
+ {
+  "id": "rail-chennai-kochi-line-via-palakkad-gap",
+  "kind": "rail",
+  "name": "Chennai-Kochi Line (via Palakkad Gap)",
+  "cities": [
+   "chennai",
+   "vellore",
+   "salem",
+   "erode",
+   "tiruppur",
+   "coimbatore",
+   "palakkad",
+   "thrissur"
+  ]
+ },
+ {
+  "id": "rail-chennai-bengaluru-mysuru-line",
+  "kind": "rail",
+  "name": "Chennai-Bengaluru-Mysuru Line",
+  "cities": [
+   "chennai",
+   "vellore",
+   "bengaluru",
+   "mysuru"
+  ]
+ },
+ {
+  "id": "rail-chennai-kanyakumari-main-line",
+  "kind": "rail",
+  "name": "Chennai-Kanyakumari Main Line",
+  "cities": [
+   "chennai",
+   "tiruchirappalli",
+   "madurai",
+   "tirunelveli",
+   "kanyakumari"
+  ]
+ },
+ {
+  "id": "rail-delhi-ahmedabad-via-jaipur",
+  "kind": "rail",
+  "name": "Delhi-Ahmedabad (via Jaipur)",
+  "cities": [
+   "delhi",
+   "gurugram",
+   "alwar",
+   "jaipur",
+   "ajmer",
+   "mount-abu",
+   "ahmedabad"
+  ]
+ },
+ {
+  "id": "rail-pune-bengaluru-line",
+  "kind": "rail",
+  "name": "Pune-Bengaluru Line",
+  "cities": [
+   "pune",
+   "sangli",
+   "belagavi",
+   "hubballi",
+   "davanagere",
+   "bengaluru"
+  ]
+ },
+ {
+  "id": "rail-hyderabad-bengaluru-line",
+  "kind": "rail",
+  "name": "Hyderabad-Bengaluru Line",
+  "cities": [
+   "hyderabad",
+   "kurnool",
+   "anantapur",
+   "bengaluru"
+  ]
+ },
+ {
+  "id": "rail-delhi-dehradun-line",
+  "kind": "rail",
+  "name": "Delhi-Dehradun Line",
+  "cities": [
+   "delhi",
+   "meerut",
+   "roorkee",
+   "haridwar",
+   "dehradun"
+  ]
+ },
+ {
+  "id": "rail-kolkata-siliguri-line",
+  "kind": "rail",
+  "name": "Kolkata-Siliguri Line",
+  "cities": [
+   "kolkata",
+   "malda",
+   "siliguri"
+  ]
+ },
+ {
+  "id": "rail-darjeeling-himalayan-railway",
+  "kind": "rail",
+  "name": "Darjeeling Himalayan Railway",
+  "cities": [
+   "siliguri",
+   "darjeeling"
+  ]
+ },
+ {
+  "id": "rail-mumbai-ahmedabad-line",
+  "kind": "rail",
+  "name": "Mumbai-Ahmedabad Line",
+  "cities": [
+   "mumbai",
+   "vasai-virar",
+   "surat",
+   "vadodara",
+   "ahmedabad"
+  ]
+ },
+ {
+  "id": "rail-hyderabad-mumbai-line",
+  "kind": "rail",
+  "name": "Hyderabad-Mumbai Line",
+  "cities": [
+   "hyderabad",
+   "kalaburagi",
+   "solapur",
+   "pune"
+  ]
+ },
+ {
+  "id": "expressway-mumbai-pune-expressway",
+  "kind": "expressway",
+  "name": "Mumbai-Pune Expressway",
+  "cities": [
+   "mumbai",
+   "pune"
+  ]
+ },
+ {
+  "id": "expressway-yamuna-expressway",
+  "kind": "expressway",
+  "name": "Yamuna Expressway",
+  "cities": [
+   "noida",
+   "agra"
+  ]
+ },
+ {
+  "id": "expressway-agra-lucknow-expressway",
+  "kind": "expressway",
+  "name": "Agra-Lucknow Expressway",
+  "cities": [
+   "agra",
+   "lucknow"
+  ]
+ },
+ {
+  "id": "expressway-purvanchal-expressway",
+  "kind": "expressway",
+  "name": "Purvanchal Expressway",
+  "cities": [
+   "lucknow",
+   "ghazipur"
+  ]
+ },
+ {
+  "id": "expressway-samruddhi-mahamarg-mumbai-nagpur",
+  "kind": "expressway",
+  "name": "Samruddhi Mahamarg (Mumbai-Nagpur)",
+  "cities": [
+   "nagpur",
+   "aurangabad",
+   "shirdi",
+   "mumbai"
+  ]
+ },
+ {
+  "id": "expressway-delhi-mumbai-expressway",
+  "kind": "expressway",
+  "name": "Delhi-Mumbai Expressway",
+  "cities": [
+   "delhi",
+   "gurugram",
+   "kota",
+   "ratlam",
+   "vadodara",
+   "surat",
+   "mumbai"
+  ]
+ },
+ {
+  "id": "expressway-ahmedabad-vadodara-expressway",
+  "kind": "expressway",
+  "name": "Ahmedabad-Vadodara Expressway",
+  "cities": [
+   "ahmedabad",
+   "vadodara"
+  ]
+ },
+ {
+  "id": "expressway-bengaluru-mysuru-expressway",
+  "kind": "expressway",
+  "name": "Bengaluru-Mysuru Expressway",
+  "cities": [
+   "bengaluru",
+   "mysuru"
+  ]
+ },
+ {
+  "id": "expressway-delhi-meerut-expressway",
+  "kind": "expressway",
+  "name": "Delhi-Meerut Expressway",
+  "cities": [
+   "delhi",
+   "ghaziabad",
+   "meerut"
+  ]
+ },
+ {
+  "id": "air-delhi-mumbai",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "mumbai"
+  ]
+ },
+ {
+  "id": "air-delhi-bengaluru",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "bengaluru"
+  ]
+ },
+ {
+  "id": "air-mumbai-bengaluru",
+  "kind": "air",
+  "cities": [
+   "mumbai",
+   "bengaluru"
+  ]
+ },
+ {
+  "id": "air-delhi-hyderabad",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "hyderabad"
+  ]
+ },
+ {
+  "id": "air-delhi-kolkata",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "kolkata"
+  ]
+ },
+ {
+  "id": "air-mumbai-hyderabad",
+  "kind": "air",
+  "cities": [
+   "mumbai",
+   "hyderabad"
+  ]
+ },
+ {
+  "id": "air-delhi-chennai",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "chennai"
+  ]
+ },
+ {
+  "id": "air-mumbai-chennai",
+  "kind": "air",
+  "cities": [
+   "mumbai",
+   "chennai"
+  ]
+ },
+ {
+  "id": "air-bengaluru-kolkata",
+  "kind": "air",
+  "cities": [
+   "bengaluru",
+   "kolkata"
+  ]
+ },
+ {
+  "id": "air-delhi-pune",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "pune"
+  ]
+ },
+ {
+  "id": "air-delhi-ahmedabad",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "ahmedabad"
+  ]
+ },
+ {
+  "id": "air-delhi-panaji",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "panaji"
+  ]
+ },
+ {
+  "id": "air-mumbai-panaji",
+  "kind": "air",
+  "cities": [
+   "mumbai",
+   "panaji"
+  ]
+ },
+ {
+  "id": "air-delhi-srinagar",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "srinagar"
+  ]
+ },
+ {
+  "id": "air-delhi-lucknow",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "lucknow"
+  ]
+ },
+ {
+  "id": "air-delhi-patna",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "patna"
+  ]
+ },
+ {
+  "id": "air-delhi-guwahati",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "guwahati"
+  ]
+ },
+ {
+  "id": "air-kolkata-guwahati",
+  "kind": "air",
+  "cities": [
+   "kolkata",
+   "guwahati"
+  ]
+ },
+ {
+  "id": "air-bengaluru-kochi",
+  "kind": "air",
+  "cities": [
+   "bengaluru",
+   "kochi"
+  ]
+ },
+ {
+  "id": "air-chennai-kolkata",
+  "kind": "air",
+  "cities": [
+   "chennai",
+   "kolkata"
+  ]
+ },
+ {
+  "id": "air-delhi-leh",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "leh"
+  ]
+ },
+ {
+  "id": "air-kolkata-port-blair",
+  "kind": "air",
+  "cities": [
+   "kolkata",
+   "port-blair"
+  ]
+ },
+ {
+  "id": "air-chennai-port-blair",
+  "kind": "air",
+  "cities": [
+   "chennai",
+   "port-blair"
+  ]
+ },
+ {
+  "id": "air-mumbai-kolkata",
+  "kind": "air",
+  "cities": [
+   "mumbai",
+   "kolkata"
+  ]
+ },
+ {
+  "id": "air-bengaluru-pune",
+  "kind": "air",
+  "cities": [
+   "bengaluru",
+   "pune"
+  ]
+ },
+ {
+  "id": "air-delhi-kochi",
+  "kind": "air",
+  "cities": [
+   "delhi",
+   "kochi"
+  ]
+ },
+ {
+  "id": "air-hyderabad-chennai",
+  "kind": "air",
+  "cities": [
+   "hyderabad",
+   "chennai"
+  ]
+ },
+ {
+  "id": "air-bengaluru-hyderabad",
+  "kind": "air",
+  "cities": [
+   "bengaluru",
+   "hyderabad"
+  ]
+ }
+]

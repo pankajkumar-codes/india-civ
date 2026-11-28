@@ -1,0 +1,528 @@
+[
+ {
+  "id": "taj-mahal",
+  "name": "Taj Mahal",
+  "lat": 27.175,
+  "lon": 78.042,
+  "kind": "monument",
+  "year": "1653",
+  "blurb": "A white-marble mausoleum whose domes seem to float above the Yamuna at dawn."
+ },
+ {
+  "id": "red-fort",
+  "name": "Red Fort",
+  "lat": 28.656,
+  "lon": 77.241,
+  "kind": "fort",
+  "year": "1648",
+  "blurb": "Shah Jahan's red sandstone citadel, from whose ramparts the nation's leader speaks every Independence Day."
+ },
+ {
+  "id": "qutub-minar",
+  "name": "Qutub Minar",
+  "lat": 28.524,
+  "lon": 77.185,
+  "kind": "monument",
+  "year": "c. 1220",
+  "blurb": "A fluted brick victory tower rising 73 m over the ruins of Delhi's first sultanate."
+ },
+ {
+  "id": "humayuns-tomb",
+  "name": "Humayun's Tomb",
+  "lat": 28.593,
+  "lon": 77.251,
+  "kind": "monument",
+  "year": "1570",
+  "blurb": "A garden tomb that rehearsed, a lifetime earlier, the ideas later perfected at the Taj."
+ },
+ {
+  "id": "lotus-temple",
+  "name": "Lotus Temple",
+  "lat": 28.553,
+  "lon": 77.259,
+  "kind": "modern",
+  "year": "1986",
+  "blurb": "Twenty-seven marble petals open to welcome worshippers of every faith in silence."
+ },
+ {
+  "id": "hampi",
+  "name": "Group of Monuments at Hampi",
+  "lat": 15.335,
+  "lon": 76.462,
+  "kind": "monument",
+  "year": "14th-16th c.",
+  "blurb": "Boulder-strewn ruins of Vijayanagara, once among the richest cities in the world."
+ },
+ {
+  "id": "konark",
+  "name": "Konark Sun Temple",
+  "lat": 19.887,
+  "lon": 86.095,
+  "kind": "temple",
+  "year": "c. 1250",
+  "blurb": "The Sun god's stone chariot, its carved wheels still telling the time by shadow."
+ },
+ {
+  "id": "khajuraho",
+  "name": "Khajuraho Temples",
+  "lat": 24.852,
+  "lon": 79.922,
+  "kind": "temple",
+  "year": "c. 950-1050",
+  "blurb": "Chandela temples whose sandstone walls teem with dancers, deities and lovers."
+ },
+ {
+  "id": "ajanta",
+  "name": "Ajanta Caves",
+  "lat": 20.552,
+  "lon": 75.7,
+  "kind": "monument",
+  "year": "2nd c. BCE-6th c. CE",
+  "blurb": "A horseshoe of rock-cut monasteries holding some of the finest ancient murals in Asia."
+ },
+ {
+  "id": "ellora",
+  "name": "Ellora Caves",
+  "lat": 20.026,
+  "lon": 75.179,
+  "kind": "temple",
+  "year": "6th-10th c.",
+  "blurb": "Buddhist, Hindu and Jain shrines carved side by side, crowned by the monolithic Kailasa temple."
+ },
+ {
+  "id": "golden-temple",
+  "name": "Harmandir Sahib (Golden Temple)",
+  "lat": 31.62,
+  "lon": 74.876,
+  "kind": "temple",
+  "year": "1604",
+  "blurb": "A gilded sanctum mirrored in a sacred pool, whose kitchen feeds all comers for free."
+ },
+ {
+  "id": "meenakshi",
+  "name": "Meenakshi Amman Temple",
+  "lat": 9.919,
+  "lon": 78.119,
+  "kind": "temple",
+  "year": "16th-17th c.",
+  "blurb": "Fourteen painted gopurams crowded with thousands of sculpted figures tower over Madurai."
+ },
+ {
+  "id": "brihadeeswarar",
+  "name": "Brihadeeswarar Temple",
+  "lat": 10.783,
+  "lon": 79.132,
+  "kind": "temple",
+  "year": "1010",
+  "blurb": "Rajaraja Chola's granite temple, its 66 m vimana topped by a single massive capstone."
+ },
+ {
+  "id": "sanchi",
+  "name": "Sanchi Stupa",
+  "lat": 23.479,
+  "lon": 77.74,
+  "kind": "monument",
+  "year": "3rd c. BCE",
+  "blurb": "Ashoka's great hemispherical stupa, guarded by gateways carved with the Buddha's story."
+ },
+ {
+  "id": "mahabodhi",
+  "name": "Mahabodhi Temple",
+  "lat": 24.696,
+  "lon": 84.991,
+  "kind": "temple",
+  "year": "5th-6th c.",
+  "blurb": "The brick spire marking the place where the Buddha found enlightenment."
+ },
+ {
+  "id": "nalanda",
+  "name": "Nalanda Mahavihara",
+  "lat": 25.137,
+  "lon": 85.443,
+  "kind": "monument",
+  "year": "5th c.",
+  "blurb": "Red-brick ruins of a monastic university that drew scholars from across Asia."
+ },
+ {
+  "id": "jaisalmer-fort",
+  "name": "Jaisalmer Fort",
+  "lat": 26.913,
+  "lon": 70.912,
+  "kind": "fort",
+  "year": "1156",
+  "blurb": "A honey-coloured fortress rising from the Thar, still home to thousands of residents."
+ },
+ {
+  "id": "amber-fort",
+  "name": "Amber Fort",
+  "lat": 26.985,
+  "lon": 75.851,
+  "kind": "fort",
+  "year": "1592",
+  "blurb": "A hilltop palace-fort of mirrored halls overlooking Maota Lake."
+ },
+ {
+  "id": "chittorgarh-fort",
+  "name": "Chittorgarh Fort",
+  "lat": 24.887,
+  "lon": 74.646,
+  "kind": "fort",
+  "year": "7th-15th c.",
+  "blurb": "A vast plateau fortress, symbol of Rajput valour and sacrifice."
+ },
+ {
+  "id": "kumbhalgarh",
+  "name": "Kumbhalgarh Fort",
+  "lat": 25.149,
+  "lon": 73.585,
+  "kind": "fort",
+  "year": "15th c.",
+  "blurb": "Its 36 km of ramparts snake over the Aravalli crests."
+ },
+ {
+  "id": "hawa-mahal",
+  "name": "Hawa Mahal",
+  "lat": 26.924,
+  "lon": 75.827,
+  "kind": "monument",
+  "year": "1799",
+  "blurb": "A honeycomb facade of 953 windows that let royal women watch the street unseen."
+ },
+ {
+  "id": "jantar-mantar",
+  "name": "Jantar Mantar, Jaipur",
+  "lat": 26.925,
+  "lon": 75.824,
+  "kind": "monument",
+  "year": "1734",
+  "blurb": "Giant masonry instruments built to track the sky with the naked eye."
+ },
+ {
+  "id": "mysore-palace",
+  "name": "Mysore Palace",
+  "lat": 12.305,
+  "lon": 76.655,
+  "kind": "monument",
+  "year": "1912",
+  "blurb": "An Indo-Saracenic palace lit by tens of thousands of bulbs during Dasara."
+ },
+ {
+  "id": "gateway-of-india",
+  "name": "Gateway of India",
+  "lat": 18.922,
+  "lon": 72.835,
+  "kind": "monument",
+  "year": "1924",
+  "blurb": "A basalt arch on Mumbai's waterfront, built to greet arrivals by sea."
+ },
+ {
+  "id": "cst-mumbai",
+  "name": "Chhatrapati Shivaji Maharaj Terminus",
+  "lat": 18.94,
+  "lon": 72.835,
+  "kind": "modern",
+  "year": "1888",
+  "blurb": "A Gothic-revival railway palace that still handles millions of commuters."
+ },
+ {
+  "id": "elephanta",
+  "name": "Elephanta Caves",
+  "lat": 18.963,
+  "lon": 72.931,
+  "kind": "temple",
+  "year": "5th-6th c.",
+  "blurb": "An island cave temple whose three-faced Shiva gazes out of the rock."
+ },
+ {
+  "id": "victoria-memorial",
+  "name": "Victoria Memorial",
+  "lat": 22.545,
+  "lon": 88.343,
+  "kind": "monument",
+  "year": "1921",
+  "blurb": "A white marble museum-palace set in gardens in the heart of Kolkata."
+ },
+ {
+  "id": "howrah-bridge",
+  "name": "Howrah Bridge",
+  "lat": 22.585,
+  "lon": 88.347,
+  "kind": "modern",
+  "year": "1943",
+  "blurb": "A riveted steel cantilever carrying a river of people over the Hooghly."
+ },
+ {
+  "id": "statue-of-unity",
+  "name": "Statue of Unity",
+  "lat": 21.838,
+  "lon": 73.719,
+  "kind": "modern",
+  "year": "2018",
+  "blurb": "At 182 m, the tallest statue on Earth, facing the Sardar Sarovar Dam."
+ },
+ {
+  "id": "charminar",
+  "name": "Charminar",
+  "lat": 17.362,
+  "lon": 78.475,
+  "kind": "monument",
+  "year": "1591",
+  "blurb": "Four minarets marking the founding heart of Hyderabad's old city."
+ },
+ {
+  "id": "golconda",
+  "name": "Golconda Fort",
+  "lat": 17.383,
+  "lon": 78.401,
+  "kind": "fort",
+  "year": "16th c.",
+  "blurb": "A granite hill fortress once famed for the diamonds traded at its gates."
+ },
+ {
+  "id": "rani-ki-vav",
+  "name": "Rani ki Vav",
+  "lat": 23.859,
+  "lon": 72.102,
+  "kind": "monument",
+  "year": "11th c.",
+  "blurb": "An inverted temple of a stepwell, descending seven storeys of carved stone."
+ },
+ {
+  "id": "champaner",
+  "name": "Champaner-Pavagadh",
+  "lat": 22.486,
+  "lon": 73.537,
+  "kind": "monument",
+  "year": "15th-16th c.",
+  "blurb": "A sultanate city frozen in time beneath a sacred hill."
+ },
+ {
+  "id": "somnath",
+  "name": "Somnath Temple",
+  "lat": 20.888,
+  "lon": 70.401,
+  "kind": "temple",
+  "year": "1951",
+  "blurb": "A shore temple rebuilt many times, facing an ocean with no land until Antarctica."
+ },
+ {
+  "id": "dwarkadhish",
+  "name": "Dwarkadhish Temple",
+  "lat": 22.238,
+  "lon": 68.968,
+  "kind": "temple",
+  "year": "16th c.",
+  "blurb": "A five-storey spire marking Krishna's legendary kingdom by the sea."
+ },
+ {
+  "id": "kedarnath",
+  "name": "Kedarnath Temple",
+  "lat": 30.735,
+  "lon": 79.067,
+  "kind": "temple",
+  "year": "8th c. (trad.)",
+  "blurb": "A stone shrine standing at 3,583 m beneath snow peaks."
+ },
+ {
+  "id": "vaishno-devi",
+  "name": "Vaishno Devi Shrine",
+  "lat": 33.03,
+  "lon": 74.949,
+  "kind": "temple",
+  "blurb": "A cave shrine in the Trikuta hills reached by a long pilgrim trail."
+ },
+ {
+  "id": "rameswaram",
+  "name": "Ramanathaswamy Temple",
+  "lat": 9.288,
+  "lon": 79.317,
+  "kind": "temple",
+  "year": "12th-17th c.",
+  "blurb": "Its pillared corridors are among the longest of any Hindu temple."
+ },
+ {
+  "id": "shore-temple",
+  "name": "Shore Temple, Mamallapuram",
+  "lat": 12.617,
+  "lon": 80.199,
+  "kind": "temple",
+  "year": "8th c.",
+  "blurb": "A Pallava granite temple braving the surf of the Bay of Bengal."
+ },
+ {
+  "id": "jagannath-puri",
+  "name": "Jagannath Temple, Puri",
+  "lat": 19.805,
+  "lon": 85.818,
+  "kind": "temple",
+  "year": "12th c.",
+  "blurb": "Home of the deities who ride giant chariots through the streets each summer."
+ },
+ {
+  "id": "gol-gumbaz",
+  "name": "Gol Gumbaz",
+  "lat": 16.83,
+  "lon": 75.736,
+  "kind": "monument",
+  "year": "1656",
+  "blurb": "A colossal dome whose whispering gallery repeats every sound several times."
+ },
+ {
+  "id": "fatehpur-sikri",
+  "name": "Fatehpur Sikri",
+  "lat": 27.094,
+  "lon": 77.661,
+  "kind": "fort",
+  "year": "1571-1585",
+  "blurb": "Akbar's red sandstone capital, abandoned within a generation."
+ },
+ {
+  "id": "bhimbetka",
+  "name": "Bhimbetka Rock Shelters",
+  "lat": 22.938,
+  "lon": 77.613,
+  "kind": "monument",
+  "year": "Prehistoric",
+  "blurb": "Rock shelters painted by humans over tens of thousands of years."
+ },
+ {
+  "id": "shravanabelagola",
+  "name": "Gommateshwara, Shravanabelagola",
+  "lat": 12.854,
+  "lon": 76.484,
+  "kind": "monument",
+  "year": "983",
+  "blurb": "A 17 m monolith of the Jain saint Bahubali atop a granite hill."
+ },
+ {
+  "id": "tawang-monastery",
+  "name": "Tawang Monastery",
+  "lat": 27.588,
+  "lon": 91.858,
+  "kind": "temple",
+  "year": "1681",
+  "blurb": "A hilltop gompa looking over the Tawang valley near the Himalayan crest."
+ },
+ {
+  "id": "kaziranga",
+  "name": "Kaziranga National Park",
+  "lat": 26.58,
+  "lon": 93.17,
+  "kind": "natural",
+  "year": "1908",
+  "blurb": "Floodplain grasslands sheltering most of the world's one-horned rhinos."
+ },
+ {
+  "id": "sundarbans",
+  "name": "Sundarbans",
+  "lat": 21.95,
+  "lon": 88.9,
+  "kind": "natural",
+  "blurb": "The world's largest mangrove delta, ruled by swimming tigers."
+ },
+ {
+  "id": "valley-of-flowers",
+  "name": "Valley of Flowers",
+  "lat": 30.73,
+  "lon": 79.6,
+  "kind": "natural",
+  "blurb": "An alpine meadow that erupts in colour each monsoon."
+ },
+ {
+  "id": "nanda-devi",
+  "name": "Nanda Devi",
+  "lat": 30.376,
+  "lon": 79.971,
+  "kind": "natural",
+  "blurb": "India's highest peak wholly within its borders, ringed by a sanctuary."
+ },
+ {
+  "id": "kanchenjunga",
+  "name": "Kangchenjunga",
+  "lat": 27.703,
+  "lon": 88.147,
+  "kind": "natural",
+  "blurb": "The third-highest mountain on Earth, revered as Sikkim's guardian deity."
+ },
+ {
+  "id": "dal-lake",
+  "name": "Dal Lake",
+  "lat": 34.11,
+  "lon": 74.87,
+  "kind": "natural",
+  "blurb": "A mirror of floating gardens and carved houseboats in Srinagar."
+ },
+ {
+  "id": "pangong",
+  "name": "Pangong Tso",
+  "lat": 33.95,
+  "lon": 78.45,
+  "kind": "natural",
+  "blurb": "A high-altitude lake that shifts between turquoise and deep blue."
+ },
+ {
+  "id": "living-root-bridges",
+  "name": "Living Root Bridges",
+  "lat": 25.24,
+  "lon": 91.67,
+  "kind": "natural",
+  "blurb": "Bridges grown from rubber-fig roots, trained across streams over generations."
+ },
+ {
+  "id": "rann-of-kutch",
+  "name": "Great Rann of Kutch",
+  "lat": 23.85,
+  "lon": 69.8,
+  "kind": "natural",
+  "blurb": "A salt desert that turns into a shining white sea under the full moon."
+ },
+ {
+  "id": "gir",
+  "name": "Gir Forest",
+  "lat": 21.13,
+  "lon": 70.82,
+  "kind": "natural",
+  "year": "1965",
+  "blurb": "The last stronghold of the Asiatic lion."
+ },
+ {
+  "id": "chilika",
+  "name": "Chilika Lake",
+  "lat": 19.72,
+  "lon": 85.32,
+  "kind": "natural",
+  "blurb": "Asia's largest brackish lagoon, winter home to vast flocks of migratory birds."
+ },
+ {
+  "id": "loktak",
+  "name": "Loktak Lake",
+  "lat": 24.55,
+  "lon": 93.8,
+  "kind": "natural",
+  "blurb": "A lake of floating islands, home to the world's only floating national park."
+ },
+ {
+  "id": "dudhsagar",
+  "name": "Dudhsagar Falls",
+  "lat": 15.318,
+  "lon": 74.314,
+  "kind": "natural",
+  "blurb": "A four-tiered 'sea of milk' pouring past a railway viaduct."
+ },
+ {
+  "id": "jog-falls",
+  "name": "Jog Falls",
+  "lat": 14.229,
+  "lon": 74.812,
+  "kind": "natural",
+  "blurb": "The Sharavathi plunges about 253 m in four great columns."
+ },
+ {
+  "id": "western-ghats",
+  "name": "Western Ghats (Silent Valley)",
+  "lat": 11.08,
+  "lon": 76.43,
+  "kind": "natural",
+  "blurb": "An ancient rainforest spine older than the Himalaya, rich in life found nowhere else."
+ }
+]

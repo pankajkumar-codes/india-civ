@@ -1,0 +1,1199 @@
+[
+ {
+  "id": "coal-jharia",
+  "kind": "coal",
+  "lat": 23.75,
+  "lon": 86.42,
+  "label": "Jharia"
+ },
+ {
+  "id": "coal-raniganj",
+  "kind": "coal",
+  "lat": 23.62,
+  "lon": 87.13,
+  "label": "Raniganj"
+ },
+ {
+  "id": "coal-korba",
+  "kind": "coal",
+  "lat": 22.4,
+  "lon": 82.6,
+  "label": "Korba"
+ },
+ {
+  "id": "coal-talcher",
+  "kind": "coal",
+  "lat": 20.95,
+  "lon": 85.2,
+  "label": "Talcher"
+ },
+ {
+  "id": "coal-singrauli",
+  "kind": "coal",
+  "lat": 24.15,
+  "lon": 82.6,
+  "label": "Singrauli"
+ },
+ {
+  "id": "coal-bokaro",
+  "kind": "coal",
+  "lat": 23.78,
+  "lon": 85.95,
+  "label": "Bokaro"
+ },
+ {
+  "id": "coal-north-karanpura",
+  "kind": "coal",
+  "lat": 23.8,
+  "lon": 85.2,
+  "label": "North Karanpura"
+ },
+ {
+  "id": "coal-ib-valley",
+  "kind": "coal",
+  "lat": 21.85,
+  "lon": 83.9,
+  "label": "Ib Valley"
+ },
+ {
+  "id": "coal-wardha-valley",
+  "kind": "coal",
+  "lat": 19.98,
+  "lon": 79.25,
+  "label": "Wardha Valley"
+ },
+ {
+  "id": "coal-singareni",
+  "kind": "coal",
+  "lat": 17.55,
+  "lon": 80.62,
+  "label": "Singareni"
+ },
+ {
+  "id": "coal-neyveli-lignite",
+  "kind": "coal",
+  "lat": 11.55,
+  "lon": 79.48,
+  "label": "Neyveli lignite"
+ },
+ {
+  "id": "coal-mand-raigarh",
+  "kind": "coal",
+  "lat": 22.15,
+  "lon": 83.3,
+  "label": "Mand-Raigarh"
+ },
+ {
+  "id": "coal-rajmahal",
+  "kind": "coal",
+  "lat": 24.9,
+  "lon": 87.4,
+  "label": "Rajmahal"
+ },
+ {
+  "id": "coal-makum",
+  "kind": "coal",
+  "lat": 27.3,
+  "lon": 95.7,
+  "label": "Makum"
+ },
+ {
+  "id": "iron-bailadila",
+  "kind": "iron",
+  "lat": 18.65,
+  "lon": 81.22,
+  "label": "Bailadila"
+ },
+ {
+  "id": "iron-joda-barbil",
+  "kind": "iron",
+  "lat": 22.03,
+  "lon": 85.4,
+  "label": "Joda-Barbil"
+ },
+ {
+  "id": "iron-sandur-bellary",
+  "kind": "iron",
+  "lat": 15.08,
+  "lon": 76.55,
+  "label": "Sandur-Bellary"
+ },
+ {
+  "id": "iron-north-goa",
+  "kind": "iron",
+  "lat": 15.6,
+  "lon": 74.0,
+  "label": "North Goa"
+ },
+ {
+  "id": "iron-noamundi",
+  "kind": "iron",
+  "lat": 22.16,
+  "lon": 85.53,
+  "label": "Noamundi"
+ },
+ {
+  "id": "iron-dalli-rajhara",
+  "kind": "iron",
+  "lat": 20.58,
+  "lon": 81.08,
+  "label": "Dalli-Rajhara"
+ },
+ {
+  "id": "iron-chiria",
+  "kind": "iron",
+  "lat": 22.3,
+  "lon": 85.28,
+  "label": "Chiria"
+ },
+ {
+  "id": "iron-surjagarh",
+  "kind": "iron",
+  "lat": 19.78,
+  "lon": 80.25,
+  "label": "Surjagarh"
+ },
+ {
+  "id": "bauxite-panchpatmali",
+  "kind": "bauxite",
+  "lat": 18.82,
+  "lon": 82.95,
+  "label": "Panchpatmali"
+ },
+ {
+  "id": "bauxite-lohardaga",
+  "kind": "bauxite",
+  "lat": 23.43,
+  "lon": 84.68,
+  "label": "Lohardaga"
+ },
+ {
+  "id": "bauxite-amarkantak",
+  "kind": "bauxite",
+  "lat": 22.67,
+  "lon": 81.75,
+  "label": "Amarkantak"
+ },
+ {
+  "id": "bauxite-radhanagari",
+  "kind": "bauxite",
+  "lat": 16.4,
+  "lon": 73.98,
+  "label": "Radhanagari"
+ },
+ {
+  "id": "bauxite-mainpat",
+  "kind": "bauxite",
+  "lat": 22.8,
+  "lon": 83.3,
+  "label": "Mainpat"
+ },
+ {
+  "id": "bauxite-kutch",
+  "kind": "bauxite",
+  "lat": 23.4,
+  "lon": 68.9,
+  "label": "Kutch"
+ },
+ {
+  "id": "bauxite-gandhamardan",
+  "kind": "bauxite",
+  "lat": 20.95,
+  "lon": 82.8,
+  "label": "Gandhamardan"
+ },
+ {
+  "id": "oil-mumbai-high",
+  "kind": "oil",
+  "lat": 19.3,
+  "lon": 71.3,
+  "label": "Mumbai High"
+ },
+ {
+  "id": "oil-digboi",
+  "kind": "oil",
+  "lat": 27.38,
+  "lon": 95.62,
+  "label": "Digboi"
+ },
+ {
+  "id": "oil-duliajan",
+  "kind": "oil",
+  "lat": 27.36,
+  "lon": 95.32,
+  "label": "Duliajan"
+ },
+ {
+  "id": "oil-mangala-barmer",
+  "kind": "oil",
+  "lat": 25.93,
+  "lon": 71.45,
+  "label": "Mangala (Barmer)"
+ },
+ {
+  "id": "oil-ankleshwar",
+  "kind": "oil",
+  "lat": 21.62,
+  "lon": 73.0,
+  "label": "Ankleshwar"
+ },
+ {
+  "id": "oil-kalol-mehsana",
+  "kind": "oil",
+  "lat": 23.25,
+  "lon": 72.45,
+  "label": "Kalol-Mehsana"
+ },
+ {
+  "id": "oil-cauvery-basin",
+  "kind": "oil",
+  "lat": 10.9,
+  "lon": 79.75,
+  "label": "Cauvery Basin"
+ },
+ {
+  "id": "oil-geleki-sivasagar",
+  "kind": "oil",
+  "lat": 26.85,
+  "lon": 94.85,
+  "label": "Geleki (Sivasagar)"
+ },
+ {
+  "id": "gas-kg-d6",
+  "kind": "gas",
+  "lat": 16.15,
+  "lon": 82.45,
+  "label": "KG-D6"
+ },
+ {
+  "id": "gas-tripura-gas-fields",
+  "kind": "gas",
+  "lat": 23.75,
+  "lon": 91.5,
+  "label": "Tripura gas fields"
+ },
+ {
+  "id": "gas-bassein",
+  "kind": "gas",
+  "lat": 19.8,
+  "lon": 72.1,
+  "label": "Bassein"
+ },
+ {
+  "id": "gas-jaisalmer-gas",
+  "kind": "gas",
+  "lat": 26.7,
+  "lon": 70.4,
+  "label": "Jaisalmer gas"
+ },
+ {
+  "id": "gas-tapti-daman",
+  "kind": "gas",
+  "lat": 20.8,
+  "lon": 72.2,
+  "label": "Tapti-Daman"
+ },
+ {
+  "id": "tea-jorhat",
+  "kind": "tea",
+  "lat": 26.7,
+  "lon": 94.15,
+  "label": "Jorhat"
+ },
+ {
+  "id": "tea-dibrugarh",
+  "kind": "tea",
+  "lat": 27.4,
+  "lon": 94.95,
+  "label": "Dibrugarh"
+ },
+ {
+  "id": "tea-tinsukia",
+  "kind": "tea",
+  "lat": 27.5,
+  "lon": 95.35,
+  "label": "Tinsukia"
+ },
+ {
+  "id": "tea-sonitpur",
+  "kind": "tea",
+  "lat": 26.7,
+  "lon": 92.9,
+  "label": "Sonitpur"
+ },
+ {
+  "id": "tea-darjeeling",
+  "kind": "tea",
+  "lat": 27.0,
+  "lon": 88.25,
+  "label": "Darjeeling"
+ },
+ {
+  "id": "tea-dooars",
+  "kind": "tea",
+  "lat": 26.75,
+  "lon": 89.1,
+  "label": "Dooars"
+ },
+ {
+  "id": "tea-nilgiris",
+  "kind": "tea",
+  "lat": 11.35,
+  "lon": 76.8,
+  "label": "Nilgiris"
+ },
+ {
+  "id": "tea-munnar",
+  "kind": "tea",
+  "lat": 10.1,
+  "lon": 77.05,
+  "label": "Munnar"
+ },
+ {
+  "id": "tea-valparai",
+  "kind": "tea",
+  "lat": 10.33,
+  "lon": 76.95,
+  "label": "Valparai"
+ },
+ {
+  "id": "tea-cachar",
+  "kind": "tea",
+  "lat": 24.8,
+  "lon": 92.9,
+  "label": "Cachar"
+ },
+ {
+  "id": "tea-kangra",
+  "kind": "tea",
+  "lat": 32.1,
+  "lon": 76.5,
+  "label": "Kangra"
+ },
+ {
+  "id": "coffee-kodagu",
+  "kind": "coffee",
+  "lat": 12.42,
+  "lon": 75.75,
+  "label": "Kodagu"
+ },
+ {
+  "id": "coffee-chikkamagaluru",
+  "kind": "coffee",
+  "lat": 13.32,
+  "lon": 75.78,
+  "label": "Chikkamagaluru"
+ },
+ {
+  "id": "coffee-wayanad",
+  "kind": "coffee",
+  "lat": 11.68,
+  "lon": 76.13,
+  "label": "Wayanad"
+ },
+ {
+  "id": "coffee-araku-valley",
+  "kind": "coffee",
+  "lat": 18.33,
+  "lon": 82.87,
+  "label": "Araku Valley"
+ },
+ {
+  "id": "coffee-sakleshpur",
+  "kind": "coffee",
+  "lat": 12.95,
+  "lon": 75.78,
+  "label": "Sakleshpur"
+ },
+ {
+  "id": "coffee-yercaud",
+  "kind": "coffee",
+  "lat": 11.78,
+  "lon": 78.21,
+  "label": "Yercaud"
+ },
+ {
+  "id": "spices-idukki-cardamom",
+  "kind": "spices",
+  "lat": 9.85,
+  "lon": 77.1,
+  "label": "Idukki cardamom"
+ },
+ {
+  "id": "spices-malabar-pepper",
+  "kind": "spices",
+  "lat": 11.4,
+  "lon": 75.95,
+  "label": "Malabar pepper"
+ },
+ {
+  "id": "spices-guntur-chilli",
+  "kind": "spices",
+  "lat": 16.3,
+  "lon": 80.3,
+  "label": "Guntur chilli"
+ },
+ {
+  "id": "spices-erode-turmeric",
+  "kind": "spices",
+  "lat": 11.35,
+  "lon": 77.7,
+  "label": "Erode turmeric"
+ },
+ {
+  "id": "spices-unjha-cumin",
+  "kind": "spices",
+  "lat": 23.8,
+  "lon": 72.4,
+  "label": "Unjha cumin"
+ },
+ {
+  "id": "spices-byadgi-chilli",
+  "kind": "spices",
+  "lat": 14.67,
+  "lon": 75.48,
+  "label": "Byadgi chilli"
+ },
+ {
+  "id": "spices-kumily-cardamom",
+  "kind": "spices",
+  "lat": 9.6,
+  "lon": 77.17,
+  "label": "Kumily cardamom"
+ },
+ {
+  "id": "spices-nizamabad-turmeric",
+  "kind": "spices",
+  "lat": 18.7,
+  "lon": 78.1,
+  "label": "Nizamabad turmeric"
+ },
+ {
+  "id": "spices-sikkim-large-cardamom",
+  "kind": "spices",
+  "lat": 27.4,
+  "lon": 88.45,
+  "label": "Sikkim large cardamom"
+ },
+ {
+  "id": "cotton-yavatmal",
+  "kind": "cotton",
+  "lat": 20.4,
+  "lon": 78.12,
+  "label": "Yavatmal"
+ },
+ {
+  "id": "cotton-akola",
+  "kind": "cotton",
+  "lat": 20.75,
+  "lon": 76.9,
+  "label": "Akola"
+ },
+ {
+  "id": "cotton-saurashtra",
+  "kind": "cotton",
+  "lat": 22.1,
+  "lon": 71.2,
+  "label": "Saurashtra"
+ },
+ {
+  "id": "cotton-surendranagar",
+  "kind": "cotton",
+  "lat": 22.72,
+  "lon": 71.65,
+  "label": "Surendranagar"
+ },
+ {
+  "id": "cotton-adilabad",
+  "kind": "cotton",
+  "lat": 19.67,
+  "lon": 78.53,
+  "label": "Adilabad"
+ },
+ {
+  "id": "cotton-malwa-bathinda",
+  "kind": "cotton",
+  "lat": 30.1,
+  "lon": 74.95,
+  "label": "Malwa (Bathinda)"
+ },
+ {
+  "id": "cotton-sirsa",
+  "kind": "cotton",
+  "lat": 29.53,
+  "lon": 75.03,
+  "label": "Sirsa"
+ },
+ {
+  "id": "cotton-khargone",
+  "kind": "cotton",
+  "lat": 21.82,
+  "lon": 75.6,
+  "label": "Khargone"
+ },
+ {
+  "id": "cotton-raichur",
+  "kind": "cotton",
+  "lat": 16.2,
+  "lon": 77.36,
+  "label": "Raichur"
+ },
+ {
+  "id": "rice-cauvery-delta",
+  "kind": "rice",
+  "lat": 10.8,
+  "lon": 79.3,
+  "label": "Cauvery Delta"
+ },
+ {
+  "id": "rice-godavari-delta",
+  "kind": "rice",
+  "lat": 16.7,
+  "lon": 81.9,
+  "label": "Godavari Delta"
+ },
+ {
+  "id": "rice-krishna-delta",
+  "kind": "rice",
+  "lat": 16.2,
+  "lon": 81.0,
+  "label": "Krishna Delta"
+ },
+ {
+  "id": "rice-bardhaman",
+  "kind": "rice",
+  "lat": 23.25,
+  "lon": 87.85,
+  "label": "Bardhaman"
+ },
+ {
+  "id": "rice-mahanadi-delta",
+  "kind": "rice",
+  "lat": 20.35,
+  "lon": 86.2,
+  "label": "Mahanadi Delta"
+ },
+ {
+  "id": "rice-chhattisgarh-plains",
+  "kind": "rice",
+  "lat": 21.0,
+  "lon": 81.8,
+  "label": "Chhattisgarh Plains"
+ },
+ {
+  "id": "rice-kuttanad",
+  "kind": "rice",
+  "lat": 9.4,
+  "lon": 76.4,
+  "label": "Kuttanad"
+ },
+ {
+  "id": "rice-sangrur",
+  "kind": "rice",
+  "lat": 30.25,
+  "lon": 75.85,
+  "label": "Sangrur"
+ },
+ {
+  "id": "rice-karnal-basmati",
+  "kind": "rice",
+  "lat": 29.69,
+  "lon": 76.98,
+  "label": "Karnal basmati"
+ },
+ {
+  "id": "rice-nalgonda",
+  "kind": "rice",
+  "lat": 17.05,
+  "lon": 79.25,
+  "label": "Nalgonda"
+ },
+ {
+  "id": "rice-eastern-up",
+  "kind": "rice",
+  "lat": 26.7,
+  "lon": 83.5,
+  "label": "Eastern UP"
+ },
+ {
+  "id": "rice-rohtas",
+  "kind": "rice",
+  "lat": 24.95,
+  "lon": 84.05,
+  "label": "Rohtas"
+ },
+ {
+  "id": "rice-nagaon",
+  "kind": "rice",
+  "lat": 26.35,
+  "lon": 92.7,
+  "label": "Nagaon"
+ },
+ {
+  "id": "wheat-ludhiana",
+  "kind": "wheat",
+  "lat": 30.85,
+  "lon": 75.8,
+  "label": "Ludhiana"
+ },
+ {
+  "id": "wheat-patiala",
+  "kind": "wheat",
+  "lat": 30.3,
+  "lon": 76.2,
+  "label": "Patiala"
+ },
+ {
+  "id": "wheat-kaithal",
+  "kind": "wheat",
+  "lat": 29.8,
+  "lon": 76.4,
+  "label": "Kaithal"
+ },
+ {
+  "id": "wheat-meerut",
+  "kind": "wheat",
+  "lat": 29.0,
+  "lon": 77.5,
+  "label": "Meerut"
+ },
+ {
+  "id": "wheat-shahjahanpur",
+  "kind": "wheat",
+  "lat": 27.88,
+  "lon": 79.9,
+  "label": "Shahjahanpur"
+ },
+ {
+  "id": "wheat-sehore-sharbati",
+  "kind": "wheat",
+  "lat": 23.2,
+  "lon": 77.08,
+  "label": "Sehore (Sharbati)"
+ },
+ {
+  "id": "wheat-vidisha",
+  "kind": "wheat",
+  "lat": 23.52,
+  "lon": 77.8,
+  "label": "Vidisha"
+ },
+ {
+  "id": "wheat-ganganagar",
+  "kind": "wheat",
+  "lat": 29.8,
+  "lon": 73.8,
+  "label": "Ganganagar"
+ },
+ {
+  "id": "wheat-kota-plains",
+  "kind": "wheat",
+  "lat": 25.0,
+  "lon": 75.9,
+  "label": "Kota plains"
+ },
+ {
+  "id": "sugarcane-muzaffarnagar",
+  "kind": "sugarcane",
+  "lat": 29.47,
+  "lon": 77.7,
+  "label": "Muzaffarnagar"
+ },
+ {
+  "id": "sugarcane-kolhapur",
+  "kind": "sugarcane",
+  "lat": 16.7,
+  "lon": 74.3,
+  "label": "Kolhapur"
+ },
+ {
+  "id": "sugarcane-pravara-ahmednagar",
+  "kind": "sugarcane",
+  "lat": 19.57,
+  "lon": 74.47,
+  "label": "Pravara (Ahmednagar)"
+ },
+ {
+  "id": "sugarcane-bijnor",
+  "kind": "sugarcane",
+  "lat": 29.37,
+  "lon": 78.13,
+  "label": "Bijnor"
+ },
+ {
+  "id": "sugarcane-lakhimpur-kheri",
+  "kind": "sugarcane",
+  "lat": 27.95,
+  "lon": 80.78,
+  "label": "Lakhimpur Kheri"
+ },
+ {
+  "id": "sugarcane-belagavi",
+  "kind": "sugarcane",
+  "lat": 16.2,
+  "lon": 74.8,
+  "label": "Belagavi"
+ },
+ {
+  "id": "sugarcane-mandya",
+  "kind": "sugarcane",
+  "lat": 12.52,
+  "lon": 76.9,
+  "label": "Mandya"
+ },
+ {
+  "id": "sugarcane-bardoli",
+  "kind": "sugarcane",
+  "lat": 21.12,
+  "lon": 73.11,
+  "label": "Bardoli"
+ },
+ {
+  "id": "sugarcane-baramati",
+  "kind": "sugarcane",
+  "lat": 18.15,
+  "lon": 74.58,
+  "label": "Baramati"
+ },
+ {
+  "id": "jute-hooghly",
+  "kind": "jute",
+  "lat": 22.9,
+  "lon": 88.4,
+  "label": "Hooghly"
+ },
+ {
+  "id": "jute-nadia",
+  "kind": "jute",
+  "lat": 23.4,
+  "lon": 88.5,
+  "label": "Nadia"
+ },
+ {
+  "id": "jute-murshidabad",
+  "kind": "jute",
+  "lat": 24.15,
+  "lon": 88.27,
+  "label": "Murshidabad"
+ },
+ {
+  "id": "jute-cooch-behar",
+  "kind": "jute",
+  "lat": 26.3,
+  "lon": 89.45,
+  "label": "Cooch Behar"
+ },
+ {
+  "id": "jute-purnia",
+  "kind": "jute",
+  "lat": 25.8,
+  "lon": 87.5,
+  "label": "Purnia"
+ },
+ {
+  "id": "jute-goalpara",
+  "kind": "jute",
+  "lat": 26.17,
+  "lon": 90.62,
+  "label": "Goalpara"
+ },
+ {
+  "id": "rubber-kottayam",
+  "kind": "rubber",
+  "lat": 9.58,
+  "lon": 76.55,
+  "label": "Kottayam"
+ },
+ {
+  "id": "rubber-pathanamthitta",
+  "kind": "rubber",
+  "lat": 9.26,
+  "lon": 76.78,
+  "label": "Pathanamthitta"
+ },
+ {
+  "id": "rubber-kanyakumari",
+  "kind": "rubber",
+  "lat": 8.35,
+  "lon": 77.3,
+  "label": "Kanyakumari"
+ },
+ {
+  "id": "rubber-tripura",
+  "kind": "rubber",
+  "lat": 23.6,
+  "lon": 91.4,
+  "label": "Tripura"
+ },
+ {
+  "id": "diamonds-panna-majhgawan",
+  "kind": "diamonds",
+  "lat": 24.75,
+  "lon": 80.05,
+  "label": "Panna (Majhgawan)"
+ },
+ {
+  "id": "diamonds-bunder-chhatarpur",
+  "kind": "diamonds",
+  "lat": 24.4,
+  "lon": 79.3,
+  "label": "Bunder (Chhatarpur)"
+ },
+ {
+  "id": "gold-kolar",
+  "kind": "gold",
+  "lat": 12.95,
+  "lon": 78.27,
+  "label": "Kolar"
+ },
+ {
+  "id": "gold-hutti",
+  "kind": "gold",
+  "lat": 16.2,
+  "lon": 76.65,
+  "label": "Hutti"
+ },
+ {
+  "id": "gold-ramagiri",
+  "kind": "gold",
+  "lat": 14.3,
+  "lon": 77.5,
+  "label": "Ramagiri"
+ },
+ {
+  "id": "gold-jonnagiri",
+  "kind": "gold",
+  "lat": 15.1,
+  "lon": 77.68,
+  "label": "Jonnagiri"
+ },
+ {
+  "id": "marble-makrana",
+  "kind": "marble",
+  "lat": 27.04,
+  "lon": 74.72,
+  "label": "Makrana"
+ },
+ {
+  "id": "marble-rajsamand",
+  "kind": "marble",
+  "lat": 25.07,
+  "lon": 73.88,
+  "label": "Rajsamand"
+ },
+ {
+  "id": "marble-kishangarh",
+  "kind": "marble",
+  "lat": 26.58,
+  "lon": 74.86,
+  "label": "Kishangarh"
+ },
+ {
+  "id": "marble-katni",
+  "kind": "marble",
+  "lat": 23.83,
+  "lon": 80.39,
+  "label": "Katni"
+ },
+ {
+  "id": "uranium-jaduguda",
+  "kind": "uranium",
+  "lat": 22.65,
+  "lon": 86.35,
+  "label": "Jaduguda"
+ },
+ {
+  "id": "uranium-tummalapalle",
+  "kind": "uranium",
+  "lat": 14.33,
+  "lon": 78.25,
+  "label": "Tummalapalle"
+ },
+ {
+  "id": "uranium-domiasiat",
+  "kind": "uranium",
+  "lat": 25.38,
+  "lon": 91.38,
+  "label": "Domiasiat"
+ },
+ {
+  "id": "fish-veraval",
+  "kind": "fish",
+  "lat": 20.9,
+  "lon": 70.35,
+  "label": "Veraval"
+ },
+ {
+  "id": "fish-porbandar",
+  "kind": "fish",
+  "lat": 21.64,
+  "lon": 69.6,
+  "label": "Porbandar"
+ },
+ {
+  "id": "fish-ratnagiri",
+  "kind": "fish",
+  "lat": 16.95,
+  "lon": 73.25,
+  "label": "Ratnagiri"
+ },
+ {
+  "id": "fish-malvan",
+  "kind": "fish",
+  "lat": 16.06,
+  "lon": 73.47,
+  "label": "Malvan"
+ },
+ {
+  "id": "fish-goa",
+  "kind": "fish",
+  "lat": 15.25,
+  "lon": 73.92,
+  "label": "Goa"
+ },
+ {
+  "id": "fish-mangaluru",
+  "kind": "fish",
+  "lat": 12.85,
+  "lon": 74.8,
+  "label": "Mangaluru"
+ },
+ {
+  "id": "fish-beypore",
+  "kind": "fish",
+  "lat": 11.17,
+  "lon": 75.8,
+  "label": "Beypore"
+ },
+ {
+  "id": "fish-neendakara",
+  "kind": "fish",
+  "lat": 8.94,
+  "lon": 76.54,
+  "label": "Neendakara"
+ },
+ {
+  "id": "fish-thoothukudi",
+  "kind": "fish",
+  "lat": 8.8,
+  "lon": 78.18,
+  "label": "Thoothukudi"
+ },
+ {
+  "id": "fish-nagapattinam",
+  "kind": "fish",
+  "lat": 10.77,
+  "lon": 79.85,
+  "label": "Nagapattinam"
+ },
+ {
+  "id": "fish-chennai-kasimedu",
+  "kind": "fish",
+  "lat": 13.12,
+  "lon": 80.3,
+  "label": "Chennai Kasimedu"
+ },
+ {
+  "id": "fish-kakinada",
+  "kind": "fish",
+  "lat": 16.95,
+  "lon": 82.3,
+  "label": "Kakinada"
+ },
+ {
+  "id": "fish-visakhapatnam",
+  "kind": "fish",
+  "lat": 17.7,
+  "lon": 83.3,
+  "label": "Visakhapatnam"
+ },
+ {
+  "id": "fish-digha",
+  "kind": "fish",
+  "lat": 21.62,
+  "lon": 87.52,
+  "label": "Digha"
+ },
+ {
+  "id": "fish-andaman-waters",
+  "kind": "fish",
+  "lat": 11.7,
+  "lon": 92.7,
+  "label": "Andaman waters"
+ },
+ {
+  "id": "fish-lakshadweep-tuna",
+  "kind": "fish",
+  "lat": 10.55,
+  "lon": 72.62,
+  "label": "Lakshadweep tuna"
+ },
+ {
+  "id": "saffron-pampore",
+  "kind": "saffron",
+  "lat": 34.02,
+  "lon": 74.93,
+  "label": "Pampore"
+ },
+ {
+  "id": "saffron-kishtwar",
+  "kind": "saffron",
+  "lat": 33.31,
+  "lon": 75.77,
+  "label": "Kishtwar"
+ },
+ {
+  "id": "apples-kotkhai",
+  "kind": "apples",
+  "lat": 31.12,
+  "lon": 77.53,
+  "label": "Kotkhai"
+ },
+ {
+  "id": "apples-kullu",
+  "kind": "apples",
+  "lat": 31.95,
+  "lon": 77.1,
+  "label": "Kullu"
+ },
+ {
+  "id": "apples-kinnaur",
+  "kind": "apples",
+  "lat": 31.55,
+  "lon": 78.25,
+  "label": "Kinnaur"
+ },
+ {
+  "id": "apples-sopore",
+  "kind": "apples",
+  "lat": 34.3,
+  "lon": 74.47,
+  "label": "Sopore"
+ },
+ {
+  "id": "apples-shopian",
+  "kind": "apples",
+  "lat": 33.72,
+  "lon": 74.83,
+  "label": "Shopian"
+ },
+ {
+  "id": "apples-harsil",
+  "kind": "apples",
+  "lat": 31.04,
+  "lon": 78.74,
+  "label": "Harsil"
+ },
+ {
+  "id": "mangoes-ratnagiri-alphonso",
+  "kind": "mangoes",
+  "lat": 17.0,
+  "lon": 73.35,
+  "label": "Ratnagiri Alphonso"
+ },
+ {
+  "id": "mangoes-devgad-alphonso",
+  "kind": "mangoes",
+  "lat": 16.38,
+  "lon": 73.38,
+  "label": "Devgad Alphonso"
+ },
+ {
+  "id": "mangoes-malihabad-dasheri",
+  "kind": "mangoes",
+  "lat": 26.92,
+  "lon": 80.72,
+  "label": "Malihabad Dasheri"
+ },
+ {
+  "id": "mangoes-malda-fazli",
+  "kind": "mangoes",
+  "lat": 25.0,
+  "lon": 88.1,
+  "label": "Malda Fazli"
+ },
+ {
+  "id": "mangoes-krishnagiri",
+  "kind": "mangoes",
+  "lat": 12.52,
+  "lon": 78.21,
+  "label": "Krishnagiri"
+ },
+ {
+  "id": "mangoes-gir-kesar",
+  "kind": "mangoes",
+  "lat": 21.3,
+  "lon": 70.6,
+  "label": "Gir Kesar"
+ },
+ {
+  "id": "mangoes-banganapalle",
+  "kind": "mangoes",
+  "lat": 15.32,
+  "lon": 78.23,
+  "label": "Banganapalle"
+ },
+ {
+  "id": "salt-little-rann",
+  "kind": "salt",
+  "lat": 23.3,
+  "lon": 71.2,
+  "label": "Little Rann"
+ },
+ {
+  "id": "salt-thoothukudi-salt-pans",
+  "kind": "salt",
+  "lat": 8.85,
+  "lon": 78.12,
+  "label": "Thoothukudi salt pans"
+ },
+ {
+  "id": "salt-sambhar-lake",
+  "kind": "salt",
+  "lat": 26.92,
+  "lon": 75.1,
+  "label": "Sambhar Lake"
+ },
+ {
+  "id": "salt-kutch-coast",
+  "kind": "salt",
+  "lat": 23.05,
+  "lon": 70.12,
+  "label": "Kutch coast"
+ },
+ {
+  "id": "silk-ramanagara",
+  "kind": "silk",
+  "lat": 12.72,
+  "lon": 77.28,
+  "label": "Ramanagara"
+ },
+ {
+  "id": "silk-bhagalpur-tussar",
+  "kind": "silk",
+  "lat": 25.25,
+  "lon": 86.98,
+  "label": "Bhagalpur tussar"
+ },
+ {
+  "id": "silk-kanchipuram",
+  "kind": "silk",
+  "lat": 12.83,
+  "lon": 79.7,
+  "label": "Kanchipuram"
+ },
+ {
+  "id": "silk-varanasi",
+  "kind": "silk",
+  "lat": 25.32,
+  "lon": 83.0,
+  "label": "Varanasi"
+ },
+ {
+  "id": "silk-sualkuchi-muga",
+  "kind": "silk",
+  "lat": 26.17,
+  "lon": 91.57,
+  "label": "Sualkuchi muga"
+ }
+]

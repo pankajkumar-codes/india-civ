@@ -1,0 +1,1227 @@
+[
+ {
+  "id": "port-deendayal-port-kandla",
+  "kind": "port",
+  "name": "Deendayal Port (Kandla)",
+  "lat": 23.01,
+  "lon": 70.22,
+  "capacity": "~140 Mt cargo/yr"
+ },
+ {
+  "id": "port-mumbai-port",
+  "kind": "port",
+  "name": "Mumbai Port",
+  "lat": 18.95,
+  "lon": 72.85,
+  "capacity": "~65 Mt/yr"
+ },
+ {
+  "id": "port-jawaharlal-nehru-port-nhava-sheva",
+  "kind": "port",
+  "name": "Jawaharlal Nehru Port (Nhava Sheva)",
+  "lat": 18.95,
+  "lon": 72.95,
+  "capacity": "~6.4M TEU/yr"
+ },
+ {
+  "id": "port-mormugao-port",
+  "kind": "port",
+  "name": "Mormugao Port",
+  "lat": 15.41,
+  "lon": 73.8
+ },
+ {
+  "id": "port-new-mangalore-port",
+  "kind": "port",
+  "name": "New Mangalore Port",
+  "lat": 12.92,
+  "lon": 74.81
+ },
+ {
+  "id": "port-cochin-port",
+  "kind": "port",
+  "name": "Cochin Port",
+  "lat": 9.97,
+  "lon": 76.27
+ },
+ {
+  "id": "port-v-o-chidambaranar-port-tuticorin",
+  "kind": "port",
+  "name": "V.O. Chidambaranar Port (Tuticorin)",
+  "lat": 8.75,
+  "lon": 78.2
+ },
+ {
+  "id": "port-chennai-port",
+  "kind": "port",
+  "name": "Chennai Port",
+  "lat": 13.1,
+  "lon": 80.3
+ },
+ {
+  "id": "port-kamarajar-port-ennore",
+  "kind": "port",
+  "name": "Kamarajar Port (Ennore)",
+  "lat": 13.26,
+  "lon": 80.33
+ },
+ {
+  "id": "port-visakhapatnam-port",
+  "kind": "port",
+  "name": "Visakhapatnam Port",
+  "lat": 17.69,
+  "lon": 83.29,
+  "capacity": "~80 Mt/yr"
+ },
+ {
+  "id": "port-paradip-port",
+  "kind": "port",
+  "name": "Paradip Port",
+  "lat": 20.26,
+  "lon": 86.67,
+  "capacity": "~145 Mt/yr"
+ },
+ {
+  "id": "port-syama-prasad-mookerjee-port-kolkata",
+  "kind": "port",
+  "name": "Syama Prasad Mookerjee Port (Kolkata)",
+  "lat": 22.55,
+  "lon": 88.31
+ },
+ {
+  "id": "port-haldia-dock-complex",
+  "kind": "port",
+  "name": "Haldia Dock Complex",
+  "lat": 22.03,
+  "lon": 88.08
+ },
+ {
+  "id": "port-mundra-port",
+  "kind": "port",
+  "name": "Mundra Port",
+  "lat": 22.74,
+  "lon": 69.7,
+  "capacity": "India's largest commercial port, ~180 Mt/yr"
+ },
+ {
+  "id": "port-hazira-port",
+  "kind": "port",
+  "name": "Hazira Port",
+  "lat": 21.09,
+  "lon": 72.64
+ },
+ {
+  "id": "port-pipavav-port",
+  "kind": "port",
+  "name": "Pipavav Port",
+  "lat": 20.92,
+  "lon": 71.52
+ },
+ {
+  "id": "port-krishnapatnam-port",
+  "kind": "port",
+  "name": "Krishnapatnam Port",
+  "lat": 14.25,
+  "lon": 80.12
+ },
+ {
+  "id": "port-gangavaram-port",
+  "kind": "port",
+  "name": "Gangavaram Port",
+  "lat": 17.62,
+  "lon": 83.23
+ },
+ {
+  "id": "port-dhamra-port",
+  "kind": "port",
+  "name": "Dhamra Port",
+  "lat": 20.8,
+  "lon": 86.95
+ },
+ {
+  "id": "port-kakinada-port",
+  "kind": "port",
+  "name": "Kakinada Port",
+  "lat": 16.97,
+  "lon": 82.28
+ },
+ {
+  "id": "port-vizhinjam-international-seaport",
+  "kind": "port",
+  "name": "Vizhinjam International Seaport",
+  "lat": 8.38,
+  "lon": 76.99,
+  "capacity": "Deep-water transhipment hub, opened 2024-25"
+ },
+ {
+  "id": "port-dahej-port",
+  "kind": "port",
+  "name": "Dahej Port",
+  "lat": 21.7,
+  "lon": 72.53
+ },
+ {
+  "id": "port-sikka-port-jamnagar",
+  "kind": "port",
+  "name": "Sikka Port (Jamnagar)",
+  "lat": 22.43,
+  "lon": 69.83
+ },
+ {
+  "id": "airport-indira-gandhi-international-airport-delhi",
+  "kind": "airport",
+  "name": "Indira Gandhi International Airport (Delhi)",
+  "lat": 28.556,
+  "lon": 77.1,
+  "capacity": "~75M passengers/yr"
+ },
+ {
+  "id": "airport-chhatrapati-shivaji-maharaj-international-airport-mumbai",
+  "kind": "airport",
+  "name": "Chhatrapati Shivaji Maharaj International Airport (Mumbai)",
+  "lat": 19.09,
+  "lon": 72.866,
+  "capacity": "~55M pax/yr"
+ },
+ {
+  "id": "airport-kempegowda-international-airport-bengaluru",
+  "kind": "airport",
+  "name": "Kempegowda International Airport (Bengaluru)",
+  "lat": 13.199,
+  "lon": 77.706,
+  "capacity": "~40M pax/yr"
+ },
+ {
+  "id": "airport-rajiv-gandhi-international-airport-hyderabad",
+  "kind": "airport",
+  "name": "Rajiv Gandhi International Airport (Hyderabad)",
+  "lat": 17.24,
+  "lon": 78.429,
+  "capacity": "~25M pax/yr"
+ },
+ {
+  "id": "airport-chennai-international-airport",
+  "kind": "airport",
+  "name": "Chennai International Airport",
+  "lat": 12.994,
+  "lon": 80.171,
+  "capacity": "~22M pax/yr"
+ },
+ {
+  "id": "airport-netaji-subhas-chandra-bose-international-airport-kolkata",
+  "kind": "airport",
+  "name": "Netaji Subhas Chandra Bose International Airport (Kolkata)",
+  "lat": 22.654,
+  "lon": 88.447,
+  "capacity": "~20M pax/yr"
+ },
+ {
+  "id": "airport-sardar-vallabhbhai-patel-international-airport-ahmedabad",
+  "kind": "airport",
+  "name": "Sardar Vallabhbhai Patel International Airport (Ahmedabad)",
+  "lat": 23.077,
+  "lon": 72.635
+ },
+ {
+  "id": "airport-cochin-international-airport",
+  "kind": "airport",
+  "name": "Cochin International Airport",
+  "lat": 10.152,
+  "lon": 76.402
+ },
+ {
+  "id": "airport-pune-airport",
+  "kind": "airport",
+  "name": "Pune Airport",
+  "lat": 18.582,
+  "lon": 73.92
+ },
+ {
+  "id": "airport-goa-international-airport-dabolim",
+  "kind": "airport",
+  "name": "Goa International Airport (Dabolim)",
+  "lat": 15.381,
+  "lon": 73.831
+ },
+ {
+  "id": "airport-manohar-international-airport-mopa-goa",
+  "kind": "airport",
+  "name": "Manohar International Airport (Mopa, Goa)",
+  "lat": 15.73,
+  "lon": 73.87
+ },
+ {
+  "id": "airport-lokpriya-gopinath-bordoloi-international-airport-guwahati",
+  "kind": "airport",
+  "name": "Lokpriya Gopinath Bordoloi International Airport (Guwahati)",
+  "lat": 26.106,
+  "lon": 91.586
+ },
+ {
+  "id": "airport-chaudhary-charan-singh-international-airport-lucknow",
+  "kind": "airport",
+  "name": "Chaudhary Charan Singh International Airport (Lucknow)",
+  "lat": 26.761,
+  "lon": 80.889
+ },
+ {
+  "id": "airport-jaipur-international-airport",
+  "kind": "airport",
+  "name": "Jaipur International Airport",
+  "lat": 26.824,
+  "lon": 75.812
+ },
+ {
+  "id": "airport-thiruvananthapuram-international-airport",
+  "kind": "airport",
+  "name": "Thiruvananthapuram International Airport",
+  "lat": 8.482,
+  "lon": 76.92
+ },
+ {
+  "id": "airport-calicut-international-airport",
+  "kind": "airport",
+  "name": "Calicut International Airport",
+  "lat": 11.137,
+  "lon": 75.955
+ },
+ {
+  "id": "airport-chandigarh-international-airport",
+  "kind": "airport",
+  "name": "Chandigarh International Airport",
+  "lat": 30.673,
+  "lon": 76.788
+ },
+ {
+  "id": "airport-jay-prakash-narayan-airport-patna",
+  "kind": "airport",
+  "name": "Jay Prakash Narayan Airport (Patna)",
+  "lat": 25.591,
+  "lon": 85.088
+ },
+ {
+  "id": "airport-biju-patnaik-international-airport-bhubaneswar",
+  "kind": "airport",
+  "name": "Biju Patnaik International Airport (Bhubaneswar)",
+  "lat": 20.244,
+  "lon": 85.818
+ },
+ {
+  "id": "airport-sheikh-ul-alam-international-airport-srinagar",
+  "kind": "airport",
+  "name": "Sheikh ul-Alam International Airport (Srinagar)",
+  "lat": 33.987,
+  "lon": 74.774
+ },
+ {
+  "id": "airport-kushok-bakula-rimpochee-airport-leh",
+  "kind": "airport",
+  "name": "Kushok Bakula Rimpochee Airport (Leh)",
+  "lat": 34.136,
+  "lon": 77.546,
+  "capacity": "~3,256 m elevation"
+ },
+ {
+  "id": "airport-navi-mumbai-international-airport",
+  "kind": "airport",
+  "name": "Navi Mumbai International Airport",
+  "lat": 18.99,
+  "lon": 73.07,
+  "capacity": "Opened 2025"
+ },
+ {
+  "id": "airport-noida-international-airport-jewar",
+  "kind": "airport",
+  "name": "Noida International Airport (Jewar)",
+  "lat": 28.17,
+  "lon": 77.61,
+  "capacity": "New greenfield airport"
+ },
+ {
+  "id": "airport-veer-savarkar-international-airport-sri-vijaya-puram",
+  "kind": "airport",
+  "name": "Veer Savarkar International Airport (Sri Vijaya Puram)",
+  "lat": 11.641,
+  "lon": 92.73
+ },
+ {
+  "id": "airport-dr-babasaheb-ambedkar-international-airport-nagpur",
+  "kind": "airport",
+  "name": "Dr. Babasaheb Ambedkar International Airport (Nagpur)",
+  "lat": 21.092,
+  "lon": 79.047
+ },
+ {
+  "id": "airport-devi-ahilyabai-holkar-airport-indore",
+  "kind": "airport",
+  "name": "Devi Ahilyabai Holkar Airport (Indore)",
+  "lat": 22.722,
+  "lon": 75.801
+ },
+ {
+  "id": "airport-lal-bahadur-shastri-international-airport-varanasi",
+  "kind": "airport",
+  "name": "Lal Bahadur Shastri International Airport (Varanasi)",
+  "lat": 25.452,
+  "lon": 82.859
+ },
+ {
+  "id": "airport-sri-guru-ram-dass-jee-international-airport-amritsar",
+  "kind": "airport",
+  "name": "Sri Guru Ram Dass Jee International Airport (Amritsar)",
+  "lat": 31.708,
+  "lon": 74.797
+ },
+ {
+  "id": "airport-bagdogra-airport",
+  "kind": "airport",
+  "name": "Bagdogra Airport",
+  "lat": 26.681,
+  "lon": 88.329
+ },
+ {
+  "id": "power-coal-vindhyachal-super-thermal-power-station",
+  "kind": "power-coal",
+  "name": "Vindhyachal Super Thermal Power Station",
+  "lat": 24.1,
+  "lon": 82.67,
+  "capacity": "4,760 MW"
+ },
+ {
+  "id": "power-coal-mundra-thermal-power-station-adani",
+  "kind": "power-coal",
+  "name": "Mundra Thermal Power Station (Adani)",
+  "lat": 22.82,
+  "lon": 69.53,
+  "capacity": "4,620 MW"
+ },
+ {
+  "id": "power-coal-mundra-ultra-mega-power-plant-tata",
+  "kind": "power-coal",
+  "name": "Mundra Ultra Mega Power Plant (Tata)",
+  "lat": 22.8,
+  "lon": 69.48,
+  "capacity": "4,000 MW"
+ },
+ {
+  "id": "power-coal-sasan-ultra-mega-power-project",
+  "kind": "power-coal",
+  "name": "Sasan Ultra Mega Power Project",
+  "lat": 23.98,
+  "lon": 82.63,
+  "capacity": "3,960 MW"
+ },
+ {
+  "id": "power-coal-talcher-kaniha-super-thermal",
+  "kind": "power-coal",
+  "name": "Talcher Kaniha Super Thermal",
+  "lat": 21.1,
+  "lon": 85.08,
+  "capacity": "3,000 MW"
+ },
+ {
+  "id": "power-coal-korba-super-thermal",
+  "kind": "power-coal",
+  "name": "Korba Super Thermal",
+  "lat": 22.39,
+  "lon": 82.68,
+  "capacity": "2,600 MW"
+ },
+ {
+  "id": "power-coal-sipat-super-thermal",
+  "kind": "power-coal",
+  "name": "Sipat Super Thermal",
+  "lat": 22.13,
+  "lon": 82.29,
+  "capacity": "2,980 MW"
+ },
+ {
+  "id": "power-coal-rihand-super-thermal",
+  "kind": "power-coal",
+  "name": "Rihand Super Thermal",
+  "lat": 24.03,
+  "lon": 82.79,
+  "capacity": "3,000 MW"
+ },
+ {
+  "id": "power-coal-ramagundam-super-thermal",
+  "kind": "power-coal",
+  "name": "Ramagundam Super Thermal",
+  "lat": 18.76,
+  "lon": 79.46,
+  "capacity": "2,600 MW"
+ },
+ {
+  "id": "power-coal-chandrapur-super-thermal",
+  "kind": "power-coal",
+  "name": "Chandrapur Super Thermal",
+  "lat": 19.98,
+  "lon": 79.29,
+  "capacity": "2,920 MW"
+ },
+ {
+  "id": "power-coal-tiroda-thermal",
+  "kind": "power-coal",
+  "name": "Tiroda Thermal",
+  "lat": 21.4,
+  "lon": 79.97,
+  "capacity": "3,300 MW"
+ },
+ {
+  "id": "power-coal-farakka-super-thermal",
+  "kind": "power-coal",
+  "name": "Farakka Super Thermal",
+  "lat": 24.77,
+  "lon": 87.9,
+  "capacity": "2,100 MW"
+ },
+ {
+  "id": "power-coal-barh-super-thermal",
+  "kind": "power-coal",
+  "name": "Barh Super Thermal",
+  "lat": 25.48,
+  "lon": 85.75,
+  "capacity": "3,300 MW"
+ },
+ {
+  "id": "power-coal-dadri-thermal-ncps",
+  "kind": "power-coal",
+  "name": "Dadri Thermal (NCPS)",
+  "lat": 28.6,
+  "lon": 77.61,
+  "capacity": "1,820 MW"
+ },
+ {
+  "id": "power-hydro-tehri-dam",
+  "kind": "power-hydro",
+  "name": "Tehri Dam",
+  "lat": 30.38,
+  "lon": 78.48,
+  "capacity": "1,000 MW (+400 MW Koteshwar)"
+ },
+ {
+  "id": "power-hydro-bhakra-nangal",
+  "kind": "power-hydro",
+  "name": "Bhakra Nangal",
+  "lat": 31.41,
+  "lon": 76.43,
+  "capacity": "1,379 MW"
+ },
+ {
+  "id": "power-hydro-sardar-sarovar-dam",
+  "kind": "power-hydro",
+  "name": "Sardar Sarovar Dam",
+  "lat": 21.83,
+  "lon": 73.75,
+  "capacity": "1,450 MW"
+ },
+ {
+  "id": "power-hydro-nathpa-jhakri",
+  "kind": "power-hydro",
+  "name": "Nathpa Jhakri",
+  "lat": 31.55,
+  "lon": 77.98,
+  "capacity": "1,500 MW"
+ },
+ {
+  "id": "power-hydro-koyna-hydroelectric-project",
+  "kind": "power-hydro",
+  "name": "Koyna Hydroelectric Project",
+  "lat": 17.4,
+  "lon": 73.75,
+  "capacity": "1,960 MW"
+ },
+ {
+  "id": "power-hydro-srisailam-dam",
+  "kind": "power-hydro",
+  "name": "Srisailam Dam",
+  "lat": 16.09,
+  "lon": 78.9,
+  "capacity": "1,670 MW"
+ },
+ {
+  "id": "power-hydro-nagarjuna-sagar-dam",
+  "kind": "power-hydro",
+  "name": "Nagarjuna Sagar Dam",
+  "lat": 16.57,
+  "lon": 79.31,
+  "capacity": "816 MW"
+ },
+ {
+  "id": "power-hydro-idukki-dam",
+  "kind": "power-hydro",
+  "name": "Idukki Dam",
+  "lat": 9.84,
+  "lon": 76.98,
+  "capacity": "780 MW"
+ },
+ {
+  "id": "power-hydro-subansiri-lower",
+  "kind": "power-hydro",
+  "name": "Subansiri Lower",
+  "lat": 27.55,
+  "lon": 94.25,
+  "capacity": "2,000 MW (commissioning)"
+ },
+ {
+  "id": "power-hydro-indira-sagar",
+  "kind": "power-hydro",
+  "name": "Indira Sagar",
+  "lat": 22.28,
+  "lon": 76.47,
+  "capacity": "1,000 MW"
+ },
+ {
+  "id": "power-hydro-salal-hydroelectric",
+  "kind": "power-hydro",
+  "name": "Salal Hydroelectric",
+  "lat": 33.14,
+  "lon": 74.81,
+  "capacity": "690 MW"
+ },
+ {
+  "id": "power-nuclear-kudankulam-nuclear-power-plant",
+  "kind": "power-nuclear",
+  "name": "Kudankulam Nuclear Power Plant",
+  "lat": 8.17,
+  "lon": 77.71,
+  "capacity": "2,000 MW (expanding)"
+ },
+ {
+  "id": "power-nuclear-tarapur-atomic-power-station",
+  "kind": "power-nuclear",
+  "name": "Tarapur Atomic Power Station",
+  "lat": 19.83,
+  "lon": 72.65,
+  "capacity": "1,400 MW"
+ },
+ {
+  "id": "power-nuclear-rajasthan-atomic-power-station-rawatbhata",
+  "kind": "power-nuclear",
+  "name": "Rajasthan Atomic Power Station (Rawatbhata)",
+  "lat": 24.87,
+  "lon": 75.61,
+  "capacity": "~1,880 MW"
+ },
+ {
+  "id": "power-nuclear-kaiga-generating-station",
+  "kind": "power-nuclear",
+  "name": "Kaiga Generating Station",
+  "lat": 14.86,
+  "lon": 74.44,
+  "capacity": "880 MW"
+ },
+ {
+  "id": "power-nuclear-madras-atomic-power-station-kalpakkam",
+  "kind": "power-nuclear",
+  "name": "Madras Atomic Power Station (Kalpakkam)",
+  "lat": 12.56,
+  "lon": 80.17,
+  "capacity": "440 MW"
+ },
+ {
+  "id": "power-nuclear-narora-atomic-power-station",
+  "kind": "power-nuclear",
+  "name": "Narora Atomic Power Station",
+  "lat": 28.16,
+  "lon": 78.41,
+  "capacity": "440 MW"
+ },
+ {
+  "id": "power-nuclear-kakrapar-atomic-power-station",
+  "kind": "power-nuclear",
+  "name": "Kakrapar Atomic Power Station",
+  "lat": 21.24,
+  "lon": 73.35,
+  "capacity": "~1,840 MW"
+ },
+ {
+  "id": "power-solar-bhadla-solar-park",
+  "kind": "power-solar",
+  "name": "Bhadla Solar Park",
+  "lat": 27.54,
+  "lon": 71.92,
+  "capacity": "2,245 MW"
+ },
+ {
+  "id": "power-solar-pavagada-solar-park",
+  "kind": "power-solar",
+  "name": "Pavagada Solar Park",
+  "lat": 14.1,
+  "lon": 77.27,
+  "capacity": "2,050 MW"
+ },
+ {
+  "id": "power-solar-kurnool-ultra-mega-solar-park",
+  "kind": "power-solar",
+  "name": "Kurnool Ultra Mega Solar Park",
+  "lat": 15.68,
+  "lon": 78.28,
+  "capacity": "1,000 MW"
+ },
+ {
+  "id": "power-solar-rewa-ultra-mega-solar",
+  "kind": "power-solar",
+  "name": "Rewa Ultra Mega Solar",
+  "lat": 24.48,
+  "lon": 81.57,
+  "capacity": "750 MW"
+ },
+ {
+  "id": "power-solar-khavda-renewable-energy-park",
+  "kind": "power-solar",
+  "name": "Khavda Renewable Energy Park",
+  "lat": 23.85,
+  "lon": 69.45,
+  "capacity": "Planned ~30 GW"
+ },
+ {
+  "id": "power-solar-kamuthi-solar-power-project",
+  "kind": "power-solar",
+  "name": "Kamuthi Solar Power Project",
+  "lat": 9.35,
+  "lon": 78.38,
+  "capacity": "648 MW"
+ },
+ {
+  "id": "power-solar-np-kunta-solar-park",
+  "kind": "power-solar",
+  "name": "NP Kunta Solar Park",
+  "lat": 14.03,
+  "lon": 78.43,
+  "capacity": "~1,500 MW"
+ },
+ {
+  "id": "power-solar-charanka-solar-park",
+  "kind": "power-solar",
+  "name": "Charanka Solar Park",
+  "lat": 23.92,
+  "lon": 71.2,
+  "capacity": "~790 MW"
+ },
+ {
+  "id": "power-wind-muppandal-wind-farm",
+  "kind": "power-wind",
+  "name": "Muppandal Wind Farm",
+  "lat": 8.25,
+  "lon": 77.55,
+  "capacity": "~1,500 MW"
+ },
+ {
+  "id": "power-wind-jaisalmer-wind-park",
+  "kind": "power-wind",
+  "name": "Jaisalmer Wind Park",
+  "lat": 26.85,
+  "lon": 70.65,
+  "capacity": "~1,064 MW"
+ },
+ {
+  "id": "power-wind-brahmanvel-wind-farm-dhule",
+  "kind": "power-wind",
+  "name": "Brahmanvel Wind Farm (Dhule)",
+  "lat": 21.05,
+  "lon": 74.3,
+  "capacity": "~530 MW"
+ },
+ {
+  "id": "dam-hirakud-dam",
+  "kind": "dam",
+  "name": "Hirakud Dam",
+  "lat": 21.57,
+  "lon": 83.87,
+  "capacity": "~25.8 km incl. dykes"
+ },
+ {
+  "id": "dam-tungabhadra-dam",
+  "kind": "dam",
+  "name": "Tungabhadra Dam",
+  "lat": 15.27,
+  "lon": 76.33
+ },
+ {
+  "id": "dam-mettur-dam",
+  "kind": "dam",
+  "name": "Mettur Dam",
+  "lat": 11.8,
+  "lon": 77.8
+ },
+ {
+  "id": "dam-krishna-raja-sagara",
+  "kind": "dam",
+  "name": "Krishna Raja Sagara",
+  "lat": 12.42,
+  "lon": 76.57
+ },
+ {
+  "id": "dam-gandhi-sagar-dam",
+  "kind": "dam",
+  "name": "Gandhi Sagar Dam",
+  "lat": 24.7,
+  "lon": 75.55
+ },
+ {
+  "id": "dam-mullaperiyar-dam",
+  "kind": "dam",
+  "name": "Mullaperiyar Dam",
+  "lat": 9.53,
+  "lon": 77.14
+ },
+ {
+  "id": "dam-polavaram-project",
+  "kind": "dam",
+  "name": "Polavaram Project",
+  "lat": 17.25,
+  "lon": 81.65,
+  "capacity": "Under construction"
+ },
+ {
+  "id": "dam-ukai-dam",
+  "kind": "dam",
+  "name": "Ukai Dam",
+  "lat": 21.25,
+  "lon": 73.59
+ },
+ {
+  "id": "dam-farakka-barrage",
+  "kind": "dam",
+  "name": "Farakka Barrage",
+  "lat": 24.8,
+  "lon": 87.92
+ },
+ {
+  "id": "spaceport-satish-dhawan-space-centre-sriharikota",
+  "kind": "spaceport",
+  "name": "Satish Dhawan Space Centre (Sriharikota)",
+  "lat": 13.72,
+  "lon": 80.23,
+  "capacity": "Two launch pads"
+ },
+ {
+  "id": "spaceport-kulasekarapattinam-spaceport",
+  "kind": "spaceport",
+  "name": "Kulasekarapattinam Spaceport",
+  "lat": 8.4,
+  "lon": 78.05,
+  "capacity": "SSLV launch complex, under construction"
+ },
+ {
+  "id": "spaceport-thumba-equatorial-rocket-launching-station",
+  "kind": "spaceport",
+  "name": "Thumba Equatorial Rocket Launching Station",
+  "lat": 8.53,
+  "lon": 76.87,
+  "capacity": "Sounding rockets since 1963"
+ },
+ {
+  "id": "iit-iit-kharagpur",
+  "kind": "iit",
+  "name": "IIT Kharagpur",
+  "lat": 22.31,
+  "lon": 87.31
+ },
+ {
+  "id": "iit-iit-bombay",
+  "kind": "iit",
+  "name": "IIT Bombay",
+  "lat": 19.13,
+  "lon": 72.92
+ },
+ {
+  "id": "iit-iit-madras",
+  "kind": "iit",
+  "name": "IIT Madras",
+  "lat": 12.99,
+  "lon": 80.23
+ },
+ {
+  "id": "iit-iit-kanpur",
+  "kind": "iit",
+  "name": "IIT Kanpur",
+  "lat": 26.51,
+  "lon": 80.23
+ },
+ {
+  "id": "iit-iit-delhi",
+  "kind": "iit",
+  "name": "IIT Delhi",
+  "lat": 28.545,
+  "lon": 77.193
+ },
+ {
+  "id": "iit-iit-guwahati",
+  "kind": "iit",
+  "name": "IIT Guwahati",
+  "lat": 26.19,
+  "lon": 91.69
+ },
+ {
+  "id": "iit-iit-roorkee",
+  "kind": "iit",
+  "name": "IIT Roorkee",
+  "lat": 29.865,
+  "lon": 77.896
+ },
+ {
+  "id": "iit-iit-ropar",
+  "kind": "iit",
+  "name": "IIT Ropar",
+  "lat": 30.97,
+  "lon": 76.47
+ },
+ {
+  "id": "iit-iit-bhubaneswar",
+  "kind": "iit",
+  "name": "IIT Bhubaneswar",
+  "lat": 20.15,
+  "lon": 85.67
+ },
+ {
+  "id": "iit-iit-gandhinagar",
+  "kind": "iit",
+  "name": "IIT Gandhinagar",
+  "lat": 23.21,
+  "lon": 72.68
+ },
+ {
+  "id": "iit-iit-hyderabad",
+  "kind": "iit",
+  "name": "IIT Hyderabad",
+  "lat": 17.59,
+  "lon": 78.12
+ },
+ {
+  "id": "iit-iit-jodhpur",
+  "kind": "iit",
+  "name": "IIT Jodhpur",
+  "lat": 26.47,
+  "lon": 73.11
+ },
+ {
+  "id": "iit-iit-patna",
+  "kind": "iit",
+  "name": "IIT Patna",
+  "lat": 25.54,
+  "lon": 84.85
+ },
+ {
+  "id": "iit-iit-indore",
+  "kind": "iit",
+  "name": "IIT Indore",
+  "lat": 22.52,
+  "lon": 75.92
+ },
+ {
+  "id": "iit-iit-mandi",
+  "kind": "iit",
+  "name": "IIT Mandi",
+  "lat": 31.78,
+  "lon": 76.99
+ },
+ {
+  "id": "iit-iit-bhu-varanasi",
+  "kind": "iit",
+  "name": "IIT (BHU) Varanasi",
+  "lat": 25.26,
+  "lon": 82.99
+ },
+ {
+  "id": "iit-iit-palakkad",
+  "kind": "iit",
+  "name": "IIT Palakkad",
+  "lat": 10.81,
+  "lon": 76.73
+ },
+ {
+  "id": "iit-iit-tirupati",
+  "kind": "iit",
+  "name": "IIT Tirupati",
+  "lat": 13.71,
+  "lon": 79.59
+ },
+ {
+  "id": "iit-iit-ism-dhanbad",
+  "kind": "iit",
+  "name": "IIT (ISM) Dhanbad",
+  "lat": 23.81,
+  "lon": 86.44
+ },
+ {
+  "id": "iit-iit-bhilai",
+  "kind": "iit",
+  "name": "IIT Bhilai",
+  "lat": 21.18,
+  "lon": 81.29
+ },
+ {
+  "id": "iit-iit-goa",
+  "kind": "iit",
+  "name": "IIT Goa",
+  "lat": 15.42,
+  "lon": 74.01
+ },
+ {
+  "id": "iit-iit-jammu",
+  "kind": "iit",
+  "name": "IIT Jammu",
+  "lat": 32.8,
+  "lon": 74.9
+ },
+ {
+  "id": "iit-iit-dharwad",
+  "kind": "iit",
+  "name": "IIT Dharwad",
+  "lat": 15.46,
+  "lon": 75.0
+ },
+ {
+  "id": "iim-iim-ahmedabad",
+  "kind": "iim",
+  "name": "IIM Ahmedabad",
+  "lat": 23.03,
+  "lon": 72.53
+ },
+ {
+  "id": "iim-iim-bangalore",
+  "kind": "iim",
+  "name": "IIM Bangalore",
+  "lat": 12.89,
+  "lon": 77.6
+ },
+ {
+  "id": "iim-iim-calcutta",
+  "kind": "iim",
+  "name": "IIM Calcutta",
+  "lat": 22.45,
+  "lon": 88.3
+ },
+ {
+  "id": "iim-iim-lucknow",
+  "kind": "iim",
+  "name": "IIM Lucknow",
+  "lat": 26.92,
+  "lon": 80.94
+ },
+ {
+  "id": "iim-iim-kozhikode",
+  "kind": "iim",
+  "name": "IIM Kozhikode",
+  "lat": 11.3,
+  "lon": 75.88
+ },
+ {
+  "id": "iim-iim-indore",
+  "kind": "iim",
+  "name": "IIM Indore",
+  "lat": 22.62,
+  "lon": 75.81
+ },
+ {
+  "id": "iim-iim-shillong",
+  "kind": "iim",
+  "name": "IIM Shillong",
+  "lat": 25.62,
+  "lon": 91.88
+ },
+ {
+  "id": "iim-iim-rohtak",
+  "kind": "iim",
+  "name": "IIM Rohtak",
+  "lat": 28.88,
+  "lon": 76.61
+ },
+ {
+  "id": "iim-iim-raipur",
+  "kind": "iim",
+  "name": "IIM Raipur",
+  "lat": 21.13,
+  "lon": 81.77
+ },
+ {
+  "id": "iim-iim-tiruchirappalli",
+  "kind": "iim",
+  "name": "IIM Tiruchirappalli",
+  "lat": 10.76,
+  "lon": 78.81
+ },
+ {
+  "id": "iim-iim-udaipur",
+  "kind": "iim",
+  "name": "IIM Udaipur",
+  "lat": 24.53,
+  "lon": 73.7
+ },
+ {
+  "id": "iim-iim-nagpur",
+  "kind": "iim",
+  "name": "IIM Nagpur",
+  "lat": 21.03,
+  "lon": 79.05
+ },
+ {
+  "id": "iim-iim-mumbai",
+  "kind": "iim",
+  "name": "IIM Mumbai",
+  "lat": 19.13,
+  "lon": 72.9
+ },
+ {
+  "id": "refinery-reliance-jamnagar-refinery",
+  "kind": "refinery",
+  "name": "Reliance Jamnagar Refinery",
+  "lat": 22.35,
+  "lon": 69.85,
+  "capacity": "~68 MMTPA (world's largest single site)"
+ },
+ {
+  "id": "refinery-nayara-vadinar-refinery",
+  "kind": "refinery",
+  "name": "Nayara Vadinar Refinery",
+  "lat": 22.4,
+  "lon": 69.72,
+  "capacity": "20 MMTPA"
+ },
+ {
+  "id": "refinery-iocl-gujarat-refinery-koyali",
+  "kind": "refinery",
+  "name": "IOCL Gujarat Refinery (Koyali)",
+  "lat": 22.38,
+  "lon": 73.1,
+  "capacity": "13.7 MMTPA"
+ },
+ {
+  "id": "refinery-iocl-panipat-refinery",
+  "kind": "refinery",
+  "name": "IOCL Panipat Refinery",
+  "lat": 29.47,
+  "lon": 76.92,
+  "capacity": "15 MMTPA"
+ },
+ {
+  "id": "refinery-iocl-mathura-refinery",
+  "kind": "refinery",
+  "name": "IOCL Mathura Refinery",
+  "lat": 27.45,
+  "lon": 77.66,
+  "capacity": "8 MMTPA"
+ },
+ {
+  "id": "refinery-iocl-barauni-refinery",
+  "kind": "refinery",
+  "name": "IOCL Barauni Refinery",
+  "lat": 25.4,
+  "lon": 86.0,
+  "capacity": "6 MMTPA"
+ },
+ {
+  "id": "refinery-iocl-paradip-refinery",
+  "kind": "refinery",
+  "name": "IOCL Paradip Refinery",
+  "lat": 20.26,
+  "lon": 86.57,
+  "capacity": "15 MMTPA"
+ },
+ {
+  "id": "refinery-iocl-haldia-refinery",
+  "kind": "refinery",
+  "name": "IOCL Haldia Refinery",
+  "lat": 22.05,
+  "lon": 88.1,
+  "capacity": "8 MMTPA"
+ },
+ {
+  "id": "refinery-iocl-digboi-refinery",
+  "kind": "refinery",
+  "name": "IOCL Digboi Refinery",
+  "lat": 27.38,
+  "lon": 95.63,
+  "capacity": "0.65 MMTPA (est. 1901)"
+ },
+ {
+  "id": "refinery-numaligarh-refinery",
+  "kind": "refinery",
+  "name": "Numaligarh Refinery",
+  "lat": 26.6,
+  "lon": 93.73,
+  "capacity": "3 MMTPA"
+ },
+ {
+  "id": "refinery-iocl-guwahati-refinery",
+  "kind": "refinery",
+  "name": "IOCL Guwahati Refinery",
+  "lat": 26.18,
+  "lon": 91.79,
+  "capacity": "1 MMTPA"
+ },
+ {
+  "id": "refinery-iocl-bongaigaon-refinery",
+  "kind": "refinery",
+  "name": "IOCL Bongaigaon Refinery",
+  "lat": 26.48,
+  "lon": 90.6,
+  "capacity": "2.7 MMTPA"
+ },
+ {
+  "id": "refinery-bpcl-hpcl-mumbai-refineries",
+  "kind": "refinery",
+  "name": "BPCL & HPCL Mumbai Refineries",
+  "lat": 19.01,
+  "lon": 72.89,
+  "capacity": "~21 MMTPA combined"
+ },
+ {
+  "id": "refinery-bpcl-kochi-refinery",
+  "kind": "refinery",
+  "name": "BPCL Kochi Refinery",
+  "lat": 9.98,
+  "lon": 76.39,
+  "capacity": "15.5 MMTPA"
+ },
+ {
+  "id": "refinery-hpcl-visakh-refinery",
+  "kind": "refinery",
+  "name": "HPCL Visakh Refinery",
+  "lat": 17.69,
+  "lon": 83.25,
+  "capacity": "15 MMTPA"
+ },
+ {
+  "id": "refinery-cpcl-manali-refinery",
+  "kind": "refinery",
+  "name": "CPCL Manali Refinery",
+  "lat": 13.17,
+  "lon": 80.27,
+  "capacity": "10.5 MMTPA"
+ },
+ {
+  "id": "refinery-mrpl-mangaluru-refinery",
+  "kind": "refinery",
+  "name": "MRPL Mangaluru Refinery",
+  "lat": 12.99,
+  "lon": 74.84,
+  "capacity": "15 MMTPA"
+ },
+ {
+  "id": "refinery-hmel-guru-gobind-singh-refinery-bathinda",
+  "kind": "refinery",
+  "name": "HMEL Guru Gobind Singh Refinery (Bathinda)",
+  "lat": 30.03,
+  "lon": 74.93,
+  "capacity": "11.3 MMTPA"
+ },
+ {
+  "id": "refinery-bpcl-bina-refinery",
+  "kind": "refinery",
+  "name": "BPCL Bina Refinery",
+  "lat": 24.13,
+  "lon": 78.17,
+  "capacity": "7.8 MMTPA"
+ },
+ {
+  "id": "refinery-hpcl-rajasthan-refinery-pachpadra",
+  "kind": "refinery",
+  "name": "HPCL Rajasthan Refinery (Pachpadra)",
+  "lat": 25.92,
+  "lon": 72.27,
+  "capacity": "9 MMTPA, under construction"
+ }
+]

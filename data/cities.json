@@ -1,0 +1,8034 @@
+[
+ {
+  "id": "mumbai",
+  "name": "Mumbai",
+  "state": "MH",
+  "lat": 19.08,
+  "lon": 72.88,
+  "population": 18414288,
+  "populationEst": 22000000,
+  "gdpUsdBn": 300,
+  "tier": 1,
+  "capital": "state",
+  "title": "City of Dreams and Reels",
+  "districts": [
+   {
+    "type": "film",
+    "name": "Bollywood Studios"
+   },
+   {
+    "type": "finance",
+    "name": "Dalal Street Exchange"
+   },
+   {
+    "type": "port",
+    "name": "Nhava Sheva Docks"
+   },
+   {
+    "type": "military",
+    "name": "Western Naval Command"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 17,
+   "gold": 30,
+   "science": 16,
+   "culture": 23,
+   "faith": 3
+  },
+  "facts": [
+   "Home of the Bombay Stock Exchange, founded in 1875 and Asia's oldest.",
+   "The Hindi film industry releases hundreds of features a year from here."
+  ]
+ },
+ {
+  "id": "delhi",
+  "name": "New Delhi",
+  "state": "DL",
+  "lat": 28.61,
+  "lon": 77.21,
+  "population": 16314838,
+  "populationEst": 33000000,
+  "gdpUsdBn": 200,
+  "tier": 1,
+  "capital": "national",
+  "title": "Seven-Layered Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Raisina Hill"
+   },
+   {
+    "type": "heritage",
+    "name": "Shahjahanabad"
+   },
+   {
+    "type": "university",
+    "name": "IIT Delhi & JNU"
+   },
+   {
+    "type": "aviation",
+    "name": "IGI Air Hub"
+   }
+  ],
+  "yields": {
+   "food": 1,
+   "production": 14,
+   "gold": 29,
+   "science": 24,
+   "culture": 20,
+   "faith": 5
+  },
+  "facts": [
+   "New Delhi was formally inaugurated as the capital in 1931.",
+   "Its metro is the largest urban rail network in India."
+  ]
+ },
+ {
+  "id": "kolkata",
+  "name": "Kolkata",
+  "state": "WB",
+  "lat": 22.57,
+  "lon": 88.36,
+  "population": 14112536,
+  "populationEst": 15600000,
+  "gdpUsdBn": 150,
+  "tier": 1,
+  "capital": "state",
+  "title": "Cultural Capital on the Hooghly",
+  "districts": [
+   {
+    "type": "port",
+    "name": "Kidderpore Docks"
+   },
+   {
+    "type": "film",
+    "name": "Tollygunge Studios"
+   },
+   {
+    "type": "heritage",
+    "name": "Victoria Memorial Quarter"
+   },
+   {
+    "type": "finance",
+    "name": "Dalhousie Square"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 14,
+   "gold": 26,
+   "science": 7,
+   "culture": 21,
+   "faith": 5
+  },
+  "facts": [
+   "Capital of British India until 1911.",
+   "Howrah Bridge (1943) is one of the busiest cantilever bridges in the world."
+  ]
+ },
+ {
+  "id": "chennai",
+  "name": "Chennai",
+  "state": "TN",
+  "lat": 13.08,
+  "lon": 80.27,
+  "population": 8696010,
+  "populationEst": 12000000,
+  "gdpUsdBn": 140,
+  "tier": 1,
+  "capital": "state",
+  "title": "Gateway of the Coromandel",
+  "districts": [
+   {
+    "type": "auto",
+    "name": "Detroit of the South"
+   },
+   {
+    "type": "film",
+    "name": "Kollywood"
+   },
+   {
+    "type": "port",
+    "name": "Chennai Harbour"
+   },
+   {
+    "type": "tech",
+    "name": "OMR IT Corridor"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 21,
+   "gold": 27,
+   "science": 18,
+   "culture": 16,
+   "faith": 3
+  },
+  "facts": [
+   "Fort St. George (1644) was the East India Company's first major fortress in India.",
+   "A large share of India's cars and auto parts are built around the city."
+  ]
+ },
+ {
+  "id": "bengaluru",
+  "name": "Bengaluru",
+  "state": "KA",
+  "lat": 12.97,
+  "lon": 77.59,
+  "population": 8520435,
+  "populationEst": 14000000,
+  "gdpUsdBn": 180,
+  "tier": 1,
+  "capital": "state",
+  "title": "Silicon Plateau",
+  "districts": [
+   {
+    "type": "tech",
+    "name": "Electronic City"
+   },
+   {
+    "type": "space",
+    "name": "ISRO Mission Control"
+   },
+   {
+    "type": "aviation",
+    "name": "HAL Airworks"
+   },
+   {
+    "type": "university",
+    "name": "Indian Institute of Science"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 15,
+   "gold": 23,
+   "science": 30,
+   "culture": 11,
+   "faith": 3
+  },
+  "facts": [
+   "Headquarters of the Indian Space Research Organisation.",
+   "Sits about 920 m above sea level on the Deccan Plateau."
+  ]
+ },
+ {
+  "id": "hyderabad",
+  "name": "Hyderabad",
+  "state": "TG",
+  "lat": 17.39,
+  "lon": 78.49,
+  "population": 7749334,
+  "populationEst": 11000000,
+  "gdpUsdBn": 150,
+  "tier": 1,
+  "capital": "state",
+  "title": "Pearls-to-Pharma Capital",
+  "districts": [
+   {
+    "type": "tech",
+    "name": "HITEC City"
+   },
+   {
+    "type": "pharma",
+    "name": "Genome Valley"
+   },
+   {
+    "type": "heritage",
+    "name": "Charminar Bazaar"
+   },
+   {
+    "type": "university",
+    "name": "Gachibowli Campus"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 14,
+   "gold": 24,
+   "science": 22,
+   "culture": 16,
+   "faith": 5
+  },
+  "facts": [
+   "The Charminar was built in 1591.",
+   "Firms here make a large share of the world's vaccine doses."
+  ]
+ },
+ {
+  "id": "ahmedabad",
+  "name": "Ahmedabad",
+  "state": "GJ",
+  "lat": 23.02,
+  "lon": 72.57,
+  "population": 6352254,
+  "populationEst": 8800000,
+  "gdpUsdBn": 90,
+  "tier": 1,
+  "title": "Walled City of Textiles",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Calico Mill Lanes"
+   },
+   {
+    "type": "heritage",
+    "name": "Pols of the Walled City"
+   },
+   {
+    "type": "auto",
+    "name": "Sanand Auto Hub"
+   },
+   {
+    "type": "university",
+    "name": "IIM Ahmedabad"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 19,
+   "gold": 22,
+   "science": 13,
+   "culture": 16,
+   "faith": 5
+  },
+  "facts": [
+   "Became India's first UNESCO World Heritage City in 2017.",
+   "Sabarmati Ashram was Gandhi's base from 1917 to 1930."
+  ]
+ },
+ {
+  "id": "pune",
+  "name": "Pune",
+  "state": "MH",
+  "lat": 18.52,
+  "lon": 73.86,
+  "population": 5057709,
+  "populationEst": 7500000,
+  "gdpUsdBn": 90,
+  "tier": 1,
+  "title": "Scholar-Engine of the Deccan",
+  "districts": [
+   {
+    "type": "auto",
+    "name": "Chakan Auto Belt"
+   },
+   {
+    "type": "tech",
+    "name": "Hinjewadi IT Park"
+   },
+   {
+    "type": "university",
+    "name": "Fergusson & FTII"
+   },
+   {
+    "type": "military",
+    "name": "Southern Command HQ"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 18,
+   "gold": 23,
+   "science": 20,
+   "culture": 10,
+   "faith": 3
+  },
+  "facts": [
+   "Seat of the Peshwas of the Maratha Empire.",
+   "The National Defence Academy is at nearby Khadakwasla."
+  ]
+ },
+ {
+  "id": "surat",
+  "name": "Surat",
+  "state": "GJ",
+  "lat": 21.17,
+  "lon": 72.83,
+  "population": 4591246,
+  "populationEst": 8000000,
+  "gdpUsdBn": 65,
+  "tier": 2,
+  "title": "Diamond Workshop of the World",
+  "districts": [
+   {
+    "type": "diamond",
+    "name": "Varachha Diamond Market"
+   },
+   {
+    "type": "textile",
+    "name": "Synthetic Silk Mills"
+   },
+   {
+    "type": "port",
+    "name": "Hazira Port"
+   },
+   {
+    "type": "steel",
+    "name": "Hazira Steelworks"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 25,
+   "gold": 26,
+   "science": 5,
+   "culture": 9,
+   "faith": 3
+  },
+  "facts": [
+   "Most of the world's rough diamonds are cut and polished here.",
+   "The Surat Diamond Bourse (2023) is among the largest office buildings on Earth."
+  ]
+ },
+ {
+  "id": "jaipur",
+  "name": "Jaipur",
+  "state": "RJ",
+  "lat": 26.91,
+  "lon": 75.79,
+  "population": 3046163,
+  "populationEst": 4300000,
+  "gdpUsdBn": 30,
+  "tier": 2,
+  "capital": "state",
+  "title": "The Pink Citadel",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Amber & City Palace"
+   },
+   {
+    "type": "diamond",
+    "name": "Johari Gem Bazaar"
+   },
+   {
+    "type": "tourism",
+    "name": "Hawa Mahal Quarter"
+   },
+   {
+    "type": "government",
+    "name": "Rajasthan Secretariat"
+   }
+  ],
+  "yields": {
+   "food": 4,
+   "production": 11,
+   "gold": 23,
+   "science": 6,
+   "culture": 17,
+   "faith": 5
+  },
+  "facts": [
+   "Founded in 1727 by Sawai Jai Singh II.",
+   "The old city was painted pink to welcome the Prince of Wales in 1876."
+  ]
+ },
+ {
+  "id": "kanpur",
+  "name": "Kanpur",
+  "state": "UP",
+  "lat": 26.45,
+  "lon": 80.33,
+  "population": 2920496,
+  "populationEst": 3797000,
+  "gdpUsdBn": 20,
+  "tier": 2,
+  "title": "Leather Forge",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Jajmau Tanneries"
+   },
+   {
+    "type": "textile",
+    "name": "Lal Imli Woollen Mills"
+   },
+   {
+    "type": "university",
+    "name": "IIT Kanpur"
+   },
+   {
+    "type": "military",
+    "name": "Ordnance Factories"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 19,
+   "gold": 17,
+   "science": 13,
+   "culture": 9,
+   "faith": 2
+  },
+  "facts": [
+   "IIT Kanpur, founded in 1959, was among the first IITs.",
+   "Its tanneries make it one of India's main leather centres."
+  ]
+ },
+ {
+  "id": "lucknow",
+  "name": "Lucknow",
+  "state": "UP",
+  "lat": 26.85,
+  "lon": 80.95,
+  "population": 2902920,
+  "populationEst": 4000000,
+  "gdpUsdBn": 25,
+  "tier": 2,
+  "capital": "state",
+  "title": "Nawabi Court City",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Vidhan Bhavan"
+   },
+   {
+    "type": "heritage",
+    "name": "Bara Imambara"
+   },
+   {
+    "type": "textile",
+    "name": "Chikankari Workshops"
+   },
+   {
+    "type": "university",
+    "name": "CDRI & IIM Lucknow"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 12,
+   "gold": 19,
+   "science": 13,
+   "culture": 16,
+   "faith": 4
+  },
+  "facts": [
+   "The Bara Imambara (1784) hides a famous maze, the Bhool Bhulaiya.",
+   "Known for chikankari hand embroidery."
+  ]
+ },
+ {
+  "id": "nagpur",
+  "name": "Nagpur",
+  "state": "MH",
+  "lat": 21.15,
+  "lon": 79.09,
+  "population": 2497870,
+  "populationEst": 3100000,
+  "gdpUsdBn": 20,
+  "tier": 2,
+  "title": "Orange Heart of India",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Orange Orchards"
+   },
+   {
+    "type": "government",
+    "name": "Winter Assembly"
+   },
+   {
+    "type": "energy",
+    "name": "Koradi Power Station"
+   },
+   {
+    "type": "aviation",
+    "name": "MIHAN Air Hub"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 17,
+   "gold": 18,
+   "science": 8,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "The Zero Mile stone marks the geographic centre of colonial India.",
+   "Hosts the winter session of the Maharashtra legislature."
+  ]
+ },
+ {
+  "id": "ghaziabad",
+  "name": "Ghaziabad",
+  "state": "UP",
+  "lat": 28.67,
+  "lon": 77.44,
+  "population": 2375820,
+  "populationEst": 3400000,
+  "gdpUsdBn": 20,
+  "tier": 2,
+  "title": "Delhi's Eastern Gate",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Sahibabad Industrial Area"
+   },
+   {
+    "type": "military",
+    "name": "Hindon Air Base"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 15,
+   "gold": 15,
+   "science": 5,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Hindon Air Force Station is one of Asia's largest air bases."
+  ]
+ },
+ {
+  "id": "indore",
+  "name": "Indore",
+  "state": "MP",
+  "lat": 22.72,
+  "lon": 75.86,
+  "population": 2170295,
+  "populationEst": 3300000,
+  "gdpUsdBn": 20,
+  "tier": 2,
+  "title": "Spotless Merchant City",
+  "districts": [
+   {
+    "type": "finance",
+    "name": "Sarafa & Cloth Markets"
+   },
+   {
+    "type": "auto",
+    "name": "Pithampur Auto Cluster"
+   },
+   {
+    "type": "university",
+    "name": "IIT & IIM Indore"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 14,
+   "gold": 23,
+   "science": 13,
+   "culture": 8,
+   "faith": 2
+  },
+  "facts": [
+   "Ranked India's cleanest city in Swachh Survekshan every year from 2017 to 2023."
+  ]
+ },
+ {
+  "id": "coimbatore",
+  "name": "Coimbatore",
+  "state": "TN",
+  "lat": 11.02,
+  "lon": 76.96,
+  "population": 2136916,
+  "populationEst": 2778000,
+  "gdpUsdBn": 25,
+  "tier": 2,
+  "title": "Spindle & Pump Valley",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Spinning Mills"
+   },
+   {
+    "type": "industry",
+    "name": "Motor & Pump Works"
+   },
+   {
+    "type": "university",
+    "name": "TN Agricultural University"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 17,
+   "gold": 17,
+   "science": 11,
+   "culture": 9,
+   "faith": 2
+  },
+  "facts": [
+   "Makes a large share of India's electric pumps and wet grinders.",
+   "Lies by the Palakkad Gap in the Western Ghats."
+  ]
+ },
+ {
+  "id": "kochi",
+  "name": "Kochi",
+  "state": "KL",
+  "lat": 9.93,
+  "lon": 76.27,
+  "population": 2119724,
+  "populationEst": 3200000,
+  "gdpUsdBn": 22,
+  "tier": 2,
+  "title": "Spice Harbour of Malabar",
+  "districts": [
+   {
+    "type": "port",
+    "name": "Vallarpadam Terminal"
+   },
+   {
+    "type": "industry",
+    "name": "Cochin Shipyard"
+   },
+   {
+    "type": "military",
+    "name": "Southern Naval Command"
+   },
+   {
+    "type": "petro",
+    "name": "Kochi Refinery"
+   },
+   {
+    "type": "tourism",
+    "name": "Fort Kochi"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 23,
+   "gold": 22,
+   "science": 5,
+   "culture": 9,
+   "faith": 3
+  },
+  "facts": [
+   "Cochin Shipyard built INS Vikrant, India's first home-built aircraft carrier.",
+   "Its airport became the world's first fully solar-powered airport in 2015."
+  ]
+ },
+ {
+  "id": "patna",
+  "name": "Patna",
+  "state": "BR",
+  "lat": 25.59,
+  "lon": 85.14,
+  "population": 2049156,
+  "populationEst": 2600000,
+  "gdpUsdBn": 15,
+  "tier": 2,
+  "capital": "state",
+  "title": "Heir of Pataliputra",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Bihar Secretariat"
+   },
+   {
+    "type": "heritage",
+    "name": "Pataliputra Ruins"
+   },
+   {
+    "type": "holy",
+    "name": "Takht Sri Patna Sahib"
+   },
+   {
+    "type": "university",
+    "name": "IIT Patna"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 8,
+   "gold": 16,
+   "science": 12,
+   "culture": 17,
+   "faith": 18
+  },
+  "facts": [
+   "As Pataliputra it was capital of the Maurya and Gupta empires.",
+   "Birthplace of Guru Gobind Singh."
+  ]
+ },
+ {
+  "id": "kozhikode",
+  "name": "Kozhikode",
+  "state": "KL",
+  "lat": 11.26,
+  "lon": 75.78,
+  "population": 2030519,
+  "populationEst": 2640000,
+  "tier": 2,
+  "title": "Pepper Coast Harbour",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Malabar Pepper Markets"
+   },
+   {
+    "type": "port",
+    "name": "Beypore Dhow Yards"
+   },
+   {
+    "type": "university",
+    "name": "IIM Kozhikode & NIT Calicut"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 12,
+   "gold": 12,
+   "science": 11,
+   "culture": 8,
+   "faith": 2
+  },
+  "facts": [
+   "Vasco da Gama landed nearby at Kappad in 1498."
+  ]
+ },
+ {
+  "id": "bhopal",
+  "name": "Bhopal",
+  "state": "MP",
+  "lat": 23.26,
+  "lon": 77.41,
+  "population": 1886100,
+  "populationEst": 2452000,
+  "gdpUsdBn": 15,
+  "tier": 2,
+  "capital": "state",
+  "title": "Lake-Crowned Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Vallabh Bhavan"
+   },
+   {
+    "type": "heritage",
+    "name": "Taj-ul-Masajid"
+   },
+   {
+    "type": "university",
+    "name": "IISER Bhopal"
+   },
+   {
+    "type": "industry",
+    "name": "BHEL Bhopal"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 13,
+   "gold": 17,
+   "science": 12,
+   "culture": 15,
+   "faith": 4
+  },
+  "facts": [
+   "Taj-ul-Masajid is one of the largest mosques in India.",
+   "The Upper Lake, Bhojtal, dates to the 11th century."
+  ]
+ },
+ {
+  "id": "thrissur",
+  "name": "Thrissur",
+  "state": "KL",
+  "lat": 10.53,
+  "lon": 76.21,
+  "population": 1854783,
+  "populationEst": 2411000,
+  "tier": 2,
+  "title": "Pooram Capital",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Vadakkunnathan Temple"
+   },
+   {
+    "type": "heritage",
+    "name": "Kerala Kalamandalam"
+   },
+   {
+    "type": "finance",
+    "name": "Gold & Chit Fund Hub"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 8,
+   "gold": 18,
+   "science": 5,
+   "culture": 14,
+   "faith": 18
+  },
+  "facts": [
+   "Hosts the spectacular Thrissur Pooram temple festival each year."
+  ]
+ },
+ {
+  "id": "vadodara",
+  "name": "Vadodara",
+  "state": "GJ",
+  "lat": 22.31,
+  "lon": 73.18,
+  "population": 1817191,
+  "populationEst": 2362000,
+  "gdpUsdBn": 25,
+  "tier": 2,
+  "title": "Gaekwad Garden City",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Laxmi Vilas Palace"
+   },
+   {
+    "type": "petro",
+    "name": "Koyali Refinery"
+   },
+   {
+    "type": "university",
+    "name": "MS University"
+   },
+   {
+    "type": "industry",
+    "name": "Makarpura Estate"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 18,
+   "gold": 19,
+   "science": 11,
+   "culture": 14,
+   "faith": 4
+  },
+  "facts": [
+   "Laxmi Vilas Palace is often said to be four times the size of Buckingham Palace."
+  ]
+ },
+ {
+  "id": "agra",
+  "name": "Agra",
+  "state": "UP",
+  "lat": 27.18,
+  "lon": 78.01,
+  "population": 1760285,
+  "populationEst": 2288000,
+  "tier": 2,
+  "title": "City of the Marble Crown",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Taj Ganj"
+   },
+   {
+    "type": "industry",
+    "name": "Footwear Workshops"
+   },
+   {
+    "type": "tourism",
+    "name": "Agra Fort Precinct"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 13,
+   "gold": 14,
+   "science": 4,
+   "culture": 15,
+   "faith": 5
+  },
+  "facts": [
+   "Served as the Mughal capital under Akbar and early Shah Jahan."
+  ]
+ },
+ {
+  "id": "visakhapatnam",
+  "name": "Visakhapatnam",
+  "state": "AP",
+  "lat": 17.69,
+  "lon": 83.22,
+  "population": 1730320,
+  "populationEst": 2400000,
+  "gdpUsdBn": 30,
+  "tier": 2,
+  "title": "Steel Harbour of the East Coast",
+  "districts": [
+   {
+    "type": "port",
+    "name": "Vizag Port"
+   },
+   {
+    "type": "military",
+    "name": "Eastern Naval Command"
+   },
+   {
+    "type": "steel",
+    "name": "Vizag Steel Plant"
+   },
+   {
+    "type": "petro",
+    "name": "HPCL Visakh Refinery"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 25,
+   "gold": 20,
+   "science": 5,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Headquarters of the Indian Navy's Eastern Naval Command.",
+   "Vizag Steel was India's first shore-based integrated steel plant."
+  ]
+ },
+ {
+  "id": "malappuram",
+  "name": "Malappuram",
+  "state": "KL",
+  "lat": 11.07,
+  "lon": 76.07,
+  "population": 1699060,
+  "populationEst": 2209000,
+  "tier": 2,
+  "title": "Heart of Malabar",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Coconut & Areca Groves"
+   },
+   {
+    "type": "university",
+    "name": "University of Calicut"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 9,
+   "gold": 10,
+   "science": 11,
+   "culture": 8,
+   "faith": 2
+  },
+  "facts": [
+   "Famous for its football passion and the Kottakkal Arya Vaidya Sala Ayurveda centre (1902)."
+  ]
+ },
+ {
+  "id": "thiruvananthapuram",
+  "name": "Thiruvananthapuram",
+  "state": "KL",
+  "lat": 8.52,
+  "lon": 76.94,
+  "population": 1687406,
+  "populationEst": 2194000,
+  "gdpUsdBn": 15,
+  "tier": 2,
+  "capital": "state",
+  "title": "Capital by the Palm Coast",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Kerala Secretariat"
+   },
+   {
+    "type": "space",
+    "name": "Vikram Sarabhai Space Centre"
+   },
+   {
+    "type": "tech",
+    "name": "Technopark"
+   },
+   {
+    "type": "holy",
+    "name": "Padmanabhaswamy Temple"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 10,
+   "gold": 19,
+   "science": 20,
+   "culture": 11,
+   "faith": 16
+  },
+  "facts": [
+   "India's first rocket was launched from nearby Thumba in 1963.",
+   "Technopark (1990) was India's first technology park."
+  ]
+ },
+ {
+  "id": "kannur",
+  "name": "Kannur",
+  "state": "KL",
+  "lat": 11.87,
+  "lon": 75.37,
+  "population": 1642892,
+  "populationEst": 2136000,
+  "tier": 2,
+  "title": "Land of Looms and Theyyam",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Handloom Cooperatives"
+   },
+   {
+    "type": "heritage",
+    "name": "Theyyam Shrines"
+   },
+   {
+    "type": "military",
+    "name": "Indian Naval Academy"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 14,
+   "gold": 12,
+   "science": 5,
+   "culture": 13,
+   "faith": 4
+  },
+  "facts": [
+   "The Indian Naval Academy at nearby Ezhimala is one of the largest in Asia."
+  ]
+ },
+ {
+  "id": "ludhiana",
+  "name": "Ludhiana",
+  "state": "PB",
+  "lat": 30.9,
+  "lon": 75.85,
+  "population": 1618879,
+  "populationEst": 2105000,
+  "gdpUsdBn": 20,
+  "tier": 2,
+  "title": "Hosiery Forge of Punjab",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Hosiery Mills"
+   },
+   {
+    "type": "industry",
+    "name": "Bicycle Works"
+   },
+   {
+    "type": "university",
+    "name": "Punjab Agricultural University"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 17,
+   "gold": 16,
+   "science": 11,
+   "culture": 9,
+   "faith": 2
+  },
+  "facts": [
+   "Makes most of India's bicycles.",
+   "Punjab Agricultural University was a driving force of the Green Revolution."
+  ]
+ },
+ {
+  "id": "nashik",
+  "name": "Nashik",
+  "state": "MH",
+  "lat": 20.0,
+  "lon": 73.79,
+  "population": 1562769,
+  "populationEst": 2032000,
+  "gdpUsdBn": 18,
+  "tier": 2,
+  "title": "Wine & Pilgrim Valley",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Nashik Vineyards"
+   },
+   {
+    "type": "holy",
+    "name": "Ramkund Ghats"
+   },
+   {
+    "type": "aviation",
+    "name": "HAL Ozar"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 12,
+   "gold": 15,
+   "science": 7,
+   "culture": 8,
+   "faith": 16
+  },
+  "facts": [
+   "Hosts the Simhastha Kumbh Mela on the Godavari every 12 years.",
+   "Often called India's wine capital."
+  ]
+ },
+ {
+  "id": "vijayawada",
+  "name": "Vijayawada",
+  "state": "AP",
+  "lat": 16.51,
+  "lon": 80.65,
+  "population": 1476931,
+  "populationEst": 1920000,
+  "tier": 2,
+  "title": "Krishna River Junction",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Kanaka Durga Temple"
+   },
+   {
+    "type": "agri",
+    "name": "Krishna Delta Paddy"
+   },
+   {
+    "type": "industry",
+    "name": "Rail & Transport Hub"
+   }
+  ],
+  "yields": {
+   "food": 14,
+   "production": 14,
+   "gold": 12,
+   "science": 4,
+   "culture": 8,
+   "faith": 16
+  },
+  "facts": [
+   "The Prakasam Barrage across the Krishna was completed in 1957."
+  ]
+ },
+ {
+  "id": "madurai",
+  "name": "Madurai",
+  "state": "TN",
+  "lat": 9.93,
+  "lon": 78.12,
+  "population": 1465625,
+  "populationEst": 1905000,
+  "tier": 2,
+  "title": "City of Ancient Towers",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Meenakshi Temple"
+   },
+   {
+    "type": "heritage",
+    "name": "Thirumalai Nayak Mahal"
+   },
+   {
+    "type": "textile",
+    "name": "Sungudi Weavers"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 12,
+   "gold": 12,
+   "science": 4,
+   "culture": 15,
+   "faith": 20
+  },
+  "facts": [
+   "One of the oldest continuously inhabited cities in India, praised in Sangam poetry."
+  ]
+ },
+ {
+  "id": "varanasi",
+  "name": "Varanasi",
+  "state": "UP",
+  "lat": 25.32,
+  "lon": 83.01,
+  "population": 1435113,
+  "populationEst": 1866000,
+  "tier": 2,
+  "title": "Eternal Ghat City",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Ghats of Kashi"
+   },
+   {
+    "type": "textile",
+    "name": "Banarasi Silk Looms"
+   },
+   {
+    "type": "university",
+    "name": "BHU & IIT (BHU)"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 12,
+   "gold": 11,
+   "science": 11,
+   "culture": 16,
+   "faith": 24
+  },
+  "facts": [
+   "Among the oldest continuously inhabited cities in the world.",
+   "Sarnath, where the Buddha first taught, is about 10 km away."
+  ]
+ },
+ {
+  "id": "meerut",
+  "name": "Meerut",
+  "state": "UP",
+  "lat": 28.98,
+  "lon": 77.71,
+  "population": 1424908,
+  "populationEst": 1852000,
+  "tier": 2,
+  "title": "Sports Goods Mill Town",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Sports Goods Works"
+   },
+   {
+    "type": "military",
+    "name": "Meerut Cantonment"
+   },
+   {
+    "type": "agri",
+    "name": "Sugarcane Belt"
+   }
+  ],
+  "yields": {
+   "food": 14,
+   "production": 16,
+   "gold": 11,
+   "science": 5,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "The 1857 uprising began here on 10 May 1857."
+  ]
+ },
+ {
+  "id": "faridabad",
+  "name": "Faridabad",
+  "state": "HR",
+  "lat": 28.41,
+  "lon": 77.32,
+  "population": 1414050,
+  "populationEst": 1838000,
+  "gdpUsdBn": 20,
+  "tier": 2,
+  "title": "Industrial Shield of NCR",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Faridabad Industrial Town"
+   },
+   {
+    "type": "auto",
+    "name": "Tractor Works"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 19,
+   "gold": 17,
+   "science": 5,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Traditionally said to have been founded in 1607 by Sheikh Farid, treasurer to Emperor Jahangir."
+  ]
+ },
+ {
+  "id": "rajkot",
+  "name": "Rajkot",
+  "state": "GJ",
+  "lat": 22.3,
+  "lon": 70.8,
+  "population": 1390933,
+  "populationEst": 1808000,
+  "gdpUsdBn": 18,
+  "tier": 2,
+  "title": "Engine Room of Saurashtra",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Engine & Forging Works"
+   },
+   {
+    "type": "heritage",
+    "name": "Gandhi's Boyhood Home"
+   },
+   {
+    "type": "agri",
+    "name": "Groundnut & Cotton Markets"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 14,
+   "gold": 16,
+   "science": 4,
+   "culture": 12,
+   "faith": 4
+  },
+  "facts": [
+   "Gandhi grew up here; his father was diwan of Rajkot."
+  ]
+ },
+ {
+  "id": "jamshedpur",
+  "name": "Jamshedpur",
+  "state": "JH",
+  "lat": 22.8,
+  "lon": 86.18,
+  "population": 1339438,
+  "populationEst": 1741000,
+  "tier": 2,
+  "title": "Tata's Steel Garden",
+  "districts": [
+   {
+    "type": "steel",
+    "name": "Tata Steel Works"
+   },
+   {
+    "type": "auto",
+    "name": "Truck Plant"
+   },
+   {
+    "type": "university",
+    "name": "XLRI"
+   }
+  ],
+  "yields": {
+   "food": 4,
+   "production": 20,
+   "gold": 13,
+   "science": 12,
+   "culture": 8,
+   "faith": 2
+  },
+  "facts": [
+   "India's first planned industrial city, built around the Tata steel works founded in 1907."
+  ]
+ },
+ {
+  "id": "srinagar",
+  "name": "Srinagar",
+  "state": "JK",
+  "lat": 34.08,
+  "lon": 74.8,
+  "population": 1273312,
+  "populationEst": 1655000,
+  "tier": 2,
+  "capital": "state",
+  "title": "Floating Garden City",
+  "districts": [
+   {
+    "type": "tourism",
+    "name": "Dal Lake Houseboats"
+   },
+   {
+    "type": "heritage",
+    "name": "Mughal Gardens"
+   },
+   {
+    "type": "textile",
+    "name": "Pashmina & Carpet Looms"
+   },
+   {
+    "type": "government",
+    "name": "Summer Secretariat"
+   }
+  ],
+  "yields": {
+   "food": 4,
+   "production": 11,
+   "gold": 15,
+   "science": 5,
+   "culture": 17,
+   "faith": 5
+  },
+  "facts": [
+   "Summer capital of Jammu and Kashmir.",
+   "Shalimar Bagh, one of its Mughal gardens, dates to 1619."
+  ]
+ },
+ {
+  "id": "jabalpur",
+  "name": "Jabalpur",
+  "state": "MP",
+  "lat": 23.18,
+  "lon": 79.95,
+  "population": 1268848,
+  "populationEst": 1650000,
+  "tier": 2,
+  "title": "Marble Rocks City",
+  "districts": [
+   {
+    "type": "military",
+    "name": "Ordnance & Vehicle Factories"
+   },
+   {
+    "type": "tourism",
+    "name": "Bhedaghat Marble Gorge"
+   },
+   {
+    "type": "government",
+    "name": "MP High Court"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 9,
+   "gold": 12,
+   "science": 6,
+   "culture": 10,
+   "faith": 3
+  },
+  "facts": [
+   "The Narmada cuts through white marble cliffs at nearby Bhedaghat."
+  ]
+ },
+ {
+  "id": "asansol",
+  "name": "Asansol",
+  "state": "WB",
+  "lat": 23.68,
+  "lon": 86.98,
+  "population": 1243414,
+  "populationEst": 1616000,
+  "tier": 2,
+  "title": "Coal & Rail Crossroads",
+  "districts": [
+   {
+    "type": "mining",
+    "name": "Raniganj Coalfield"
+   },
+   {
+    "type": "steel",
+    "name": "IISCO Burnpur"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 19,
+   "gold": 12,
+   "science": 4,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "India's first coal mine opened at nearby Raniganj in 1774."
+  ]
+ },
+ {
+  "id": "vasai-virar",
+  "name": "Vasai-Virar",
+  "state": "MH",
+  "lat": 19.39,
+  "lon": 72.84,
+  "population": 1221233,
+  "populationEst": 1588000,
+  "tier": 2,
+  "title": "Mumbai's Northern Shore",
+  "districts": [
+   {
+    "type": "fishing",
+    "name": "Arnala Fishing Villages"
+   },
+   {
+    "type": "heritage",
+    "name": "Bassein Fort"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 8,
+   "gold": 9,
+   "science": 4,
+   "culture": 12,
+   "faith": 4
+  },
+  "facts": [
+   "Bassein Fort was a major Portuguese stronghold until the Marathas took it in 1739."
+  ]
+ },
+ {
+  "id": "prayagraj",
+  "name": "Prayagraj",
+  "state": "UP",
+  "lat": 25.44,
+  "lon": 81.85,
+  "population": 1212395,
+  "populationEst": 1576000,
+  "tier": 2,
+  "title": "City of the Sangam",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Triveni Sangam"
+   },
+   {
+    "type": "government",
+    "name": "Allahabad High Court"
+   },
+   {
+    "type": "university",
+    "name": "University of Allahabad"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 7,
+   "gold": 11,
+   "science": 12,
+   "culture": 11,
+   "faith": 21
+  },
+  "facts": [
+   "Hosts the Kumbh Mela where the Ganga and Yamuna meet.",
+   "The 2025 Maha Kumbh drew hundreds of millions of visitors."
+  ]
+ },
+ {
+  "id": "dhanbad",
+  "name": "Dhanbad",
+  "state": "JH",
+  "lat": 23.8,
+  "lon": 86.43,
+  "population": 1196214,
+  "populationEst": 1555000,
+  "tier": 2,
+  "title": "Black Diamond Pit",
+  "districts": [
+   {
+    "type": "mining",
+    "name": "Jharia Coalfield"
+   },
+   {
+    "type": "university",
+    "name": "IIT (ISM) Dhanbad"
+   }
+  ],
+  "yields": {
+   "food": 4,
+   "production": 12,
+   "gold": 10,
+   "science": 11,
+   "culture": 8,
+   "faith": 2
+  },
+  "facts": [
+   "Underground coal fires at Jharia have burned for more than a century."
+  ]
+ },
+ {
+  "id": "aurangabad",
+  "name": "Chhatrapati Sambhajinagar",
+  "state": "MH",
+  "lat": 19.88,
+  "lon": 75.34,
+  "population": 1193167,
+  "populationEst": 1551000,
+  "tier": 2,
+  "title": "Gateway to the Caves",
+  "districts": [
+   {
+    "type": "tourism",
+    "name": "Ajanta-Ellora Gateway"
+   },
+   {
+    "type": "auto",
+    "name": "Waluj Auto Cluster"
+   },
+   {
+    "type": "heritage",
+    "name": "Bibi Ka Maqbara"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 13,
+   "gold": 14,
+   "science": 5,
+   "culture": 15,
+   "faith": 5
+  },
+  "facts": [
+   "Formerly Aurangabad; officially renamed in 2023."
+  ]
+ },
+ {
+  "id": "amritsar",
+  "name": "Amritsar",
+  "state": "PB",
+  "lat": 31.63,
+  "lon": 74.87,
+  "population": 1183705,
+  "populationEst": 1539000,
+  "tier": 2,
+  "title": "Golden Sanctuary City",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Harmandir Sahib"
+   },
+   {
+    "type": "heritage",
+    "name": "Jallianwala Bagh"
+   },
+   {
+    "type": "agri",
+    "name": "Majha Wheat Belt"
+   }
+  ],
+  "yields": {
+   "food": 17,
+   "production": 8,
+   "gold": 11,
+   "science": 4,
+   "culture": 14,
+   "faith": 22
+  },
+  "facts": [
+   "Founded by Guru Ram Das in the 1570s.",
+   "The Golden Temple's community kitchen serves free meals to tens of thousands daily."
+  ]
+ },
+ {
+  "id": "jodhpur",
+  "name": "Jodhpur",
+  "state": "RJ",
+  "lat": 26.24,
+  "lon": 73.02,
+  "population": 1138300,
+  "populationEst": 1480000,
+  "tier": 2,
+  "title": "The Blue Fort City",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Mehrangarh"
+   },
+   {
+    "type": "military",
+    "name": "Jodhpur Air Base"
+   },
+   {
+    "type": "university",
+    "name": "IIT Jodhpur"
+   }
+  ],
+  "yields": {
+   "food": 4,
+   "production": 9,
+   "gold": 9,
+   "science": 12,
+   "culture": 14,
+   "faith": 4
+  },
+  "facts": [
+   "Founded by Rao Jodha in 1459."
+  ]
+ },
+ {
+  "id": "ranchi",
+  "name": "Ranchi",
+  "state": "JH",
+  "lat": 23.34,
+  "lon": 85.31,
+  "population": 1126720,
+  "populationEst": 1465000,
+  "tier": 2,
+  "capital": "state",
+  "title": "City of Waterfalls",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Jharkhand Secretariat"
+   },
+   {
+    "type": "industry",
+    "name": "Heavy Engineering Corporation"
+   },
+   {
+    "type": "university",
+    "name": "IIM Ranchi"
+   }
+  ],
+  "yields": {
+   "food": 4,
+   "production": 12,
+   "gold": 12,
+   "science": 12,
+   "culture": 8,
+   "faith": 2
+  },
+  "facts": [
+   "Heavy Engineering Corporation (1958) built equipment for India's steel plants."
+  ]
+ },
+ {
+  "id": "raipur",
+  "name": "Raipur",
+  "state": "CT",
+  "lat": 21.25,
+  "lon": 81.63,
+  "population": 1123558,
+  "populationEst": 1461000,
+  "tier": 2,
+  "capital": "state",
+  "title": "Rice Bowl Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Nava Raipur Secretariat"
+   },
+   {
+    "type": "agri",
+    "name": "Rice Mills"
+   },
+   {
+    "type": "steel",
+    "name": "Sponge Iron Belt"
+   },
+   {
+    "type": "university",
+    "name": "IIM Raipur"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 15,
+   "gold": 13,
+   "science": 12,
+   "culture": 8,
+   "faith": 2
+  },
+  "facts": [
+   "Capital of Chhattisgarh since the state was formed in 2000."
+  ]
+ },
+ {
+  "id": "kollam",
+  "name": "Kollam",
+  "state": "KL",
+  "lat": 8.89,
+  "lon": 76.61,
+  "population": 1110668,
+  "populationEst": 1444000,
+  "tier": 2,
+  "title": "Cashew Coast",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Cashew Factories"
+   },
+   {
+    "type": "fishing",
+    "name": "Neendakara Harbour"
+   },
+   {
+    "type": "tourism",
+    "name": "Ashtamudi Backwaters"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 13,
+   "gold": 12,
+   "science": 4,
+   "culture": 8,
+   "faith": 3
+  },
+  "facts": [
+   "A historic centre of India's cashew processing industry."
+  ]
+ },
+ {
+  "id": "gwalior",
+  "name": "Gwalior",
+  "state": "MP",
+  "lat": 26.22,
+  "lon": 78.18,
+  "population": 1101981,
+  "populationEst": 1433000,
+  "tier": 2,
+  "title": "Fortress on the Rock",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Gwalior Fort"
+   },
+   {
+    "type": "military",
+    "name": "Gwalior Air Base"
+   },
+   {
+    "type": "tourism",
+    "name": "Jai Vilas Palace"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 9,
+   "gold": 11,
+   "science": 5,
+   "culture": 14,
+   "faith": 5
+  },
+  "facts": [
+   "A temple inside Gwalior Fort holds one of the oldest known inscriptions of the numeral zero (876 CE)."
+  ]
+ },
+ {
+  "id": "bhilai",
+  "name": "Bhilai-Durg",
+  "state": "CT",
+  "lat": 21.21,
+  "lon": 81.38,
+  "population": 1064077,
+  "populationEst": 1383000,
+  "tier": 2,
+  "title": "Steel Spine of Chhattisgarh",
+  "districts": [
+   {
+    "type": "steel",
+    "name": "Bhilai Steel Plant"
+   },
+   {
+    "type": "university",
+    "name": "IIT Bhilai"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 14,
+   "gold": 10,
+   "science": 11,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "Bhilai Steel Plant (1959) was built with Soviet collaboration.",
+   "For decades it rolled the rails for Indian Railways."
+  ]
+ },
+ {
+  "id": "chandigarh",
+  "name": "Chandigarh",
+  "state": "CH",
+  "lat": 30.73,
+  "lon": 76.78,
+  "population": 1026459,
+  "populationEst": 1334000,
+  "tier": 2,
+  "capital": "state",
+  "title": "The Modernist Grid",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Capitol Complex"
+   },
+   {
+    "type": "university",
+    "name": "Panjab University"
+   },
+   {
+    "type": "tourism",
+    "name": "Rock Garden"
+   }
+  ],
+  "yields": {
+   "food": 3,
+   "production": 7,
+   "gold": 12,
+   "science": 12,
+   "culture": 11,
+   "faith": 3
+  },
+  "facts": [
+   "Planned by Le Corbusier in the 1950s; capital of both Punjab and Haryana.",
+   "The Capitol Complex is part of a UNESCO site (2016)."
+  ]
+ },
+ {
+  "id": "tiruchirappalli",
+  "name": "Tiruchirappalli",
+  "state": "TN",
+  "lat": 10.8,
+  "lon": 78.69,
+  "population": 1022518,
+  "populationEst": 1329000,
+  "tier": 2,
+  "title": "Rock Fort Junction",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Srirangam Temple"
+   },
+   {
+    "type": "industry",
+    "name": "BHEL Trichy"
+   },
+   {
+    "type": "university",
+    "name": "NIT & IIM Trichy"
+   },
+   {
+    "type": "heritage",
+    "name": "Rockfort"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 12,
+   "gold": 12,
+   "science": 11,
+   "culture": 15,
+   "faith": 18
+  },
+  "facts": [
+   "Srirangam's Ranganathaswamy temple is one of the largest functioning Hindu temples."
+  ]
+ },
+ {
+  "id": "kota",
+  "name": "Kota",
+  "state": "RJ",
+  "lat": 25.18,
+  "lon": 75.83,
+  "population": 1001694,
+  "populationEst": 1302000,
+  "tier": 2,
+  "title": "Coaching Capital",
+  "districts": [
+   {
+    "type": "university",
+    "name": "Entrance Coaching Hub"
+   },
+   {
+    "type": "energy",
+    "name": "Kota Thermal & Rawatbhata"
+   },
+   {
+    "type": "industry",
+    "name": "Kota Stone Quarries"
+   }
+  ],
+  "yields": {
+   "food": 4,
+   "production": 17,
+   "gold": 11,
+   "science": 11,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "Draws vast numbers of students preparing for engineering and medical entrance exams.",
+   "The Rawatbhata nuclear station is about 50 km away."
+  ]
+ },
+ {
+  "id": "amaravati",
+  "name": "Amaravati",
+  "state": "AP",
+  "lat": 16.51,
+  "lon": 80.52,
+  "population": 13400,
+  "populationEst": 100000,
+  "tier": 4,
+  "capital": "state",
+  "title": "Capital Rising",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Amaravati Capital Region"
+   },
+   {
+    "type": "heritage",
+    "name": "Amaravati Stupa"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 4,
+   "gold": 7,
+   "science": 3,
+   "culture": 10,
+   "faith": 3
+  },
+  "facts": [
+   "Named after an ancient Buddhist stupa site nearby on the Krishna."
+  ]
+ },
+ {
+  "id": "itanagar",
+  "name": "Itanagar",
+  "state": "AR",
+  "lat": 27.08,
+  "lon": 93.61,
+  "population": 59490,
+  "populationEst": 71000,
+  "tier": 4,
+  "capital": "state",
+  "title": "Dawn-Lit Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Arunachal Secretariat"
+   },
+   {
+    "type": "heritage",
+    "name": "Ita Fort"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 4,
+   "gold": 6,
+   "science": 3,
+   "culture": 10,
+   "faith": 3
+  },
+  "facts": [
+   "Named after the 14th-15th century Ita Fort."
+  ]
+ },
+ {
+  "id": "guwahati",
+  "name": "Guwahati",
+  "state": "AS",
+  "lat": 26.14,
+  "lon": 91.74,
+  "population": 968549,
+  "populationEst": 1200000,
+  "tier": 3,
+  "capital": "state",
+  "title": "Gateway of the Northeast",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Dispur Secretariat"
+   },
+   {
+    "type": "holy",
+    "name": "Kamakhya Temple"
+   },
+   {
+    "type": "tea",
+    "name": "Tea Auction Centre"
+   },
+   {
+    "type": "university",
+    "name": "IIT Guwahati"
+   },
+   {
+    "type": "petro",
+    "name": "Noonmati Refinery"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 13,
+   "gold": 16,
+   "science": 12,
+   "culture": 11,
+   "faith": 16
+  },
+  "facts": [
+   "The state capital, Dispur, lies within the city.",
+   "Its tea auction centre is among the world's largest for CTC tea."
+  ]
+ },
+ {
+  "id": "panaji",
+  "name": "Panaji",
+  "state": "GA",
+  "lat": 15.49,
+  "lon": 73.83,
+  "population": 114759,
+  "populationEst": 138000,
+  "tier": 4,
+  "capital": "state",
+  "title": "Riverfront Capital of Goa",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Goa Secretariat"
+   },
+   {
+    "type": "tourism",
+    "name": "Fontainhas Latin Quarter"
+   },
+   {
+    "type": "heritage",
+    "name": "Churches of Old Goa"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 4,
+   "gold": 9,
+   "science": 3,
+   "culture": 14,
+   "faith": 5
+  },
+  "facts": [
+   "The churches of Old Goa, just upriver, are a UNESCO site."
+  ]
+ },
+ {
+  "id": "gandhinagar",
+  "name": "Gandhinagar",
+  "state": "GJ",
+  "lat": 23.22,
+  "lon": 72.65,
+  "population": 292167,
+  "populationEst": 351000,
+  "tier": 3,
+  "capital": "state",
+  "title": "Green Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Sachivalaya"
+   },
+   {
+    "type": "finance",
+    "name": "GIFT City"
+   },
+   {
+    "type": "university",
+    "name": "IIT Gandhinagar"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 6,
+   "gold": 15,
+   "science": 12,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "GIFT City hosts India's first International Financial Services Centre."
+  ]
+ },
+ {
+  "id": "shimla",
+  "name": "Shimla",
+  "state": "HP",
+  "lat": 31.1,
+  "lon": 77.17,
+  "population": 171817,
+  "populationEst": 206000,
+  "tier": 4,
+  "capital": "state",
+  "title": "Ridge of the Raj",
+  "districts": [
+   {
+    "type": "government",
+    "name": "HP Secretariat"
+   },
+   {
+    "type": "tourism",
+    "name": "The Ridge & Mall Road"
+   },
+   {
+    "type": "agri",
+    "name": "Apple Orchards"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 6,
+   "gold": 10,
+   "science": 4,
+   "culture": 8,
+   "faith": 3
+  },
+  "facts": [
+   "Summer capital of British India.",
+   "The Kalka-Shimla Railway is a UNESCO site."
+  ]
+ },
+ {
+  "id": "imphal",
+  "name": "Imphal",
+  "state": "MN",
+  "lat": 24.82,
+  "lon": 93.94,
+  "population": 418739,
+  "populationEst": 502000,
+  "tier": 3,
+  "capital": "state",
+  "title": "Jewel Valley Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Manipur Secretariat"
+   },
+   {
+    "type": "heritage",
+    "name": "Kangla Fort"
+   },
+   {
+    "type": "tourism",
+    "name": "Loktak Lake"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 6,
+   "gold": 11,
+   "science": 4,
+   "culture": 15,
+   "faith": 5
+  },
+  "facts": [
+   "Ima Keithel is one of Asia's largest markets run entirely by women.",
+   "Modern polo traces its roots to Manipur."
+  ]
+ },
+ {
+  "id": "shillong",
+  "name": "Shillong",
+  "state": "ML",
+  "lat": 25.58,
+  "lon": 91.89,
+  "population": 354759,
+  "populationEst": 426000,
+  "tier": 3,
+  "capital": "state",
+  "title": "Pine Hill Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Meghalaya Secretariat"
+   },
+   {
+    "type": "university",
+    "name": "IIM Shillong & NEHU"
+   },
+   {
+    "type": "military",
+    "name": "Eastern Air Command"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 8,
+   "gold": 8,
+   "science": 12,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "Headquarters of the Indian Air Force's Eastern Air Command."
+  ]
+ },
+ {
+  "id": "aizawl",
+  "name": "Aizawl",
+  "state": "MZ",
+  "lat": 23.73,
+  "lon": 92.72,
+  "population": 293416,
+  "populationEst": 352000,
+  "tier": 3,
+  "capital": "state",
+  "title": "Ridge-Top Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Mizoram Secretariat"
+   },
+   {
+    "type": "agri",
+    "name": "Bamboo & Ginger Markets"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 7,
+   "gold": 9,
+   "science": 4,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Built along ridges more than 1,000 m high and known for its orderly, quiet traffic."
+  ]
+ },
+ {
+  "id": "kohima",
+  "name": "Kohima",
+  "state": "NL",
+  "lat": 25.67,
+  "lon": 94.11,
+  "population": 99039,
+  "populationEst": 119000,
+  "tier": 4,
+  "capital": "state",
+  "title": "Hornbill Hill Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Nagaland Secretariat"
+   },
+   {
+    "type": "heritage",
+    "name": "Kohima War Cemetery"
+   },
+   {
+    "type": "tourism",
+    "name": "Hornbill Festival"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 4,
+   "gold": 9,
+   "science": 3,
+   "culture": 13,
+   "faith": 4
+  },
+  "facts": [
+   "The 1944 Battle of Kohima was a turning point of the Second World War in Asia."
+  ]
+ },
+ {
+  "id": "bhubaneswar",
+  "name": "Bhubaneswar",
+  "state": "OR",
+  "lat": 20.3,
+  "lon": 85.82,
+  "population": 886397,
+  "populationEst": 1300000,
+  "tier": 3,
+  "capital": "state",
+  "title": "City of a Thousand Spires",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Lok Seva Bhavan"
+   },
+   {
+    "type": "holy",
+    "name": "Lingaraj Temple"
+   },
+   {
+    "type": "university",
+    "name": "IIT Bhubaneswar"
+   },
+   {
+    "type": "tech",
+    "name": "Infocity"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 8,
+   "gold": 15,
+   "science": 18,
+   "culture": 11,
+   "faith": 16
+  },
+  "facts": [
+   "Planned as a new capital by Otto Koenigsberger in 1948."
+  ]
+ },
+ {
+  "id": "gangtok",
+  "name": "Gangtok",
+  "state": "SK",
+  "lat": 27.33,
+  "lon": 88.61,
+  "population": 100286,
+  "populationEst": 120000,
+  "tier": 4,
+  "capital": "state",
+  "title": "Cloud-Ridge Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Sikkim Secretariat"
+   },
+   {
+    "type": "holy",
+    "name": "Rumtek Monastery"
+   },
+   {
+    "type": "agri",
+    "name": "Organic Cardamom Farms"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 5,
+   "gold": 8,
+   "science": 3,
+   "culture": 6,
+   "faith": 15
+  },
+  "facts": [
+   "Sikkim became India's first fully organic state in 2016."
+  ]
+ },
+ {
+  "id": "agartala",
+  "name": "Agartala",
+  "state": "TR",
+  "lat": 23.83,
+  "lon": 91.29,
+  "population": 438408,
+  "populationEst": 526000,
+  "tier": 3,
+  "capital": "state",
+  "title": "Palace Capital of Tripura",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Tripura Secretariat"
+   },
+   {
+    "type": "heritage",
+    "name": "Ujjayanta Palace"
+   },
+   {
+    "type": "agri",
+    "name": "Rubber Plantations"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 7,
+   "gold": 10,
+   "science": 4,
+   "culture": 12,
+   "faith": 4
+  },
+  "facts": [
+   "Lies just 2 km from the Bangladesh border at the Akhaura crossing."
+  ]
+ },
+ {
+  "id": "dehradun",
+  "name": "Dehradun",
+  "state": "UT",
+  "lat": 30.32,
+  "lon": 78.03,
+  "population": 714223,
+  "populationEst": 857000,
+  "tier": 3,
+  "capital": "state",
+  "title": "Doon Valley Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Uttarakhand Secretariat"
+   },
+   {
+    "type": "university",
+    "name": "Forest Research Institute"
+   },
+   {
+    "type": "military",
+    "name": "Indian Military Academy"
+   }
+  ],
+  "yields": {
+   "food": 4,
+   "production": 9,
+   "gold": 9,
+   "science": 13,
+   "culture": 8,
+   "faith": 2
+  },
+  "facts": [
+   "The Indian Military Academy was founded here in 1932.",
+   "Headquarters of the Survey of India."
+  ]
+ },
+ {
+  "id": "port-blair",
+  "name": "Sri Vijaya Puram (Port Blair)",
+  "state": "AN",
+  "lat": 11.62,
+  "lon": 92.73,
+  "population": 140572,
+  "populationEst": 169000,
+  "tier": 4,
+  "capital": "state",
+  "title": "Island Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "A&N Secretariat"
+   },
+   {
+    "type": "heritage",
+    "name": "Cellular Jail"
+   },
+   {
+    "type": "military",
+    "name": "Andaman & Nicobar Command"
+   },
+   {
+    "type": "tourism",
+    "name": "Ross Island"
+   }
+  ],
+  "yields": {
+   "food": 3,
+   "production": 7,
+   "gold": 9,
+   "science": 4,
+   "culture": 14,
+   "faith": 5
+  },
+  "facts": [
+   "Renamed Sri Vijaya Puram in 2024.",
+   "Hosts India's only tri-service theatre command."
+  ]
+ },
+ {
+  "id": "daman",
+  "name": "Daman",
+  "state": "DH",
+  "lat": 20.41,
+  "lon": 72.83,
+  "population": 44282,
+  "populationEst": 53000,
+  "tier": 4,
+  "capital": "state",
+  "title": "Portuguese Shore Town",
+  "districts": [
+   {
+    "type": "government",
+    "name": "UT Secretariat"
+   },
+   {
+    "type": "heritage",
+    "name": "Moti Daman Fort"
+   },
+   {
+    "type": "industry",
+    "name": "Daman Industrial Estates"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 8,
+   "gold": 8,
+   "science": 3,
+   "culture": 10,
+   "faith": 3
+  },
+  "facts": [
+   "Ruled by Portugal until 1961."
+  ]
+ },
+ {
+  "id": "jammu",
+  "name": "Jammu",
+  "state": "JK",
+  "lat": 32.73,
+  "lon": 74.86,
+  "population": 657314,
+  "populationEst": 789000,
+  "tier": 3,
+  "capital": "state",
+  "title": "City of Temples",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Winter Secretariat"
+   },
+   {
+    "type": "holy",
+    "name": "Raghunath Temple"
+   },
+   {
+    "type": "military",
+    "name": "Jammu Cantonment"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 8,
+   "gold": 10,
+   "science": 5,
+   "culture": 8,
+   "faith": 16
+  },
+  "facts": [
+   "Winter capital of Jammu and Kashmir."
+  ]
+ },
+ {
+  "id": "leh",
+  "name": "Leh",
+  "state": "LA",
+  "lat": 34.16,
+  "lon": 77.58,
+  "population": 30870,
+  "populationEst": 37000,
+  "tier": 4,
+  "capital": "state",
+  "title": "Roof of India",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Ladakh Secretariat"
+   },
+   {
+    "type": "military",
+    "name": "Fire & Fury Corps"
+   },
+   {
+    "type": "heritage",
+    "name": "Leh Palace"
+   },
+   {
+    "type": "tourism",
+    "name": "High Passes"
+   }
+  ],
+  "yields": {
+   "food": 2,
+   "production": 5,
+   "gold": 7,
+   "science": 3,
+   "culture": 13,
+   "faith": 4
+  },
+  "facts": [
+   "Leh airport, at about 3,256 m, is among the highest commercial airports in the world."
+  ]
+ },
+ {
+  "id": "kavaratti",
+  "name": "Kavaratti",
+  "state": "LD",
+  "lat": 10.57,
+  "lon": 72.64,
+  "population": 11221,
+  "populationEst": 13000,
+  "tier": 4,
+  "capital": "state",
+  "title": "Coral Atoll Capital",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Lakshadweep Secretariat"
+   },
+   {
+    "type": "fishing",
+    "name": "Tuna Fleet"
+   },
+   {
+    "type": "tourism",
+    "name": "Lagoon Reefs"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 3,
+   "gold": 5,
+   "science": 2,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Capital of India's smallest union territory by area."
+  ]
+ },
+ {
+  "id": "puducherry",
+  "name": "Puducherry",
+  "state": "PY",
+  "lat": 11.93,
+  "lon": 79.83,
+  "population": 657209,
+  "populationEst": 789000,
+  "tier": 3,
+  "capital": "state",
+  "title": "French Quarter by the Bay",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Puducherry Secretariat"
+   },
+   {
+    "type": "heritage",
+    "name": "White Town"
+   },
+   {
+    "type": "holy",
+    "name": "Aurobindo Ashram"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 6,
+   "gold": 11,
+   "science": 4,
+   "culture": 14,
+   "faith": 18
+  },
+  "facts": [
+   "A French colony until 1954."
+  ]
+ },
+ {
+  "id": "noida",
+  "name": "Noida",
+  "state": "UP",
+  "lat": 28.54,
+  "lon": 77.39,
+  "population": 637272,
+  "populationEst": 1300000,
+  "gdpUsdBn": 30,
+  "tier": 3,
+  "title": "Planned Electronics Town",
+  "districts": [
+   {
+    "type": "tech",
+    "name": "Sector 62 IT Hub"
+   },
+   {
+    "type": "industry",
+    "name": "Mobile Phone Factories"
+   },
+   {
+    "type": "film",
+    "name": "Noida Film City"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 14,
+   "gold": 21,
+   "science": 10,
+   "culture": 14,
+   "faith": 2
+  },
+  "facts": [
+   "Hosts one of the world's largest mobile phone factories, opened in 2018."
+  ]
+ },
+ {
+  "id": "bareilly",
+  "name": "Bareilly",
+  "state": "UP",
+  "lat": 28.37,
+  "lon": 79.43,
+  "population": 903668,
+  "populationEst": 1084000,
+  "tier": 3,
+  "title": "Cane and Zari Town",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Zari-Zardozi Workshops"
+   },
+   {
+    "type": "agri",
+    "name": "Sugarcane Belt"
+   }
+  ],
+  "yields": {
+   "food": 14,
+   "production": 12,
+   "gold": 11,
+   "science": 4,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Known for cane furniture and zari embroidery."
+  ]
+ },
+ {
+  "id": "aligarh",
+  "name": "Aligarh",
+  "state": "UP",
+  "lat": 27.88,
+  "lon": 78.08,
+  "population": 909559,
+  "populationEst": 1091000,
+  "tier": 3,
+  "title": "Lock & Learning Town",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Lock Works"
+   },
+   {
+    "type": "university",
+    "name": "Aligarh Muslim University"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 12,
+   "gold": 10,
+   "science": 11,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "AMU grew from a college founded by Sir Syed Ahmad Khan in 1875."
+  ]
+ },
+ {
+  "id": "moradabad",
+  "name": "Moradabad",
+  "state": "UP",
+  "lat": 28.84,
+  "lon": 78.77,
+  "population": 887871,
+  "populationEst": 1065000,
+  "tier": 3,
+  "title": "Brassware Bazaar",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Brass Foundries"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 12,
+   "gold": 9,
+   "science": 4,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Exports brass and metal handicrafts across the world."
+  ]
+ },
+ {
+  "id": "gorakhpur",
+  "name": "Gorakhpur",
+  "state": "UP",
+  "lat": 26.76,
+  "lon": 83.37,
+  "population": 673446,
+  "populationEst": 808000,
+  "tier": 3,
+  "title": "Terracotta & Temple Town",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Gorakhnath Math"
+   },
+   {
+    "type": "industry",
+    "name": "Gita Press"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 12,
+   "gold": 10,
+   "science": 4,
+   "culture": 7,
+   "faith": 16
+  },
+  "facts": [
+   "Its railway platform, about 1.37 km long, is among the longest in the world."
+  ]
+ },
+ {
+  "id": "saharanpur",
+  "name": "Saharanpur",
+  "state": "UP",
+  "lat": 29.97,
+  "lon": 77.55,
+  "population": 705478,
+  "populationEst": 847000,
+  "tier": 3,
+  "title": "Woodcarver's Town",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Wood Carving Workshops"
+   },
+   {
+    "type": "agri",
+    "name": "Mango & Sugarcane Belt"
+   }
+  ],
+  "yields": {
+   "food": 14,
+   "production": 13,
+   "gold": 10,
+   "science": 4,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Famous for intricate hand-carved woodwork."
+  ]
+ },
+ {
+  "id": "firozabad",
+  "name": "Firozabad",
+  "state": "UP",
+  "lat": 27.15,
+  "lon": 78.4,
+  "population": 604214,
+  "populationEst": 725000,
+  "tier": 3,
+  "title": "Glass Bangle Kiln",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Glass Bangle Furnaces"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 11,
+   "gold": 9,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Produces the bulk of India's glass bangles."
+  ]
+ },
+ {
+  "id": "jhansi",
+  "name": "Jhansi",
+  "state": "UP",
+  "lat": 25.45,
+  "lon": 78.57,
+  "population": 547638,
+  "populationEst": 657000,
+  "tier": 3,
+  "title": "Rani's Fortress",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Jhansi Fort"
+   },
+   {
+    "type": "military",
+    "name": "Jhansi Cantonment"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 8,
+   "gold": 8,
+   "science": 4,
+   "culture": 11,
+   "faith": 4
+  },
+  "facts": [
+   "Rani Lakshmibai led the resistance here in 1857-58."
+  ]
+ },
+ {
+  "id": "mathura",
+  "name": "Mathura",
+  "state": "UP",
+  "lat": 27.49,
+  "lon": 77.67,
+  "population": 441894,
+  "populationEst": 530000,
+  "tier": 3,
+  "title": "Braj Birthplace",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Krishna Janmabhoomi"
+   },
+   {
+    "type": "petro",
+    "name": "Mathura Refinery"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 11,
+   "gold": 10,
+   "science": 3,
+   "culture": 7,
+   "faith": 16
+  },
+  "facts": [
+   "Revered as the birthplace of Krishna; Vrindavan lies just north."
+  ]
+ },
+ {
+  "id": "ayodhya",
+  "name": "Ayodhya",
+  "state": "UP",
+  "lat": 26.8,
+  "lon": 82.2,
+  "population": 167057,
+  "populationEst": 200000,
+  "tier": 4,
+  "title": "Saryu Temple City",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Ram Mandir"
+   },
+   {
+    "type": "tourism",
+    "name": "Saryu Ghats"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 5,
+   "gold": 8,
+   "science": 3,
+   "culture": 9,
+   "faith": 17
+  },
+  "facts": [
+   "The Ram Mandir was consecrated in January 2024."
+  ]
+ },
+ {
+  "id": "kushinagar",
+  "name": "Kushinagar",
+  "state": "UP",
+  "lat": 26.74,
+  "lon": 83.89,
+  "population": 22214,
+  "populationEst": 27000,
+  "tier": 4,
+  "title": "Site of the Final Passing",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Mahaparinirvana Temple"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 2,
+   "gold": 2,
+   "science": 1,
+   "culture": 4,
+   "faith": 15
+  },
+  "facts": [
+   "Where the Buddha passed into parinirvana; its international airport opened in 2021."
+  ]
+ },
+ {
+  "id": "ghazipur",
+  "name": "Ghazipur",
+  "state": "UP",
+  "lat": 25.58,
+  "lon": 83.58,
+  "population": 121136,
+  "populationEst": 145000,
+  "tier": 4,
+  "title": "Opium Works Town",
+  "districts": [
+   {
+    "type": "pharma",
+    "name": "Government Opium & Alkaloid Works"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 7,
+   "gold": 6,
+   "science": 6,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Home to one of the largest licensed opium processing factories in the world."
+  ]
+ },
+ {
+  "id": "gaya",
+  "name": "Gaya",
+  "state": "BR",
+  "lat": 24.79,
+  "lon": 85.0,
+  "population": 470839,
+  "populationEst": 565000,
+  "tier": 3,
+  "title": "City of Ancestral Rites",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Vishnupad Temple"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 6,
+   "gold": 7,
+   "science": 3,
+   "culture": 7,
+   "faith": 16
+  },
+  "facts": [
+   "Hindus perform pind daan rites for ancestors on the Phalgu river here."
+  ]
+ },
+ {
+  "id": "bodh-gaya",
+  "name": "Bodh Gaya",
+  "state": "BR",
+  "lat": 24.7,
+  "lon": 84.99,
+  "population": 38439,
+  "populationEst": 46000,
+  "tier": 4,
+  "title": "Seat of Awakening",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Mahabodhi Temple"
+   },
+   {
+    "type": "tourism",
+    "name": "International Monasteries"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 3,
+   "gold": 5,
+   "science": 2,
+   "culture": 8,
+   "faith": 20
+  },
+  "facts": [
+   "The Buddha attained enlightenment here beneath the Bodhi tree."
+  ]
+ },
+ {
+  "id": "bhagalpur",
+  "name": "Bhagalpur",
+  "state": "BR",
+  "lat": 25.24,
+  "lon": 86.97,
+  "population": 410210,
+  "populationEst": 492000,
+  "tier": 3,
+  "title": "Tussar Loom Town",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Tussar Silk Looms"
+   },
+   {
+    "type": "heritage",
+    "name": "Vikramashila Ruins"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 10,
+   "gold": 9,
+   "science": 3,
+   "culture": 12,
+   "faith": 4
+  },
+  "facts": [
+   "The ruins of the ancient Vikramashila university lie nearby."
+  ]
+ },
+ {
+  "id": "muzaffarpur",
+  "name": "Muzaffarpur",
+  "state": "BR",
+  "lat": 26.12,
+  "lon": 85.39,
+  "population": 393724,
+  "populationEst": 472000,
+  "tier": 3,
+  "title": "Litchi Kingdom",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Shahi Litchi Orchards"
+   }
+  ],
+  "yields": {
+   "food": 14,
+   "production": 7,
+   "gold": 7,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Shahi litchi from this region carries a GI tag."
+  ]
+ },
+ {
+  "id": "darbhanga",
+  "name": "Darbhanga",
+  "state": "BR",
+  "lat": 26.15,
+  "lon": 85.9,
+  "population": 306409,
+  "populationEst": 368000,
+  "tier": 3,
+  "title": "Mithila Heartland",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Madhubani Art Studios"
+   },
+   {
+    "type": "agri",
+    "name": "Makhana Ponds"
+   }
+  ],
+  "yields": {
+   "food": 14,
+   "production": 7,
+   "gold": 8,
+   "science": 3,
+   "culture": 10,
+   "faith": 4
+  },
+  "facts": [
+   "A centre of Mithila culture, Madhubani painting and fox-nut farming."
+  ]
+ },
+ {
+  "id": "purnia",
+  "name": "Purnia",
+  "state": "BR",
+  "lat": 25.78,
+  "lon": 87.47,
+  "population": 310817,
+  "populationEst": 373000,
+  "tier": 3,
+  "title": "Kosi Granary Town",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Maize & Jute Fields"
+   }
+  ],
+  "yields": {
+   "food": 14,
+   "production": 7,
+   "gold": 7,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "One of Bihar's leading maize-growing districts."
+  ]
+ },
+ {
+  "id": "begusarai",
+  "name": "Begusarai",
+  "state": "BR",
+  "lat": 25.42,
+  "lon": 86.13,
+  "population": 252008,
+  "populationEst": 302000,
+  "tier": 3,
+  "title": "Barauni Oil Town",
+  "districts": [
+   {
+    "type": "petro",
+    "name": "Barauni Refinery"
+   },
+   {
+    "type": "energy",
+    "name": "Barauni Thermal"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 15,
+   "gold": 9,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "The Barauni refinery (1964) was built with Soviet help."
+  ]
+ },
+ {
+  "id": "durgapur",
+  "name": "Durgapur",
+  "state": "WB",
+  "lat": 23.55,
+  "lon": 87.32,
+  "population": 581409,
+  "populationEst": 698000,
+  "tier": 3,
+  "title": "Steel Garden of Bengal",
+  "districts": [
+   {
+    "type": "steel",
+    "name": "Durgapur Steel Plant"
+   },
+   {
+    "type": "university",
+    "name": "NIT Durgapur"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 13,
+   "gold": 9,
+   "science": 10,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "Durgapur Steel Plant was built with British collaboration around 1960."
+  ]
+ },
+ {
+  "id": "siliguri",
+  "name": "Siliguri",
+  "state": "WB",
+  "lat": 26.73,
+  "lon": 88.4,
+  "population": 705579,
+  "populationEst": 847000,
+  "tier": 3,
+  "title": "Corridor Crossroads",
+  "districts": [
+   {
+    "type": "tea",
+    "name": "Dooars Tea Trade"
+   },
+   {
+    "type": "military",
+    "name": "Sukna Corps"
+   },
+   {
+    "type": "tourism",
+    "name": "Gateway to the Hills"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 10,
+   "gold": 11,
+   "science": 5,
+   "culture": 9,
+   "faith": 3
+  },
+  "facts": [
+   "Sits in the narrow Siliguri Corridor linking the Northeast to the rest of India."
+  ]
+ },
+ {
+  "id": "darjeeling",
+  "name": "Darjeeling",
+  "state": "WB",
+  "lat": 27.04,
+  "lon": 88.26,
+  "population": 132016,
+  "populationEst": 158000,
+  "tier": 4,
+  "title": "Misty Tea Ridge",
+  "districts": [
+   {
+    "type": "tea",
+    "name": "Darjeeling Tea Gardens"
+   },
+   {
+    "type": "tourism",
+    "name": "Himalayan Toy Train"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 6,
+   "gold": 8,
+   "science": 2,
+   "culture": 8,
+   "faith": 3
+  },
+  "facts": [
+   "The Darjeeling Himalayan Railway (1881) is a UNESCO site."
+  ]
+ },
+ {
+  "id": "haldia",
+  "name": "Haldia",
+  "state": "WB",
+  "lat": 22.03,
+  "lon": 88.06,
+  "population": 200827,
+  "populationEst": 241000,
+  "tier": 4,
+  "title": "Hooghly Mouth Port",
+  "districts": [
+   {
+    "type": "port",
+    "name": "Haldia Dock Complex"
+   },
+   {
+    "type": "petro",
+    "name": "Haldia Refinery & Petrochemicals"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 13,
+   "gold": 10,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Haldia Dock Complex is Kolkata's deep-water outer port."
+  ]
+ },
+ {
+  "id": "kharagpur",
+  "name": "Kharagpur",
+  "state": "WB",
+  "lat": 22.35,
+  "lon": 87.23,
+  "population": 293719,
+  "populationEst": 352000,
+  "tier": 3,
+  "title": "First IIT Town",
+  "districts": [
+   {
+    "type": "university",
+    "name": "IIT Kharagpur"
+   },
+   {
+    "type": "military",
+    "name": "Kalaikunda Air Base"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 8,
+   "gold": 6,
+   "science": 11,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "IIT Kharagpur, founded in 1951, was the first IIT."
+  ]
+ },
+ {
+  "id": "malda",
+  "name": "Malda",
+  "state": "WB",
+  "lat": 25.01,
+  "lon": 88.14,
+  "population": 324237,
+  "populationEst": 389000,
+  "tier": 3,
+  "title": "Mango Basket of Bengal",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Mango Orchards"
+   },
+   {
+    "type": "heritage",
+    "name": "Gaur & Pandua Ruins"
+   }
+  ],
+  "yields": {
+   "food": 15,
+   "production": 7,
+   "gold": 8,
+   "science": 3,
+   "culture": 10,
+   "faith": 4
+  },
+  "facts": [
+   "Famed for Fazli and Himsagar mangoes."
+  ]
+ },
+ {
+  "id": "santiniketan",
+  "name": "Santiniketan (Bolpur)",
+  "state": "WB",
+  "lat": 23.68,
+  "lon": 87.69,
+  "population": 80210,
+  "populationEst": 96000,
+  "tier": 4,
+  "title": "Tagore's Abode of Peace",
+  "districts": [
+   {
+    "type": "university",
+    "name": "Visva-Bharati"
+   },
+   {
+    "type": "heritage",
+    "name": "Tagore's Ashram"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 4,
+   "gold": 5,
+   "science": 9,
+   "culture": 11,
+   "faith": 3
+  },
+  "facts": [
+   "Inscribed as a UNESCO World Heritage Site in 2023."
+  ]
+ },
+ {
+  "id": "cuttack",
+  "name": "Cuttack",
+  "state": "OR",
+  "lat": 20.46,
+  "lon": 85.88,
+  "population": 666702,
+  "populationEst": 800000,
+  "tier": 3,
+  "title": "Silver Filigree City",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Tarakasi Silver Filigree"
+   },
+   {
+    "type": "heritage",
+    "name": "Barabati Fort"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 12,
+   "gold": 10,
+   "science": 4,
+   "culture": 11,
+   "faith": 4
+  },
+  "facts": [
+   "Was Odisha's capital for centuries until 1948."
+  ]
+ },
+ {
+  "id": "rourkela",
+  "name": "Rourkela",
+  "state": "OR",
+  "lat": 22.26,
+  "lon": 84.85,
+  "population": 552970,
+  "populationEst": 664000,
+  "tier": 3,
+  "title": "Steel Valley of Odisha",
+  "districts": [
+   {
+    "type": "steel",
+    "name": "Rourkela Steel Plant"
+   },
+   {
+    "type": "university",
+    "name": "NIT Rourkela"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 13,
+   "gold": 9,
+   "science": 10,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "Rourkela Steel Plant (1959) was built with West German collaboration."
+  ]
+ },
+ {
+  "id": "puri",
+  "name": "Puri",
+  "state": "OR",
+  "lat": 19.81,
+  "lon": 85.83,
+  "population": 201026,
+  "populationEst": 241000,
+  "tier": 4,
+  "title": "Jagannath's Shore",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Jagannath Temple"
+   },
+   {
+    "type": "tourism",
+    "name": "Golden Beach"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 5,
+   "gold": 8,
+   "science": 3,
+   "culture": 9,
+   "faith": 20
+  },
+  "facts": [
+   "Its Rath Yatra chariot festival draws over a million pilgrims."
+  ]
+ },
+ {
+  "id": "paradip",
+  "name": "Paradip",
+  "state": "OR",
+  "lat": 20.32,
+  "lon": 86.61,
+  "population": 73633,
+  "populationEst": 88000,
+  "tier": 4,
+  "title": "Mahanadi Mouth Port",
+  "districts": [
+   {
+    "type": "port",
+    "name": "Paradip Port"
+   },
+   {
+    "type": "petro",
+    "name": "Paradip Refinery"
+   },
+   {
+    "type": "industry",
+    "name": "Fertiliser Works"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 17,
+   "gold": 10,
+   "science": 2,
+   "culture": 3,
+   "faith": 1
+  },
+  "facts": [
+   "Ranks among India's busiest major ports by cargo handled."
+  ]
+ },
+ {
+  "id": "sambalpur",
+  "name": "Sambalpur",
+  "state": "OR",
+  "lat": 21.47,
+  "lon": 83.97,
+  "population": 269575,
+  "populationEst": 323000,
+  "tier": 3,
+  "title": "Ikat Weaver Town",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Sambalpuri Ikat Looms"
+   },
+   {
+    "type": "energy",
+    "name": "Hirakud Dam"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 14,
+   "gold": 9,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Hirakud, one of the world's longest earthen dams, is just upstream."
+  ]
+ },
+ {
+  "id": "berhampur",
+  "name": "Berhampur",
+  "state": "OR",
+  "lat": 19.31,
+  "lon": 84.79,
+  "population": 356598,
+  "populationEst": 428000,
+  "tier": 3,
+  "title": "Silk Sari Town",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Berhampuri Silk Looms"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 10,
+   "gold": 8,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Known for silk saris and as the gateway to Gopalpur beach."
+  ]
+ },
+ {
+  "id": "talcher",
+  "name": "Talcher",
+  "state": "OR",
+  "lat": 20.95,
+  "lon": 85.23,
+  "population": 40841,
+  "populationEst": 49000,
+  "tier": 4,
+  "title": "Coal & Power Town",
+  "districts": [
+   {
+    "type": "mining",
+    "name": "Talcher Coalfield"
+   },
+   {
+    "type": "energy",
+    "name": "Talcher Kaniha Plant"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 13,
+   "gold": 5,
+   "science": 2,
+   "culture": 3,
+   "faith": 1
+  },
+  "facts": [
+   "The Talcher coalfield holds some of India's largest coal reserves."
+  ]
+ },
+ {
+  "id": "keonjhar",
+  "name": "Keonjhar",
+  "state": "OR",
+  "lat": 21.63,
+  "lon": 85.58,
+  "population": 61561,
+  "populationEst": 74000,
+  "tier": 4,
+  "title": "Iron Hills",
+  "districts": [
+   {
+    "type": "mining",
+    "name": "Joda-Barbil Iron Mines"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 9,
+   "gold": 5,
+   "science": 2,
+   "culture": 3,
+   "faith": 1
+  },
+  "facts": [
+   "Keonjhar district is among India's top iron-ore producers."
+  ]
+ },
+ {
+  "id": "koraput",
+  "name": "Koraput",
+  "state": "OR",
+  "lat": 18.81,
+  "lon": 82.71,
+  "population": 47468,
+  "populationEst": 57000,
+  "tier": 4,
+  "title": "Bauxite Highlands",
+  "districts": [
+   {
+    "type": "mining",
+    "name": "Panchpatmali Bauxite"
+   },
+   {
+    "type": "aviation",
+    "name": "HAL Sunabeda"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 11,
+   "gold": 6,
+   "science": 5,
+   "culture": 3,
+   "faith": 1
+  },
+  "facts": [
+   "NALCO mines bauxite on the Panchpatmali plateau nearby."
+  ]
+ },
+ {
+  "id": "bokaro",
+  "name": "Bokaro Steel City",
+  "state": "JH",
+  "lat": 23.67,
+  "lon": 86.15,
+  "population": 563417,
+  "populationEst": 676000,
+  "tier": 3,
+  "title": "Furnace of the Damodar",
+  "districts": [
+   {
+    "type": "steel",
+    "name": "Bokaro Steel Plant"
+   },
+   {
+    "type": "mining",
+    "name": "Bokaro Coalfield"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 18,
+   "gold": 11,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Bokaro Steel Plant was built with Soviet help in the late 1960s and 1970s."
+  ]
+ },
+ {
+  "id": "deoghar",
+  "name": "Deoghar",
+  "state": "JH",
+  "lat": 24.48,
+  "lon": 86.7,
+  "population": 203123,
+  "populationEst": 244000,
+  "tier": 4,
+  "title": "Baba Dham",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Baidyanath Jyotirlinga"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 5,
+   "gold": 6,
+   "science": 3,
+   "culture": 6,
+   "faith": 16
+  },
+  "facts": [
+   "Hosts one of the twelve Jyotirlingas, drawing huge crowds in the month of Shravan."
+  ]
+ },
+ {
+  "id": "bilaspur",
+  "name": "Bilaspur",
+  "state": "CT",
+  "lat": 22.08,
+  "lon": 82.15,
+  "population": 452851,
+  "populationEst": 543000,
+  "tier": 3,
+  "title": "Coal Zone Headquarters",
+  "districts": [
+   {
+    "type": "government",
+    "name": "Chhattisgarh High Court"
+   },
+   {
+    "type": "mining",
+    "name": "SECL Coal HQ"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 11,
+   "gold": 10,
+   "science": 4,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Headquarters of South East Central Railway and South Eastern Coalfields."
+  ]
+ },
+ {
+  "id": "korba",
+  "name": "Korba",
+  "state": "CT",
+  "lat": 22.35,
+  "lon": 82.68,
+  "population": 365253,
+  "populationEst": 438000,
+  "tier": 3,
+  "title": "Power Capital",
+  "districts": [
+   {
+    "type": "energy",
+    "name": "Korba Power Stations"
+   },
+   {
+    "type": "mining",
+    "name": "Gevra Coal Mine"
+   },
+   {
+    "type": "industry",
+    "name": "BALCO Aluminium"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 21,
+   "gold": 11,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Gevra is among the largest open-cast coal mines in Asia."
+  ]
+ },
+ {
+  "id": "jagdalpur",
+  "name": "Jagdalpur",
+  "state": "CT",
+  "lat": 19.08,
+  "lon": 82.03,
+  "population": 125463,
+  "populationEst": 151000,
+  "tier": 4,
+  "title": "Bastar Gateway",
+  "districts": [
+   {
+    "type": "mining",
+    "name": "Bailadila Iron Range"
+   },
+   {
+    "type": "steel",
+    "name": "Nagarnar Steel Plant"
+   },
+   {
+    "type": "tourism",
+    "name": "Chitrakote Falls"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 16,
+   "gold": 10,
+   "science": 2,
+   "culture": 7,
+   "faith": 3
+  },
+  "facts": [
+   "Chitrakote Falls on the Indravati is often called India's Niagara."
+  ]
+ },
+ {
+  "id": "ujjain",
+  "name": "Ujjain",
+  "state": "MP",
+  "lat": 23.18,
+  "lon": 75.78,
+  "population": 515215,
+  "populationEst": 618000,
+  "tier": 3,
+  "title": "City of Mahakal",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Mahakaleshwar Jyotirlinga"
+   },
+   {
+    "type": "heritage",
+    "name": "Vedh Shala Observatory"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 6,
+   "gold": 9,
+   "science": 3,
+   "culture": 13,
+   "faith": 18
+  },
+  "facts": [
+   "Hosts the Simhastha Kumbh every 12 years.",
+   "Was the prime meridian of classical Indian astronomy."
+  ]
+ },
+ {
+  "id": "sagar",
+  "name": "Sagar",
+  "state": "MP",
+  "lat": 23.84,
+  "lon": 78.74,
+  "population": 370296,
+  "populationEst": 444000,
+  "tier": 3,
+  "title": "Lakeside Bundelkhand Town",
+  "districts": [
+   {
+    "type": "university",
+    "name": "Dr. Harisingh Gour University"
+   },
+   {
+    "type": "military",
+    "name": "Sagar Cantonment"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 8,
+   "gold": 6,
+   "science": 11,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "Built around the Lakha Banjara lake."
+  ]
+ },
+ {
+  "id": "satna",
+  "name": "Satna",
+  "state": "MP",
+  "lat": 24.58,
+  "lon": 80.83,
+  "population": 282977,
+  "populationEst": 340000,
+  "tier": 3,
+  "title": "Cement Belt",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Cement Works"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 10,
+   "gold": 8,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Rich limestone deposits make it a major cement hub."
+  ]
+ },
+ {
+  "id": "khajuraho",
+  "name": "Khajuraho",
+  "state": "MP",
+  "lat": 24.85,
+  "lon": 79.93,
+  "population": 24481,
+  "populationEst": 29000,
+  "tier": 4,
+  "title": "Sculpted Temple Town",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Khajuraho Temples"
+   },
+   {
+    "type": "tourism",
+    "name": "Panna Gateway"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 2,
+   "gold": 5,
+   "science": 1,
+   "culture": 11,
+   "faith": 4
+  },
+  "facts": [
+   "Its temples were built by the Chandela dynasty around 950-1050 CE."
+  ]
+ },
+ {
+  "id": "singrauli",
+  "name": "Singrauli",
+  "state": "MP",
+  "lat": 24.2,
+  "lon": 82.67,
+  "population": 220257,
+  "populationEst": 264000,
+  "tier": 4,
+  "title": "Energy Capital",
+  "districts": [
+   {
+    "type": "energy",
+    "name": "Vindhyachal Super Thermal"
+   },
+   {
+    "type": "mining",
+    "name": "Singrauli Coalfield"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 15,
+   "gold": 8,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Vindhyachal is India's largest coal-fired power station."
+  ]
+ },
+ {
+  "id": "panna",
+  "name": "Panna",
+  "state": "MP",
+  "lat": 24.72,
+  "lon": 80.19,
+  "population": 59091,
+  "populationEst": 71000,
+  "tier": 4,
+  "title": "Diamond Town",
+  "districts": [
+   {
+    "type": "diamond",
+    "name": "Majhgawan Diamond Mine"
+   },
+   {
+    "type": "tourism",
+    "name": "Panna Tiger Reserve"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 6,
+   "gold": 9,
+   "science": 2,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "India's only mechanised diamond mine is at nearby Majhgawan."
+  ]
+ },
+ {
+  "id": "rewa",
+  "name": "Rewa",
+  "state": "MP",
+  "lat": 24.53,
+  "lon": 81.3,
+  "population": 235654,
+  "populationEst": 283000,
+  "tier": 4,
+  "title": "White Tiger Sun Park",
+  "districts": [
+   {
+    "type": "energy",
+    "name": "Rewa Ultra Mega Solar"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 10,
+   "gold": 6,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Power from the Rewa solar park helps run the Delhi Metro."
+  ]
+ },
+ {
+  "id": "pachmarhi",
+  "name": "Pachmarhi",
+  "state": "MP",
+  "lat": 22.47,
+  "lon": 78.43,
+  "population": 12062,
+  "populationEst": 14000,
+  "tier": 4,
+  "title": "Satpura Hill Station",
+  "districts": [
+   {
+    "type": "tourism",
+    "name": "Satpura Hills"
+   },
+   {
+    "type": "military",
+    "name": "Army Education Corps"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 4,
+   "gold": 3,
+   "science": 2,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Madhya Pradesh's only hill station."
+  ]
+ },
+ {
+  "id": "ratlam",
+  "name": "Ratlam",
+  "state": "MP",
+  "lat": 23.33,
+  "lon": 75.04,
+  "population": 273892,
+  "populationEst": 329000,
+  "tier": 3,
+  "title": "Gold & Sev Junction",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Gold Jewellery Bazaar"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 10,
+   "gold": 8,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Known for its gold jewellery and spicy Ratlami sev."
+  ]
+ },
+ {
+  "id": "solapur",
+  "name": "Solapur",
+  "state": "MH",
+  "lat": 17.66,
+  "lon": 75.91,
+  "population": 951558,
+  "populationEst": 1142000,
+  "tier": 3,
+  "title": "Chaddar Loom City",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Terry Towel & Chaddar Mills"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 11,
+   "gold": 10,
+   "science": 4,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Solapuri chaddars carry a GI tag."
+  ]
+ },
+ {
+  "id": "kolhapur",
+  "name": "Kolhapur",
+  "state": "MH",
+  "lat": 16.7,
+  "lon": 74.24,
+  "population": 561841,
+  "populationEst": 674000,
+  "tier": 3,
+  "title": "Chappal & Wrestler City",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Foundries & Chappal Workshops"
+   },
+   {
+    "type": "holy",
+    "name": "Mahalaxmi Temple"
+   },
+   {
+    "type": "agri",
+    "name": "Sugar Cooperatives"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 12,
+   "gold": 11,
+   "science": 3,
+   "culture": 7,
+   "faith": 16
+  },
+  "facts": [
+   "Kolhapuri chappals carry a GI tag."
+  ]
+ },
+ {
+  "id": "amravati",
+  "name": "Amravati",
+  "state": "MH",
+  "lat": 20.93,
+  "lon": 77.75,
+  "population": 647057,
+  "populationEst": 776000,
+  "tier": 3,
+  "title": "Cotton Bowl of Vidarbha",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Cotton Markets"
+   },
+   {
+    "type": "holy",
+    "name": "Ambadevi Temple"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 7,
+   "gold": 9,
+   "science": 3,
+   "culture": 7,
+   "faith": 16
+  },
+  "facts": [
+   "A hub of the Vidarbha cotton belt."
+  ]
+ },
+ {
+  "id": "nanded",
+  "name": "Nanded",
+  "state": "MH",
+  "lat": 19.15,
+  "lon": 77.31,
+  "population": 550564,
+  "populationEst": 661000,
+  "tier": 3,
+  "title": "Hazur Sahib City",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Takht Sachkhand Hazur Sahib"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 6,
+   "gold": 8,
+   "science": 3,
+   "culture": 7,
+   "faith": 16
+  },
+  "facts": [
+   "Guru Gobind Singh spent his final days here in 1708."
+  ]
+ },
+ {
+  "id": "sangli",
+  "name": "Sangli",
+  "state": "MH",
+  "lat": 16.85,
+  "lon": 74.58,
+  "population": 502793,
+  "populationEst": 603000,
+  "tier": 3,
+  "title": "Turmeric Town",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Turmeric Market"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 7,
+   "gold": 8,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "One of Asia's largest turmeric trading centres."
+  ]
+ },
+ {
+  "id": "jalgaon",
+  "name": "Jalgaon",
+  "state": "MH",
+  "lat": 21.0,
+  "lon": 75.56,
+  "population": 460228,
+  "populationEst": 552000,
+  "tier": 3,
+  "title": "Banana City",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Banana Plantations"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 7,
+   "gold": 7,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Grows a large share of India's bananas."
+  ]
+ },
+ {
+  "id": "akola",
+  "name": "Akola",
+  "state": "MH",
+  "lat": 20.7,
+  "lon": 77.0,
+  "population": 427146,
+  "populationEst": 513000,
+  "tier": 3,
+  "title": "Cotton Mandi Town",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Cotton & Soybean Markets"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 7,
+   "gold": 7,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "A major market for Vidarbha cotton."
+  ]
+ },
+ {
+  "id": "ratnagiri",
+  "name": "Ratnagiri",
+  "state": "MH",
+  "lat": 16.99,
+  "lon": 73.3,
+  "population": 76229,
+  "populationEst": 91000,
+  "tier": 4,
+  "title": "Alphonso Coast",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Alphonso Orchards"
+   },
+   {
+    "type": "fishing",
+    "name": "Mirkarwada Harbour"
+   }
+  ],
+  "yields": {
+   "food": 16,
+   "production": 6,
+   "gold": 4,
+   "science": 2,
+   "culture": 3,
+   "faith": 1
+  },
+  "facts": [
+   "Ratnagiri Alphonso mangoes carry a GI tag."
+  ]
+ },
+ {
+  "id": "shirdi",
+  "name": "Shirdi",
+  "state": "MH",
+  "lat": 19.77,
+  "lon": 74.48,
+  "population": 36004,
+  "populationEst": 43000,
+  "tier": 4,
+  "title": "Sai's Town",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Sai Baba Samadhi Mandir"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 3,
+   "gold": 3,
+   "science": 2,
+   "culture": 5,
+   "faith": 15
+  },
+  "facts": [
+   "The Sai Baba shrine is among India's most visited temples."
+  ]
+ },
+ {
+  "id": "chandrapur",
+  "name": "Chandrapur",
+  "state": "MH",
+  "lat": 19.95,
+  "lon": 79.3,
+  "population": 321036,
+  "populationEst": 385000,
+  "tier": 3,
+  "title": "Black Gold City",
+  "districts": [
+   {
+    "type": "mining",
+    "name": "Wardha Valley Coal"
+   },
+   {
+    "type": "energy",
+    "name": "Chandrapur Super Thermal"
+   },
+   {
+    "type": "tourism",
+    "name": "Tadoba Tiger Reserve"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 16,
+   "gold": 11,
+   "science": 3,
+   "culture": 7,
+   "faith": 3
+  },
+  "facts": [
+   "Tadoba-Andhari is Maharashtra's oldest tiger reserve."
+  ]
+ },
+ {
+  "id": "bhavnagar",
+  "name": "Bhavnagar",
+  "state": "GJ",
+  "lat": 21.76,
+  "lon": 72.15,
+  "population": 605882,
+  "populationEst": 727000,
+  "tier": 3,
+  "title": "Ship-Breaking Coast",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Alang Ship-Breaking Yard"
+   },
+   {
+    "type": "port",
+    "name": "Bhavnagar Port"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 14,
+   "gold": 11,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Alang, nearby, is one of the world's largest ship-breaking yards."
+  ]
+ },
+ {
+  "id": "jamnagar",
+  "name": "Jamnagar",
+  "state": "GJ",
+  "lat": 22.47,
+  "lon": 70.06,
+  "population": 600943,
+  "populationEst": 721000,
+  "tier": 3,
+  "title": "Refinery Coast",
+  "districts": [
+   {
+    "type": "petro",
+    "name": "Refinery Complex"
+   },
+   {
+    "type": "industry",
+    "name": "Brass Parts Works"
+   },
+   {
+    "type": "military",
+    "name": "INS Valsura"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 18,
+   "gold": 12,
+   "science": 4,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Reliance's Jamnagar complex is the world's largest single-site oil refinery."
+  ]
+ },
+ {
+  "id": "junagadh",
+  "name": "Junagadh",
+  "state": "GJ",
+  "lat": 21.52,
+  "lon": 70.46,
+  "population": 320250,
+  "populationEst": 384000,
+  "tier": 3,
+  "title": "Gir Gateway",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Uparkot Fort"
+   },
+   {
+    "type": "tourism",
+    "name": "Gir Lion Safari"
+   },
+   {
+    "type": "holy",
+    "name": "Girnar Temples"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 6,
+   "gold": 10,
+   "science": 3,
+   "culture": 15,
+   "faith": 19
+  },
+  "facts": [
+   "Gateway to Gir, the last wild home of the Asiatic lion."
+  ]
+ },
+ {
+  "id": "gandhidham",
+  "name": "Gandhidham",
+  "state": "GJ",
+  "lat": 23.08,
+  "lon": 70.13,
+  "population": 248705,
+  "populationEst": 298000,
+  "tier": 4,
+  "title": "Kandla Port Town",
+  "districts": [
+   {
+    "type": "port",
+    "name": "Deendayal Port"
+   },
+   {
+    "type": "industry",
+    "name": "Kandla SEZ"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 13,
+   "gold": 9,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Kandla SEZ (1965) was Asia's first export processing zone."
+  ]
+ },
+ {
+  "id": "bhuj",
+  "name": "Bhuj",
+  "state": "GJ",
+  "lat": 23.25,
+  "lon": 69.67,
+  "population": 188236,
+  "populationEst": 226000,
+  "tier": 4,
+  "title": "Kutch Craft Capital",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Aina Mahal"
+   },
+   {
+    "type": "tourism",
+    "name": "Rann Utsav"
+   },
+   {
+    "type": "textile",
+    "name": "Kutch Embroidery"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 9,
+   "gold": 10,
+   "science": 3,
+   "culture": 14,
+   "faith": 5
+  },
+  "facts": [
+   "Largely rebuilt after the 2001 Gujarat earthquake."
+  ]
+ },
+ {
+  "id": "dwarka",
+  "name": "Dwarka",
+  "state": "GJ",
+  "lat": 22.24,
+  "lon": 68.97,
+  "population": 38873,
+  "populationEst": 47000,
+  "tier": 4,
+  "title": "Krishna's Sea City",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Dwarkadhish Temple"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 3,
+   "gold": 3,
+   "science": 2,
+   "culture": 5,
+   "faith": 15
+  },
+  "facts": [
+   "One of the four Char Dham pilgrimage sites."
+  ]
+ },
+ {
+  "id": "somnath",
+  "name": "Somnath (Veraval)",
+  "state": "GJ",
+  "lat": 20.91,
+  "lon": 70.37,
+  "population": 153696,
+  "populationEst": 184000,
+  "tier": 4,
+  "title": "Shrine on the Western Shore",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Somnath Temple"
+   },
+   {
+    "type": "fishing",
+    "name": "Veraval Harbour"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 6,
+   "gold": 6,
+   "science": 3,
+   "culture": 6,
+   "faith": 16
+  },
+  "facts": [
+   "Veraval is one of India's largest fishing harbours."
+  ]
+ },
+ {
+  "id": "anand",
+  "name": "Anand",
+  "state": "GJ",
+  "lat": 22.56,
+  "lon": 72.95,
+  "population": 288095,
+  "populationEst": 346000,
+  "tier": 3,
+  "title": "Milk Capital",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Amul Dairy"
+   },
+   {
+    "type": "university",
+    "name": "IRMA"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 6,
+   "gold": 7,
+   "science": 10,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Birthplace of Amul and India's White Revolution."
+  ]
+ },
+ {
+  "id": "bharuch",
+  "name": "Bharuch",
+  "state": "GJ",
+  "lat": 21.7,
+  "lon": 72.98,
+  "population": 223647,
+  "populationEst": 268000,
+  "tier": 4,
+  "title": "Narmada Chemical Coast",
+  "districts": [
+   {
+    "type": "petro",
+    "name": "Dahej PCPIR"
+   },
+   {
+    "type": "industry",
+    "name": "Ankleshwar Chemical Estate"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 15,
+   "gold": 10,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "One of India's oldest ports, known as Bharukaccha in antiquity."
+  ]
+ },
+ {
+  "id": "vapi",
+  "name": "Vapi",
+  "state": "GJ",
+  "lat": 20.37,
+  "lon": 72.9,
+  "population": 163630,
+  "populationEst": 196000,
+  "tier": 4,
+  "title": "Chemical Corridor",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Vapi Chemical Estate"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 10,
+   "gold": 7,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "A major chemical and paper industrial estate."
+  ]
+ },
+ {
+  "id": "porbandar",
+  "name": "Porbandar",
+  "state": "GJ",
+  "lat": 21.64,
+  "lon": 69.61,
+  "population": 152760,
+  "populationEst": 183000,
+  "tier": 4,
+  "title": "Gandhi's Birthplace",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Kirti Mandir"
+   },
+   {
+    "type": "fishing",
+    "name": "Porbandar Harbour"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 6,
+   "gold": 6,
+   "science": 3,
+   "culture": 10,
+   "faith": 4
+  },
+  "facts": [
+   "Mahatma Gandhi was born here in 1869."
+  ]
+ },
+ {
+  "id": "udaipur",
+  "name": "Udaipur",
+  "state": "RJ",
+  "lat": 24.58,
+  "lon": 73.71,
+  "population": 474531,
+  "populationEst": 569000,
+  "tier": 3,
+  "title": "Lakeside Palace City",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "City Palace"
+   },
+   {
+    "type": "tourism",
+    "name": "Lake Pichola"
+   },
+   {
+    "type": "mining",
+    "name": "Zawar Zinc Mines"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 11,
+   "gold": 11,
+   "science": 3,
+   "culture": 14,
+   "faith": 5
+  },
+  "facts": [
+   "Founded by Maharana Udai Singh II in 1559."
+  ]
+ },
+ {
+  "id": "ajmer",
+  "name": "Ajmer",
+  "state": "RJ",
+  "lat": 26.45,
+  "lon": 74.64,
+  "population": 551101,
+  "populationEst": 661000,
+  "tier": 3,
+  "title": "Dargah City",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Ajmer Sharif Dargah"
+   },
+   {
+    "type": "tourism",
+    "name": "Pushkar Fair"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 6,
+   "gold": 10,
+   "science": 3,
+   "culture": 10,
+   "faith": 19
+  },
+  "facts": [
+   "The dargah of Khwaja Moinuddin Chishti draws pilgrims of all faiths."
+  ]
+ },
+ {
+  "id": "bikaner",
+  "name": "Bikaner",
+  "state": "RJ",
+  "lat": 28.02,
+  "lon": 73.31,
+  "population": 647804,
+  "populationEst": 777000,
+  "tier": 3,
+  "title": "Camel Desert Fort",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Junagarh Fort"
+   },
+   {
+    "type": "agri",
+    "name": "Camel Research Centre"
+   },
+   {
+    "type": "industry",
+    "name": "Bhujia Kitchens"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 12,
+   "gold": 11,
+   "science": 3,
+   "culture": 11,
+   "faith": 4
+  },
+  "facts": [
+   "Bikaneri bhujia carries a GI tag."
+  ]
+ },
+ {
+  "id": "jaisalmer",
+  "name": "Jaisalmer",
+  "state": "RJ",
+  "lat": 26.91,
+  "lon": 70.92,
+  "population": 65471,
+  "populationEst": 79000,
+  "tier": 4,
+  "title": "The Golden Fort City",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Sonar Qila"
+   },
+   {
+    "type": "tourism",
+    "name": "Sam Dunes"
+   },
+   {
+    "type": "energy",
+    "name": "Jaisalmer Wind Park"
+   },
+   {
+    "type": "military",
+    "name": "Jaisalmer Air Base"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 11,
+   "gold": 7,
+   "science": 3,
+   "culture": 12,
+   "faith": 4
+  },
+  "facts": [
+   "Its fort is one of the few 'living forts' in the world, with people still residing inside."
+  ]
+ },
+ {
+  "id": "bhilwara",
+  "name": "Bhilwara",
+  "state": "RJ",
+  "lat": 25.35,
+  "lon": 74.63,
+  "population": 360009,
+  "populationEst": 432000,
+  "tier": 3,
+  "title": "Suiting Mill Town",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Suiting Mills"
+   },
+   {
+    "type": "mining",
+    "name": "Rampura Agucha Zinc"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 15,
+   "gold": 10,
+   "science": 3,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Rampura Agucha, nearby, is among the world's largest zinc mines."
+  ]
+ },
+ {
+  "id": "alwar",
+  "name": "Alwar",
+  "state": "RJ",
+  "lat": 27.55,
+  "lon": 76.6,
+  "population": 341422,
+  "populationEst": 410000,
+  "tier": 3,
+  "title": "Aravalli Gate",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Bhiwadi-Neemrana Belt"
+   },
+   {
+    "type": "tourism",
+    "name": "Sariska Tiger Reserve"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 11,
+   "gold": 10,
+   "science": 3,
+   "culture": 7,
+   "faith": 3
+  },
+  "facts": [
+   "Sariska Tiger Reserve lies just to the south-west."
+  ]
+ },
+ {
+  "id": "barmer",
+  "name": "Barmer",
+  "state": "RJ",
+  "lat": 25.75,
+  "lon": 71.39,
+  "population": 100051,
+  "populationEst": 120000,
+  "tier": 4,
+  "title": "Desert Oil Town",
+  "districts": [
+   {
+    "type": "petro",
+    "name": "Mangala Oilfield"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 9,
+   "gold": 7,
+   "science": 2,
+   "culture": 3,
+   "faith": 1
+  },
+  "facts": [
+   "The Mangala field (found in 2004) is one of India's largest onshore oil discoveries."
+  ]
+ },
+ {
+  "id": "mount-abu",
+  "name": "Mount Abu",
+  "state": "RJ",
+  "lat": 24.59,
+  "lon": 72.71,
+  "population": 22943,
+  "populationEst": 28000,
+  "tier": 4,
+  "title": "Desert's Hill Station",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Dilwara Jain Temples"
+   },
+   {
+    "type": "tourism",
+    "name": "Nakki Lake"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 2,
+   "gold": 5,
+   "science": 1,
+   "culture": 7,
+   "faith": 16
+  },
+  "facts": [
+   "Rajasthan's only hill station; the Dilwara temples date from the 11th-13th centuries."
+  ]
+ },
+ {
+  "id": "chittorgarh",
+  "name": "Chittorgarh",
+  "state": "RJ",
+  "lat": 24.88,
+  "lon": 74.62,
+  "population": 116406,
+  "populationEst": 140000,
+  "tier": 4,
+  "title": "Fort of Valour",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Chittor Fort"
+   },
+   {
+    "type": "industry",
+    "name": "Cement Works"
+   },
+   {
+    "type": "mining",
+    "name": "Chanderiya Zinc Smelter"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 14,
+   "gold": 9,
+   "science": 2,
+   "culture": 10,
+   "faith": 4
+  },
+  "facts": [
+   "Chittor Fort is one of the largest forts in India."
+  ]
+ },
+ {
+  "id": "sri-ganganagar",
+  "name": "Sri Ganganagar",
+  "state": "RJ",
+  "lat": 29.9,
+  "lon": 73.88,
+  "population": 249914,
+  "populationEst": 300000,
+  "tier": 4,
+  "title": "Food Bowl of Rajasthan",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Gang Canal Farms"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 6,
+   "gold": 6,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Irrigated by the Gang Canal, opened in 1927."
+  ]
+ },
+ {
+  "id": "jalandhar",
+  "name": "Jalandhar",
+  "state": "PB",
+  "lat": 31.33,
+  "lon": 75.58,
+  "population": 873725,
+  "populationEst": 1048000,
+  "tier": 3,
+  "title": "Sports Goods Forge",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Sports Goods Works"
+   },
+   {
+    "type": "military",
+    "name": "Jalandhar Cantonment"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 14,
+   "gold": 9,
+   "science": 5,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Produces a large share of India's sports goods."
+  ]
+ },
+ {
+  "id": "patiala",
+  "name": "Patiala",
+  "state": "PB",
+  "lat": 30.34,
+  "lon": 76.39,
+  "population": 446246,
+  "populationEst": 535000,
+  "tier": 3,
+  "title": "Royal Court of Malwa",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Qila Mubarak"
+   },
+   {
+    "type": "university",
+    "name": "Punjabi University"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 6,
+   "gold": 7,
+   "science": 10,
+   "culture": 13,
+   "faith": 4
+  },
+  "facts": [
+   "Former princely capital, famed for the Patiala salwar and turban."
+  ]
+ },
+ {
+  "id": "bathinda",
+  "name": "Bathinda",
+  "state": "PB",
+  "lat": 30.21,
+  "lon": 74.95,
+  "population": 285813,
+  "populationEst": 343000,
+  "tier": 3,
+  "title": "Fort & Refinery Town",
+  "districts": [
+   {
+    "type": "petro",
+    "name": "Guru Gobind Singh Refinery"
+   },
+   {
+    "type": "agri",
+    "name": "Malwa Cotton Belt"
+   },
+   {
+    "type": "heritage",
+    "name": "Qila Mubarak"
+   }
+  ],
+  "yields": {
+   "food": 18,
+   "production": 11,
+   "gold": 11,
+   "science": 3,
+   "culture": 10,
+   "faith": 4
+  },
+  "facts": [
+   "Its Qila Mubarak is among the oldest surviving forts in India."
+  ]
+ },
+ {
+  "id": "mohali",
+  "name": "Mohali",
+  "state": "PB",
+  "lat": 30.7,
+  "lon": 76.72,
+  "population": 176152,
+  "populationEst": 211000,
+  "tier": 4,
+  "title": "Chandigarh's Tech Twin",
+  "districts": [
+   {
+    "type": "tech",
+    "name": "Mohali IT City"
+   },
+   {
+    "type": "university",
+    "name": "IISER Mohali"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 6,
+   "gold": 9,
+   "science": 16,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "Hosts IISER Mohali and an international cricket stadium."
+  ]
+ },
+ {
+  "id": "gurugram",
+  "name": "Gurugram",
+  "state": "HR",
+  "lat": 28.46,
+  "lon": 77.03,
+  "population": 876969,
+  "populationEst": 2000000,
+  "gdpUsdBn": 60,
+  "tier": 3,
+  "title": "Millennium Glass City",
+  "districts": [
+   {
+    "type": "finance",
+    "name": "Cyber City Towers"
+   },
+   {
+    "type": "auto",
+    "name": "Maruti Suzuki Works"
+   },
+   {
+    "type": "tech",
+    "name": "Udyog Vihar"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 15,
+   "gold": 24,
+   "science": 12,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "Maruti Suzuki began making cars here in 1983."
+  ]
+ },
+ {
+  "id": "panipat",
+  "name": "Panipat",
+  "state": "HR",
+  "lat": 29.39,
+  "lon": 76.97,
+  "population": 294292,
+  "populationEst": 353000,
+  "tier": 3,
+  "title": "City of Weavers and Battles",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Handloom & Textile Recycling"
+   },
+   {
+    "type": "petro",
+    "name": "Panipat Refinery"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 15,
+   "gold": 11,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Three decisive battles were fought here, in 1526, 1556 and 1761."
+  ]
+ },
+ {
+  "id": "ambala",
+  "name": "Ambala",
+  "state": "HR",
+  "lat": 30.38,
+  "lon": 76.78,
+  "population": 207934,
+  "populationEst": 250000,
+  "tier": 4,
+  "title": "Cantonment City",
+  "districts": [
+   {
+    "type": "military",
+    "name": "Ambala Air Force Station"
+   },
+   {
+    "type": "industry",
+    "name": "Scientific Instruments"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 12,
+   "gold": 7,
+   "science": 4,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "India's first Rafale jets were based at Ambala in 2020."
+  ]
+ },
+ {
+  "id": "hisar",
+  "name": "Hisar",
+  "state": "HR",
+  "lat": 29.15,
+  "lon": 75.72,
+  "population": 301249,
+  "populationEst": 361000,
+  "tier": 3,
+  "title": "Steel & Seed City",
+  "districts": [
+   {
+    "type": "steel",
+    "name": "Jindal Stainless"
+   },
+   {
+    "type": "university",
+    "name": "CCS Haryana Agricultural University"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 13,
+   "gold": 8,
+   "science": 10,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Founded by Firoz Shah Tughlaq in 1354."
+  ]
+ },
+ {
+  "id": "kurukshetra",
+  "name": "Kurukshetra",
+  "state": "HR",
+  "lat": 29.97,
+  "lon": 76.85,
+  "population": 154962,
+  "populationEst": 186000,
+  "tier": 4,
+  "title": "Field of the Gita",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Brahma Sarovar"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 5,
+   "gold": 6,
+   "science": 3,
+   "culture": 6,
+   "faith": 16
+  },
+  "facts": [
+   "Traditional battlefield of the Mahabharata and setting of the Bhagavad Gita."
+  ]
+ },
+ {
+  "id": "rohtak",
+  "name": "Rohtak",
+  "state": "HR",
+  "lat": 28.89,
+  "lon": 76.61,
+  "population": 374292,
+  "populationEst": 449000,
+  "tier": 3,
+  "title": "IIM Town",
+  "districts": [
+   {
+    "type": "university",
+    "name": "IIM Rohtak & MDU"
+   },
+   {
+    "type": "auto",
+    "name": "Maruti R&D Centre"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 12,
+   "gold": 9,
+   "science": 11,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "Maruti Suzuki's main research centre is at Rohtak."
+  ]
+ },
+ {
+  "id": "manali",
+  "name": "Manali",
+  "state": "HP",
+  "lat": 32.24,
+  "lon": 77.19,
+  "population": 8096,
+  "populationEst": 10000,
+  "tier": 4,
+  "title": "Gateway to the High Passes",
+  "districts": [
+   {
+    "type": "tourism",
+    "name": "Solang & Rohtang"
+   },
+   {
+    "type": "agri",
+    "name": "Apple Orchards"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 3,
+   "gold": 4,
+   "science": 1,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "The Atal Tunnel (2020) nearby links Manali to Lahaul year-round."
+  ]
+ },
+ {
+  "id": "dharamshala",
+  "name": "Dharamshala",
+  "state": "HP",
+  "lat": 32.22,
+  "lon": 76.32,
+  "population": 30764,
+  "populationEst": 37000,
+  "tier": 4,
+  "title": "Seat of the Dalai Lama",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Tsuglagkhang Complex"
+   },
+   {
+    "type": "government",
+    "name": "Winter Capital"
+   },
+   {
+    "type": "tourism",
+    "name": "Hillside Cricket Stadium"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 3,
+   "gold": 7,
+   "science": 2,
+   "culture": 9,
+   "faith": 16
+  },
+  "facts": [
+   "Home of the Dalai Lama since 1960."
+  ]
+ },
+ {
+  "id": "mandi",
+  "name": "Mandi",
+  "state": "HP",
+  "lat": 31.71,
+  "lon": 76.93,
+  "population": 26422,
+  "populationEst": 32000,
+  "tier": 4,
+  "title": "Temple Town on the Beas",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Bhootnath Temple"
+   },
+   {
+    "type": "university",
+    "name": "IIT Mandi"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 3,
+   "gold": 3,
+   "science": 8,
+   "culture": 6,
+   "faith": 15
+  },
+  "facts": [
+   "Known for its many stone temples and the week-long Shivratri fair."
+  ]
+ },
+ {
+  "id": "haridwar",
+  "name": "Haridwar",
+  "state": "UT",
+  "lat": 29.95,
+  "lon": 78.16,
+  "population": 310796,
+  "populationEst": 373000,
+  "tier": 3,
+  "title": "Gateway to the Gods",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Har Ki Pauri"
+   },
+   {
+    "type": "industry",
+    "name": "BHEL Haridwar"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 11,
+   "gold": 9,
+   "science": 3,
+   "culture": 6,
+   "faith": 20
+  },
+  "facts": [
+   "Where the Ganga leaves the mountains; a host of the Kumbh Mela."
+  ]
+ },
+ {
+  "id": "rishikesh",
+  "name": "Rishikesh",
+  "state": "UT",
+  "lat": 30.09,
+  "lon": 78.27,
+  "population": 102138,
+  "populationEst": 123000,
+  "tier": 4,
+  "title": "Yoga Capital",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Triveni Ghat"
+   },
+   {
+    "type": "tourism",
+    "name": "Rafting & Ashrams"
+   },
+   {
+    "type": "university",
+    "name": "AIIMS Rishikesh"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 4,
+   "gold": 7,
+   "science": 9,
+   "culture": 10,
+   "faith": 16
+  },
+  "facts": [
+   "The Beatles' 1968 stay made its ashrams world-famous."
+  ]
+ },
+ {
+  "id": "roorkee",
+  "name": "Roorkee",
+  "state": "UT",
+  "lat": 29.87,
+  "lon": 77.89,
+  "population": 118188,
+  "populationEst": 142000,
+  "tier": 4,
+  "title": "Canal & Engineering Town",
+  "districts": [
+   {
+    "type": "university",
+    "name": "IIT Roorkee"
+   },
+   {
+    "type": "military",
+    "name": "Bengal Sappers"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 6,
+   "gold": 4,
+   "science": 10,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "IIT Roorkee began as the Thomason College of Civil Engineering in 1847."
+  ]
+ },
+ {
+  "id": "nainital",
+  "name": "Nainital",
+  "state": "UT",
+  "lat": 29.39,
+  "lon": 79.45,
+  "population": 41377,
+  "populationEst": 50000,
+  "tier": 4,
+  "title": "Lake District of Kumaon",
+  "districts": [
+   {
+    "type": "tourism",
+    "name": "Naini Lake"
+   },
+   {
+    "type": "university",
+    "name": "ARIES Observatory"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 3,
+   "gold": 4,
+   "science": 9,
+   "culture": 8,
+   "faith": 2
+  },
+  "facts": [
+   "ARIES runs India's largest optical telescope (3.6 m) at nearby Devasthal."
+  ]
+ },
+ {
+  "id": "haldwani",
+  "name": "Haldwani",
+  "state": "UT",
+  "lat": 29.22,
+  "lon": 79.51,
+  "population": 232060,
+  "populationEst": 278000,
+  "tier": 4,
+  "title": "Kumaon Gateway",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Terai Markets"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 6,
+   "gold": 6,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "The main commercial gateway to the Kumaon hills."
+  ]
+ },
+ {
+  "id": "badrinath",
+  "name": "Badrinath",
+  "state": "UT",
+  "lat": 30.74,
+  "lon": 79.49,
+  "population": 2438,
+  "populationEst": 3000,
+  "tier": 4,
+  "title": "Abode of Vishnu",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Badrinath Temple"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 2,
+   "gold": 2,
+   "science": 1,
+   "culture": 4,
+   "faith": 15
+  },
+  "facts": [
+   "One of the four Char Dham shrines, at about 3,100 m."
+  ]
+ },
+ {
+  "id": "katra",
+  "name": "Katra",
+  "state": "JK",
+  "lat": 32.99,
+  "lon": 74.93,
+  "population": 9008,
+  "populationEst": 11000,
+  "tier": 4,
+  "title": "Base of Vaishno Devi",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Vaishno Devi Trail"
+   },
+   {
+    "type": "university",
+    "name": "SMVD University"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 2,
+   "gold": 2,
+   "science": 8,
+   "culture": 6,
+   "faith": 15
+  },
+  "facts": [
+   "Base camp for the Vaishno Devi shrine, visited by millions each year."
+  ]
+ },
+ {
+  "id": "kargil",
+  "name": "Kargil",
+  "state": "LA",
+  "lat": 34.56,
+  "lon": 76.13,
+  "population": 16338,
+  "populationEst": 20000,
+  "tier": 4,
+  "title": "Gateway to Zanskar",
+  "districts": [
+   {
+    "type": "military",
+    "name": "Kargil War Memorial"
+   },
+   {
+    "type": "tourism",
+    "name": "Suru Valley"
+   }
+  ],
+  "yields": {
+   "food": 2,
+   "production": 4,
+   "gold": 3,
+   "science": 2,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Scene of the 1999 Kargil conflict."
+  ]
+ },
+ {
+  "id": "dibrugarh",
+  "name": "Dibrugarh",
+  "state": "AS",
+  "lat": 27.48,
+  "lon": 94.91,
+  "population": 154296,
+  "populationEst": 185000,
+  "tier": 4,
+  "title": "Tea Capital of the Brahmaputra",
+  "districts": [
+   {
+    "type": "tea",
+    "name": "Upper Assam Estates"
+   },
+   {
+    "type": "petro",
+    "name": "Oil India Fields"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 11,
+   "gold": 10,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Bogibeel, India's longest rail-road bridge (4.94 km), is nearby."
+  ]
+ },
+ {
+  "id": "jorhat",
+  "name": "Jorhat",
+  "state": "AS",
+  "lat": 26.75,
+  "lon": 94.22,
+  "population": 153677,
+  "populationEst": 184000,
+  "tier": 4,
+  "title": "Tea Research Town",
+  "districts": [
+   {
+    "type": "tea",
+    "name": "Tocklai Tea Research"
+   },
+   {
+    "type": "university",
+    "name": "Assam Agricultural University"
+   },
+   {
+    "type": "tourism",
+    "name": "Majuli Ferry"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 6,
+   "gold": 9,
+   "science": 10,
+   "culture": 10,
+   "faith": 3
+  },
+  "facts": [
+   "Tocklai (1911) is the world's oldest tea research station."
+  ]
+ },
+ {
+  "id": "silchar",
+  "name": "Silchar",
+  "state": "AS",
+  "lat": 24.83,
+  "lon": 92.78,
+  "population": 228985,
+  "populationEst": 275000,
+  "tier": 4,
+  "title": "Barak Valley Hub",
+  "districts": [
+   {
+    "type": "tea",
+    "name": "Cachar Tea Gardens"
+   },
+   {
+    "type": "university",
+    "name": "NIT Silchar"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 6,
+   "gold": 7,
+   "science": 10,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "The main city of Assam's Barak Valley."
+  ]
+ },
+ {
+  "id": "tezpur",
+  "name": "Tezpur",
+  "state": "AS",
+  "lat": 26.63,
+  "lon": 92.8,
+  "population": 102505,
+  "populationEst": 123000,
+  "tier": 4,
+  "title": "Brahmaputra Bluff Town",
+  "districts": [
+   {
+    "type": "military",
+    "name": "4 Corps HQ"
+   },
+   {
+    "type": "tea",
+    "name": "Sonitpur Tea"
+   },
+   {
+    "type": "university",
+    "name": "Tezpur University"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 7,
+   "gold": 6,
+   "science": 10,
+   "culture": 6,
+   "faith": 1
+  },
+  "facts": [
+   "Headquarters of the Indian Army's 4 Corps."
+  ]
+ },
+ {
+  "id": "digboi",
+  "name": "Digboi",
+  "state": "AS",
+  "lat": 27.39,
+  "lon": 95.62,
+  "population": 21736,
+  "populationEst": 26000,
+  "tier": 4,
+  "title": "Oil's Oldest Town",
+  "districts": [
+   {
+    "type": "petro",
+    "name": "Digboi Refinery"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 7,
+   "gold": 4,
+   "science": 1,
+   "culture": 2,
+   "faith": 1
+  },
+  "facts": [
+   "The Digboi refinery (1901) is one of the oldest operating refineries in the world."
+  ]
+ },
+ {
+  "id": "tawang",
+  "name": "Tawang",
+  "state": "AR",
+  "lat": 27.59,
+  "lon": 91.86,
+  "population": 11202,
+  "populationEst": 13000,
+  "tier": 4,
+  "title": "Monastery Ridge",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Tawang Monastery"
+   },
+   {
+    "type": "military",
+    "name": "Tawang Garrison"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 4,
+   "gold": 2,
+   "science": 2,
+   "culture": 4,
+   "faith": 15
+  },
+  "facts": [
+   "Tawang Monastery (1681) is the largest Buddhist monastery in India."
+  ]
+ },
+ {
+  "id": "ziro",
+  "name": "Ziro",
+  "state": "AR",
+  "lat": 27.59,
+  "lon": 93.83,
+  "population": 12806,
+  "populationEst": 15000,
+  "tier": 4,
+  "title": "Rice-Terrace Valley",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Apatani Rice Fields"
+   },
+   {
+    "type": "tourism",
+    "name": "Ziro Music Festival"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 3,
+   "gold": 4,
+   "science": 1,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "The Apatani cultural landscape is on UNESCO's tentative list."
+  ]
+ },
+ {
+  "id": "pasighat",
+  "name": "Pasighat",
+  "state": "AR",
+  "lat": 28.07,
+  "lon": 95.33,
+  "population": 24656,
+  "populationEst": 30000,
+  "tier": 4,
+  "title": "Siang Gateway",
+  "districts": [
+   {
+    "type": "tourism",
+    "name": "Siang River"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 2,
+   "gold": 4,
+   "science": 1,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Arunachal's oldest town, founded in 1911."
+  ]
+ },
+ {
+  "id": "sohra",
+  "name": "Sohra (Cherrapunji)",
+  "state": "ML",
+  "lat": 25.27,
+  "lon": 91.73,
+  "population": 14816,
+  "populationEst": 18000,
+  "tier": 4,
+  "title": "Rain Ridge",
+  "districts": [
+   {
+    "type": "tourism",
+    "name": "Nohkalikai Falls"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 2,
+   "gold": 3,
+   "science": 1,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Long held world records for rainfall."
+  ]
+ },
+ {
+  "id": "tura",
+  "name": "Tura",
+  "state": "ML",
+  "lat": 25.51,
+  "lon": 90.22,
+  "population": 74858,
+  "populationEst": 90000,
+  "tier": 4,
+  "title": "Garo Hills Town",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Garo Hills Cashew"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 5,
+   "gold": 4,
+   "science": 2,
+   "culture": 3,
+   "faith": 1
+  },
+  "facts": [
+   "The main town of the Garo Hills."
+  ]
+ },
+ {
+  "id": "dimapur",
+  "name": "Dimapur",
+  "state": "NL",
+  "lat": 25.91,
+  "lon": 93.73,
+  "population": 172161,
+  "populationEst": 207000,
+  "tier": 4,
+  "title": "Commercial Gate of Nagaland",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Kachari Ruins"
+   },
+   {
+    "type": "industry",
+    "name": "Trade Depots"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 10,
+   "gold": 8,
+   "science": 3,
+   "culture": 10,
+   "faith": 4
+  },
+  "facts": [
+   "Nagaland's main railhead and airport."
+  ]
+ },
+ {
+  "id": "mysuru",
+  "name": "Mysuru",
+  "state": "KA",
+  "lat": 12.3,
+  "lon": 76.64,
+  "population": 990900,
+  "populationEst": 1189000,
+  "tier": 3,
+  "title": "Palace & Silk City",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Mysore Palace"
+   },
+   {
+    "type": "textile",
+    "name": "Mysore Silk Factory"
+   },
+   {
+    "type": "tourism",
+    "name": "Dasara Grounds"
+   },
+   {
+    "type": "university",
+    "name": "CFTRI"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 11,
+   "gold": 13,
+   "science": 11,
+   "culture": 17,
+   "faith": 5
+  },
+  "facts": [
+   "Its royal Dasara festival dates back to the Vijayanagara era."
+  ]
+ },
+ {
+  "id": "hubballi",
+  "name": "Hubballi-Dharwad",
+  "state": "KA",
+  "lat": 15.36,
+  "lon": 75.12,
+  "population": 943788,
+  "populationEst": 1133000,
+  "tier": 3,
+  "title": "Twin Cities of the North",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Rail Workshops"
+   },
+   {
+    "type": "university",
+    "name": "IIT Dharwad"
+   },
+   {
+    "type": "agri",
+    "name": "Cotton & Chilli Markets"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 13,
+   "gold": 11,
+   "science": 11,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "Hubballi's railway platform became the world's longest (about 1.5 km) in 2023."
+  ]
+ },
+ {
+  "id": "mangaluru",
+  "name": "Mangaluru",
+  "state": "KA",
+  "lat": 12.91,
+  "lon": 74.86,
+  "population": 619664,
+  "populationEst": 744000,
+  "tier": 3,
+  "title": "Cashew & Coffee Port",
+  "districts": [
+   {
+    "type": "port",
+    "name": "New Mangalore Port"
+   },
+   {
+    "type": "petro",
+    "name": "MRPL Refinery"
+   },
+   {
+    "type": "energy",
+    "name": "Strategic Oil Caverns"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 19,
+   "gold": 13,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Underground strategic petroleum reserve caverns sit beside the port."
+  ]
+ },
+ {
+  "id": "belagavi",
+  "name": "Belagavi",
+  "state": "KA",
+  "lat": 15.85,
+  "lon": 74.5,
+  "population": 610350,
+  "populationEst": 732000,
+  "tier": 3,
+  "title": "Border Sugar Town",
+  "districts": [
+   {
+    "type": "military",
+    "name": "Maratha Light Infantry Centre"
+   },
+   {
+    "type": "agri",
+    "name": "Sugarcane Belt"
+   },
+   {
+    "type": "aviation",
+    "name": "Aerospace SEZ"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 12,
+   "gold": 9,
+   "science": 7,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Hosts the Karnataka legislature's winter session at Suvarna Vidhana Soudha."
+  ]
+ },
+ {
+  "id": "kalaburagi",
+  "name": "Kalaburagi",
+  "state": "KA",
+  "lat": 17.33,
+  "lon": 76.83,
+  "population": 543147,
+  "populationEst": 652000,
+  "tier": 3,
+  "title": "Dal Bowl of the Deccan",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Tur Dal Belt"
+   },
+   {
+    "type": "heritage",
+    "name": "Bahmani Fort"
+   },
+   {
+    "type": "holy",
+    "name": "Sharana Basaveshwara Temple"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 7,
+   "gold": 10,
+   "science": 3,
+   "culture": 13,
+   "faith": 18
+  },
+  "facts": [
+   "First capital of the Bahmani Sultanate (1347)."
+  ]
+ },
+ {
+  "id": "ballari",
+  "name": "Ballari",
+  "state": "KA",
+  "lat": 15.14,
+  "lon": 76.92,
+  "population": 410445,
+  "populationEst": 493000,
+  "tier": 3,
+  "title": "Iron Ore Town",
+  "districts": [
+   {
+    "type": "mining",
+    "name": "Sandur Iron Ore"
+   },
+   {
+    "type": "steel",
+    "name": "JSW Vijayanagar Works"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 18,
+   "gold": 10,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "JSW's works at nearby Toranagallu is one of India's largest steel plants."
+  ]
+ },
+ {
+  "id": "davanagere",
+  "name": "Davanagere",
+  "state": "KA",
+  "lat": 14.47,
+  "lon": 75.92,
+  "population": 435125,
+  "populationEst": 522000,
+  "tier": 3,
+  "title": "Cotton & Benne Dosa Town",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Cotton Mills"
+   },
+   {
+    "type": "agri",
+    "name": "Maize Markets"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 11,
+   "gold": 9,
+   "science": 3,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Famous for its butter-laden benne dosa."
+  ]
+ },
+ {
+  "id": "shivamogga",
+  "name": "Shivamogga",
+  "state": "KA",
+  "lat": 13.93,
+  "lon": 75.57,
+  "population": 322650,
+  "populationEst": 387000,
+  "tier": 3,
+  "title": "Gateway to Malnad",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Arecanut Gardens"
+   },
+   {
+    "type": "tourism",
+    "name": "Jog Falls"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 7,
+   "gold": 9,
+   "science": 3,
+   "culture": 7,
+   "faith": 3
+  },
+  "facts": [
+   "Jog Falls, one of India's highest plunge waterfalls, is in this district."
+  ]
+ },
+ {
+  "id": "hosapete",
+  "name": "Hosapete (Hampi)",
+  "state": "KA",
+  "lat": 15.27,
+  "lon": 76.39,
+  "population": 206159,
+  "populationEst": 247000,
+  "tier": 4,
+  "title": "Gateway to the Ruins",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Hampi Ruins"
+   },
+   {
+    "type": "energy",
+    "name": "Tungabhadra Dam"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 10,
+   "gold": 7,
+   "science": 3,
+   "culture": 10,
+   "faith": 4
+  },
+  "facts": [
+   "Base for exploring Hampi, capital of the Vijayanagara Empire."
+  ]
+ },
+ {
+  "id": "madikeri",
+  "name": "Madikeri (Coorg)",
+  "state": "KA",
+  "lat": 12.42,
+  "lon": 75.74,
+  "population": 33381,
+  "populationEst": 40000,
+  "tier": 4,
+  "title": "Coffee Mist Hills",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Kodagu Coffee Estates"
+   },
+   {
+    "type": "tourism",
+    "name": "Abbey Falls"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 4,
+   "gold": 5,
+   "science": 1,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Kodagu grows the largest share of India's coffee."
+  ]
+ },
+ {
+  "id": "chikkamagaluru",
+  "name": "Chikkamagaluru",
+  "state": "KA",
+  "lat": 13.32,
+  "lon": 75.77,
+  "population": 118496,
+  "populationEst": 142000,
+  "tier": 4,
+  "title": "Birthplace of Indian Coffee",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Baba Budangiri Coffee"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 5,
+   "gold": 5,
+   "science": 2,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Coffee was first grown in India here, by Baba Budan in the 17th century."
+  ]
+ },
+ {
+  "id": "udupi",
+  "name": "Udupi-Manipal",
+  "state": "KA",
+  "lat": 13.34,
+  "lon": 74.75,
+  "population": 165401,
+  "populationEst": 198000,
+  "tier": 4,
+  "title": "Krishna & Campus Town",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Sri Krishna Matha"
+   },
+   {
+    "type": "university",
+    "name": "Manipal Academy"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 5,
+   "gold": 6,
+   "science": 10,
+   "culture": 8,
+   "faith": 16
+  },
+  "facts": [
+   "Manipal, next door, is a major university town."
+  ]
+ },
+ {
+  "id": "karwar",
+  "name": "Karwar",
+  "state": "KA",
+  "lat": 14.81,
+  "lon": 74.13,
+  "population": 77139,
+  "populationEst": 93000,
+  "tier": 4,
+  "title": "Kali River Naval Port",
+  "districts": [
+   {
+    "type": "military",
+    "name": "INS Kadamba Naval Base"
+   },
+   {
+    "type": "port",
+    "name": "Karwar Port"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 9,
+   "gold": 6,
+   "science": 3,
+   "culture": 3,
+   "faith": 1
+  },
+  "facts": [
+   "INS Kadamba is being built into one of Asia's largest naval bases."
+  ]
+ },
+ {
+  "id": "kolar-gold-fields",
+  "name": "Kolar Gold Fields",
+  "state": "KA",
+  "lat": 12.95,
+  "lon": 78.27,
+  "population": 157084,
+  "populationEst": 189000,
+  "tier": 4,
+  "title": "Deep Gold Town",
+  "districts": [
+   {
+    "type": "mining",
+    "name": "Kolar Gold Mines"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 10,
+   "gold": 7,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Its gold mines, among the deepest in the world, closed in 2001.",
+   "Electrified in 1902, one of the first places in Asia to get power."
+  ]
+ },
+ {
+  "id": "vijayapura",
+  "name": "Vijayapura",
+  "state": "KA",
+  "lat": 16.83,
+  "lon": 75.71,
+  "population": 327427,
+  "populationEst": 393000,
+  "tier": 3,
+  "title": "Gol Gumbaz City",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Gol Gumbaz"
+   },
+   {
+    "type": "agri",
+    "name": "Grape Vineyards"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 7,
+   "gold": 8,
+   "science": 3,
+   "culture": 10,
+   "faith": 4
+  },
+  "facts": [
+   "Capital of the Adil Shahi sultanate."
+  ]
+ },
+ {
+  "id": "raichur",
+  "name": "Raichur",
+  "state": "KA",
+  "lat": 16.2,
+  "lon": 77.36,
+  "population": 234073,
+  "populationEst": 281000,
+  "tier": 4,
+  "title": "Doab Gold & Power Town",
+  "districts": [
+   {
+    "type": "mining",
+    "name": "Hutti Gold Mines"
+   },
+   {
+    "type": "energy",
+    "name": "Raichur Thermal"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 15,
+   "gold": 8,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Hutti, nearby, is India's main working gold mine."
+  ]
+ },
+ {
+  "id": "salem",
+  "name": "Salem",
+  "state": "TN",
+  "lat": 11.66,
+  "lon": 78.15,
+  "population": 919150,
+  "populationEst": 1103000,
+  "tier": 3,
+  "title": "Steel & Mango City",
+  "districts": [
+   {
+    "type": "steel",
+    "name": "Salem Steel Plant"
+   },
+   {
+    "type": "agri",
+    "name": "Salem Mangoes"
+   },
+   {
+    "type": "textile",
+    "name": "Handloom Clusters"
+   }
+  ],
+  "yields": {
+   "food": 12,
+   "production": 19,
+   "gold": 13,
+   "science": 4,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Salem Steel Plant specialises in stainless steel."
+  ]
+ },
+ {
+  "id": "tiruppur",
+  "name": "Tiruppur",
+  "state": "TN",
+  "lat": 11.11,
+  "lon": 77.34,
+  "population": 963173,
+  "populationEst": 1156000,
+  "tier": 3,
+  "title": "Knitwear Capital",
+  "districts": [
+   {
+    "type": "textile",
+    "name": "Knitwear Clusters"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 11,
+   "gold": 10,
+   "science": 4,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Exports a large share of India's cotton knitwear."
+  ]
+ },
+ {
+  "id": "tirunelveli",
+  "name": "Tirunelveli",
+  "state": "TN",
+  "lat": 8.71,
+  "lon": 77.76,
+  "population": 498984,
+  "populationEst": 599000,
+  "tier": 3,
+  "title": "Halwa & Paddy Town",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Nellaiappar Temple"
+   },
+   {
+    "type": "energy",
+    "name": "Southern Wind Belt"
+   },
+   {
+    "type": "agri",
+    "name": "Tamirabarani Paddy"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 12,
+   "gold": 10,
+   "science": 3,
+   "culture": 7,
+   "faith": 16
+  },
+  "facts": [
+   "Famous for its glossy wheat halwa."
+  ]
+ },
+ {
+  "id": "vellore",
+  "name": "Vellore",
+  "state": "TN",
+  "lat": 12.92,
+  "lon": 79.13,
+  "population": 481478,
+  "populationEst": 578000,
+  "tier": 3,
+  "title": "Fortress & Healing City",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Vellore Fort"
+   },
+   {
+    "type": "university",
+    "name": "CMC & VIT"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 6,
+   "gold": 7,
+   "science": 10,
+   "culture": 13,
+   "faith": 4
+  },
+  "facts": [
+   "Christian Medical College (1900) is one of India's top hospitals."
+  ]
+ },
+ {
+  "id": "erode",
+  "name": "Erode",
+  "state": "TN",
+  "lat": 11.34,
+  "lon": 77.72,
+  "population": 521776,
+  "populationEst": 626000,
+  "tier": 3,
+  "title": "Turmeric City",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Turmeric Market"
+   },
+   {
+    "type": "textile",
+    "name": "Handloom Market"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 11,
+   "gold": 10,
+   "science": 3,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "One of the world's largest turmeric markets."
+  ]
+ },
+ {
+  "id": "thoothukudi",
+  "name": "Thoothukudi",
+  "state": "TN",
+  "lat": 8.76,
+  "lon": 78.13,
+  "population": 410760,
+  "populationEst": 493000,
+  "tier": 3,
+  "title": "Pearl Port",
+  "districts": [
+   {
+    "type": "port",
+    "name": "V.O. Chidambaranar Port"
+   },
+   {
+    "type": "industry",
+    "name": "Salt Pans"
+   },
+   {
+    "type": "fishing",
+    "name": "Pearl Banks"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 15,
+   "gold": 10,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Historically famed for pearl fishing.",
+   "Produces much of Tamil Nadu's salt."
+  ]
+ },
+ {
+  "id": "thanjavur",
+  "name": "Thanjavur",
+  "state": "TN",
+  "lat": 10.79,
+  "lon": 79.14,
+  "population": 290724,
+  "populationEst": 349000,
+  "tier": 3,
+  "title": "Rice Bowl of the Cholas",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Big Temple"
+   },
+   {
+    "type": "agri",
+    "name": "Cauvery Delta Paddy"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 6,
+   "gold": 8,
+   "science": 3,
+   "culture": 10,
+   "faith": 4
+  },
+  "facts": [
+   "The Brihadeeswarar Temple was completed in 1010 by Rajaraja Chola I."
+  ]
+ },
+ {
+  "id": "kanchipuram",
+  "name": "Kanchipuram",
+  "state": "TN",
+  "lat": 12.83,
+  "lon": 79.7,
+  "population": 164384,
+  "populationEst": 197000,
+  "tier": 4,
+  "title": "City of Temples and Silk",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Ekambareswarar & Kamakshi Temples"
+   },
+   {
+    "type": "textile",
+    "name": "Kanjeevaram Silk Looms"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 9,
+   "gold": 8,
+   "science": 3,
+   "culture": 7,
+   "faith": 16
+  },
+  "facts": [
+   "Kanchipuram silk saris carry a GI tag."
+  ]
+ },
+ {
+  "id": "rameswaram",
+  "name": "Rameswaram",
+  "state": "TN",
+  "lat": 9.29,
+  "lon": 79.31,
+  "population": 44856,
+  "populationEst": 54000,
+  "tier": 4,
+  "title": "Island of Pilgrims",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Ramanathaswamy Temple"
+   },
+   {
+    "type": "fishing",
+    "name": "Palk Bay Fleet"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 4,
+   "gold": 4,
+   "science": 2,
+   "culture": 5,
+   "faith": 15
+  },
+  "facts": [
+   "The new Pamban Bridge (2025) is India's first vertical-lift sea bridge."
+  ]
+ },
+ {
+  "id": "ooty",
+  "name": "Ooty (Udhagamandalam)",
+  "state": "TN",
+  "lat": 11.41,
+  "lon": 76.7,
+  "population": 88430,
+  "populationEst": 106000,
+  "tier": 4,
+  "title": "Blue Mountain Retreat",
+  "districts": [
+   {
+    "type": "tea",
+    "name": "Nilgiri Tea Estates"
+   },
+   {
+    "type": "tourism",
+    "name": "Botanical Garden"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 5,
+   "gold": 8,
+   "science": 2,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "The Nilgiri Mountain Railway is a UNESCO site."
+  ]
+ },
+ {
+  "id": "kodaikanal",
+  "name": "Kodaikanal",
+  "state": "TN",
+  "lat": 10.24,
+  "lon": 77.49,
+  "population": 36501,
+  "populationEst": 44000,
+  "tier": 4,
+  "title": "Forest Lake Hills",
+  "districts": [
+   {
+    "type": "tourism",
+    "name": "Kodai Lake"
+   },
+   {
+    "type": "university",
+    "name": "Solar Observatory"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 3,
+   "gold": 4,
+   "science": 9,
+   "culture": 8,
+   "faith": 2
+  },
+  "facts": [
+   "The Kodaikanal Solar Observatory has observed the Sun since 1899."
+  ]
+ },
+ {
+  "id": "hosur",
+  "name": "Hosur",
+  "state": "TN",
+  "lat": 12.74,
+  "lon": 77.83,
+  "population": 245354,
+  "populationEst": 294000,
+  "tier": 4,
+  "title": "Factory Town by Bengaluru",
+  "districts": [
+   {
+    "type": "auto",
+    "name": "Two-Wheeler & Truck Plants"
+   },
+   {
+    "type": "industry",
+    "name": "Electronics Assembly"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 16,
+   "gold": 10,
+   "science": 4,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Home to big TVS Motor and Ashok Leyland plants."
+  ]
+ },
+ {
+  "id": "kanyakumari",
+  "name": "Kanyakumari",
+  "state": "TN",
+  "lat": 8.08,
+  "lon": 77.54,
+  "population": 22453,
+  "populationEst": 27000,
+  "tier": 4,
+  "title": "Land's End of India",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Vivekananda Rock"
+   },
+   {
+    "type": "tourism",
+    "name": "Three-Sea Sunrise"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 2,
+   "gold": 4,
+   "science": 1,
+   "culture": 7,
+   "faith": 16
+  },
+  "facts": [
+   "Where the Arabian Sea, Bay of Bengal and Indian Ocean meet."
+  ]
+ },
+ {
+  "id": "sivakasi",
+  "name": "Sivakasi",
+  "state": "TN",
+  "lat": 9.45,
+  "lon": 77.8,
+  "population": 71040,
+  "populationEst": 85000,
+  "tier": 4,
+  "title": "Fireworks Town",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Fireworks & Printing"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 9,
+   "gold": 5,
+   "science": 2,
+   "culture": 3,
+   "faith": 1
+  },
+  "facts": [
+   "Makes most of India's fireworks and safety matches."
+  ]
+ },
+ {
+  "id": "mamallapuram",
+  "name": "Mamallapuram",
+  "state": "TN",
+  "lat": 12.62,
+  "lon": 80.19,
+  "population": 15172,
+  "populationEst": 18000,
+  "tier": 4,
+  "title": "Shore Temple Town",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Shore Temple"
+   },
+   {
+    "type": "tourism",
+    "name": "Stone Carvers"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 2,
+   "gold": 4,
+   "science": 1,
+   "culture": 11,
+   "faith": 4
+  },
+  "facts": [
+   "Its Pallava monuments are a UNESCO site."
+  ]
+ },
+ {
+  "id": "alappuzha",
+  "name": "Alappuzha",
+  "state": "KL",
+  "lat": 9.5,
+  "lon": 76.34,
+  "population": 240991,
+  "populationEst": 289000,
+  "tier": 4,
+  "title": "Backwater Canal Town",
+  "districts": [
+   {
+    "type": "tourism",
+    "name": "Houseboat Backwaters"
+   },
+   {
+    "type": "agri",
+    "name": "Kuttanad Paddy"
+   },
+   {
+    "type": "industry",
+    "name": "Coir Works"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 11,
+   "gold": 10,
+   "science": 3,
+   "culture": 7,
+   "faith": 3
+  },
+  "facts": [
+   "Hosts the Nehru Trophy snake boat race."
+  ]
+ },
+ {
+  "id": "kottayam",
+  "name": "Kottayam",
+  "state": "KL",
+  "lat": 9.59,
+  "lon": 76.52,
+  "population": 172878,
+  "populationEst": 207000,
+  "tier": 4,
+  "title": "Rubber & Letters Town",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Rubber Board Plantations"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 6,
+   "gold": 6,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "The first Indian town to achieve full literacy (1989)."
+  ]
+ },
+ {
+  "id": "munnar",
+  "name": "Munnar",
+  "state": "KL",
+  "lat": 10.09,
+  "lon": 77.06,
+  "population": 38471,
+  "populationEst": 46000,
+  "tier": 4,
+  "title": "Tea Carpet Hills",
+  "districts": [
+   {
+    "type": "tea",
+    "name": "Kannan Devan Estates"
+   },
+   {
+    "type": "tourism",
+    "name": "Eravikulam Park"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 4,
+   "gold": 6,
+   "science": 2,
+   "culture": 7,
+   "faith": 2
+  },
+  "facts": [
+   "The Neelakurinji shrub blooms across these hills once every 12 years."
+  ]
+ },
+ {
+  "id": "palakkad",
+  "name": "Palakkad",
+  "state": "KL",
+  "lat": 10.79,
+  "lon": 76.65,
+  "population": 293566,
+  "populationEst": 352000,
+  "tier": 3,
+  "title": "Gap Town",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Paddy Granary"
+   },
+   {
+    "type": "university",
+    "name": "IIT Palakkad"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 7,
+   "gold": 7,
+   "science": 10,
+   "culture": 6,
+   "faith": 2
+  },
+  "facts": [
+   "Sits at the Palakkad Gap, the main break in the Western Ghats."
+  ]
+ },
+ {
+  "id": "guruvayur",
+  "name": "Guruvayur",
+  "state": "KL",
+  "lat": 10.59,
+  "lon": 76.04,
+  "population": 21187,
+  "populationEst": 25000,
+  "tier": 4,
+  "title": "Temple of the Child Krishna",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Guruvayur Temple"
+   }
+  ],
+  "yields": {
+   "food": 9,
+   "production": 2,
+   "gold": 2,
+   "science": 1,
+   "culture": 4,
+   "faith": 15
+  },
+  "facts": [
+   "The temple's elephants live at the nearby Punnathur Kotta sanctuary."
+  ]
+ },
+ {
+  "id": "guntur",
+  "name": "Guntur",
+  "state": "AP",
+  "lat": 16.31,
+  "lon": 80.44,
+  "population": 743354,
+  "populationEst": 892000,
+  "tier": 3,
+  "title": "Chilli Capital",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Mirchi Yard"
+   }
+  ],
+  "yields": {
+   "food": 14,
+   "production": 8,
+   "gold": 8,
+   "science": 4,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Its chilli yard is one of Asia's largest chilli markets."
+  ]
+ },
+ {
+  "id": "nellore",
+  "name": "Nellore",
+  "state": "AP",
+  "lat": 14.44,
+  "lon": 79.99,
+  "population": 558548,
+  "populationEst": 670000,
+  "tier": 3,
+  "title": "Paddy & Prawn Town",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Paddy Fields"
+   },
+   {
+    "type": "fishing",
+    "name": "Prawn Aquaculture"
+   },
+   {
+    "type": "port",
+    "name": "Krishnapatnam Port"
+   }
+  ],
+  "yields": {
+   "food": 20,
+   "production": 11,
+   "gold": 10,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "The deep-water Krishnapatnam port lies nearby."
+  ]
+ },
+ {
+  "id": "tirupati",
+  "name": "Tirupati",
+  "state": "AP",
+  "lat": 13.63,
+  "lon": 79.42,
+  "population": 459985,
+  "populationEst": 552000,
+  "tier": 3,
+  "title": "Hill Shrine City",
+  "districts": [
+   {
+    "type": "holy",
+    "name": "Tirumala Venkateswara Temple"
+   },
+   {
+    "type": "university",
+    "name": "IIT Tirupati"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 6,
+   "gold": 7,
+   "science": 10,
+   "culture": 9,
+   "faith": 22
+  },
+  "facts": [
+   "Tirumala is among the most visited religious sites in the world."
+  ]
+ },
+ {
+  "id": "kurnool",
+  "name": "Kurnool",
+  "state": "AP",
+  "lat": 15.83,
+  "lon": 78.04,
+  "population": 484327,
+  "populationEst": 581000,
+  "tier": 3,
+  "title": "Gateway of Rayalaseema",
+  "districts": [
+   {
+    "type": "energy",
+    "name": "Kurnool Solar Park"
+   },
+   {
+    "type": "agri",
+    "name": "Groundnut Markets"
+   }
+  ],
+  "yields": {
+   "food": 15,
+   "production": 12,
+   "gold": 8,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Was capital of Andhra State from 1953 to 1956."
+  ]
+ },
+ {
+  "id": "kakinada",
+  "name": "Kakinada",
+  "state": "AP",
+  "lat": 16.99,
+  "lon": 82.25,
+  "population": 443028,
+  "populationEst": 532000,
+  "tier": 3,
+  "title": "Gas Coast Port",
+  "districts": [
+   {
+    "type": "port",
+    "name": "Kakinada Deep Water Port"
+   },
+   {
+    "type": "petro",
+    "name": "KG Basin Gas Terminal"
+   },
+   {
+    "type": "fishing",
+    "name": "Kakinada Harbour"
+   }
+  ],
+  "yields": {
+   "food": 15,
+   "production": 15,
+   "gold": 11,
+   "science": 3,
+   "culture": 5,
+   "faith": 2
+  },
+  "facts": [
+   "Serves the Krishna-Godavari gas fields offshore."
+  ]
+ },
+ {
+  "id": "rajahmundry",
+  "name": "Rajamahendravaram",
+  "state": "AP",
+  "lat": 17.0,
+  "lon": 81.8,
+  "population": 478199,
+  "populationEst": 574000,
+  "tier": 3,
+  "title": "Godavari Cultural Capital",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Godavari Delta Paddy"
+   },
+   {
+    "type": "holy",
+    "name": "Pushkar Ghat"
+   }
+  ],
+  "yields": {
+   "food": 15,
+   "production": 7,
+   "gold": 8,
+   "science": 3,
+   "culture": 7,
+   "faith": 16
+  },
+  "facts": [
+   "Hosts the Godavari Pushkaram river festival every 12 years."
+  ]
+ },
+ {
+  "id": "anantapur",
+  "name": "Anantapur",
+  "state": "AP",
+  "lat": 14.68,
+  "lon": 77.6,
+  "population": 340613,
+  "populationEst": 409000,
+  "tier": 3,
+  "title": "Drylands & Car Plant",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Groundnut Farms"
+   },
+   {
+    "type": "auto",
+    "name": "Kia Penukonda Plant"
+   }
+  ],
+  "yields": {
+   "food": 15,
+   "production": 13,
+   "gold": 10,
+   "science": 4,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Kia's Indian car plant is in Anantapur district."
+  ]
+ },
+ {
+  "id": "sullurpeta",
+  "name": "Sullurpeta (Sriharikota)",
+  "state": "AP",
+  "lat": 13.7,
+  "lon": 80.02,
+  "population": 27504,
+  "populationEst": 33000,
+  "tier": 4,
+  "title": "Launchpad Gateway",
+  "districts": [
+   {
+    "type": "space",
+    "name": "Satish Dhawan Launch Range"
+   }
+  ],
+  "yields": {
+   "food": 11,
+   "production": 4,
+   "gold": 2,
+   "science": 10,
+   "culture": 3,
+   "faith": 1
+  },
+  "facts": [
+   "Gateway to Sriharikota, India's main spaceport.",
+   "Chandrayaan-3 lifted off from Sriharikota in 2023."
+  ]
+ },
+ {
+  "id": "warangal",
+  "name": "Warangal",
+  "state": "TG",
+  "lat": 17.97,
+  "lon": 79.59,
+  "population": 759594,
+  "populationEst": 912000,
+  "tier": 3,
+  "title": "Kakatiya Gateway",
+  "districts": [
+   {
+    "type": "heritage",
+    "name": "Thousand Pillar Temple"
+   },
+   {
+    "type": "university",
+    "name": "NIT Warangal"
+   },
+   {
+    "type": "textile",
+    "name": "Warangal Durries"
+   }
+  ],
+  "yields": {
+   "food": 7,
+   "production": 11,
+   "gold": 10,
+   "science": 11,
+   "culture": 14,
+   "faith": 4
+  },
+  "facts": [
+   "Ramappa Temple nearby became a UNESCO site in 2021."
+  ]
+ },
+ {
+  "id": "karimnagar",
+  "name": "Karimnagar",
+  "state": "TG",
+  "lat": 18.44,
+  "lon": 79.13,
+  "population": 288251,
+  "populationEst": 346000,
+  "tier": 3,
+  "title": "Granite & Filigree Town",
+  "districts": [
+   {
+    "type": "mining",
+    "name": "Granite Quarries"
+   },
+   {
+    "type": "industry",
+    "name": "Silver Filigree"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 15,
+   "gold": 10,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Known for silver filigree work and granite quarries."
+  ]
+ },
+ {
+  "id": "nizamabad",
+  "name": "Nizamabad",
+  "state": "TG",
+  "lat": 18.67,
+  "lon": 78.1,
+  "population": 311152,
+  "populationEst": 373000,
+  "tier": 3,
+  "title": "Turmeric Bowl of Telangana",
+  "districts": [
+   {
+    "type": "agri",
+    "name": "Turmeric Board"
+   }
+  ],
+  "yields": {
+   "food": 13,
+   "production": 7,
+   "gold": 7,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "The National Turmeric Board was set up here in 2025."
+  ]
+ },
+ {
+  "id": "ramagundam",
+  "name": "Ramagundam",
+  "state": "TG",
+  "lat": 18.76,
+  "lon": 79.48,
+  "population": 252308,
+  "populationEst": 303000,
+  "tier": 3,
+  "title": "Power Town on the Godavari",
+  "districts": [
+   {
+    "type": "energy",
+    "name": "NTPC Ramagundam"
+   },
+   {
+    "type": "mining",
+    "name": "Singareni Coal"
+   },
+   {
+    "type": "industry",
+    "name": "Fertiliser Plant"
+   }
+  ],
+  "yields": {
+   "food": 8,
+   "production": 20,
+   "gold": 10,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Coal from Singareni fuels a cluster of large power stations here."
+  ]
+ },
+ {
+  "id": "vasco-da-gama",
+  "name": "Vasco da Gama",
+  "state": "GA",
+  "lat": 15.39,
+  "lon": 73.82,
+  "population": 106922,
+  "populationEst": 128000,
+  "tier": 4,
+  "title": "Mormugao Harbour",
+  "districts": [
+   {
+    "type": "port",
+    "name": "Mormugao Port"
+   },
+   {
+    "type": "mining",
+    "name": "Iron Ore Loading"
+   },
+   {
+    "type": "military",
+    "name": "INS Hansa"
+   }
+  ],
+  "yields": {
+   "food": 6,
+   "production": 14,
+   "gold": 8,
+   "science": 3,
+   "culture": 4,
+   "faith": 2
+  },
+  "facts": [
+   "Mormugao has long been a key iron-ore export harbour."
+  ]
+ },
+ {
+  "id": "margao",
+  "name": "Margao",
+  "state": "GA",
+  "lat": 15.27,
+  "lon": 73.96,
+  "population": 106484,
+  "populationEst": 128000,
+  "tier": 4,
+  "title": "Commercial Heart of Salcete",
+  "districts": [
+   {
+    "type": "tourism",
+    "name": "Colva Beach"
+   },
+   {
+    "type": "agri",
+    "name": "Cashew Feni Distilleries"
+   }
+  ],
+  "yields": {
+   "food": 10,
+   "production": 5,
+   "gold": 7,
+   "science": 2,
+   "culture": 7,
+   "faith": 3
+  },
+  "facts": [
+   "Goa's main commercial town in the south."
+  ]
+ },
+ {
+  "id": "campbell-bay",
+  "name": "Campbell Bay",
+  "state": "AN",
+  "lat": 7.01,
+  "lon": 93.93,
+  "population": 5600,
+  "populationEst": 7000,
+  "tier": 4,
+  "title": "Southernmost Outpost",
+  "districts": [
+   {
+    "type": "military",
+    "name": "INS Baaz"
+   },
+   {
+    "type": "port",
+    "name": "Galathea Bay Project"
+   }
+  ],
+  "yields": {
+   "food": 5,
+   "production": 7,
+   "gold": 3,
+   "science": 2,
+   "culture": 2,
+   "faith": 1
+  },
+  "facts": [
+   "Near Indira Point, India's southernmost tip."
+  ]
+ },
+ {
+  "id": "silvassa",
+  "name": "Silvassa",
+  "state": "DH",
+  "lat": 20.27,
+  "lon": 73.02,
+  "population": 98265,
+  "populationEst": 118000,
+  "tier": 4,
+  "title": "Industrial Forest Town",
+  "districts": [
+   {
+    "type": "industry",
+    "name": "Silvassa Industrial Estates"
+   }
+  ],
+  "yields": {
+   "food": 4,
+   "production": 9,
+   "gold": 6,
+   "science": 2,
+   "culture": 3,
+   "faith": 1
+  },
+  "facts": [
+   "Capital of the former UT of Dadra and Nagar Haveli."
+  ]
+ }
+]
