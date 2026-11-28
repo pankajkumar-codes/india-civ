@@ -1,0 +1,5251 @@
+{
+ "eras": [
+  {
+   "id": "prehistoric",
+   "name": "Stone Age & Early Farming",
+   "start": -10000,
+   "end": -3300,
+   "blurb": "Rock-shelter painters at Bhimbetka and the first farmers of Mehrgarh set the stage for cities."
+  },
+  {
+   "id": "indus",
+   "name": "Indus Valley",
+   "start": -3300,
+   "end": -1300,
+   "blurb": "Planned brick cities, standard weights and an undeciphered script flourish along the Indus and Ghaggar-Hakra rivers."
+  },
+  {
+   "id": "vedic",
+   "name": "Vedic Age",
+   "start": -1500,
+   "end": -600,
+   "blurb": "Pastoral clans compose the Vedas, settle the Gangetic plain and lay down ritual, language and social patterns that endure for millennia."
+  },
+  {
+   "id": "mahajanapada",
+   "name": "Mahajanapadas",
+   "start": -600,
+   "end": -322,
+   "blurb": "Sixteen great realms and republics jostle for the Ganga valley; Buddha and Mahavira preach and coinage spreads."
+  },
+  {
+   "id": "maurya",
+   "name": "Mauryan Empire",
+   "start": -322,
+   "end": -185,
+   "blurb": "The first state to unify most of the subcontinent, run from Pataliputra and remembered for Ashoka's edicts of dhamma."
+  },
+  {
+   "id": "classical",
+   "name": "Classical & Gupta Age",
+   "start": -185,
+   "end": 550,
+   "blurb": "Satavahanas, Kushans and then the Guptas preside over a flowering of trade, Sanskrit literature, mathematics and temple art."
+  },
+  {
+   "id": "early-medieval",
+   "name": "Early Medieval & Southern Kingdoms",
+   "start": 550,
+   "end": 1206,
+   "blurb": "Regional powers - Pallavas, Chalukyas, Rashtrakutas, Palas, Pratiharas and Cholas - build great temples and sea-borne networks."
+  },
+  {
+   "id": "sultanate",
+   "name": "Delhi Sultanate",
+   "start": 1206,
+   "end": 1526,
+   "blurb": "Five Turko-Afghan dynasties rule from Delhi, while Bahmani, Vijayanagara and regional sultanates rise in the south and east."
+  },
+  {
+   "id": "mughal",
+   "name": "Mughal & Vijayanagara",
+   "start": 1526,
+   "end": 1707,
+   "blurb": "Mughal emperors forge a vast, wealthy empire in the north as Vijayanagara and the Deccan sultanates contest the south."
+  },
+  {
+   "id": "maratha",
+   "name": "Maratha & Regional Powers",
+   "start": 1674,
+   "end": 1818,
+   "blurb": "Maratha horsemen, Sikh misls, Mysore, Hyderabad, Awadh and Bengal fill the vacuum left by Mughal decline."
+  },
+  {
+   "id": "colonial",
+   "name": "Colonial Era",
+   "start": 1757,
+   "end": 1947,
+   "blurb": "European trading companies turn into rulers; after 1858 the British Crown governs India directly as the Raj."
+  },
+  {
+   "id": "freedom",
+   "name": "Freedom Struggle",
+   "start": 1857,
+   "end": 1947,
+   "blurb": "From the 1857 uprising through Congress, Gandhi's mass movements and the INA, Indians press for and win self-rule."
+  },
+  {
+   "id": "republic",
+   "name": "Republic of India",
+   "start": 1947,
+   "end": 2026,
+   "blurb": "A sovereign, democratic republic builds dams, labs, satellites and the world's largest electorate."
+  }
+ ],
+ "empires": [
+  {
+   "id": "indus-valley",
+   "name": "Indus Valley Civilisation",
+   "start": -3300,
+   "end": -1300,
+   "capital": "Mohenjo-daro / Harappa (no single capital)",
+   "capitalLatLon": [
+    27.329,
+    68.139
+   ],
+   "color": "#b5651d",
+   "extent": [
+    [
+     66.5,
+     25.0
+    ],
+    [
+     67.0,
+     27.0
+    ],
+    [
+     68.0,
+     29.5
+    ],
+    [
+     69.5,
+     31.5
+    ],
+    [
+     71.0,
+     33.5
+    ],
+    [
+     73.0,
+     34.0
+    ],
+    [
+     74.5,
+     32.5
+    ],
+    [
+     76.0,
+     31.0
+    ],
+    [
+     77.5,
+     30.5
+    ],
+    [
+     78.0,
+     29.0
+    ],
+    [
+     77.0,
+     27.5
+    ],
+    [
+     75.0,
+     26.5
+    ],
+    [
+     73.5,
+     25.0
+    ],
+    [
+     72.5,
+     23.5
+    ],
+    [
+     73.0,
+     22.0
+    ],
+    [
+     72.5,
+     21.0
+    ],
+    [
+     70.5,
+     20.8
+    ],
+    [
+     69.0,
+     22.0
+    ],
+    [
+     68.5,
+     23.5
+    ],
+    [
+     67.5,
+     24.2
+    ]
+   ],
+   "rulers": [
+    "Unknown (no ruler names survive)"
+   ],
+   "blurb": "A Bronze Age urban world of grid streets, drains and seals that traded as far as Mesopotamia."
+  },
+  {
+   "id": "magadha",
+   "name": "Magadha (Haryanka-Nanda)",
+   "start": -544,
+   "end": -322,
+   "capital": "Rajagriha, later Pataliputra",
+   "capitalLatLon": [
+    25.594,
+    85.137
+   ],
+   "color": "#8e44ad",
+   "extent": [
+    [
+     77.0,
+     30.0
+    ],
+    [
+     79.0,
+     30.0
+    ],
+    [
+     81.0,
+     28.5
+    ],
+    [
+     84.0,
+     27.5
+    ],
+    [
+     86.0,
+     26.8
+    ],
+    [
+     88.0,
+     26.5
+    ],
+    [
+     89.0,
+     25.5
+    ],
+    [
+     88.5,
+     23.0
+    ],
+    [
+     87.5,
+     21.5
+    ],
+    [
+     86.0,
+     21.2
+    ],
+    [
+     85.0,
+     22.5
+    ],
+    [
+     83.0,
+     23.5
+    ],
+    [
+     81.0,
+     23.5
+    ],
+    [
+     79.0,
+     24.0
+    ],
+    [
+     77.5,
+     25.0
+    ],
+    [
+     76.5,
+     26.5
+    ],
+    [
+     76.5,
+     28.5
+    ]
+   ],
+   "rulers": [
+    "Bimbisara",
+    "Ajatashatru",
+    "Shishunaga",
+    "Mahapadma Nanda",
+    "Dhana Nanda"
+   ],
+   "blurb": "The Ganga-valley kingdom that swallowed its rivals and handed a ready-made core to the Mauryas."
+  },
+  {
+   "id": "maurya",
+   "name": "Maurya Empire",
+   "start": -322,
+   "end": -185,
+   "capital": "Pataliputra",
+   "capitalLatLon": [
+    25.594,
+    85.137
+   ],
+   "color": "#c0392b",
+   "extent": [
+    [
+     62.0,
+     30.0
+    ],
+    [
+     63.0,
+     33.0
+    ],
+    [
+     66.0,
+     35.0
+    ],
+    [
+     69.5,
+     36.0
+    ],
+    [
+     72.0,
+     35.5
+    ],
+    [
+     74.5,
+     34.5
+    ],
+    [
+     76.0,
+     33.0
+    ],
+    [
+     77.5,
+     31.0
+    ],
+    [
+     80.0,
+     29.5
+    ],
+    [
+     83.0,
+     28.0
+    ],
+    [
+     86.0,
+     27.0
+    ],
+    [
+     88.5,
+     26.5
+    ],
+    [
+     90.0,
+     25.5
+    ],
+    [
+     89.5,
+     23.0
+    ],
+    [
+     88.0,
+     21.7
+    ],
+    [
+     86.5,
+     20.5
+    ],
+    [
+     85.0,
+     19.0
+    ],
+    [
+     83.5,
+     17.5
+    ],
+    [
+     81.5,
+     16.0
+    ],
+    [
+     80.0,
+     14.5
+    ],
+    [
+     78.5,
+     13.5
+    ],
+    [
+     77.0,
+     13.0
+    ],
+    [
+     75.5,
+     13.5
+    ],
+    [
+     74.5,
+     15.0
+    ],
+    [
+     73.5,
+     17.0
+    ],
+    [
+     73.0,
+     19.0
+    ],
+    [
+     72.8,
+     21.0
+    ],
+    [
+     71.0,
+     20.8
+    ],
+    [
+     69.0,
+     22.3
+    ],
+    [
+     68.0,
+     23.5
+    ],
+    [
+     66.5,
+     25.0
+    ],
+    [
+     64.0,
+     25.5
+    ],
+    [
+     62.0,
+     27.5
+    ]
+   ],
+   "rulers": [
+    "Chandragupta Maurya",
+    "Bindusara",
+    "Ashoka",
+    "Dasharatha",
+    "Brihadratha"
+   ],
+   "blurb": "From Kandahar to Karnataka, the first subcontinental empire, steered by Chanakya's statecraft and Ashoka's dhamma."
+  },
+  {
+   "id": "shunga",
+   "name": "Shunga Empire",
+   "start": -185,
+   "end": -73,
+   "capital": "Pataliputra / Vidisha",
+   "capitalLatLon": [
+    23.52,
+    77.81
+   ],
+   "color": "#d35400",
+   "extent": [
+    [
+     75.5,
+     30.0
+    ],
+    [
+     78.0,
+     30.0
+    ],
+    [
+     80.5,
+     28.8
+    ],
+    [
+     83.5,
+     27.5
+    ],
+    [
+     86.0,
+     26.7
+    ],
+    [
+     87.5,
+     25.5
+    ],
+    [
+     87.0,
+     24.0
+    ],
+    [
+     85.0,
+     23.5
+    ],
+    [
+     83.0,
+     23.3
+    ],
+    [
+     81.0,
+     23.0
+    ],
+    [
+     79.0,
+     22.5
+    ],
+    [
+     77.0,
+     22.8
+    ],
+    [
+     75.5,
+     23.0
+    ],
+    [
+     74.8,
+     24.5
+    ],
+    [
+     75.0,
+     27.0
+    ],
+    [
+     75.0,
+     29.0
+    ]
+   ],
+   "rulers": [
+    "Pushyamitra Shunga",
+    "Agnimitra",
+    "Vasumitra",
+    "Bhagabhadra",
+    "Devabhuti"
+   ],
+   "blurb": "A Brahmin general's dynasty that held the Mauryan heartland and patronised the Sanchi and Bharhut railings."
+  },
+  {
+   "id": "satavahana",
+   "name": "Satavahana Empire",
+   "start": -100,
+   "end": 224,
+   "capital": "Pratishthana (Paithan)",
+   "capitalLatLon": [
+    19.48,
+    75.38
+   ],
+   "color": "#16a085",
+   "extent": [
+    [
+     72.8,
+     22.0
+    ],
+    [
+     74.5,
+     23.0
+    ],
+    [
+     76.5,
+     23.3
+    ],
+    [
+     78.5,
+     22.8
+    ],
+    [
+     80.0,
+     21.5
+    ],
+    [
+     81.5,
+     19.5
+    ],
+    [
+     82.5,
+     18.0
+    ],
+    [
+     83.0,
+     17.2
+    ],
+    [
+     81.5,
+     16.0
+    ],
+    [
+     80.2,
+     15.0
+    ],
+    [
+     79.5,
+     13.8
+    ],
+    [
+     78.0,
+     13.5
+    ],
+    [
+     76.5,
+     14.0
+    ],
+    [
+     75.0,
+     14.5
+    ],
+    [
+     74.0,
+     15.5
+    ],
+    [
+     73.3,
+     17.0
+    ],
+    [
+     72.8,
+     19.0
+    ],
+    [
+     72.6,
+     20.8
+    ]
+   ],
+   "rulers": [
+    "Simuka",
+    "Satakarni I",
+    "Gautamiputra Satakarni",
+    "Vasishthiputra Pulumavi",
+    "Yajna Sri Satakarni"
+   ],
+   "blurb": "Deccan rulers who minted ship coins, sponsored Buddhist caves and linked inland markets to Roman trade."
+  },
+  {
+   "id": "kushan",
+   "name": "Kushan Empire",
+   "start": 30,
+   "end": 375,
+   "capital": "Purushapura (Peshawar) and Mathura",
+   "capitalLatLon": [
+    34.01,
+    71.58
+   ],
+   "color": "#7f8c8d",
+   "extent": [
+    [
+     62.0,
+     35.0
+    ],
+    [
+     64.0,
+     38.0
+    ],
+    [
+     67.0,
+     39.5
+    ],
+    [
+     70.0,
+     40.0
+    ],
+    [
+     73.0,
+     39.5
+    ],
+    [
+     75.5,
+     37.5
+    ],
+    [
+     77.0,
+     35.5
+    ],
+    [
+     78.0,
+     33.0
+    ],
+    [
+     79.0,
+     31.0
+    ],
+    [
+     81.0,
+     29.0
+    ],
+    [
+     83.0,
+     27.5
+    ],
+    [
+     84.0,
+     26.0
+    ],
+    [
+     83.0,
+     25.0
+    ],
+    [
+     81.5,
+     24.8
+    ],
+    [
+     79.5,
+     25.2
+    ],
+    [
+     78.0,
+     26.0
+    ],
+    [
+     76.5,
+     26.5
+    ],
+    [
+     75.0,
+     27.0
+    ],
+    [
+     73.5,
+     26.5
+    ],
+    [
+     71.5,
+     25.0
+    ],
+    [
+     69.0,
+     24.0
+    ],
+    [
+     67.0,
+     24.5
+    ],
+    [
+     65.0,
+     27.0
+    ],
+    [
+     62.5,
+     30.0
+    ],
+    [
+     61.0,
+     32.5
+    ]
+   ],
+   "rulers": [
+    "Kujula Kadphises",
+    "Vima Kadphises",
+    "Kanishka I",
+    "Huvishka",
+    "Vasudeva I"
+   ],
+   "blurb": "Central Asian nomads turned Silk Road brokers whose Gandhara and Mathura schools shaped the Buddha image."
+  },
+  {
+   "id": "gupta",
+   "name": "Gupta Empire",
+   "start": 320,
+   "end": 550,
+   "capital": "Pataliputra",
+   "capitalLatLon": [
+    25.594,
+    85.137
+   ],
+   "color": "#f1c40f",
+   "extent": [
+    [
+     72.0,
+     28.5
+    ],
+    [
+     74.0,
+     30.5
+    ],
+    [
+     75.5,
+     32.0
+    ],
+    [
+     77.5,
+     31.0
+    ],
+    [
+     80.0,
+     29.5
+    ],
+    [
+     83.0,
+     28.0
+    ],
+    [
+     86.0,
+     27.0
+    ],
+    [
+     88.5,
+     26.5
+    ],
+    [
+     90.0,
+     25.5
+    ],
+    [
+     90.5,
+     23.5
+    ],
+    [
+     89.0,
+     22.0
+    ],
+    [
+     87.0,
+     21.5
+    ],
+    [
+     86.0,
+     21.8
+    ],
+    [
+     84.0,
+     22.5
+    ],
+    [
+     82.0,
+     22.5
+    ],
+    [
+     80.0,
+     22.0
+    ],
+    [
+     78.0,
+     22.0
+    ],
+    [
+     76.0,
+     22.0
+    ],
+    [
+     74.0,
+     21.8
+    ],
+    [
+     72.5,
+     21.0
+    ],
+    [
+     70.5,
+     20.8
+    ],
+    [
+     69.0,
+     22.3
+    ],
+    [
+     68.5,
+     23.5
+    ],
+    [
+     70.0,
+     24.5
+    ],
+    [
+     71.0,
+     26.5
+    ]
+   ],
+   "rulers": [
+    "Chandragupta I",
+    "Samudragupta",
+    "Chandragupta II",
+    "Kumaragupta I",
+    "Skandagupta"
+   ],
+   "blurb": "The 'golden age' patrons of Kalidasa, Aryabhata and Nalanda, ruling the north from the Ganga."
+  },
+  {
+   "id": "vakataka",
+   "name": "Vakataka Dynasty",
+   "start": 250,
+   "end": 500,
+   "capital": "Nandivardhana / Vatsagulma",
+   "capitalLatLon": [
+    21.36,
+    79.3
+   ],
+   "color": "#2ecc71",
+   "extent": [
+    [
+     74.0,
+     21.5
+    ],
+    [
+     76.0,
+     22.3
+    ],
+    [
+     78.0,
+     22.6
+    ],
+    [
+     80.0,
+     22.3
+    ],
+    [
+     81.8,
+     21.5
+    ],
+    [
+     82.5,
+     20.0
+    ],
+    [
+     81.5,
+     18.8
+    ],
+    [
+     80.0,
+     18.5
+    ],
+    [
+     78.5,
+     18.7
+    ],
+    [
+     77.0,
+     19.0
+    ],
+    [
+     75.5,
+     19.2
+    ],
+    [
+     74.2,
+     19.5
+    ],
+    [
+     73.8,
+     20.5
+    ]
+   ],
+   "rulers": [
+    "Vindhyashakti",
+    "Pravarasena I",
+    "Rudrasena II",
+    "Prabhavatigupta (regent)",
+    "Harishena"
+   ],
+   "blurb": "Gupta in-laws of the Deccan under whom the finest Ajanta caves were painted."
+  },
+  {
+   "id": "pallava",
+   "name": "Pallava Dynasty",
+   "start": 275,
+   "end": 897,
+   "capital": "Kanchipuram",
+   "capitalLatLon": [
+    12.834,
+    79.704
+   ],
+   "color": "#27ae60",
+   "extent": [
+    [
+     78.0,
+     15.8
+    ],
+    [
+     79.5,
+     16.2
+    ],
+    [
+     80.5,
+     16.0
+    ],
+    [
+     80.4,
+     15.0
+    ],
+    [
+     80.2,
+     14.0
+    ],
+    [
+     80.2,
+     13.0
+    ],
+    [
+     79.9,
+     12.0
+    ],
+    [
+     79.8,
+     11.2
+    ],
+    [
+     79.0,
+     10.8
+    ],
+    [
+     78.2,
+     11.0
+    ],
+    [
+     77.8,
+     12.0
+    ],
+    [
+     77.8,
+     13.0
+    ],
+    [
+     77.5,
+     14.0
+    ],
+    [
+     77.6,
+     15.0
+    ]
+   ],
+   "rulers": [
+    "Simhavishnu",
+    "Mahendravarman I",
+    "Narasimhavarman I",
+    "Narasimhavarman II (Rajasimha)",
+    "Nandivarman II"
+   ],
+   "blurb": "Tamil coast kings who carved Mamallapuram's rathas and exported Grantha script to Southeast Asia."
+  },
+  {
+   "id": "chalukya-badami",
+   "name": "Chalukyas of Badami",
+   "start": 543,
+   "end": 753,
+   "capital": "Vatapi (Badami)",
+   "capitalLatLon": [
+    15.919,
+    75.677
+   ],
+   "color": "#e67e22",
+   "extent": [
+    [
+     72.8,
+     21.2
+    ],
+    [
+     74.5,
+     21.8
+    ],
+    [
+     76.5,
+     22.0
+    ],
+    [
+     78.5,
+     21.5
+    ],
+    [
+     80.0,
+     20.0
+    ],
+    [
+     81.5,
+     18.5
+    ],
+    [
+     82.3,
+     17.2
+    ],
+    [
+     81.5,
+     16.2
+    ],
+    [
+     80.3,
+     15.5
+    ],
+    [
+     79.0,
+     15.0
+    ],
+    [
+     78.0,
+     14.5
+    ],
+    [
+     76.8,
+     13.8
+    ],
+    [
+     75.5,
+     13.2
+    ],
+    [
+     74.6,
+     13.8
+    ],
+    [
+     74.0,
+     15.0
+    ],
+    [
+     73.5,
+     16.5
+    ],
+    [
+     73.0,
+     18.0
+    ],
+    [
+     72.8,
+     19.5
+    ]
+   ],
+   "rulers": [
+    "Pulakeshin I",
+    "Kirtivarman I",
+    "Pulakeshin II",
+    "Vikramaditya I",
+    "Vikramaditya II"
+   ],
+   "blurb": "Deccan masters whose Pulakeshin II halted Harsha at the Narmada and whose Pattadakal temples blend northern and southern styles."
+  },
+  {
+   "id": "harsha",
+   "name": "Pushyabhuti (Harsha's Empire)",
+   "start": 606,
+   "end": 647,
+   "capital": "Kannauj",
+   "capitalLatLon": [
+    27.055,
+    79.918
+   ],
+   "color": "#e74c3c",
+   "extent": [
+    [
+     74.5,
+     31.0
+    ],
+    [
+     76.5,
+     31.5
+    ],
+    [
+     78.5,
+     30.5
+    ],
+    [
+     80.5,
+     29.0
+    ],
+    [
+     83.5,
+     27.5
+    ],
+    [
+     86.0,
+     26.7
+    ],
+    [
+     88.0,
+     26.0
+    ],
+    [
+     88.5,
+     24.5
+    ],
+    [
+     87.5,
+     23.0
+    ],
+    [
+     86.0,
+     22.5
+    ],
+    [
+     84.0,
+     23.0
+    ],
+    [
+     82.0,
+     23.2
+    ],
+    [
+     80.0,
+     23.3
+    ],
+    [
+     78.0,
+     23.6
+    ],
+    [
+     76.0,
+     24.2
+    ],
+    [
+     74.8,
+     25.5
+    ],
+    [
+     74.5,
+     27.5
+    ],
+    [
+     74.0,
+     29.5
+    ]
+   ],
+   "rulers": [
+    "Prabhakaravardhana",
+    "Rajyavardhana",
+    "Harshavardhana"
+   ],
+   "blurb": "A poet-king who reunited the north for a generation and hosted the pilgrim Xuanzang."
+  },
+  {
+   "id": "pala",
+   "name": "Pala Empire",
+   "start": 750,
+   "end": 1161,
+   "capital": "Pataliputra / Monghyr",
+   "capitalLatLon": [
+    25.37,
+    86.47
+   ],
+   "color": "#9b59b6",
+   "extent": [
+    [
+     79.5,
+     27.3
+    ],
+    [
+     81.0,
+     28.0
+    ],
+    [
+     83.5,
+     27.5
+    ],
+    [
+     86.0,
+     26.9
+    ],
+    [
+     88.0,
+     26.7
+    ],
+    [
+     89.5,
+     26.4
+    ],
+    [
+     91.5,
+     26.0
+    ],
+    [
+     92.3,
+     24.8
+    ],
+    [
+     91.8,
+     23.2
+    ],
+    [
+     90.5,
+     22.0
+    ],
+    [
+     89.0,
+     21.6
+    ],
+    [
+     87.5,
+     21.6
+    ],
+    [
+     86.5,
+     22.3
+    ],
+    [
+     85.0,
+     23.0
+    ],
+    [
+     83.0,
+     23.8
+    ],
+    [
+     81.5,
+     24.3
+    ],
+    [
+     80.0,
+     25.3
+    ],
+    [
+     79.3,
+     26.3
+    ]
+   ],
+   "rulers": [
+    "Gopala",
+    "Dharmapala",
+    "Devapala",
+    "Mahipala I",
+    "Ramapala"
+   ],
+   "blurb": "Bengal's Buddhist emperors, founders of Vikramashila and patrons of Nalanda in its last great age."
+  },
+  {
+   "id": "rashtrakuta",
+   "name": "Rashtrakuta Empire",
+   "start": 753,
+   "end": 982,
+   "capital": "Manyakheta",
+   "capitalLatLon": [
+    17.193,
+    77.162
+   ],
+   "color": "#d4ac0d",
+   "extent": [
+    [
+     72.6,
+     21.2
+    ],
+    [
+     73.5,
+     22.6
+    ],
+    [
+     75.5,
+     23.5
+    ],
+    [
+     77.5,
+     23.6
+    ],
+    [
+     79.5,
+     23.0
+    ],
+    [
+     81.0,
+     22.0
+    ],
+    [
+     82.0,
+     20.3
+    ],
+    [
+     82.3,
+     18.5
+    ],
+    [
+     81.8,
+     17.0
+    ],
+    [
+     80.5,
+     16.0
+    ],
+    [
+     80.0,
+     14.5
+    ],
+    [
+     79.5,
+     12.5
+    ],
+    [
+     78.5,
+     11.0
+    ],
+    [
+     77.2,
+     11.2
+    ],
+    [
+     76.3,
+     12.0
+    ],
+    [
+     75.3,
+     13.2
+    ],
+    [
+     74.5,
+     14.5
+    ],
+    [
+     74.0,
+     16.0
+    ],
+    [
+     73.3,
+     17.5
+    ],
+    [
+     72.8,
+     19.5
+    ]
+   ],
+   "rulers": [
+    "Dantidurga",
+    "Krishna I",
+    "Dhruva Dharavarsha",
+    "Govinda III",
+    "Amoghavarsha I",
+    "Krishna III"
+   ],
+   "blurb": "Builders of the monolithic Kailasa temple at Ellora and raiders deep into both Ganga and Kaveri lands."
+  },
+  {
+   "id": "pratihara",
+   "name": "Gurjara-Pratihara Empire",
+   "start": 730,
+   "end": 1036,
+   "capital": "Kannauj",
+   "capitalLatLon": [
+    27.055,
+    79.918
+   ],
+   "color": "#a04000",
+   "extent": [
+    [
+     69.0,
+     24.0
+    ],
+    [
+     70.5,
+     26.5
+    ],
+    [
+     72.0,
+     28.5
+    ],
+    [
+     74.0,
+     30.5
+    ],
+    [
+     76.0,
+     31.2
+    ],
+    [
+     78.5,
+     30.6
+    ],
+    [
+     80.5,
+     29.0
+    ],
+    [
+     83.0,
+     27.6
+    ],
+    [
+     84.5,
+     26.8
+    ],
+    [
+     84.5,
+     25.3
+    ],
+    [
+     83.0,
+     24.6
+    ],
+    [
+     81.0,
+     24.2
+    ],
+    [
+     79.0,
+     23.5
+    ],
+    [
+     77.0,
+     23.0
+    ],
+    [
+     75.0,
+     22.5
+    ],
+    [
+     73.5,
+     22.0
+    ],
+    [
+     72.0,
+     21.3
+    ],
+    [
+     70.5,
+     21.0
+    ],
+    [
+     69.0,
+     22.3
+    ]
+   ],
+   "rulers": [
+    "Nagabhata I",
+    "Vatsaraja",
+    "Nagabhata II",
+    "Mihira Bhoja",
+    "Mahendrapala I"
+   ],
+   "blurb": "Western shield-wall against Arab expansion and one corner of the long tripartite struggle for Kannauj."
+  },
+  {
+   "id": "chola",
+   "name": "Chola Empire",
+   "start": 848,
+   "end": 1279,
+   "capital": "Thanjavur, later Gangaikonda Cholapuram",
+   "capitalLatLon": [
+    10.783,
+    79.132
+   ],
+   "color": "#1abc9c",
+   "extent": [
+    [
+     75.8,
+     12.6
+    ],
+    [
+     76.8,
+     13.5
+    ],
+    [
+     78.0,
+     14.5
+    ],
+    [
+     79.3,
+     15.8
+    ],
+    [
+     80.5,
+     16.6
+    ],
+    [
+     81.8,
+     17.3
+    ],
+    [
+     82.8,
+     18.0
+    ],
+    [
+     83.3,
+     17.6
+    ],
+    [
+     82.3,
+     16.5
+    ],
+    [
+     81.3,
+     15.8
+    ],
+    [
+     80.3,
+     15.0
+    ],
+    [
+     80.2,
+     13.5
+    ],
+    [
+     80.3,
+     12.0
+    ],
+    [
+     79.9,
+     10.8
+    ],
+    [
+     79.9,
+     10.0
+    ],
+    [
+     80.3,
+     9.5
+    ],
+    [
+     81.2,
+     8.6
+    ],
+    [
+     81.8,
+     7.5
+    ],
+    [
+     81.5,
+     6.4
+    ],
+    [
+     80.3,
+     5.9
+    ],
+    [
+     79.8,
+     6.8
+    ],
+    [
+     79.8,
+     8.0
+    ],
+    [
+     79.0,
+     8.8
+    ],
+    [
+     78.2,
+     8.7
+    ],
+    [
+     77.5,
+     8.1
+    ],
+    [
+     76.8,
+     8.6
+    ],
+    [
+     76.3,
+     9.5
+    ],
+    [
+     76.0,
+     10.5
+    ],
+    [
+     75.7,
+     11.5
+    ]
+   ],
+   "rulers": [
+    "Vijayalaya",
+    "Parantaka I",
+    "Rajaraja I",
+    "Rajendra I",
+    "Kulothunga I",
+    "Rajendra III"
+   ],
+   "blurb": "A Tamil thalassocracy that built the Brihadisvara temple and sent fleets to Sri Lanka and Srivijaya."
+  },
+  {
+   "id": "pandya",
+   "name": "Later Pandya Empire",
+   "start": 1190,
+   "end": 1345,
+   "capital": "Madurai",
+   "capitalLatLon": [
+    9.925,
+    78.12
+   ],
+   "color": "#117a65",
+   "extent": [
+    [
+     79.0,
+     14.5
+    ],
+    [
+     80.0,
+     14.6
+    ],
+    [
+     80.2,
+     13.5
+    ],
+    [
+     80.3,
+     12.2
+    ],
+    [
+     79.9,
+     10.8
+    ],
+    [
+     79.9,
+     10.0
+    ],
+    [
+     79.3,
+     9.3
+    ],
+    [
+     78.6,
+     9.0
+    ],
+    [
+     78.2,
+     8.7
+    ],
+    [
+     77.5,
+     8.08
+    ],
+    [
+     77.1,
+     8.5
+    ],
+    [
+     77.2,
+     9.3
+    ],
+    [
+     77.0,
+     10.2
+    ],
+    [
+     76.8,
+     11.0
+    ],
+    [
+     77.5,
+     11.8
+    ],
+    [
+     78.2,
+     12.5
+    ],
+    [
+     78.6,
+     13.5
+    ]
+   ],
+   "rulers": [
+    "Maravarman Sundara Pandyan I",
+    "Jatavarman Sundara Pandyan I",
+    "Maravarman Kulasekara Pandyan I"
+   ],
+   "blurb": "Pearl-rich Madurai kings who eclipsed the Cholas and impressed Marco Polo."
+  },
+  {
+   "id": "kakatiya",
+   "name": "Kakatiya Dynasty",
+   "start": 1163,
+   "end": 1323,
+   "capital": "Orugallu (Warangal)",
+   "capitalLatLon": [
+    17.957,
+    79.613
+   ],
+   "color": "#58d68d",
+   "extent": [
+    [
+     77.3,
+     19.2
+    ],
+    [
+     78.5,
+     19.8
+    ],
+    [
+     80.0,
+     19.6
+    ],
+    [
+     81.5,
+     18.8
+    ],
+    [
+     82.5,
+     18.0
+    ],
+    [
+     83.5,
+     17.6
+    ],
+    [
+     82.8,
+     16.8
+    ],
+    [
+     81.5,
+     15.9
+    ],
+    [
+     80.3,
+     15.2
+    ],
+    [
+     79.8,
+     14.5
+    ],
+    [
+     79.0,
+     14.2
+    ],
+    [
+     78.0,
+     14.5
+    ],
+    [
+     77.4,
+     15.5
+    ],
+    [
+     77.0,
+     16.8
+    ],
+    [
+     77.0,
+     18.0
+    ]
+   ],
+   "rulers": [
+    "Prola II",
+    "Rudradeva",
+    "Ganapatideva",
+    "Rudrama Devi",
+    "Prataparudra"
+   ],
+   "blurb": "Telugu rulers famed for tank irrigation, the Thousand Pillar temple and the warrior-queen Rudrama Devi."
+  },
+  {
+   "id": "hoysala",
+   "name": "Hoysala Empire",
+   "start": 1026,
+   "end": 1343,
+   "capital": "Dorasamudra (Halebidu)",
+   "capitalLatLon": [
+    13.213,
+    75.994
+   ],
+   "color": "#239b56",
+   "extent": [
+    [
+     74.8,
+     13.0
+    ],
+    [
+     75.3,
+     14.2
+    ],
+    [
+     75.8,
+     15.2
+    ],
+    [
+     76.8,
+     15.5
+    ],
+    [
+     77.8,
+     15.0
+    ],
+    [
+     78.5,
+     14.0
+    ],
+    [
+     79.0,
+     13.0
+    ],
+    [
+     79.3,
+     12.0
+    ],
+    [
+     78.8,
+     11.2
+    ],
+    [
+     77.8,
+     10.8
+    ],
+    [
+     76.8,
+     11.2
+    ],
+    [
+     76.0,
+     11.6
+    ],
+    [
+     75.4,
+     12.2
+    ]
+   ],
+   "rulers": [
+    "Nripa Kama II",
+    "Vishnuvardhana",
+    "Veera Ballala II",
+    "Vira Narasimha II",
+    "Veera Ballala III"
+   ],
+   "blurb": "Malnad hill chiefs whose soapstone temples at Belur and Halebidu are lace carved in stone."
+  },
+  {
+   "id": "eastern-ganga",
+   "name": "Eastern Ganga Dynasty",
+   "start": 1078,
+   "end": 1434,
+   "capital": "Kalinganagara, later Cuttack",
+   "capitalLatLon": [
+    20.46,
+    85.88
+   ],
+   "color": "#5dade2",
+   "extent": [
+    [
+     84.0,
+     22.3
+    ],
+    [
+     85.5,
+     22.5
+    ],
+    [
+     87.0,
+     22.3
+    ],
+    [
+     88.0,
+     22.0
+    ],
+    [
+     87.4,
+     21.4
+    ],
+    [
+     86.8,
+     20.6
+    ],
+    [
+     86.2,
+     20.0
+    ],
+    [
+     85.3,
+     19.5
+    ],
+    [
+     84.5,
+     18.8
+    ],
+    [
+     83.5,
+     17.8
+    ],
+    [
+     82.6,
+     17.1
+    ],
+    [
+     82.2,
+     17.6
+    ],
+    [
+     82.6,
+     18.6
+    ],
+    [
+     82.8,
+     19.8
+    ],
+    [
+     83.2,
+     21.0
+    ]
+   ],
+   "rulers": [
+    "Anantavarman Chodaganga",
+    "Anangabhima Deva III",
+    "Narasimha Deva I"
+   ],
+   "blurb": "Kalinga's long-lived house that raised the Jagannath temple at Puri and the Sun temple at Konark."
+  },
+  {
+   "id": "delhi-sultanate",
+   "name": "Delhi Sultanate",
+   "start": 1206,
+   "end": 1526,
+   "capital": "Delhi",
+   "capitalLatLon": [
+    28.524,
+    77.185
+   ],
+   "color": "#2c3e50",
+   "extent": [
+    [
+     69.0,
+     24.0
+    ],
+    [
+     70.5,
+     27.0
+    ],
+    [
+     71.5,
+     29.5
+    ],
+    [
+     72.5,
+     31.5
+    ],
+    [
+     74.0,
+     33.0
+    ],
+    [
+     75.5,
+     32.6
+    ],
+    [
+     77.0,
+     31.5
+    ],
+    [
+     79.0,
+     30.5
+    ],
+    [
+     81.0,
+     28.8
+    ],
+    [
+     84.0,
+     27.4
+    ],
+    [
+     86.5,
+     26.7
+    ],
+    [
+     88.5,
+     26.5
+    ],
+    [
+     89.8,
+     25.5
+    ],
+    [
+     90.0,
+     23.0
+    ],
+    [
+     89.0,
+     21.8
+    ],
+    [
+     87.0,
+     21.5
+    ],
+    [
+     85.5,
+     20.0
+    ],
+    [
+     84.0,
+     18.6
+    ],
+    [
+     82.5,
+     17.2
+    ],
+    [
+     80.8,
+     15.8
+    ],
+    [
+     80.2,
+     13.5
+    ],
+    [
+     79.8,
+     11.0
+    ],
+    [
+     79.2,
+     9.6
+    ],
+    [
+     78.3,
+     9.2
+    ],
+    [
+     77.4,
+     9.5
+    ],
+    [
+     77.0,
+     10.5
+    ],
+    [
+     76.0,
+     11.8
+    ],
+    [
+     75.0,
+     13.5
+    ],
+    [
+     74.2,
+     15.2
+    ],
+    [
+     73.4,
+     17.5
+    ],
+    [
+     72.8,
+     19.5
+    ],
+    [
+     72.7,
+     21.0
+    ],
+    [
+     70.8,
+     20.8
+    ],
+    [
+     69.0,
+     22.3
+    ]
+   ],
+   "rulers": [
+    "Qutb ud-Din Aibak",
+    "Iltutmish",
+    "Razia Sultan",
+    "Ghiyas ud-Din Balban",
+    "Alauddin Khalji",
+    "Muhammad bin Tughluq",
+    "Firoz Shah Tughlaq",
+    "Ibrahim Lodi"
+   ],
+   "blurb": "Mamluk, Khalji, Tughluq, Sayyid and Lodi sultans who repelled the Mongols and briefly reached Madurai."
+  },
+  {
+   "id": "bahmani",
+   "name": "Bahmani Sultanate",
+   "start": 1347,
+   "end": 1527,
+   "capital": "Gulbarga, later Bidar",
+   "capitalLatLon": [
+    17.33,
+    76.83
+   ],
+   "color": "#5d6d7e",
+   "extent": [
+    [
+     73.0,
+     16.0
+    ],
+    [
+     73.5,
+     17.5
+    ],
+    [
+     72.9,
+     19.3
+    ],
+    [
+     73.5,
+     20.5
+    ],
+    [
+     75.0,
+     21.0
+    ],
+    [
+     77.0,
+     21.2
+    ],
+    [
+     78.8,
+     20.4
+    ],
+    [
+     80.0,
+     19.8
+    ],
+    [
+     81.5,
+     18.5
+    ],
+    [
+     82.0,
+     17.0
+    ],
+    [
+     81.2,
+     16.0
+    ],
+    [
+     80.0,
+     15.8
+    ],
+    [
+     78.5,
+     15.6
+    ],
+    [
+     77.0,
+     15.4
+    ],
+    [
+     75.8,
+     15.2
+    ],
+    [
+     74.5,
+     15.2
+    ]
+   ],
+   "rulers": [
+    "Alauddin Bahman Shah",
+    "Firoz Shah Bahmani",
+    "Ahmad Shah I Wali",
+    "Muhammad Shah III",
+    "Mahmud Gawan (vizier)"
+   ],
+   "blurb": "A Persianate Deccan sultanate that later split into the five Deccan sultanates."
+  },
+  {
+   "id": "vijayanagara",
+   "name": "Vijayanagara Empire",
+   "start": 1336,
+   "end": 1646,
+   "capital": "Vijayanagara (Hampi)",
+   "capitalLatLon": [
+    15.335,
+    76.46
+   ],
+   "color": "#c39bd3",
+   "extent": [
+    [
+     73.8,
+     15.5
+    ],
+    [
+     75.2,
+     16.3
+    ],
+    [
+     76.5,
+     16.5
+    ],
+    [
+     78.0,
+     16.3
+    ],
+    [
+     79.5,
+     16.7
+    ],
+    [
+     80.8,
+     16.8
+    ],
+    [
+     81.5,
+     17.2
+    ],
+    [
+     82.2,
+     17.0
+    ],
+    [
+     81.3,
+     15.9
+    ],
+    [
+     80.3,
+     15.0
+    ],
+    [
+     80.2,
+     13.5
+    ],
+    [
+     80.3,
+     12.2
+    ],
+    [
+     79.9,
+     10.8
+    ],
+    [
+     79.3,
+     9.7
+    ],
+    [
+     78.6,
+     9.0
+    ],
+    [
+     78.0,
+     8.5
+    ],
+    [
+     77.5,
+     8.1
+    ],
+    [
+     77.0,
+     8.4
+    ],
+    [
+     76.5,
+     9.2
+    ],
+    [
+     76.1,
+     10.0
+    ],
+    [
+     75.8,
+     11.2
+    ],
+    [
+     75.2,
+     12.0
+    ],
+    [
+     74.8,
+     13.0
+    ],
+    [
+     74.4,
+     14.2
+    ]
+   ],
+   "rulers": [
+    "Harihara I",
+    "Bukka Raya I",
+    "Deva Raya II",
+    "Krishnadevaraya",
+    "Achyuta Deva Raya",
+    "Aliya Rama Raya"
+   ],
+   "blurb": "The 'City of Victory' empire whose bazaars dazzled Persian and Portuguese visitors before Talikota."
+  },
+  {
+   "id": "ahom",
+   "name": "Ahom Kingdom",
+   "start": 1228,
+   "end": 1826,
+   "capital": "Charaideo, later Garhgaon and Rangpur (Sivasagar)",
+   "capitalLatLon": [
+    26.98,
+    94.64
+   ],
+   "color": "#76448a",
+   "extent": [
+    [
+     89.9,
+     26.3
+    ],
+    [
+     91.0,
+     26.8
+    ],
+    [
+     92.5,
+     27.0
+    ],
+    [
+     93.8,
+     27.3
+    ],
+    [
+     95.0,
+     27.8
+    ],
+    [
+     95.9,
+     27.9
+    ],
+    [
+     96.0,
+     27.3
+    ],
+    [
+     95.4,
+     26.8
+    ],
+    [
+     94.5,
+     26.4
+    ],
+    [
+     93.5,
+     26.0
+    ],
+    [
+     92.6,
+     25.8
+    ],
+    [
+     91.5,
+     25.9
+    ],
+    [
+     90.5,
+     25.9
+    ]
+   ],
+   "rulers": [
+    "Sukaphaa",
+    "Suhungmung",
+    "Pratap Singha",
+    "Gadadhar Singha",
+    "Rudra Singha"
+   ],
+   "blurb": "Tai rulers of the Brahmaputra valley for six centuries who beat back the Mughals at Saraighat."
+  },
+  {
+   "id": "mughal",
+   "name": "Mughal Empire",
+   "start": 1526,
+   "end": 1857,
+   "capital": "Agra, later Delhi (Shahjahanabad)",
+   "capitalLatLon": [
+    28.656,
+    77.241
+   ],
+   "color": "#196f3d",
+   "extent": [
+    [
+     64.0,
+     31.0
+    ],
+    [
+     66.0,
+     34.0
+    ],
+    [
+     69.0,
+     35.5
+    ],
+    [
+     71.5,
+     36.0
+    ],
+    [
+     74.0,
+     35.3
+    ],
+    [
+     75.5,
+     34.5
+    ],
+    [
+     77.0,
+     34.0
+    ],
+    [
+     78.0,
+     32.5
+    ],
+    [
+     79.0,
+     31.0
+    ],
+    [
+     80.5,
+     29.5
+    ],
+    [
+     83.0,
+     28.0
+    ],
+    [
+     86.0,
+     27.0
+    ],
+    [
+     88.5,
+     26.6
+    ],
+    [
+     90.5,
+     26.3
+    ],
+    [
+     92.0,
+     26.0
+    ],
+    [
+     92.4,
+     24.5
+    ],
+    [
+     91.8,
+     22.8
+    ],
+    [
+     90.5,
+     22.0
+    ],
+    [
+     89.0,
+     21.7
+    ],
+    [
+     87.2,
+     21.6
+    ],
+    [
+     86.2,
+     20.5
+    ],
+    [
+     85.2,
+     19.5
+    ],
+    [
+     83.5,
+     18.2
+    ],
+    [
+     81.8,
+     16.5
+    ],
+    [
+     80.3,
+     15.0
+    ],
+    [
+     80.2,
+     13.2
+    ],
+    [
+     79.7,
+     11.8
+    ],
+    [
+     78.5,
+     11.5
+    ],
+    [
+     77.3,
+     11.8
+    ],
+    [
+     76.3,
+     12.8
+    ],
+    [
+     75.0,
+     14.0
+    ],
+    [
+     74.2,
+     15.2
+    ],
+    [
+     73.4,
+     17.2
+    ],
+    [
+     72.8,
+     19.5
+    ],
+    [
+     72.7,
+     21.0
+    ],
+    [
+     70.8,
+     20.8
+    ],
+    [
+     68.9,
+     22.3
+    ],
+    [
+     67.3,
+     24.2
+    ],
+    [
+     66.0,
+     25.5
+    ],
+    [
+     64.5,
+     28.0
+    ]
+   ],
+   "rulers": [
+    "Babur",
+    "Humayun",
+    "Akbar",
+    "Jahangir",
+    "Shah Jahan",
+    "Aurangzeb",
+    "Bahadur Shah Zafar"
+   ],
+   "blurb": "Timurid-descended emperors whose court produced the Taj Mahal, miniature painting and a quarter of world GDP."
+  },
+  {
+   "id": "maratha",
+   "name": "Maratha Confederacy",
+   "start": 1674,
+   "end": 1818,
+   "capital": "Raigad, later Pune",
+   "capitalLatLon": [
+    18.519,
+    73.855
+   ],
+   "color": "#e59866",
+   "extent": [
+    [
+     69.0,
+     23.8
+    ],
+    [
+     71.0,
+     25.0
+    ],
+    [
+     73.0,
+     27.0
+    ],
+    [
+     75.5,
+     29.5
+    ],
+    [
+     77.0,
+     31.0
+    ],
+    [
+     78.5,
+     30.0
+    ],
+    [
+     79.5,
+     28.5
+    ],
+    [
+     81.0,
+     27.0
+    ],
+    [
+     82.5,
+     25.5
+    ],
+    [
+     84.5,
+     24.5
+    ],
+    [
+     86.5,
+     22.5
+    ],
+    [
+     87.0,
+     21.5
+    ],
+    [
+     86.5,
+     20.2
+    ],
+    [
+     85.2,
+     19.5
+    ],
+    [
+     83.8,
+     18.4
+    ],
+    [
+     82.0,
+     17.0
+    ],
+    [
+     80.5,
+     16.3
+    ],
+    [
+     79.0,
+     15.5
+    ],
+    [
+     77.5,
+     14.3
+    ],
+    [
+     76.2,
+     13.8
+    ],
+    [
+     74.8,
+     14.0
+    ],
+    [
+     74.0,
+     15.2
+    ],
+    [
+     73.4,
+     17.0
+    ],
+    [
+     72.8,
+     19.5
+    ],
+    [
+     72.7,
+     21.0
+    ],
+    [
+     70.8,
+     20.8
+    ],
+    [
+     69.0,
+     22.0
+    ]
+   ],
+   "rulers": [
+    "Chhatrapati Shivaji",
+    "Sambhaji",
+    "Tarabai",
+    "Shahu I",
+    "Peshwa Baji Rao I",
+    "Peshwa Madhavrao I",
+    "Mahadji Shinde"
+   ],
+   "blurb": "Shivaji's hill-fort swarajya grew into a confederacy of Peshwas, Scindias, Holkars, Gaekwads and Bhonsles."
+  },
+  {
+   "id": "sikh",
+   "name": "Sikh Empire",
+   "start": 1799,
+   "end": 1849,
+   "capital": "Lahore",
+   "capitalLatLon": [
+    31.588,
+    74.31
+   ],
+   "color": "#f39c12",
+   "extent": [
+    [
+     70.5,
+     30.0
+    ],
+    [
+     71.0,
+     31.5
+    ],
+    [
+     70.6,
+     33.0
+    ],
+    [
+     71.2,
+     34.4
+    ],
+    [
+     72.5,
+     35.0
+    ],
+    [
+     74.0,
+     35.5
+    ],
+    [
+     75.5,
+     35.5
+    ],
+    [
+     77.0,
+     35.3
+    ],
+    [
+     78.5,
+     34.5
+    ],
+    [
+     79.5,
+     33.0
+    ],
+    [
+     78.5,
+     32.0
+    ],
+    [
+     77.3,
+     32.3
+    ],
+    [
+     76.5,
+     31.7
+    ],
+    [
+     75.5,
+     30.8
+    ],
+    [
+     74.5,
+     30.2
+    ],
+    [
+     73.0,
+     29.6
+    ],
+    [
+     71.5,
+     29.3
+    ]
+   ],
+   "rulers": [
+    "Maharaja Ranjit Singh",
+    "Kharak Singh",
+    "Sher Singh",
+    "Duleep Singh"
+   ],
+   "blurb": "Ranjit Singh's Punjab kingdom, with a European-drilled Khalsa army, stretched from the Khyber to Ladakh."
+  },
+  {
+   "id": "mysore",
+   "name": "Kingdom of Mysore",
+   "start": 1399,
+   "end": 1947,
+   "capital": "Srirangapatna, later Mysore",
+   "capitalLatLon": [
+    12.422,
+    76.682
+   ],
+   "color": "#48c9b0",
+   "extent": [
+    [
+     74.4,
+     15.3
+    ],
+    [
+     75.5,
+     16.0
+    ],
+    [
+     76.8,
+     16.2
+    ],
+    [
+     78.0,
+     15.6
+    ],
+    [
+     78.6,
+     14.5
+    ],
+    [
+     78.9,
+     13.2
+    ],
+    [
+     78.6,
+     12.0
+    ],
+    [
+     78.1,
+     11.0
+    ],
+    [
+     77.3,
+     10.6
+    ],
+    [
+     76.4,
+     10.6
+    ],
+    [
+     75.9,
+     11.2
+    ],
+    [
+     75.5,
+     11.8
+    ],
+    [
+     75.0,
+     12.8
+    ],
+    [
+     74.6,
+     14.0
+    ]
+   ],
+   "rulers": [
+    "Raja Wodeyar I",
+    "Chikka Devaraja Wodeyar",
+    "Hyder Ali",
+    "Tipu Sultan",
+    "Krishnaraja Wodeyar IV"
+   ],
+   "blurb": "Wodeyar realm that, under Hyder Ali and Tipu Sultan, fielded rockets against the East India Company in four wars."
+  },
+  {
+   "id": "mewar",
+   "name": "Mewar (Rajput Kingdom)",
+   "start": 734,
+   "end": 1947,
+   "capital": "Chittorgarh, later Udaipur",
+   "capitalLatLon": [
+    24.886,
+    74.646
+   ],
+   "color": "#cd6155",
+   "extent": [
+    [
+     73.0,
+     23.7
+    ],
+    [
+     73.4,
+     24.5
+    ],
+    [
+     73.6,
+     25.3
+    ],
+    [
+     74.2,
+     25.8
+    ],
+    [
+     75.0,
+     26.0
+    ],
+    [
+     76.0,
+     25.8
+    ],
+    [
+     76.8,
+     25.2
+    ],
+    [
+     77.0,
+     24.3
+    ],
+    [
+     76.0,
+     23.6
+    ],
+    [
+     75.0,
+     23.4
+    ],
+    [
+     74.0,
+     23.3
+    ]
+   ],
+   "rulers": [
+    "Bappa Rawal",
+    "Rana Kumbha",
+    "Rana Sanga",
+    "Maharana Pratap",
+    "Amar Singh I"
+   ],
+   "blurb": "The proudest of the Rajput houses, famed for Chittor's sieges and Maharana Pratap's long defiance of Akbar."
+  },
+  {
+   "id": "travancore",
+   "name": "Kingdom of Travancore",
+   "start": 1729,
+   "end": 1949,
+   "capital": "Padmanabhapuram, later Thiruvananthapuram",
+   "capitalLatLon": [
+    8.483,
+    76.947
+   ],
+   "color": "#45b39d",
+   "extent": [
+    [
+     76.2,
+     10.4
+    ],
+    [
+     76.6,
+     10.3
+    ],
+    [
+     77.0,
+     10.0
+    ],
+    [
+     77.3,
+     9.5
+    ],
+    [
+     77.4,
+     8.9
+    ],
+    [
+     77.6,
+     8.3
+    ],
+    [
+     77.5,
+     8.08
+    ],
+    [
+     77.1,
+     8.25
+    ],
+    [
+     76.7,
+     8.7
+    ],
+    [
+     76.4,
+     9.3
+    ],
+    [
+     76.25,
+     9.9
+    ]
+   ],
+   "rulers": [
+    "Marthanda Varma",
+    "Dharma Raja Karthika Thirunal",
+    "Swathi Thirunal",
+    "Chithira Thirunal"
+   ],
+   "blurb": "A Kerala state that defeated the Dutch at Colachel and later led India in literacy and temple entry reform."
+  },
+  {
+   "id": "british-raj",
+   "name": "British Raj",
+   "start": 1858,
+   "end": 1947,
+   "capital": "Calcutta, then New Delhi (from 1911)",
+   "capitalLatLon": [
+    22.572,
+    88.364
+   ],
+   "color": "#7b241c",
+   "extent": [
+    [
+     61.6,
+     25.2
+    ],
+    [
+     62.5,
+     29.4
+    ],
+    [
+     66.0,
+     31.5
+    ],
+    [
+     69.3,
+     31.9
+    ],
+    [
+     70.5,
+     33.7
+    ],
+    [
+     71.1,
+     36.5
+    ],
+    [
+     74.0,
+     37.0
+    ],
+    [
+     75.5,
+     36.8
+    ],
+    [
+     77.8,
+     35.5
+    ],
+    [
+     79.5,
+     32.5
+    ],
+    [
+     81.0,
+     30.2
+    ],
+    [
+     84.0,
+     28.6
+    ],
+    [
+     88.0,
+     27.9
+    ],
+    [
+     88.9,
+     27.2
+    ],
+    [
+     91.7,
+     26.9
+    ],
+    [
+     94.0,
+     27.5
+    ],
+    [
+     96.2,
+     28.4
+    ],
+    [
+     97.3,
+     27.8
+    ],
+    [
+     95.8,
+     26.4
+    ],
+    [
+     94.6,
+     25.0
+    ],
+    [
+     93.5,
+     22.5
+    ],
+    [
+     92.4,
+     21.0
+    ],
+    [
+     91.6,
+     22.4
+    ],
+    [
+     90.2,
+     21.8
+    ],
+    [
+     88.6,
+     21.6
+    ],
+    [
+     87.0,
+     21.0
+    ],
+    [
+     85.3,
+     19.6
+    ],
+    [
+     84.0,
+     18.3
+    ],
+    [
+     82.3,
+     16.6
+    ],
+    [
+     80.4,
+     15.7
+    ],
+    [
+     80.2,
+     13.0
+    ],
+    [
+     79.8,
+     10.3
+    ],
+    [
+     78.2,
+     8.9
+    ],
+    [
+     77.5,
+     8.1
+    ],
+    [
+     76.6,
+     8.9
+    ],
+    [
+     75.6,
+     11.5
+    ],
+    [
+     74.6,
+     14.0
+    ],
+    [
+     73.4,
+     16.5
+    ],
+    [
+     72.8,
+     19.5
+    ],
+    [
+     72.6,
+     21.3
+    ],
+    [
+     70.4,
+     20.8
+    ],
+    [
+     68.9,
+     22.4
+    ],
+    [
+     67.2,
+     24.5
+    ],
+    [
+     66.5,
+     25.4
+    ]
+   ],
+   "rulers": [
+    "Queen Victoria",
+    "Lord Canning",
+    "Lord Curzon",
+    "Lord Irwin",
+    "Lord Mountbatten"
+   ],
+   "blurb": "Crown rule after 1857, spanning British provinces and some 560 princely states, held together by rail, telegraph and the ICS."
+  },
+  {
+   "id": "republic",
+   "name": "Republic of India",
+   "start": 1947,
+   "end": 2026,
+   "capital": "New Delhi",
+   "capitalLatLon": [
+    28.614,
+    77.199
+   ],
+   "color": "#ff9933",
+   "extent": [
+    [
+     68.2,
+     23.6
+    ],
+    [
+     69.6,
+     24.3
+    ],
+    [
+     71.0,
+     24.4
+    ],
+    [
+     70.4,
+     25.7
+    ],
+    [
+     69.5,
+     27.0
+    ],
+    [
+     70.6,
+     28.0
+    ],
+    [
+     71.9,
+     27.9
+    ],
+    [
+     73.4,
+     29.9
+    ],
+    [
+     74.5,
+     31.0
+    ],
+    [
+     74.6,
+     32.5
+    ],
+    [
+     73.6,
+     34.3
+    ],
+    [
+     74.3,
+     35.5
+    ],
+    [
+     75.8,
+     36.6
+    ],
+    [
+     77.8,
+     35.5
+    ],
+    [
+     79.4,
+     32.5
+    ],
+    [
+     78.9,
+     31.3
+    ],
+    [
+     80.2,
+     30.6
+    ],
+    [
+     81.1,
+     30.2
+    ],
+    [
+     84.0,
+     28.6
+    ],
+    [
+     88.0,
+     27.9
+    ],
+    [
+     88.4,
+     26.5
+    ],
+    [
+     90.0,
+     26.8
+    ],
+    [
+     92.0,
+     26.9
+    ],
+    [
+     94.0,
+     27.5
+    ],
+    [
+     96.1,
+     29.4
+    ],
+    [
+     97.4,
+     28.0
+    ],
+    [
+     95.4,
+     26.6
+    ],
+    [
+     94.6,
+     25.0
+    ],
+    [
+     93.4,
+     23.5
+    ],
+    [
+     92.6,
+     21.9
+    ],
+    [
+     92.3,
+     23.8
+    ],
+    [
+     91.2,
+     23.0
+    ],
+    [
+     92.0,
+     24.6
+    ],
+    [
+     92.0,
+     25.1
+    ],
+    [
+     90.0,
+     25.2
+    ],
+    [
+     89.8,
+     25.9
+    ],
+    [
+     88.5,
+     25.5
+    ],
+    [
+     88.9,
+     24.3
+    ],
+    [
+     88.7,
+     23.0
+    ],
+    [
+     89.1,
+     21.7
+    ],
+    [
+     87.0,
+     21.0
+    ],
+    [
+     85.3,
+     19.6
+    ],
+    [
+     84.0,
+     18.3
+    ],
+    [
+     82.3,
+     16.6
+    ],
+    [
+     80.4,
+     15.7
+    ],
+    [
+     80.2,
+     13.0
+    ],
+    [
+     79.8,
+     10.3
+    ],
+    [
+     78.2,
+     8.9
+    ],
+    [
+     77.5,
+     8.1
+    ],
+    [
+     76.6,
+     8.9
+    ],
+    [
+     75.6,
+     11.5
+    ],
+    [
+     74.6,
+     14.0
+    ],
+    [
+     73.4,
+     16.5
+    ],
+    [
+     72.8,
+     19.5
+    ],
+    [
+     72.6,
+     21.3
+    ],
+    [
+     70.4,
+     20.8
+    ],
+    [
+     68.9,
+     22.4
+    ]
+   ],
+   "rulers": [
+    "Jawaharlal Nehru",
+    "Lal Bahadur Shastri",
+    "Indira Gandhi",
+    "P. V. Narasimha Rao",
+    "Atal Bihari Vajpayee",
+    "Manmohan Singh",
+    "Narendra Modi"
+   ],
+   "blurb": "Independent since 1947 and a republic since 1950: the world's most populous democracy (extent shows India's claimed boundary)."
+  }
+ ],
+ "sites": [
+  {
+   "id": "dholavira",
+   "name": "Dholavira",
+   "lat": 23.887,
+   "lon": 70.213,
+   "era": "indus",
+   "period": "c. 3000-1500 BCE",
+   "kind": "indus",
+   "blurb": "A Harappan city on Khadir island in the Rann of Kutch, with stepped reservoirs and a ten-letter signboard; a UNESCO World Heritage Site."
+  },
+  {
+   "id": "lothal",
+   "name": "Lothal",
+   "lat": 22.522,
+   "lon": 72.249,
+   "era": "indus",
+   "period": "c. 2400-1900 BCE",
+   "kind": "indus",
+   "blurb": "Harappan bead-making town near the Gulf of Khambhat whose brick basin is often read as the world's oldest known dock."
+  },
+  {
+   "id": "rakhigarhi",
+   "name": "Rakhigarhi",
+   "lat": 29.29,
+   "lon": 76.114,
+   "era": "indus",
+   "period": "c. 4600-1800 BCE",
+   "kind": "indus",
+   "blurb": "One of the largest Harappan settlements anywhere, in Haryana's Hisar district; ancient DNA from its burials has reshaped origin debates."
+  },
+  {
+   "id": "kalibangan",
+   "name": "Kalibangan",
+   "lat": 29.473,
+   "lon": 74.13,
+   "era": "indus",
+   "period": "c. 3500-1750 BCE",
+   "kind": "indus",
+   "blurb": "Ghaggar-bank site in Rajasthan with a ploughed pre-Harappan field and rows of fire altars."
+  },
+  {
+   "id": "banawali",
+   "name": "Banawali",
+   "lat": 29.597,
+   "lon": 75.391,
+   "era": "indus",
+   "period": "c. 2500-1700 BCE",
+   "kind": "indus",
+   "blurb": "Fortified Harappan town in Fatehabad whose radial streets break the usual grid pattern."
+  },
+  {
+   "id": "surkotada",
+   "name": "Surkotada",
+   "lat": 23.618,
+   "lon": 70.842,
+   "era": "indus",
+   "period": "c. 2100-1700 BCE",
+   "kind": "indus",
+   "blurb": "Small fortified Harappan outpost in Kutch, debated for its possible horse bones."
+  },
+  {
+   "id": "bhirrana",
+   "name": "Bhirrana",
+   "lat": 29.555,
+   "lon": 75.565,
+   "era": "indus",
+   "period": "c. 7000-1800 BCE",
+   "kind": "indus",
+   "blurb": "Haryana mound claimed to preserve one of the earliest continuous sequences leading into Harappan urbanism."
+  },
+  {
+   "id": "sinauli",
+   "name": "Sinauli",
+   "lat": 29.14,
+   "lon": 77.25,
+   "era": "indus",
+   "period": "c. 2000-1800 BCE",
+   "kind": "indus",
+   "blurb": "Late Harappan-era burial ground near Baghpat where copper-sheathed carts, swords and coffins were unearthed."
+  },
+  {
+   "id": "harappa",
+   "name": "Harappa (Pakistan)",
+   "lat": 30.631,
+   "lon": 72.864,
+   "era": "indus",
+   "period": "c. 3300-1300 BCE",
+   "kind": "indus",
+   "blurb": "The type-site on the Ravi that gave the civilisation its name; now in Pakistani Punjab."
+  },
+  {
+   "id": "mohenjo-daro",
+   "name": "Mohenjo-daro (Pakistan)",
+   "lat": 27.329,
+   "lon": 68.139,
+   "era": "indus",
+   "period": "c. 2500-1900 BCE",
+   "kind": "indus",
+   "blurb": "The great Indus metropolis in Sindh with its Great Bath, granary and dancing-girl bronze."
+  },
+  {
+   "id": "hastinapur",
+   "name": "Hastinapur",
+   "lat": 29.161,
+   "lon": 78.009,
+   "era": "vedic",
+   "period": "c. 1200-600 BCE",
+   "kind": "vedic",
+   "blurb": "Upper Ganga site tied to the Kuru capital of the Mahabharata, yielding Painted Grey Ware."
+  },
+  {
+   "id": "kurukshetra",
+   "name": "Kurukshetra",
+   "lat": 29.969,
+   "lon": 76.878,
+   "era": "vedic",
+   "period": "c. 1000 BCE onward",
+   "kind": "vedic",
+   "blurb": "The Kuru heartland and traditional field of the Mahabharata war and the Bhagavad Gita."
+  },
+  {
+   "id": "ayodhya",
+   "name": "Ayodhya",
+   "lat": 26.795,
+   "lon": 82.194,
+   "era": "vedic",
+   "period": "c. 700 BCE onward",
+   "kind": "vedic",
+   "blurb": "Sarayu-bank city remembered as Rama's capital of Kosala and a major pilgrimage centre."
+  },
+  {
+   "id": "kashi",
+   "name": "Kashi (Varanasi)",
+   "lat": 25.317,
+   "lon": 83.01,
+   "era": "vedic",
+   "period": "c. 1000 BCE onward",
+   "kind": "vedic",
+   "blurb": "One of the world's oldest continuously inhabited cities, sacred to Shiva, on the ghats of the Ganga."
+  },
+  {
+   "id": "indraprastha",
+   "name": "Indraprastha (Purana Qila)",
+   "lat": 28.609,
+   "lon": 77.243,
+   "era": "vedic",
+   "period": "c. 1000 BCE onward",
+   "kind": "vedic",
+   "blurb": "Delhi mound linked with the Pandava capital, with layers running from Painted Grey Ware to Mughal times."
+  },
+  {
+   "id": "mathura",
+   "name": "Mathura",
+   "lat": 27.492,
+   "lon": 77.673,
+   "era": "mahajanapada",
+   "period": "c. 600 BCE onward",
+   "kind": "vedic",
+   "blurb": "Capital of the Shurasena realm, Krishna's birthplace and later a Kushan centre of sculpture."
+  },
+  {
+   "id": "rajgir",
+   "name": "Rajagriha (Rajgir)",
+   "lat": 25.026,
+   "lon": 85.421,
+   "era": "mahajanapada",
+   "period": "c. 600-400 BCE",
+   "kind": "capital",
+   "blurb": "Hill-ringed first capital of Magadha with cyclopean walls; site of the First Buddhist Council."
+  },
+  {
+   "id": "vaishali",
+   "name": "Vaishali",
+   "lat": 25.99,
+   "lon": 85.13,
+   "era": "mahajanapada",
+   "period": "c. 600 BCE onward",
+   "kind": "capital",
+   "blurb": "Seat of the Licchavi-led Vajji republic, birthplace of Mahavira and host of the Second Buddhist Council."
+  },
+  {
+   "id": "kaushambi",
+   "name": "Kaushambi",
+   "lat": 25.339,
+   "lon": 81.391,
+   "era": "mahajanapada",
+   "period": "c. 600 BCE-600 CE",
+   "kind": "capital",
+   "blurb": "Fortified Yamuna-bank capital of the Vatsa kingdom, visited by the Buddha."
+  },
+  {
+   "id": "shravasti",
+   "name": "Shravasti",
+   "lat": 27.517,
+   "lon": 82.05,
+   "era": "mahajanapada",
+   "period": "c. 600 BCE onward",
+   "kind": "buddhist",
+   "blurb": "Kosala capital where the Buddha spent many rainy seasons at the Jetavana grove."
+  },
+  {
+   "id": "bodh-gaya",
+   "name": "Bodh Gaya",
+   "lat": 24.696,
+   "lon": 84.991,
+   "era": "mahajanapada",
+   "period": "c. 528 BCE onward",
+   "kind": "buddhist",
+   "blurb": "The place of the Buddha's enlightenment under the Bodhi tree; the Mahabodhi temple is a World Heritage Site."
+  },
+  {
+   "id": "sarnath",
+   "name": "Sarnath",
+   "lat": 25.381,
+   "lon": 83.024,
+   "era": "mahajanapada",
+   "period": "c. 528 BCE onward",
+   "kind": "buddhist",
+   "blurb": "Deer park near Varanasi where the Buddha gave his first sermon; Ashoka's lion capital became India's national emblem."
+  },
+  {
+   "id": "kushinagar",
+   "name": "Kushinagar",
+   "lat": 26.741,
+   "lon": 83.888,
+   "era": "mahajanapada",
+   "period": "c. 483 BCE onward",
+   "kind": "buddhist",
+   "blurb": "Where the Buddha attained parinirvana; the reclining-Buddha shrine draws pilgrims from across Asia."
+  },
+  {
+   "id": "lumbini",
+   "name": "Lumbini (Nepal)",
+   "lat": 27.469,
+   "lon": 83.276,
+   "era": "mahajanapada",
+   "period": "c. 563 BCE onward",
+   "kind": "buddhist",
+   "blurb": "The Buddha's birthplace in the Nepal Terai, marked by an Ashokan pillar."
+  },
+  {
+   "id": "nalanda",
+   "name": "Nalanda Mahavihara",
+   "lat": 25.136,
+   "lon": 85.443,
+   "era": "classical",
+   "period": "5th-12th century CE",
+   "kind": "buddhist",
+   "blurb": "A residential monastic university with thousands of students and a famed library, ruined c. 1200; a World Heritage Site."
+  },
+  {
+   "id": "vikramashila",
+   "name": "Vikramashila",
+   "lat": 25.324,
+   "lon": 87.285,
+   "era": "early-medieval",
+   "period": "c. 800-1200 CE",
+   "kind": "buddhist",
+   "blurb": "Pala-founded monastic university near Bhagalpur and a hub of Vajrayana learning that trained Atisha."
+  },
+  {
+   "id": "sanchi",
+   "name": "Sanchi",
+   "lat": 23.48,
+   "lon": 77.74,
+   "era": "maurya",
+   "period": "3rd century BCE-12th century CE",
+   "kind": "buddhist",
+   "blurb": "Hilltop stupa complex begun by Ashoka, with carved toranas telling Jataka stories; a World Heritage Site."
+  },
+  {
+   "id": "amaravati",
+   "name": "Amaravati Stupa",
+   "lat": 16.575,
+   "lon": 80.358,
+   "era": "classical",
+   "period": "c. 200 BCE-300 CE",
+   "kind": "buddhist",
+   "blurb": "Krishna-valley great stupa whose limestone reliefs defined an Andhra school of Buddhist art."
+  },
+  {
+   "id": "nagarjunakonda",
+   "name": "Nagarjunakonda",
+   "lat": 16.52,
+   "lon": 79.243,
+   "era": "classical",
+   "period": "3rd-4th century CE",
+   "kind": "buddhist",
+   "blurb": "Ikshvaku-era Buddhist city whose monuments were moved to an island before the Nagarjuna Sagar dam flooded the valley."
+  },
+  {
+   "id": "ratnagiri-od",
+   "name": "Ratnagiri (Odisha)",
+   "lat": 20.64,
+   "lon": 86.33,
+   "era": "early-medieval",
+   "period": "5th-13th century CE",
+   "kind": "buddhist",
+   "blurb": "Odisha monastery with a brick stupa and finely carved Buddha heads, part of the Diamond Triangle."
+  },
+  {
+   "id": "pataliputra",
+   "name": "Pataliputra",
+   "lat": 25.594,
+   "lon": 85.137,
+   "era": "maurya",
+   "period": "c. 490 BCE-6th century CE",
+   "kind": "capital",
+   "blurb": "Magadha, Mauryan and Gupta capital beside modern Patna, whose timber palisades Megasthenes described."
+  },
+  {
+   "id": "ujjain",
+   "name": "Ujjain (Ujjayini)",
+   "lat": 23.179,
+   "lon": 75.785,
+   "era": "mahajanapada",
+   "period": "c. 600 BCE onward",
+   "kind": "capital",
+   "blurb": "Capital of Avanti, a prime meridian for Indian astronomers and one of the Kumbh Mela cities."
+  },
+  {
+   "id": "taxila",
+   "name": "Taxila (Pakistan)",
+   "lat": 33.746,
+   "lon": 72.787,
+   "era": "mahajanapada",
+   "period": "c. 600 BCE-500 CE",
+   "kind": "capital",
+   "blurb": "Gandhara city of learning on the Silk Road, associated with Chanakya and Panini; now in Pakistan."
+  },
+  {
+   "id": "kanchipuram",
+   "name": "Kanchipuram",
+   "lat": 12.834,
+   "lon": 79.704,
+   "era": "early-medieval",
+   "period": "c. 300-900 CE",
+   "kind": "capital",
+   "blurb": "Pallava capital and 'city of a thousand temples', also a renowned silk-weaving town."
+  },
+  {
+   "id": "thanjavur",
+   "name": "Thanjavur",
+   "lat": 10.783,
+   "lon": 79.132,
+   "era": "early-medieval",
+   "period": "c. 850-1279 CE",
+   "kind": "capital",
+   "blurb": "Chola capital crowned by Rajaraja I's Brihadisvara temple, completed in 1010."
+  },
+  {
+   "id": "madurai",
+   "name": "Madurai",
+   "lat": 9.925,
+   "lon": 78.12,
+   "era": "classical",
+   "period": "c. 300 BCE onward",
+   "kind": "capital",
+   "blurb": "Pandya capital associated with the Sangam academies and the Meenakshi Amman temple."
+  },
+  {
+   "id": "badami",
+   "name": "Badami (Vatapi)",
+   "lat": 15.919,
+   "lon": 75.677,
+   "era": "early-medieval",
+   "period": "c. 543-753 CE",
+   "kind": "capital",
+   "blurb": "Chalukya capital with rock-cut cave temples above a red sandstone lake."
+  },
+  {
+   "id": "pattadakal",
+   "name": "Pattadakal",
+   "lat": 15.948,
+   "lon": 75.816,
+   "era": "early-medieval",
+   "period": "7th-8th century CE",
+   "kind": "temple",
+   "blurb": "Chalukyan coronation site where Nagara and Dravida temple styles stand side by side; a World Heritage Site."
+  },
+  {
+   "id": "aihole",
+   "name": "Aihole",
+   "lat": 16.018,
+   "lon": 75.882,
+   "era": "early-medieval",
+   "period": "5th-8th century CE",
+   "kind": "temple",
+   "blurb": "An early laboratory of Hindu temple design, with over a hundred shrines including the apsidal Durga temple."
+  },
+  {
+   "id": "manyakheta",
+   "name": "Manyakheta (Malkhed)",
+   "lat": 17.193,
+   "lon": 77.162,
+   "era": "early-medieval",
+   "period": "c. 818-982 CE",
+   "kind": "capital",
+   "blurb": "Rashtrakuta capital founded by Amoghavarsha I on the Kagina river."
+  },
+  {
+   "id": "kannauj",
+   "name": "Kannauj",
+   "lat": 27.055,
+   "lon": 79.918,
+   "era": "early-medieval",
+   "period": "c. 600-1036 CE",
+   "kind": "capital",
+   "blurb": "Harsha's capital and the prize in the three-way Pala-Pratihara-Rashtrakuta contest."
+  },
+  {
+   "id": "gangaikonda",
+   "name": "Gangaikonda Cholapuram",
+   "lat": 11.206,
+   "lon": 79.449,
+   "era": "early-medieval",
+   "period": "c. 1025-1279 CE",
+   "kind": "capital",
+   "blurb": "New capital built by Rajendra I to celebrate his northern march to the Ganga."
+  },
+  {
+   "id": "mamallapuram",
+   "name": "Mamallapuram",
+   "lat": 12.617,
+   "lon": 80.199,
+   "era": "early-medieval",
+   "period": "7th-8th century CE",
+   "kind": "temple",
+   "blurb": "Pallava port with the Shore Temple, monolithic rathas and the vast 'Arjuna's Penance' relief."
+  },
+  {
+   "id": "hampi",
+   "name": "Hampi (Vijayanagara)",
+   "lat": 15.335,
+   "lon": 76.46,
+   "era": "mughal",
+   "period": "c. 1336-1565 CE",
+   "kind": "capital",
+   "blurb": "Boulder-strewn ruins of the Vijayanagara capital, with the Virupaksha and Vittala temples; a World Heritage Site."
+  },
+  {
+   "id": "warangal",
+   "name": "Warangal Fort",
+   "lat": 17.957,
+   "lon": 79.613,
+   "era": "sultanate",
+   "period": "c. 1199-1323 CE",
+   "kind": "capital",
+   "blurb": "Kakatiya capital whose carved stone gateways now serve as Telangana's emblem."
+  },
+  {
+   "id": "halebidu",
+   "name": "Halebidu (Dorasamudra)",
+   "lat": 13.213,
+   "lon": 75.994,
+   "era": "early-medieval",
+   "period": "12th-14th century CE",
+   "kind": "capital",
+   "blurb": "Hoysala capital whose Hoysaleswara temple is a riot of soapstone friezes."
+  },
+  {
+   "id": "khajuraho",
+   "name": "Khajuraho",
+   "lat": 24.852,
+   "lon": 79.934,
+   "era": "early-medieval",
+   "period": "c. 950-1050 CE",
+   "kind": "temple",
+   "blurb": "Chandela temple group renowned for exuberant sculpture; a World Heritage Site."
+  },
+  {
+   "id": "konark",
+   "name": "Konark Sun Temple",
+   "lat": 19.887,
+   "lon": 86.095,
+   "era": "sultanate",
+   "period": "c. 1250 CE",
+   "kind": "temple",
+   "blurb": "Narasimhadeva I's temple shaped as the Sun god's stone chariot with 24 carved wheels."
+  },
+  {
+   "id": "qutb",
+   "name": "Qutb Minar complex",
+   "lat": 28.524,
+   "lon": 77.185,
+   "era": "sultanate",
+   "period": "1193-1368 CE",
+   "kind": "capital",
+   "blurb": "Fluted victory tower begun by Qutb ud-Din Aibak beside an iron pillar of Gupta date."
+  },
+  {
+   "id": "gaur",
+   "name": "Gaur",
+   "lat": 24.866,
+   "lon": 88.127,
+   "era": "sultanate",
+   "period": "c. 1200-1575 CE",
+   "kind": "capital",
+   "blurb": "Long-time capital of Bengal under Sena kings and Bengal sultans, now ruins of brick mosques and gates."
+  },
+  {
+   "id": "bidar",
+   "name": "Bidar",
+   "lat": 17.923,
+   "lon": 77.528,
+   "era": "sultanate",
+   "period": "1430-1619 CE",
+   "kind": "fort",
+   "blurb": "Bahmani capital with a massive fort and Mahmud Gawan's tiled madrasa."
+  },
+  {
+   "id": "mandu",
+   "name": "Mandu",
+   "lat": 22.336,
+   "lon": 75.399,
+   "era": "sultanate",
+   "period": "c. 1400-1561 CE",
+   "kind": "fort",
+   "blurb": "Malwa sultans' plateau capital, home of the Jahaz Mahal and the tale of Baz Bahadur and Rupmati."
+  },
+  {
+   "id": "chittorgarh",
+   "name": "Chittorgarh",
+   "lat": 24.886,
+   "lon": 74.646,
+   "era": "sultanate",
+   "period": "7th-16th century CE",
+   "kind": "fort",
+   "blurb": "Mewar's huge hill fort, scene of three famous sieges and site of the Vijay Stambha tower."
+  },
+  {
+   "id": "fatehpur-sikri",
+   "name": "Fatehpur Sikri",
+   "lat": 27.094,
+   "lon": 77.661,
+   "era": "mughal",
+   "period": "1571-1585 CE",
+   "kind": "capital",
+   "blurb": "Akbar's red sandstone capital with the Buland Darwaza, abandoned within two decades."
+  },
+  {
+   "id": "agra-fort",
+   "name": "Agra Fort",
+   "lat": 27.18,
+   "lon": 78.021,
+   "era": "mughal",
+   "period": "1565-1638 CE",
+   "kind": "fort",
+   "blurb": "Mughal citadel on the Yamuna from which Shah Jahan, in captivity, gazed at the Taj Mahal."
+  },
+  {
+   "id": "golconda",
+   "name": "Golconda",
+   "lat": 17.383,
+   "lon": 78.401,
+   "era": "mughal",
+   "period": "1518-1687 CE",
+   "kind": "fort",
+   "blurb": "Qutb Shahi fortress famed for acoustics and as the trading hub for Kollur diamonds such as the Koh-i-Noor."
+  },
+  {
+   "id": "bijapur",
+   "name": "Bijapur (Vijayapura)",
+   "lat": 16.83,
+   "lon": 75.736,
+   "era": "mughal",
+   "period": "1490-1686 CE",
+   "kind": "capital",
+   "blurb": "Adil Shahi capital whose Gol Gumbaz has one of the largest domes of its era."
+  },
+  {
+   "id": "sivasagar",
+   "name": "Sivasagar (Rangpur)",
+   "lat": 26.977,
+   "lon": 94.627,
+   "era": "maratha",
+   "period": "18th century CE",
+   "kind": "capital",
+   "blurb": "Ahom capital with the Rang Ghar pavilion and Talatal Ghar palace."
+  },
+  {
+   "id": "raigad",
+   "name": "Raigad Fort",
+   "lat": 18.234,
+   "lon": 73.44,
+   "era": "maratha",
+   "period": "1674-1689 CE",
+   "kind": "fort",
+   "blurb": "Hill fort where Shivaji was crowned Chhatrapati in 1674 and where he died."
+  },
+  {
+   "id": "shaniwar-wada",
+   "name": "Shaniwar Wada, Pune",
+   "lat": 18.519,
+   "lon": 73.855,
+   "era": "maratha",
+   "period": "1732-1818 CE",
+   "kind": "capital",
+   "blurb": "Seat of the Peshwas, from which Maratha power was directed across India."
+  },
+  {
+   "id": "murshidabad",
+   "name": "Murshidabad",
+   "lat": 24.186,
+   "lon": 88.269,
+   "era": "maratha",
+   "period": "1704-1772 CE",
+   "kind": "capital",
+   "blurb": "Capital of the Nawabs of Bengal, the richest Mughal province, until after Plassey."
+  },
+  {
+   "id": "golden-temple",
+   "name": "Harmandir Sahib, Amritsar",
+   "lat": 31.62,
+   "lon": 74.876,
+   "era": "mughal",
+   "period": "1589 CE onward",
+   "kind": "temple",
+   "blurb": "The holiest gurdwara of Sikhism, gilded under Maharaja Ranjit Singh."
+  },
+  {
+   "id": "kalinga",
+   "name": "Kalinga war (Dhauli)",
+   "lat": 20.192,
+   "lon": 85.838,
+   "era": "maurya",
+   "period": "261 BCE",
+   "kind": "battle",
+   "blurb": "Battlefield whose carnage turned Ashoka toward dhamma; a rock edict at Dhauli records his remorse."
+  },
+  {
+   "id": "tarain",
+   "name": "Battles of Tarain",
+   "lat": 29.8,
+   "lon": 76.92,
+   "era": "sultanate",
+   "period": "1191 and 1192 CE",
+   "kind": "battle",
+   "blurb": "Prithviraj Chauhan repelled Muhammad of Ghor here in 1191 but lost the rematch a year later."
+  },
+  {
+   "id": "panipat-1",
+   "name": "First Battle of Panipat",
+   "lat": 29.39,
+   "lon": 76.97,
+   "era": "mughal",
+   "period": "1526 CE",
+   "kind": "battle",
+   "blurb": "Babur's guns and tulughma tactics routed Ibrahim Lodi, founding the Mughal Empire."
+  },
+  {
+   "id": "panipat-2",
+   "name": "Second Battle of Panipat",
+   "lat": 29.42,
+   "lon": 76.93,
+   "era": "mughal",
+   "period": "1556 CE",
+   "kind": "battle",
+   "blurb": "Akbar's regent Bairam Khan defeated Hemu, securing the Mughal restoration."
+  },
+  {
+   "id": "panipat-3",
+   "name": "Third Battle of Panipat",
+   "lat": 29.45,
+   "lon": 77.01,
+   "era": "maratha",
+   "period": "1761 CE",
+   "kind": "battle",
+   "blurb": "Ahmad Shah Abdali crushed the Maratha army in one of the bloodiest single-day battles of the century."
+  },
+  {
+   "id": "khanwa",
+   "name": "Battle of Khanwa",
+   "lat": 27.03,
+   "lon": 77.53,
+   "era": "mughal",
+   "period": "1527 CE",
+   "kind": "battle",
+   "blurb": "Babur defeated Rana Sanga's Rajput confederacy, entrenching Mughal rule in the north."
+  },
+  {
+   "id": "haldighati",
+   "name": "Haldighati",
+   "lat": 24.892,
+   "lon": 73.698,
+   "era": "mughal",
+   "period": "1576 CE",
+   "kind": "battle",
+   "blurb": "Narrow yellow-earth pass where Maharana Pratap fought Akbar's army under Man Singh."
+  },
+  {
+   "id": "talikota",
+   "name": "Battle of Talikota",
+   "lat": 16.475,
+   "lon": 76.31,
+   "era": "mughal",
+   "period": "1565 CE",
+   "kind": "battle",
+   "blurb": "The allied Deccan sultanates defeated Vijayanagara, leading to the sack of Hampi."
+  },
+  {
+   "id": "saraighat",
+   "name": "Battle of Saraighat",
+   "lat": 26.18,
+   "lon": 91.69,
+   "era": "mughal",
+   "period": "1671 CE",
+   "kind": "battle",
+   "blurb": "Ahom general Lachit Borphukan defeated a Mughal fleet on the Brahmaputra near Guwahati."
+  },
+  {
+   "id": "plassey",
+   "name": "Battle of Plassey",
+   "lat": 23.8,
+   "lon": 88.25,
+   "era": "colonial",
+   "period": "1757 CE",
+   "kind": "battle",
+   "blurb": "Robert Clive's victory over Siraj-ud-Daulah, aided by defection, opened Bengal to Company rule."
+  },
+  {
+   "id": "wandiwash",
+   "name": "Battle of Wandiwash",
+   "lat": 12.5,
+   "lon": 79.6,
+   "era": "colonial",
+   "period": "1760 CE",
+   "kind": "battle",
+   "blurb": "British victory that ended French ambitions for an Indian empire."
+  },
+  {
+   "id": "buxar",
+   "name": "Battle of Buxar",
+   "lat": 25.564,
+   "lon": 83.979,
+   "era": "colonial",
+   "period": "1764 CE",
+   "kind": "battle",
+   "blurb": "Company troops beat the combined forces of Mir Qasim, Awadh and the Mughal emperor, winning the diwani of Bengal."
+  },
+  {
+   "id": "seringapatam",
+   "name": "Siege of Seringapatam",
+   "lat": 12.422,
+   "lon": 76.682,
+   "era": "maratha",
+   "period": "1799 CE",
+   "kind": "battle",
+   "blurb": "Tipu Sultan died defending his island capital in the final Anglo-Mysore war."
+  },
+  {
+   "id": "assaye",
+   "name": "Battle of Assaye",
+   "lat": 20.25,
+   "lon": 75.89,
+   "era": "maratha",
+   "period": "1803 CE",
+   "kind": "battle",
+   "blurb": "Arthur Wellesley's costly win over the Scindia-Bhonsle armies in the Second Anglo-Maratha War."
+  },
+  {
+   "id": "kohima",
+   "name": "Battle of Kohima",
+   "lat": 25.666,
+   "lon": 94.105,
+   "era": "freedom",
+   "period": "1944 CE",
+   "kind": "battle",
+   "blurb": "The 'Stalingrad of the East', fought across a tennis court, halted Japan's advance into India."
+  },
+  {
+   "id": "imphal",
+   "name": "Battle of Imphal",
+   "lat": 24.817,
+   "lon": 93.937,
+   "era": "freedom",
+   "period": "1944 CE",
+   "kind": "battle",
+   "blurb": "Months-long siege in which British-Indian forces broke the Japanese and INA offensive."
+  },
+  {
+   "id": "longewala",
+   "name": "Battle of Longewala",
+   "lat": 27.53,
+   "lon": 70.16,
+   "era": "republic",
+   "period": "1971 CE",
+   "kind": "battle",
+   "blurb": "A small Indian post in the Thar held off a Pakistani armoured thrust until air support arrived."
+  },
+  {
+   "id": "kargil",
+   "name": "Kargil War (Dras)",
+   "lat": 34.43,
+   "lon": 75.76,
+   "era": "republic",
+   "period": "1999 CE",
+   "kind": "battle",
+   "blurb": "High-altitude conflict in which India recaptured heights such as Tiger Hill and Tololing."
+  },
+  {
+   "id": "muziris",
+   "name": "Muziris (Pattanam)",
+   "lat": 10.155,
+   "lon": 76.207,
+   "era": "classical",
+   "period": "c. 100 BCE-400 CE",
+   "kind": "port",
+   "blurb": "Fabled Malabar pepper port frequented by Roman ships, probably near today's Pattanam."
+  },
+  {
+   "id": "arikamedu",
+   "name": "Arikamedu",
+   "lat": 11.904,
+   "lon": 79.818,
+   "era": "classical",
+   "period": "c. 200 BCE-200 CE",
+   "kind": "port",
+   "blurb": "Indo-Roman bead and textile emporium near Puducherry where Roman amphorae have been found."
+  },
+  {
+   "id": "poompuhar",
+   "name": "Poompuhar (Kaveripattinam)",
+   "lat": 11.143,
+   "lon": 79.855,
+   "era": "classical",
+   "period": "c. 300 BCE-300 CE",
+   "kind": "port",
+   "blurb": "Early Chola harbour at the Kaveri mouth, celebrated in the Tamil epic Silappatikaram."
+  },
+  {
+   "id": "korkai",
+   "name": "Korkai",
+   "lat": 8.63,
+   "lon": 78.07,
+   "era": "classical",
+   "period": "c. 800 BCE-300 CE",
+   "kind": "port",
+   "blurb": "Pandya pearl-fishing port on the Gulf of Mannar mentioned by Greek geographers."
+  },
+  {
+   "id": "tamralipti",
+   "name": "Tamralipti (Tamluk)",
+   "lat": 22.3,
+   "lon": 87.92,
+   "era": "maurya",
+   "period": "c. 300 BCE-800 CE",
+   "kind": "port",
+   "blurb": "Bengal's ancient gateway to Sri Lanka and Southeast Asia, used by the pilgrim Faxian."
+  },
+  {
+   "id": "bharuch",
+   "name": "Bharuch (Barygaza)",
+   "lat": 21.705,
+   "lon": 72.998,
+   "era": "classical",
+   "period": "c. 100 BCE onward",
+   "kind": "port",
+   "blurb": "Narmada-mouth port that the Periplus calls the chief mart of western India."
+  },
+  {
+   "id": "sopara",
+   "name": "Sopara (Shurparaka)",
+   "lat": 19.42,
+   "lon": 72.79,
+   "era": "maurya",
+   "period": "c. 300 BCE-300 CE",
+   "kind": "port",
+   "blurb": "Konkan port north of Mumbai with an Ashokan edict and an early Buddhist stupa."
+  },
+  {
+   "id": "calicut",
+   "name": "Calicut (Kozhikode)",
+   "lat": 11.258,
+   "lon": 75.78,
+   "era": "sultanate",
+   "period": "c. 1300-1600 CE",
+   "kind": "port",
+   "blurb": "Spice port of the Zamorins where Vasco da Gama landed nearby in 1498."
+  },
+  {
+   "id": "ajanta",
+   "name": "Ajanta Caves",
+   "lat": 20.552,
+   "lon": 75.7,
+   "era": "classical",
+   "period": "2nd century BCE-5th century CE",
+   "kind": "cave",
+   "blurb": "Thirty rock-cut Buddhist caves with the finest surviving ancient Indian murals; a World Heritage Site."
+  },
+  {
+   "id": "ellora",
+   "name": "Ellora Caves",
+   "lat": 20.026,
+   "lon": 75.179,
+   "era": "early-medieval",
+   "period": "c. 600-1000 CE",
+   "kind": "cave",
+   "blurb": "Buddhist, Hindu and Jain caves side by side, crowned by the monolithic Kailasa temple."
+  },
+  {
+   "id": "elephanta",
+   "name": "Elephanta Caves",
+   "lat": 18.963,
+   "lon": 72.931,
+   "era": "early-medieval",
+   "period": "c. 6th century CE",
+   "kind": "cave",
+   "blurb": "Island cave temple in Mumbai harbour with the three-headed Sadashiva sculpture."
+  },
+  {
+   "id": "bhimbetka",
+   "name": "Bhimbetka Rock Shelters",
+   "lat": 22.938,
+   "lon": 77.613,
+   "era": "prehistoric",
+   "period": "c. 10000 BCE onward",
+   "kind": "cave",
+   "blurb": "Sandstone shelters with Mesolithic paintings of hunts and dances, among India's oldest art."
+  },
+  {
+   "id": "udayagiri-mp",
+   "name": "Udayagiri Caves (Vidisha)",
+   "lat": 23.537,
+   "lon": 77.772,
+   "era": "classical",
+   "period": "c. 400 CE",
+   "kind": "cave",
+   "blurb": "Gupta-era rock-cut shrines featuring the colossal Varaha panel."
+  },
+  {
+   "id": "udayagiri-od",
+   "name": "Udayagiri & Khandagiri",
+   "lat": 20.263,
+   "lon": 85.785,
+   "era": "classical",
+   "period": "c. 1st century BCE",
+   "kind": "cave",
+   "blurb": "Jain monastic caves near Bhubaneswar bearing King Kharavela's Hathigumpha inscription."
+  },
+  {
+   "id": "barabar",
+   "name": "Barabar Caves",
+   "lat": 25.005,
+   "lon": 85.063,
+   "era": "maurya",
+   "period": "3rd century BCE",
+   "kind": "cave",
+   "blurb": "India's oldest surviving rock-cut caves, mirror-polished and gifted by Ashoka to the Ajivikas."
+  },
+  {
+   "id": "karla",
+   "name": "Karla Caves",
+   "lat": 18.783,
+   "lon": 73.471,
+   "era": "classical",
+   "period": "c. 1st century BCE",
+   "kind": "cave",
+   "blurb": "A vast Buddhist chaitya hall with a timber-ribbed vault on the Bhor Ghat trade route."
+  },
+  {
+   "id": "fort-kochi",
+   "name": "Fort Kochi",
+   "lat": 9.965,
+   "lon": 76.242,
+   "era": "mughal",
+   "period": "1503 CE onward",
+   "kind": "colonial",
+   "blurb": "Site of the first European fort in India, later Dutch and British; Vasco da Gama was first buried here."
+  },
+  {
+   "id": "old-goa",
+   "name": "Old Goa (Velha Goa)",
+   "lat": 15.503,
+   "lon": 73.912,
+   "era": "mughal",
+   "period": "1510-1843 CE",
+   "kind": "colonial",
+   "blurb": "Capital of Portuguese India with the Basilica of Bom Jesus holding St Francis Xavier's relics."
+  },
+  {
+   "id": "diu-fort",
+   "name": "Diu Fort",
+   "lat": 20.714,
+   "lon": 70.996,
+   "era": "mughal",
+   "period": "1535 CE onward",
+   "kind": "colonial",
+   "blurb": "Sea-girt Portuguese fortress guarding an island that stayed Portuguese until 1961."
+  },
+  {
+   "id": "surat",
+   "name": "Surat English Factory",
+   "lat": 21.196,
+   "lon": 72.819,
+   "era": "mughal",
+   "period": "1612 CE onward",
+   "kind": "colonial",
+   "blurb": "First English East India Company trading post, licensed by Jahangir."
+  },
+  {
+   "id": "fort-st-george",
+   "name": "Fort St George, Chennai",
+   "lat": 13.08,
+   "lon": 80.287,
+   "era": "mughal",
+   "period": "1644 CE onward",
+   "kind": "colonial",
+   "blurb": "First major English fortress in India, nucleus of Madras and today the Tamil Nadu secretariat."
+  },
+  {
+   "id": "tranquebar",
+   "name": "Tranquebar (Fort Dansborg)",
+   "lat": 11.029,
+   "lon": 79.856,
+   "era": "mughal",
+   "period": "1620-1845 CE",
+   "kind": "colonial",
+   "blurb": "Danish trading colony on the Coromandel coast where the first Tamil Bible was printed."
+  },
+  {
+   "id": "pondicherry",
+   "name": "Pondicherry",
+   "lat": 11.934,
+   "lon": 79.83,
+   "era": "maratha",
+   "period": "1674-1954 CE",
+   "kind": "colonial",
+   "blurb": "Capital of French India, its boulevards and seaside promenade still laid out on a grid."
+  },
+  {
+   "id": "chinsurah",
+   "name": "Chinsurah",
+   "lat": 22.9,
+   "lon": 88.39,
+   "era": "maratha",
+   "period": "1656-1825 CE",
+   "kind": "colonial",
+   "blurb": "Dutch East India Company settlement on the Hooghly."
+  },
+  {
+   "id": "fort-william",
+   "name": "Fort William, Kolkata",
+   "lat": 22.556,
+   "lon": 88.338,
+   "era": "colonial",
+   "period": "1696 / 1781 CE",
+   "kind": "colonial",
+   "blurb": "Company fortress rebuilt after Plassey on the Hooghly; Calcutta became British India's capital."
+  },
+  {
+   "id": "shimla",
+   "name": "Viceregal Lodge, Shimla",
+   "lat": 31.104,
+   "lon": 77.143,
+   "era": "colonial",
+   "period": "1888 CE",
+   "kind": "colonial",
+   "blurb": "Summer seat of the Raj and venue of the 1945 Simla Conference."
+  },
+  {
+   "id": "gateway",
+   "name": "Gateway of India",
+   "lat": 18.922,
+   "lon": 72.835,
+   "era": "colonial",
+   "period": "1924 CE",
+   "kind": "colonial",
+   "blurb": "Basalt arch on Mumbai's waterfront through which the last British troops departed in 1948."
+  },
+  {
+   "id": "new-delhi",
+   "name": "Rashtrapati Bhavan, New Delhi",
+   "lat": 28.614,
+   "lon": 77.199,
+   "era": "colonial",
+   "period": "1931 CE",
+   "kind": "colonial",
+   "blurb": "Lutyens's Viceroy's House, centrepiece of the new imperial capital and now the President's residence."
+  },
+  {
+   "id": "barrackpore",
+   "name": "Barrackpore",
+   "lat": 22.76,
+   "lon": 88.37,
+   "era": "freedom",
+   "period": "1857 CE",
+   "kind": "freedom",
+   "blurb": "Cantonment where sepoy Mangal Pandey attacked his officers in March 1857."
+  },
+  {
+   "id": "meerut",
+   "name": "Meerut 1857",
+   "lat": 28.98,
+   "lon": 77.7,
+   "era": "freedom",
+   "period": "10 May 1857",
+   "kind": "freedom",
+   "blurb": "Sepoys rose here and marched on Delhi, sparking the great uprising of 1857."
+  },
+  {
+   "id": "lucknow-residency",
+   "name": "Lucknow Residency",
+   "lat": 26.861,
+   "lon": 80.928,
+   "era": "freedom",
+   "period": "1857 CE",
+   "kind": "freedom",
+   "blurb": "Ruined British compound besieged for months during the 1857 uprising."
+  },
+  {
+   "id": "jhansi",
+   "name": "Jhansi Fort",
+   "lat": 25.458,
+   "lon": 78.576,
+   "era": "freedom",
+   "period": "1857-58 CE",
+   "kind": "freedom",
+   "blurb": "Fortress of Rani Lakshmibai, who led its defence and fell in battle at Gwalior."
+  },
+  {
+   "id": "champaran",
+   "name": "Champaran",
+   "lat": 26.65,
+   "lon": 84.92,
+   "era": "freedom",
+   "period": "1917 CE",
+   "kind": "freedom",
+   "blurb": "Indigo farmers' grievances drew Gandhi into his first Indian satyagraha."
+  },
+  {
+   "id": "kheda",
+   "name": "Kheda",
+   "lat": 22.75,
+   "lon": 72.68,
+   "era": "freedom",
+   "period": "1918 CE",
+   "kind": "freedom",
+   "blurb": "Peasant no-tax campaign that brought Vallabhbhai Patel into Gandhi's movement."
+  },
+  {
+   "id": "jallianwala",
+   "name": "Jallianwala Bagh",
+   "lat": 31.621,
+   "lon": 74.88,
+   "era": "freedom",
+   "period": "13 April 1919",
+   "kind": "freedom",
+   "blurb": "Walled garden where General Dyer's troops fired on an unarmed crowd, a turning point for nationalism."
+  },
+  {
+   "id": "chauri-chaura",
+   "name": "Chauri Chaura",
+   "lat": 26.645,
+   "lon": 83.58,
+   "era": "freedom",
+   "period": "1922 CE",
+   "kind": "freedom",
+   "blurb": "Clash in which a police station was burnt, prompting Gandhi to halt Non-Cooperation."
+  },
+  {
+   "id": "vaikom",
+   "name": "Vaikom",
+   "lat": 9.75,
+   "lon": 76.39,
+   "era": "freedom",
+   "period": "1924-25 CE",
+   "kind": "freedom",
+   "blurb": "Satyagraha for the right of all castes to use roads around the Vaikom temple."
+  },
+  {
+   "id": "kakori",
+   "name": "Kakori",
+   "lat": 26.87,
+   "lon": 80.79,
+   "era": "freedom",
+   "period": "1925 CE",
+   "kind": "freedom",
+   "blurb": "HRA revolutionaries including Ram Prasad Bismil and Ashfaqulla Khan seized a train carrying treasury cash."
+  },
+  {
+   "id": "bardoli",
+   "name": "Bardoli",
+   "lat": 21.12,
+   "lon": 73.11,
+   "era": "freedom",
+   "period": "1928 CE",
+   "kind": "freedom",
+   "blurb": "Successful farmers' satyagraha that earned Vallabhbhai Patel the title 'Sardar'."
+  },
+  {
+   "id": "sabarmati",
+   "name": "Sabarmati Ashram",
+   "lat": 23.061,
+   "lon": 72.581,
+   "era": "freedom",
+   "period": "1917-1930 CE",
+   "kind": "freedom",
+   "blurb": "Gandhi's riverside base in Ahmedabad and starting point of the Salt March."
+  },
+  {
+   "id": "dandi",
+   "name": "Dandi",
+   "lat": 20.888,
+   "lon": 72.8,
+   "era": "freedom",
+   "period": "6 April 1930",
+   "kind": "freedom",
+   "blurb": "Coastal village where Gandhi broke the salt law after a 24-day march."
+  },
+  {
+   "id": "cellular-jail",
+   "name": "Cellular Jail",
+   "lat": 11.674,
+   "lon": 92.748,
+   "era": "freedom",
+   "period": "1906-1938 CE",
+   "kind": "freedom",
+   "blurb": "Star-shaped 'Kala Pani' prison in Port Blair for political prisoners."
+  },
+  {
+   "id": "sevagram",
+   "name": "Sevagram",
+   "lat": 20.735,
+   "lon": 78.665,
+   "era": "freedom",
+   "period": "1936-1948 CE",
+   "kind": "freedom",
+   "blurb": "Gandhi's later ashram near Wardha, nerve centre of the movement in the 1940s."
+  },
+  {
+   "id": "august-kranti",
+   "name": "August Kranti Maidan",
+   "lat": 18.962,
+   "lon": 72.811,
+   "era": "freedom",
+   "period": "8 August 1942",
+   "kind": "freedom",
+   "blurb": "Bombay ground where Congress launched the Quit India call of 'Do or Die'."
+  },
+  {
+   "id": "moirang",
+   "name": "Moirang",
+   "lat": 24.497,
+   "lon": 93.77,
+   "era": "freedom",
+   "period": "14 April 1944",
+   "kind": "freedom",
+   "blurb": "Manipur town where the INA raised the Indian tricolour on Indian soil."
+  },
+  {
+   "id": "red-fort",
+   "name": "Red Fort",
+   "lat": 28.656,
+   "lon": 77.241,
+   "era": "freedom",
+   "period": "1639 CE; 15 August 1947",
+   "kind": "freedom",
+   "blurb": "Shah Jahan's palace-fort, scene of the INA trials and of the Prime Minister's Independence Day address."
+  }
+ ],
+ "events": [
+  {
+   "year": -7000,
+   "title": "Farming at Mehrgarh",
+   "lat": 29.39,
+   "lon": 67.61,
+   "blurb": "Wheat, barley and cattle herding take hold on the Kachi plain, foreshadowing the Indus cities."
+  },
+  {
+   "year": -2600,
+   "title": "Mature Harappan cities",
+   "lat": 27.33,
+   "lon": 68.14,
+   "blurb": "Mohenjo-daro, Harappa, Dholavira and Rakhigarhi reach their urban peak."
+  },
+  {
+   "year": -1900,
+   "title": "Indus cities decline",
+   "blurb": "Shifting rivers and weakened trade empty the great Harappan cities over a few centuries."
+  },
+  {
+   "year": -1500,
+   "title": "Rigveda composed",
+   "lat": 30.5,
+   "lon": 75.5,
+   "blurb": "The oldest Vedic hymns take shape in the land of seven rivers."
+  },
+  {
+   "year": -1000,
+   "title": "Iron and the Gangetic plain",
+   "lat": 28.0,
+   "lon": 79.0,
+   "blurb": "Iron tools and Painted Grey Ware accompany settlement of the upper Ganga valley."
+  },
+  {
+   "year": -600,
+   "title": "Sixteen Mahajanapadas",
+   "lat": 25.5,
+   "lon": 83.0,
+   "blurb": "Kingdoms and republics such as Magadha, Kosala, Vajji and Avanti dominate the north."
+  },
+  {
+   "year": -528,
+   "title": "The Buddha's enlightenment",
+   "lat": 24.696,
+   "lon": 84.991,
+   "blurb": "Siddhartha Gautama attains awakening at Bodh Gaya (traditional dating)."
+  },
+  {
+   "year": -327,
+   "title": "Alexander reaches the Indus",
+   "lat": 32.9,
+   "lon": 73.6,
+   "blurb": "The Macedonian army crosses into Punjab and fights Porus before turning back at the Beas."
+  },
+  {
+   "year": -322,
+   "title": "Chandragupta founds the Maurya Empire",
+   "lat": 25.594,
+   "lon": 85.137,
+   "blurb": "With Chanakya's help, Chandragupta topples the Nandas at Pataliputra."
+  },
+  {
+   "year": -261,
+   "title": "Kalinga war and Ashoka's turn",
+   "lat": 20.19,
+   "lon": 85.84,
+   "blurb": "Shocked by the slaughter, Ashoka embraces Buddhism and carves edicts of dhamma."
+  },
+  {
+   "year": -185,
+   "title": "Fall of the Mauryas",
+   "lat": 25.594,
+   "lon": 85.137,
+   "blurb": "General Pushyamitra kills the last Mauryan king and founds the Shunga dynasty."
+  },
+  {
+   "year": 78,
+   "title": "Shaka era begins",
+   "blurb": "The reckoning later adopted as India's national calendar starts in 78 CE."
+  },
+  {
+   "year": 127,
+   "title": "Kanishka's reign",
+   "lat": 34.01,
+   "lon": 71.58,
+   "blurb": "The Kushan emperor patronises Buddhism and the Gandhara and Mathura art schools."
+  },
+  {
+   "year": 320,
+   "title": "Gupta Empire founded",
+   "lat": 25.594,
+   "lon": 85.137,
+   "blurb": "Chandragupta I is crowned, opening a classical golden age."
+  },
+  {
+   "year": 405,
+   "title": "Faxian's pilgrimage",
+   "lat": 25.594,
+   "lon": 85.137,
+   "blurb": "The Chinese monk records a prosperous, peaceful Gupta realm."
+  },
+  {
+   "year": 427,
+   "title": "Nalanda flourishes",
+   "lat": 25.136,
+   "lon": 85.443,
+   "blurb": "The great monastic university grows under Gupta patronage (traditional founding)."
+  },
+  {
+   "year": 499,
+   "title": "Aryabhatiya written",
+   "lat": 25.594,
+   "lon": 85.137,
+   "blurb": "Aryabhata sets out place-value arithmetic, pi to four decimals and a spinning Earth."
+  },
+  {
+   "year": 550,
+   "title": "Gupta decline",
+   "blurb": "Hunnic raids and fractured authority end the Gupta imperium."
+  },
+  {
+   "year": 606,
+   "title": "Harsha takes the throne",
+   "lat": 27.055,
+   "lon": 79.918,
+   "blurb": "Harshavardhana rules the north from Kannauj and later hosts Xuanzang."
+  },
+  {
+   "year": 618,
+   "title": "Pulakeshin II halts Harsha",
+   "lat": 22.0,
+   "lon": 76.0,
+   "blurb": "The Chalukya king stops Harsha's southward march at the Narmada."
+  },
+  {
+   "year": 712,
+   "title": "Arabs conquer Sindh",
+   "lat": 25.4,
+   "lon": 68.4,
+   "blurb": "Muhammad bin Qasim brings Sindh into the Umayyad Caliphate."
+  },
+  {
+   "year": 788,
+   "title": "Adi Shankaracharya's era",
+   "lat": 10.15,
+   "lon": 76.42,
+   "blurb": "The Advaita philosopher from Kalady travels India founding mathas (traditional date)."
+  },
+  {
+   "year": 1010,
+   "title": "Brihadisvara temple completed",
+   "lat": 10.783,
+   "lon": 79.132,
+   "blurb": "Rajaraja Chola I dedicates the towering Thanjavur temple."
+  },
+  {
+   "year": 1025,
+   "title": "Chola naval raid on Srivijaya",
+   "lat": 5.6,
+   "lon": 98.0,
+   "blurb": "Rajendra I's fleet strikes ports across the Strait of Malacca."
+  },
+  {
+   "year": 1192,
+   "title": "Second Battle of Tarain",
+   "lat": 29.8,
+   "lon": 76.92,
+   "blurb": "Muhammad of Ghor defeats Prithviraj Chauhan, opening north India to Turkic rule."
+  },
+  {
+   "year": 1206,
+   "title": "Delhi Sultanate founded",
+   "lat": 28.524,
+   "lon": 77.185,
+   "blurb": "Qutb ud-Din Aibak becomes the first Sultan of Delhi."
+  },
+  {
+   "year": 1236,
+   "title": "Razia Sultan crowned",
+   "lat": 28.6,
+   "lon": 77.2,
+   "blurb": "The only woman to rule the Delhi Sultanate takes the throne."
+  },
+  {
+   "year": 1336,
+   "title": "Vijayanagara founded",
+   "lat": 15.335,
+   "lon": 76.46,
+   "blurb": "Harihara and Bukka establish a new capital on the Tungabhadra."
+  },
+  {
+   "year": 1398,
+   "title": "Timur sacks Delhi",
+   "lat": 28.6,
+   "lon": 77.2,
+   "blurb": "The Central Asian conqueror devastates the city."
+  },
+  {
+   "year": 1469,
+   "title": "Birth of Guru Nanak",
+   "lat": 31.47,
+   "lon": 73.71,
+   "blurb": "The founder of Sikhism is born at Talwandi, now Nankana Sahib."
+  },
+  {
+   "year": 1498,
+   "title": "Vasco da Gama reaches Calicut",
+   "lat": 11.38,
+   "lon": 75.72,
+   "blurb": "The Portuguese open a direct sea route from Europe to India."
+  },
+  {
+   "year": 1526,
+   "title": "First Battle of Panipat",
+   "lat": 29.39,
+   "lon": 76.97,
+   "blurb": "Babur defeats Ibrahim Lodi and founds the Mughal Empire."
+  },
+  {
+   "year": 1556,
+   "title": "Akbar's accession",
+   "lat": 29.42,
+   "lon": 76.93,
+   "blurb": "The 13-year-old emperor wins at Panipat and goes on to build an empire of tolerance."
+  },
+  {
+   "year": 1565,
+   "title": "Battle of Talikota",
+   "lat": 16.475,
+   "lon": 76.31,
+   "blurb": "Deccan sultanates defeat Vijayanagara and sack Hampi."
+  },
+  {
+   "year": 1600,
+   "title": "East India Company chartered",
+   "blurb": "Elizabeth I grants the London merchants' company its monopoly on eastern trade."
+  },
+  {
+   "year": 1653,
+   "title": "Taj Mahal completed",
+   "lat": 27.175,
+   "lon": 78.042,
+   "blurb": "Shah Jahan's white-marble mausoleum for Mumtaz Mahal is finished in Agra."
+  },
+  {
+   "year": 1674,
+   "title": "Shivaji crowned Chhatrapati",
+   "lat": 18.234,
+   "lon": 73.44,
+   "blurb": "Coronation at Raigad formalises the Maratha kingdom."
+  },
+  {
+   "year": 1707,
+   "title": "Death of Aurangzeb",
+   "lat": 19.9,
+   "lon": 75.3,
+   "blurb": "The last strong Mughal emperor dies in the Deccan; provinces drift toward autonomy."
+  },
+  {
+   "year": 1739,
+   "title": "Nadir Shah sacks Delhi",
+   "lat": 28.65,
+   "lon": 77.23,
+   "blurb": "The Persian ruler carries off the Peacock Throne and the Koh-i-Noor."
+  },
+  {
+   "year": 1757,
+   "title": "Battle of Plassey",
+   "lat": 23.8,
+   "lon": 88.25,
+   "blurb": "Clive's victory begins British political control of Bengal."
+  },
+  {
+   "year": 1761,
+   "title": "Third Battle of Panipat",
+   "lat": 29.45,
+   "lon": 77.01,
+   "blurb": "Ahmad Shah Abdali defeats the Marathas."
+  },
+  {
+   "year": 1799,
+   "title": "Fall of Tipu Sultan",
+   "lat": 12.422,
+   "lon": 76.682,
+   "blurb": "Seringapatam falls and Mysore is restored to the Wodeyars under British control."
+  },
+  {
+   "year": 1799,
+   "title": "Ranjit Singh takes Lahore",
+   "lat": 31.588,
+   "lon": 74.31,
+   "blurb": "The Sikh Empire is born."
+  },
+  {
+   "year": 1818,
+   "title": "Maratha power ends",
+   "lat": 18.52,
+   "lon": 73.86,
+   "blurb": "The Third Anglo-Maratha War leaves the Company paramount in India."
+  },
+  {
+   "year": 1853,
+   "title": "First passenger train",
+   "lat": 18.94,
+   "lon": 72.84,
+   "blurb": "A train runs from Bori Bunder to Thane, starting Indian Railways."
+  },
+  {
+   "year": 1857,
+   "title": "Uprising of 1857",
+   "lat": 28.98,
+   "lon": 77.7,
+   "blurb": "Sepoys at Meerut revolt and proclaim Bahadur Shah Zafar emperor in Delhi."
+  },
+  {
+   "year": 1858,
+   "title": "Crown rule begins",
+   "lat": 22.57,
+   "lon": 88.36,
+   "blurb": "The Government of India Act transfers power from the Company to the British Crown."
+  },
+  {
+   "year": 1885,
+   "title": "Indian National Congress founded",
+   "lat": 18.94,
+   "lon": 72.83,
+   "blurb": "Seventy-two delegates meet in Bombay for the first session."
+  },
+  {
+   "year": 1905,
+   "title": "Partition of Bengal",
+   "lat": 22.57,
+   "lon": 88.36,
+   "blurb": "Curzon's division of Bengal ignites the Swadeshi movement; it is reversed in 1911."
+  },
+  {
+   "year": 1911,
+   "title": "Capital moves to Delhi",
+   "lat": 28.61,
+   "lon": 77.2,
+   "blurb": "George V announces the shift of the capital from Calcutta at the Delhi Durbar."
+  },
+  {
+   "year": 1913,
+   "title": "Tagore wins the Nobel Prize",
+   "lat": 22.68,
+   "lon": 87.68,
+   "blurb": "Rabindranath Tagore becomes the first non-European literature laureate for Gitanjali."
+  },
+  {
+   "year": 1919,
+   "title": "Jallianwala Bagh massacre",
+   "lat": 31.621,
+   "lon": 74.88,
+   "blurb": "Troops fire on a peaceful gathering in Amritsar."
+  },
+  {
+   "year": 1920,
+   "title": "Non-Cooperation Movement",
+   "blurb": "Gandhi calls for boycott of British institutions and goods."
+  },
+  {
+   "year": 1930,
+   "title": "Salt March",
+   "lat": 20.888,
+   "lon": 72.8,
+   "blurb": "Gandhi walks 385 km to Dandi to make salt in defiance of British law."
+  },
+  {
+   "year": 1942,
+   "title": "Quit India Movement",
+   "lat": 18.962,
+   "lon": 72.811,
+   "blurb": "Congress demands immediate British withdrawal; leaders are jailed overnight."
+  },
+  {
+   "year": 1943,
+   "title": "Azad Hind government",
+   "lat": 11.67,
+   "lon": 92.74,
+   "blurb": "Subhas Chandra Bose proclaims a provisional government and raises the flag at Port Blair."
+  },
+  {
+   "year": 1947,
+   "title": "Independence and Partition",
+   "lat": 28.656,
+   "lon": 77.241,
+   "blurb": "India becomes free at midnight on 15 August, amid partition and mass migration."
+  },
+  {
+   "year": 1948,
+   "title": "Assassination of Gandhi",
+   "lat": 28.6,
+   "lon": 77.22,
+   "blurb": "Mahatma Gandhi is shot in New Delhi on 30 January."
+  },
+  {
+   "year": 1950,
+   "title": "Constitution comes into force",
+   "lat": 28.614,
+   "lon": 77.199,
+   "blurb": "India becomes a sovereign democratic republic on 26 January."
+  },
+  {
+   "year": 1951,
+   "title": "First general election",
+   "blurb": "Over 170 million voters take part in the largest election held until then."
+  },
+  {
+   "year": 1956,
+   "title": "States reorganised on linguistic lines",
+   "blurb": "The States Reorganisation Act redraws India's internal map."
+  },
+  {
+   "year": 1961,
+   "title": "Liberation of Goa",
+   "lat": 15.5,
+   "lon": 73.83,
+   "blurb": "Indian forces end 451 years of Portuguese rule."
+  },
+  {
+   "year": 1962,
+   "title": "Sino-Indian War",
+   "lat": 27.5,
+   "lon": 92.0,
+   "blurb": "A short border war is fought in Ladakh and NEFA."
+  },
+  {
+   "year": 1966,
+   "title": "Green Revolution",
+   "lat": 30.9,
+   "lon": 75.85,
+   "blurb": "High-yield wheat and rice transform Punjab and make India food self-sufficient."
+  },
+  {
+   "year": 1969,
+   "title": "ISRO founded",
+   "lat": 12.97,
+   "lon": 77.59,
+   "blurb": "The Indian Space Research Organisation is set up."
+  },
+  {
+   "year": 1971,
+   "title": "Bangladesh Liberation War",
+   "lat": 23.7,
+   "lon": 90.4,
+   "blurb": "India's intervention helps Bangladesh win independence."
+  },
+  {
+   "year": 1974,
+   "title": "Smiling Buddha test",
+   "lat": 27.095,
+   "lon": 71.75,
+   "blurb": "India's first nuclear test at Pokhran."
+  },
+  {
+   "year": 1975,
+   "title": "Emergency declared",
+   "lat": 28.61,
+   "lon": 77.2,
+   "blurb": "Civil liberties are suspended for 21 months."
+  },
+  {
+   "year": 1983,
+   "title": "India wins the Cricket World Cup",
+   "blurb": "Kapil Dev's team beats the West Indies at Lord's."
+  },
+  {
+   "year": 1984,
+   "title": "Bhopal gas tragedy",
+   "lat": 23.28,
+   "lon": 77.41,
+   "blurb": "A methyl isocyanate leak kills thousands in one of the worst industrial disasters."
+  },
+  {
+   "year": 1991,
+   "title": "Economic liberalisation",
+   "lat": 28.61,
+   "lon": 77.2,
+   "blurb": "Reforms by Narasimha Rao and Manmohan Singh open the economy."
+  },
+  {
+   "year": 1998,
+   "title": "Pokhran-II",
+   "lat": 27.095,
+   "lon": 71.75,
+   "blurb": "A series of nuclear tests makes India a declared nuclear-weapons state."
+  },
+  {
+   "year": 2008,
+   "title": "Chandrayaan-1",
+   "lat": 13.72,
+   "lon": 80.23,
+   "blurb": "India's first Moon probe helps detect water on the lunar surface."
+  },
+  {
+   "year": 2014,
+   "title": "Mangalyaan reaches Mars",
+   "lat": 13.72,
+   "lon": 80.23,
+   "blurb": "India becomes the first Asian nation to reach Mars orbit, on its first attempt."
+  },
+  {
+   "year": 2017,
+   "title": "GST introduced",
+   "blurb": "A single goods and services tax unifies India's internal market."
+  },
+  {
+   "year": 2023,
+   "title": "Chandrayaan-3 lands near lunar south pole",
+   "lat": 13.72,
+   "lon": 80.23,
+   "blurb": "India becomes the first country to soft-land near the Moon's south pole, on 23 August."
+  },
+  {
+   "year": 2023,
+   "title": "India becomes the most populous country",
+   "blurb": "UN estimates show India overtaking China in population."
+  },
+  {
+   "year": 2024,
+   "title": "World's largest election",
+   "blurb": "Some 640 million votes are cast in the 18th Lok Sabha general election."
+  }
+ ]
+}

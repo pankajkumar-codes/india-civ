@@ -1,0 +1,2211 @@
+{
+ "parks": [
+  {
+   "id": "bandipur-tr",
+   "name": "Bandipur Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 11.66,
+   "lon": 76.63,
+   "areaKm2": 1456.0,
+   "flagship": [
+    "Bengal tiger",
+    "Asian elephant",
+    "Gaur"
+   ],
+   "blurb": "One of the first nine Project Tiger reserves (1973), a dry-deciduous corridor between the Nilgiris and Mysuru plateau."
+  },
+  {
+   "id": "corbett-tr",
+   "name": "Corbett Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 29.55,
+   "lon": 78.77,
+   "areaKm2": 1288.0,
+   "flagship": [
+    "Bengal tiger",
+    "Asian elephant",
+    "Gharial"
+   ],
+   "blurb": "India's first national park (1936) on the Ramganga, where Project Tiger was launched in 1973."
+  },
+  {
+   "id": "kanha-tr",
+   "name": "Kanha Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 22.28,
+   "lon": 80.61,
+   "areaKm2": 2052.0,
+   "flagship": [
+    "Bengal tiger",
+    "Hard-ground barasingha"
+   ],
+   "blurb": "Sal-and-meadow Maikal country that saved the hard-ground swamp deer from extinction."
+  },
+  {
+   "id": "manas-tr",
+   "name": "Manas Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 26.72,
+   "lon": 91.0,
+   "areaKm2": 3151.0,
+   "flagship": [
+    "Bengal tiger",
+    "Golden langur",
+    "Pygmy hog",
+    "Bengal florican"
+   ],
+   "blurb": "Foothill grasslands on the Bhutan border; a World Heritage Site rich in rare species."
+  },
+  {
+   "id": "melghat-tr",
+   "name": "Melghat Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 21.45,
+   "lon": 77.18,
+   "areaKm2": 2768.0,
+   "flagship": [
+    "Bengal tiger",
+    "Forest owlet"
+   ],
+   "blurb": "Rugged Satpura teak forests in Amravati district, among the original Project Tiger reserves."
+  },
+  {
+   "id": "palamau-tr",
+   "name": "Palamau Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 23.88,
+   "lon": 84.17,
+   "areaKm2": 1130.0,
+   "flagship": [
+    "Bengal tiger",
+    "Asian elephant",
+    "Wolf"
+   ],
+   "blurb": "Chota Nagpur reserve around Betla, site of the world's first pugmark tiger census in 1932."
+  },
+  {
+   "id": "ranthambore-tr",
+   "name": "Ranthambore Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 26.02,
+   "lon": 76.5,
+   "areaKm2": 1411.0,
+   "flagship": [
+    "Bengal tiger",
+    "Sloth bear",
+    "Mugger crocodile"
+   ],
+   "blurb": "Tigers prowl among lakes and a 10th-century fort where Aravalli meets Vindhya."
+  },
+  {
+   "id": "similipal-tr",
+   "name": "Similipal Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 21.85,
+   "lon": 86.35,
+   "areaKm2": 2750.0,
+   "flagship": [
+    "Bengal tiger (incl. melanistic)",
+    "Asian elephant",
+    "Mugger"
+   ],
+   "blurb": "Mayurbhanj's sal-clad massif, famous for pseudo-melanistic 'black' tigers and waterfalls."
+  },
+  {
+   "id": "sundarbans-tr",
+   "name": "Sundarbans Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 21.95,
+   "lon": 88.85,
+   "areaKm2": 2585.0,
+   "flagship": [
+    "Bengal tiger",
+    "Saltwater crocodile",
+    "Irrawaddy dolphin"
+   ],
+   "blurb": "Mangrove delta of the Ganga-Brahmaputra whose tigers swim between tidal islands."
+  },
+  {
+   "id": "periyar-tr",
+   "name": "Periyar Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 9.47,
+   "lon": 77.16,
+   "areaKm2": 925.0,
+   "flagship": [
+    "Bengal tiger",
+    "Asian elephant",
+    "Nilgiri tahr"
+   ],
+   "blurb": "Western Ghats forests around the Mullaperiyar lake, known for boat-borne elephant sightings."
+  },
+  {
+   "id": "sariska-tr",
+   "name": "Sariska Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 27.32,
+   "lon": 76.43,
+   "areaKm2": 1213.0,
+   "flagship": [
+    "Bengal tiger",
+    "Caracal",
+    "Nilgai"
+   ],
+   "blurb": "Aravalli scrubland that lost all its tigers by 2005 and was restocked by relocation."
+  },
+  {
+   "id": "buxa-tr",
+   "name": "Buxa Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 26.65,
+   "lon": 89.58,
+   "areaKm2": 758.0,
+   "flagship": [
+    "Asian elephant",
+    "Clouded leopard",
+    "Gaur"
+   ],
+   "blurb": "Dooars forest below the Bhutan hills with an old British-era fort."
+  },
+  {
+   "id": "indravati-tr",
+   "name": "Indravati Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 19.0,
+   "lon": 80.7,
+   "areaKm2": 2799.0,
+   "flagship": [
+    "Wild water buffalo",
+    "Bengal tiger"
+   ],
+   "blurb": "Bastar's riverine forest and one of the last homes of the wild buffalo."
+  },
+  {
+   "id": "namdapha-tr",
+   "name": "Namdapha Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 27.55,
+   "lon": 96.38,
+   "areaKm2": 2053.0,
+   "flagship": [
+    "Clouded leopard",
+    "Snow leopard",
+    "Hoolock gibbon",
+    "Red panda"
+   ],
+   "blurb": "Spans 200 m to 4,500 m and is the only park with four big cats."
+  },
+  {
+   "id": "dudhwa-tr",
+   "name": "Dudhwa Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 28.5,
+   "lon": 80.65,
+   "areaKm2": 2201.0,
+   "flagship": [
+    "Bengal tiger",
+    "Greater one-horned rhino",
+    "Swamp deer"
+   ],
+   "blurb": "Terai grasslands near Nepal where Billy Arjan Singh hand-reared tigers."
+  },
+  {
+   "id": "kmtr",
+   "name": "Kalakad-Mundanthurai Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 8.62,
+   "lon": 77.35,
+   "areaKm2": 1602.0,
+   "flagship": [
+    "Bengal tiger",
+    "Lion-tailed macaque",
+    "Nilgiri tahr"
+   ],
+   "blurb": "Tamil Nadu's oldest tiger reserve at the southern tip of the Ghats, source of the Tamiraparani."
+  },
+  {
+   "id": "valmiki-tr",
+   "name": "Valmiki Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 27.33,
+   "lon": 84.13,
+   "areaKm2": 900.0,
+   "flagship": [
+    "Bengal tiger",
+    "Indian rhinoceros",
+    "Gaur"
+   ],
+   "blurb": "Bihar's only tiger reserve, contiguous with Chitwan in Nepal."
+  },
+  {
+   "id": "pench-mp-tr",
+   "name": "Pench Tiger Reserve (Madhya Pradesh)",
+   "kind": "tiger-reserve",
+   "lat": 21.73,
+   "lon": 79.28,
+   "areaKm2": 1180.0,
+   "flagship": [
+    "Bengal tiger",
+    "Indian wild dog"
+   ],
+   "blurb": "Teak country thought to have inspired Kipling's Jungle Book."
+  },
+  {
+   "id": "tadoba-tr",
+   "name": "Tadoba-Andhari Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 20.25,
+   "lon": 79.38,
+   "areaKm2": 1727.0,
+   "flagship": [
+    "Bengal tiger",
+    "Sloth bear",
+    "Indian wild dog"
+   ],
+   "blurb": "Maharashtra's oldest park, among the best places to see tigers in central India."
+  },
+  {
+   "id": "bandhavgarh-tr",
+   "name": "Bandhavgarh Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 23.7,
+   "lon": 81.03,
+   "areaKm2": 1536.0,
+   "flagship": [
+    "Bengal tiger",
+    "Leopard"
+   ],
+   "blurb": "Fort-topped hills with one of the highest tiger densities; origin of the white tiger Mohan."
+  },
+  {
+   "id": "panna-tr",
+   "name": "Panna Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 24.72,
+   "lon": 80.0,
+   "areaKm2": 1578.0,
+   "flagship": [
+    "Bengal tiger",
+    "Gharial",
+    "Indian vulture"
+   ],
+   "blurb": "Ken river gorges where tigers were re-introduced after local extinction in 2009."
+  },
+  {
+   "id": "dampa-tr",
+   "name": "Dampa Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 23.7,
+   "lon": 92.4,
+   "areaKm2": 988.0,
+   "flagship": [
+    "Clouded leopard",
+    "Hoolock gibbon",
+    "Phayre's leaf monkey"
+   ],
+   "blurb": "Mizoram's largest protected area on the Bangladesh border."
+  },
+  {
+   "id": "bhadra-tr",
+   "name": "Bhadra Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 13.7,
+   "lon": 75.63,
+   "areaKm2": 1064.0,
+   "flagship": [
+    "Bengal tiger",
+    "Gaur"
+   ],
+   "blurb": "Model reserve where whole villages volunteered to relocate outside."
+  },
+  {
+   "id": "pench-mh-tr",
+   "name": "Pench Tiger Reserve (Maharashtra)",
+   "kind": "tiger-reserve",
+   "lat": 21.68,
+   "lon": 79.25,
+   "areaKm2": 741.0,
+   "flagship": [
+    "Bengal tiger",
+    "Leopard"
+   ],
+   "blurb": "The Maharashtra half of the Pench landscape, along the Pench river."
+  },
+  {
+   "id": "pakke-tr",
+   "name": "Pakke Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 27.03,
+   "lon": 92.95,
+   "areaKm2": 1198.0,
+   "flagship": [
+    "Great hornbill",
+    "Bengal tiger",
+    "Clouded leopard"
+   ],
+   "blurb": "Known for its community-led hornbill nest adoption programme."
+  },
+  {
+   "id": "nameri-tr",
+   "name": "Nameri Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 26.95,
+   "lon": 92.85,
+   "areaKm2": 344.0,
+   "flagship": [
+    "White-winged wood duck",
+    "Bengal tiger",
+    "Elephant"
+   ],
+   "blurb": "Jia Bhoroli river forests, a stronghold of the rare white-winged duck."
+  },
+  {
+   "id": "satpura-tr",
+   "name": "Satpura Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 22.5,
+   "lon": 78.2,
+   "areaKm2": 2133.0,
+   "flagship": [
+    "Bengal tiger",
+    "Indian giant squirrel",
+    "Gaur"
+   ],
+   "blurb": "Pachmarhi plateau sandstone gorges; walking and canoe safaris allowed."
+  },
+  {
+   "id": "anamalai-tr",
+   "name": "Anamalai Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 10.4,
+   "lon": 77.0,
+   "areaKm2": 1479.0,
+   "flagship": [
+    "Lion-tailed macaque",
+    "Nilgiri tahr",
+    "Bengal tiger"
+   ],
+   "blurb": "Ghats rainforest and shola with Kadar and Malasar forest communities."
+  },
+  {
+   "id": "udanti-sitanadi-tr",
+   "name": "Udanti-Sitanadi Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 20.15,
+   "lon": 82.25,
+   "areaKm2": 1842.0,
+   "flagship": [
+    "Wild water buffalo",
+    "Bengal tiger"
+   ],
+   "blurb": "Twin sanctuaries in Chhattisgarh protecting the state animal, the wild buffalo."
+  },
+  {
+   "id": "satkosia-tr",
+   "name": "Satkosia Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 20.6,
+   "lon": 84.85,
+   "areaKm2": 964.0,
+   "flagship": [
+    "Gharial",
+    "Mugger",
+    "Bengal tiger"
+   ],
+   "blurb": "The Mahanadi's 22-km gorge, a gharial breeding site."
+  },
+  {
+   "id": "kaziranga-tr",
+   "name": "Kaziranga National Park & Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 26.66,
+   "lon": 93.36,
+   "areaKm2": 1302.0,
+   "flagship": [
+    "Greater one-horned rhinoceros",
+    "Wild water buffalo",
+    "Eastern swamp deer",
+    "Bengal tiger"
+   ],
+   "blurb": "Brahmaputra floodplain holding about two-thirds of the world's one-horned rhinos; a World Heritage Site."
+  },
+  {
+   "id": "achanakmar-tr",
+   "name": "Achanakmar Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 22.5,
+   "lon": 81.75,
+   "areaKm2": 914.0,
+   "flagship": [
+    "Bengal tiger",
+    "Gaur",
+    "Sloth bear"
+   ],
+   "blurb": "Maikal sal forests forming part of the Achanakmar-Amarkantak biosphere."
+  },
+  {
+   "id": "kali-tr",
+   "name": "Kali (Dandeli-Anshi) Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 15.1,
+   "lon": 74.5,
+   "areaKm2": 1345.0,
+   "flagship": [
+    "Black panther",
+    "Great hornbill",
+    "Bengal tiger"
+   ],
+   "blurb": "Kali river forests of Uttara Kannada, a hornbill and black panther haven."
+  },
+  {
+   "id": "sanjay-dubri-tr",
+   "name": "Sanjay-Dubri Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 24.1,
+   "lon": 81.9,
+   "areaKm2": 1675.0,
+   "flagship": [
+    "Bengal tiger",
+    "Leopard"
+   ],
+   "blurb": "Sidhi district forests linked to Guru Ghasidas in Chhattisgarh."
+  },
+  {
+   "id": "mudumalai-tr",
+   "name": "Mudumalai Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 11.57,
+   "lon": 76.55,
+   "areaKm2": 689.0,
+   "flagship": [
+    "Asian elephant",
+    "Bengal tiger",
+    "Gaur"
+   ],
+   "blurb": "Nilgiri junction reserve with a century-old elephant camp at Theppakadu."
+  },
+  {
+   "id": "nagarahole-tr",
+   "name": "Nagarahole Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 12.05,
+   "lon": 76.15,
+   "areaKm2": 1206.0,
+   "flagship": [
+    "Bengal tiger",
+    "Asian elephant",
+    "Indian wild dog"
+   ],
+   "blurb": "Kabini backwaters forest with one of Asia's densest large-mammal populations."
+  },
+  {
+   "id": "parambikulam-tr",
+   "name": "Parambikulam Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 10.43,
+   "lon": 76.78,
+   "areaKm2": 644.0,
+   "flagship": [
+    "Bengal tiger",
+    "Gaur",
+    "Nilgiri tahr"
+   ],
+   "blurb": "Home to the Kannimara teak, one of the oldest and largest teak trees."
+  },
+  {
+   "id": "sahyadri-tr",
+   "name": "Sahyadri Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 17.3,
+   "lon": 73.75,
+   "areaKm2": 1166.0,
+   "flagship": [
+    "Bengal tiger",
+    "Indian giant squirrel",
+    "Gaur"
+   ],
+   "blurb": "Combines Koyna and Chandoli parks on the northern Western Ghats."
+  },
+  {
+   "id": "brt-tr",
+   "name": "Biligiri Ranganathaswamy Temple Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 11.99,
+   "lon": 77.14,
+   "areaKm2": 575.0,
+   "flagship": [
+    "Asian elephant",
+    "Bengal tiger"
+   ],
+   "blurb": "Hills bridging Eastern and Western Ghats, home to the Soliga people."
+  },
+  {
+   "id": "kawal-tr",
+   "name": "Kawal Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 19.15,
+   "lon": 78.95,
+   "areaKm2": 2016.0,
+   "flagship": [
+    "Bengal tiger",
+    "Sloth bear",
+    "Indian gaur"
+   ],
+   "blurb": "Godavari-basin forests in Telangana's Adilabad region."
+  },
+  {
+   "id": "sathyamangalam-tr",
+   "name": "Sathyamangalam Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 11.6,
+   "lon": 77.25,
+   "areaKm2": 1408.0,
+   "flagship": [
+    "Asian elephant",
+    "Bengal tiger",
+    "Striped hyena"
+   ],
+   "blurb": "Moyar valley forests once roamed by the brigand Veerappan."
+  },
+  {
+   "id": "mukundra-tr",
+   "name": "Mukundra Hills Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 24.85,
+   "lon": 75.85,
+   "areaKm2": 760.0,
+   "flagship": [
+    "Bengal tiger",
+    "Leopard"
+   ],
+   "blurb": "Twin parallel ridges near Kota along the Chambal."
+  },
+  {
+   "id": "nawegaon-nagzira-tr",
+   "name": "Nawegaon-Nagzira Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 21.1,
+   "lon": 80.1,
+   "areaKm2": 657.0,
+   "flagship": [
+    "Bengal tiger",
+    "Indian wild dog"
+   ],
+   "blurb": "Lakes and teak forests of the eastern Vidarbha landscape."
+  },
+  {
+   "id": "nstr",
+   "name": "Nagarjunasagar-Srisailam Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 16.1,
+   "lon": 78.95,
+   "areaKm2": 3728.0,
+   "flagship": [
+    "Bengal tiger",
+    "Indian pangolin",
+    "Mugger"
+   ],
+   "blurb": "India's largest tiger reserve, straddling the Krishna gorge in the Nallamala hills."
+  },
+  {
+   "id": "amrabad-tr",
+   "name": "Amrabad Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 16.35,
+   "lon": 78.75,
+   "areaKm2": 2611.0,
+   "flagship": [
+    "Bengal tiger",
+    "Leopard",
+    "Sloth bear"
+   ],
+   "blurb": "Telangana's half of the Nallamala, with Chenchu forest communities."
+  },
+  {
+   "id": "pilibhit-tr",
+   "name": "Pilibhit Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 28.7,
+   "lon": 80.05,
+   "areaKm2": 730.0,
+   "flagship": [
+    "Bengal tiger",
+    "Swamp deer"
+   ],
+   "blurb": "Terai reserve that won the TX2 award for doubling its tigers."
+  },
+  {
+   "id": "bor-tr",
+   "name": "Bor Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 21.0,
+   "lon": 78.62,
+   "areaKm2": 139.0,
+   "flagship": [
+    "Bengal tiger",
+    "Leopard"
+   ],
+   "blurb": "One of India's smallest tiger reserves, near Wardha."
+  },
+  {
+   "id": "rajaji-tr",
+   "name": "Rajaji Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 30.05,
+   "lon": 78.15,
+   "areaKm2": 1075.0,
+   "flagship": [
+    "Asian elephant",
+    "Bengal tiger",
+    "King cobra"
+   ],
+   "blurb": "Shivalik forests between Haridwar and Dehradun, the north-western limit of Asian elephants."
+  },
+  {
+   "id": "orang-tr",
+   "name": "Orang Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 26.55,
+   "lon": 92.3,
+   "areaKm2": 492.0,
+   "flagship": [
+    "Greater one-horned rhinoceros",
+    "Bengal tiger",
+    "Pygmy hog"
+   ],
+   "blurb": "Often called 'mini Kaziranga' on the Brahmaputra's north bank."
+  },
+  {
+   "id": "kamlang-tr",
+   "name": "Kamlang Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 27.7,
+   "lon": 96.45,
+   "areaKm2": 783.0,
+   "flagship": [
+    "Clouded leopard",
+    "Snow leopard",
+    "Mishmi takin"
+   ],
+   "blurb": "Lohit district reserve with the Glow lake and all four big cats."
+  },
+  {
+   "id": "smtr",
+   "name": "Srivilliputhur-Megamalai Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 9.65,
+   "lon": 77.5,
+   "areaKm2": 1016.0,
+   "flagship": [
+    "Grizzled giant squirrel",
+    "Bengal tiger"
+   ],
+   "blurb": "Ghats reserve protecting the grizzled giant squirrel and the Vaigai catchment."
+  },
+  {
+   "id": "ramgarh-vishdhari-tr",
+   "name": "Ramgarh Vishdhari Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 25.55,
+   "lon": 75.55,
+   "areaKm2": 1502.0,
+   "flagship": [
+    "Bengal tiger",
+    "Leopard"
+   ],
+   "blurb": "Bundi reserve linking Ranthambore and Mukundra."
+  },
+  {
+   "id": "ranipur-tr",
+   "name": "Ranipur Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 25.2,
+   "lon": 80.95,
+   "areaKm2": 529.0,
+   "flagship": [
+    "Bengal tiger",
+    "Sloth bear"
+   ],
+   "blurb": "Bundelkhand dry forests in Chitrakoot, notified in 2022."
+  },
+  {
+   "id": "veerangana-durgavati-tr",
+   "name": "Veerangana Durgavati Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 23.4,
+   "lon": 79.4,
+   "areaKm2": 2339.0,
+   "flagship": [
+    "Bengal tiger",
+    "Indian wolf"
+   ],
+   "blurb": "Nauradehi plateau reserve in Sagar-Damoh, notified in 2023."
+  },
+  {
+   "id": "dholpur-karauli-tr",
+   "name": "Dholpur-Karauli Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 26.55,
+   "lon": 77.25,
+   "areaKm2": 1058.0,
+   "flagship": [
+    "Bengal tiger",
+    "Gharial"
+   ],
+   "blurb": "Chambal ravine country notified in 2023."
+  },
+  {
+   "id": "ggtp-tr",
+   "name": "Guru Ghasidas-Tamor Pingla Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 23.55,
+   "lon": 82.45,
+   "areaKm2": 2829.0,
+   "flagship": [
+    "Bengal tiger",
+    "Asian elephant"
+   ],
+   "blurb": "Northern Chhattisgarh's expansive reserve notified in 2024."
+  },
+  {
+   "id": "ratapani-tr",
+   "name": "Ratapani Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 23.0,
+   "lon": 77.7,
+   "areaKm2": 1271.0,
+   "flagship": [
+    "Bengal tiger",
+    "Leopard"
+   ],
+   "blurb": "Teak forest at Bhopal's doorstep, includes the Bhimbetka shelters, notified in 2024."
+  },
+  {
+   "id": "madhav-tr",
+   "name": "Madhav Tiger Reserve",
+   "kind": "tiger-reserve",
+   "lat": 25.45,
+   "lon": 77.75,
+   "areaKm2": 375.0,
+   "flagship": [
+    "Bengal tiger",
+    "Mugger"
+   ],
+   "blurb": "Shivpuri lakeside forest declared India's 58th tiger reserve in 2025."
+  },
+  {
+   "id": "gir-np",
+   "name": "Gir National Park & Sanctuary",
+   "kind": "national-park",
+   "lat": 21.13,
+   "lon": 70.8,
+   "areaKm2": 1412.0,
+   "flagship": [
+    "Asiatic lion",
+    "Leopard",
+    "Chital"
+   ],
+   "blurb": "The last wild home of the Asiatic lion, whose numbers have grown to several hundred."
+  },
+  {
+   "id": "kuno-np",
+   "name": "Kuno National Park",
+   "kind": "national-park",
+   "lat": 25.65,
+   "lon": 77.3,
+   "areaKm2": 748.0,
+   "flagship": [
+    "Cheetah",
+    "Leopard"
+   ],
+   "blurb": "Site of the world's first intercontinental cheetah translocation in 2022."
+  },
+  {
+   "id": "keoladeo-np",
+   "name": "Keoladeo National Park",
+   "kind": "national-park",
+   "lat": 27.16,
+   "lon": 77.52,
+   "areaKm2": 29.0,
+   "flagship": [
+    "Sarus crane",
+    "Painted stork",
+    "Siberian crane (historic)"
+   ],
+   "blurb": "Former royal duck-shooting reserve at Bharatpur, now a World Heritage bird haven."
+  },
+  {
+   "id": "valley-of-flowers-np",
+   "name": "Valley of Flowers National Park",
+   "kind": "national-park",
+   "lat": 30.73,
+   "lon": 79.6,
+   "areaKm2": 87.0,
+   "flagship": [
+    "Brahma kamal",
+    "Himalayan blue poppy",
+    "Snow leopard"
+   ],
+   "blurb": "High alpine meadow carpeted with blooms each monsoon; a World Heritage Site."
+  },
+  {
+   "id": "nanda-devi-np",
+   "name": "Nanda Devi National Park",
+   "kind": "national-park",
+   "lat": 30.42,
+   "lon": 79.85,
+   "areaKm2": 630.0,
+   "flagship": [
+    "Snow leopard",
+    "Himalayan musk deer",
+    "Bharal"
+   ],
+   "blurb": "Glacier-ringed sanctuary below India's second-highest peak; a World Heritage Site."
+  },
+  {
+   "id": "great-himalayan-np",
+   "name": "Great Himalayan National Park",
+   "kind": "national-park",
+   "lat": 31.75,
+   "lon": 77.55,
+   "areaKm2": 754.0,
+   "flagship": [
+    "Western tragopan",
+    "Himalayan tahr",
+    "Snow leopard"
+   ],
+   "blurb": "Kullu district wilderness of pheasants and alpine pasture; a World Heritage Site."
+  },
+  {
+   "id": "silent-valley-np",
+   "name": "Silent Valley National Park",
+   "kind": "national-park",
+   "lat": 11.08,
+   "lon": 76.45,
+   "areaKm2": 237.0,
+   "flagship": [
+    "Lion-tailed macaque",
+    "Nilgiri langur"
+   ],
+   "blurb": "Pristine evergreen forest saved from a dam by a landmark 1980s campaign."
+  },
+  {
+   "id": "hemis-np",
+   "name": "Hemis National Park",
+   "kind": "national-park",
+   "lat": 33.8,
+   "lon": 77.3,
+   "areaKm2": 4400.0,
+   "flagship": [
+    "Snow leopard",
+    "Bharal",
+    "Tibetan wolf"
+   ],
+   "blurb": "India's largest national park and one of the best places to track snow leopards."
+  },
+  {
+   "id": "khangchendzonga-np",
+   "name": "Khangchendzonga National Park",
+   "kind": "national-park",
+   "lat": 27.7,
+   "lon": 88.3,
+   "areaKm2": 1784.0,
+   "flagship": [
+    "Red panda",
+    "Snow leopard",
+    "Himalayan monal"
+   ],
+   "blurb": "Sikkim's mixed World Heritage Site around the sacred third-highest peak."
+  },
+  {
+   "id": "keibul-lamjao-np",
+   "name": "Keibul Lamjao National Park",
+   "kind": "national-park",
+   "lat": 24.5,
+   "lon": 93.82,
+   "areaKm2": 40.0,
+   "flagship": [
+    "Sangai (brow-antlered deer)"
+   ],
+   "blurb": "The world's only floating national park, on Loktak's phumdis."
+  },
+  {
+   "id": "eravikulam-np",
+   "name": "Eravikulam National Park",
+   "kind": "national-park",
+   "lat": 10.16,
+   "lon": 77.07,
+   "areaKm2": 97.0,
+   "flagship": [
+    "Nilgiri tahr",
+    "Neelakurinji"
+   ],
+   "blurb": "Grassland plateau of Munnar holding the largest Nilgiri tahr population."
+  },
+  {
+   "id": "velavadar-np",
+   "name": "Blackbuck National Park, Velavadar",
+   "kind": "national-park",
+   "lat": 22.05,
+   "lon": 72.03,
+   "areaKm2": 34.0,
+   "flagship": [
+    "Blackbuck",
+    "Lesser florican",
+    "Indian wolf"
+   ],
+   "blurb": "Grassland near Bhavnagar hosting huge harrier roosts in winter."
+  },
+  {
+   "id": "marine-np-kutch",
+   "name": "Marine National Park, Gulf of Kutch",
+   "kind": "national-park",
+   "lat": 22.45,
+   "lon": 69.8,
+   "areaKm2": 163.0,
+   "flagship": [
+    "Dugong",
+    "Coral reefs",
+    "Sea turtles"
+   ],
+   "blurb": "India's first marine national park, with coral islands off Jamnagar."
+  },
+  {
+   "id": "desert-np",
+   "name": "Desert National Park",
+   "kind": "national-park",
+   "lat": 26.65,
+   "lon": 70.55,
+   "areaKm2": 3162.0,
+   "flagship": [
+    "Great Indian bustard",
+    "Chinkara",
+    "Desert fox"
+   ],
+   "blurb": "Thar dunes and fossil wood beds near Jaisalmer, last refuge of the great Indian bustard."
+  },
+  {
+   "id": "dachigam-np",
+   "name": "Dachigam National Park",
+   "kind": "national-park",
+   "lat": 34.13,
+   "lon": 74.95,
+   "areaKm2": 141.0,
+   "flagship": [
+    "Hangul (Kashmir stag)",
+    "Himalayan black bear"
+   ],
+   "blurb": "Valley above Srinagar that shelters the critically endangered hangul."
+  },
+  {
+   "id": "kudremukh-np",
+   "name": "Kudremukh National Park",
+   "kind": "national-park",
+   "lat": 13.25,
+   "lon": 75.25,
+   "areaKm2": 600.0,
+   "flagship": [
+    "Lion-tailed macaque",
+    "Malabar civet"
+   ],
+   "blurb": "Horse-face peak grasslands once scarred by iron mining."
+  },
+  {
+   "id": "bhitarkanika-np",
+   "name": "Bhitarkanika National Park",
+   "kind": "national-park",
+   "lat": 20.7,
+   "lon": 87.0,
+   "areaKm2": 145.0,
+   "flagship": [
+    "Saltwater crocodile",
+    "Olive ridley turtle"
+   ],
+   "blurb": "Second-largest mangrove system in India, with giant estuarine crocodiles."
+  },
+  {
+   "id": "mgmnp",
+   "name": "Mahatma Gandhi Marine National Park",
+   "kind": "national-park",
+   "lat": 11.55,
+   "lon": 92.6,
+   "areaKm2": 281.0,
+   "flagship": [
+    "Coral reefs",
+    "Hawksbill turtle",
+    "Dugong"
+   ],
+   "blurb": "Wandoor's coral islets south-west of Port Blair."
+  },
+  {
+   "id": "jaldapara-np",
+   "name": "Jaldapara National Park",
+   "kind": "national-park",
+   "lat": 26.7,
+   "lon": 89.3,
+   "areaKm2": 216.0,
+   "flagship": [
+    "Greater one-horned rhinoceros",
+    "Asian elephant"
+   ],
+   "blurb": "Torsa river grasslands in the Dooars with the second-largest rhino population."
+  },
+  {
+   "id": "gorumara-np",
+   "name": "Gorumara National Park",
+   "kind": "national-park",
+   "lat": 26.72,
+   "lon": 88.8,
+   "areaKm2": 80.0,
+   "flagship": [
+    "Indian rhinoceros",
+    "Gaur"
+   ],
+   "blurb": "Small Dooars park on the Murti and Jaldhaka rivers."
+  },
+  {
+   "id": "neora-valley-np",
+   "name": "Neora Valley National Park",
+   "kind": "national-park",
+   "lat": 27.05,
+   "lon": 88.7,
+   "areaKm2": 88.0,
+   "flagship": [
+    "Red panda",
+    "Clouded leopard"
+   ],
+   "blurb": "Dense, little-visited Kalimpong forest with red pandas."
+  },
+  {
+   "id": "dibru-saikhowa-np",
+   "name": "Dibru-Saikhowa National Park",
+   "kind": "national-park",
+   "lat": 27.65,
+   "lon": 95.35,
+   "areaKm2": 340.0,
+   "flagship": [
+    "Feral horse",
+    "White-winged wood duck"
+   ],
+   "blurb": "Brahmaputra island park famous for its feral horses."
+  },
+  {
+   "id": "nokrek-np",
+   "name": "Nokrek National Park",
+   "kind": "national-park",
+   "lat": 25.5,
+   "lon": 90.33,
+   "areaKm2": 48.0,
+   "flagship": [
+    "Red panda",
+    "Hoolock gibbon",
+    "Wild citrus"
+   ],
+   "blurb": "Garo Hills peak preserving the wild ancestor of citrus."
+  },
+  {
+   "id": "balpakram-np",
+   "name": "Balphakram National Park",
+   "kind": "national-park",
+   "lat": 25.25,
+   "lon": 90.8,
+   "areaKm2": 220.0,
+   "flagship": [
+    "Red panda",
+    "Asian elephant"
+   ],
+   "blurb": "Garo 'land of perpetual winds' with a canyon steeped in legend."
+  },
+  {
+   "id": "phawngpui-np",
+   "name": "Phawngpui (Blue Mountain) National Park",
+   "kind": "national-park",
+   "lat": 22.65,
+   "lon": 93.03,
+   "areaKm2": 50.0,
+   "flagship": [
+    "Mrs Hume's pheasant",
+    "Serow"
+   ],
+   "blurb": "Mizoram's highest peak with orchids and rhododendrons."
+  },
+  {
+   "id": "mouling-np",
+   "name": "Mouling National Park",
+   "kind": "national-park",
+   "lat": 28.6,
+   "lon": 95.0,
+   "areaKm2": 483.0,
+   "flagship": [
+    "Takin",
+    "Red panda"
+   ],
+   "blurb": "Upper Siang wilderness named after the red-sapped Mouling tree."
+  },
+  {
+   "id": "kanger-np",
+   "name": "Kanger Ghati National Park",
+   "kind": "national-park",
+   "lat": 18.85,
+   "lon": 81.95,
+   "areaKm2": 200.0,
+   "flagship": [
+    "Hill myna",
+    "Bengal tiger"
+   ],
+   "blurb": "Bastar limestone caves (Kotumsar) and Tirathgarh falls."
+  },
+  {
+   "id": "gulf-of-mannar-np",
+   "name": "Gulf of Mannar Marine National Park",
+   "kind": "national-park",
+   "lat": 9.15,
+   "lon": 79.15,
+   "areaKm2": 560.0,
+   "flagship": [
+    "Dugong",
+    "Coral reefs"
+   ],
+   "blurb": "Twenty-one islands and reefs off the Tamil coast."
+  },
+  {
+   "id": "gangotri-np",
+   "name": "Gangotri National Park",
+   "kind": "national-park",
+   "lat": 31.0,
+   "lon": 79.05,
+   "areaKm2": 2390.0,
+   "flagship": [
+    "Snow leopard",
+    "Bharal",
+    "Himalayan monal"
+   ],
+   "blurb": "High catchment of the Ganga around the Gaumukh glacier snout."
+  },
+  {
+   "id": "pin-valley-np",
+   "name": "Pin Valley National Park",
+   "kind": "national-park",
+   "lat": 31.95,
+   "lon": 78.05,
+   "areaKm2": 675.0,
+   "flagship": [
+    "Snow leopard",
+    "Siberian ibex"
+   ],
+   "blurb": "Cold desert park of Spiti."
+  },
+  {
+   "id": "sanjay-gandhi-np",
+   "name": "Sanjay Gandhi National Park",
+   "kind": "national-park",
+   "lat": 19.22,
+   "lon": 72.91,
+   "areaKm2": 104.0,
+   "flagship": [
+    "Leopard",
+    "Kanheri caves"
+   ],
+   "blurb": "A forest park inside Mumbai with leopards and ancient Buddhist caves."
+  },
+  {
+   "id": "mollem-np",
+   "name": "Bhagwan Mahavir (Mollem) National Park",
+   "kind": "national-park",
+   "lat": 15.35,
+   "lon": 74.25,
+   "areaKm2": 107.0,
+   "flagship": [
+    "Gaur",
+    "Black panther"
+   ],
+   "blurb": "Goa's largest protected area with the Dudhsagar falls."
+  },
+  {
+   "id": "papikonda-np",
+   "name": "Papikonda National Park",
+   "kind": "national-park",
+   "lat": 17.45,
+   "lon": 81.55,
+   "areaKm2": 1012.0,
+   "flagship": [
+    "Bengal tiger",
+    "Gaur"
+   ],
+   "blurb": "Godavari gorge hills in the Eastern Ghats."
+  },
+  {
+   "id": "sri-venkateswara-np",
+   "name": "Sri Venkateswara National Park",
+   "kind": "national-park",
+   "lat": 13.65,
+   "lon": 79.3,
+   "areaKm2": 353.0,
+   "flagship": [
+    "Golden gecko",
+    "Slender loris"
+   ],
+   "blurb": "Seshachalam hills around Tirupati with red sanders."
+  },
+  {
+   "id": "nilgiri-br",
+   "name": "Nilgiri Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 11.4,
+   "lon": 76.7,
+   "areaKm2": 5520.0,
+   "flagship": [
+    "Asian elephant",
+    "Nilgiri tahr",
+    "Bengal tiger"
+   ],
+   "blurb": "India's first biosphere reserve (1986), spanning Tamil Nadu, Kerala and Karnataka; UNESCO MAB."
+  },
+  {
+   "id": "nanda-devi-br",
+   "name": "Nanda Devi Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 30.4,
+   "lon": 79.8,
+   "areaKm2": 5860.0,
+   "flagship": [
+    "Snow leopard",
+    "Himalayan musk deer"
+   ],
+   "blurb": "Garhwal high-mountain reserve; UNESCO MAB."
+  },
+  {
+   "id": "nokrek-br",
+   "name": "Nokrek Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 25.5,
+   "lon": 90.3,
+   "areaKm2": 820.0,
+   "flagship": [
+    "Red panda",
+    "Hoolock gibbon"
+   ],
+   "blurb": "Garo Hills reserve; UNESCO MAB."
+  },
+  {
+   "id": "gulf-of-mannar-br",
+   "name": "Gulf of Mannar Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 9.1,
+   "lon": 79.1,
+   "areaKm2": 10500.0,
+   "flagship": [
+    "Dugong",
+    "Sea turtles",
+    "Corals"
+   ],
+   "blurb": "Marine reserve between India and Sri Lanka; UNESCO MAB."
+  },
+  {
+   "id": "sundarbans-br",
+   "name": "Sundarbans Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 21.9,
+   "lon": 88.8,
+   "areaKm2": 9630.0,
+   "flagship": [
+    "Bengal tiger",
+    "Estuarine crocodile"
+   ],
+   "blurb": "World's largest mangrove delta reserve; UNESCO MAB."
+  },
+  {
+   "id": "manas-br",
+   "name": "Manas Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 26.7,
+   "lon": 91.0,
+   "areaKm2": 2837.0,
+   "flagship": [
+    "Golden langur",
+    "Pygmy hog"
+   ],
+   "blurb": "Assam's Himalayan-foothill reserve."
+  },
+  {
+   "id": "great-nicobar-br",
+   "name": "Great Nicobar Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 7.0,
+   "lon": 93.8,
+   "areaKm2": 885.0,
+   "flagship": [
+    "Nicobar megapode",
+    "Leatherback turtle",
+    "Saltwater crocodile"
+   ],
+   "blurb": "Tropical island rainforest home to Shompen people; UNESCO MAB."
+  },
+  {
+   "id": "similipal-br",
+   "name": "Similipal Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 21.8,
+   "lon": 86.3,
+   "areaKm2": 4374.0,
+   "flagship": [
+    "Bengal tiger",
+    "Asian elephant"
+   ],
+   "blurb": "Odisha's forested massif; UNESCO MAB."
+  },
+  {
+   "id": "dibru-saikhowa-br",
+   "name": "Dibru-Saikhowa Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 27.6,
+   "lon": 95.3,
+   "areaKm2": 765.0,
+   "flagship": [
+    "Feral horse",
+    "Gangetic dolphin"
+   ],
+   "blurb": "Upper Assam floodplain reserve."
+  },
+  {
+   "id": "dihang-dibang-br",
+   "name": "Dehang-Debang Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 28.6,
+   "lon": 95.8,
+   "areaKm2": 5112.0,
+   "flagship": [
+    "Takin",
+    "Red panda",
+    "Mishmi takin"
+   ],
+   "blurb": "Arunachal's Siang and Dibang valleys, from tropical forest to snow."
+  },
+  {
+   "id": "pachmarhi-br",
+   "name": "Pachmarhi Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 22.5,
+   "lon": 78.4,
+   "areaKm2": 4981.0,
+   "flagship": [
+    "Bengal tiger",
+    "Indian giant squirrel"
+   ],
+   "blurb": "Satpura highlands; UNESCO MAB."
+  },
+  {
+   "id": "khangchendzonga-br",
+   "name": "Khangchendzonga Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 27.6,
+   "lon": 88.3,
+   "areaKm2": 2620.0,
+   "flagship": [
+    "Red panda",
+    "Snow leopard"
+   ],
+   "blurb": "Sikkim's high Himalaya; UNESCO MAB."
+  },
+  {
+   "id": "agasthyamalai-br",
+   "name": "Agasthyamalai Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 8.6,
+   "lon": 77.2,
+   "areaKm2": 3500.0,
+   "flagship": [
+    "Lion-tailed macaque",
+    "Nilgiri tahr"
+   ],
+   "blurb": "Southern Ghats peak reserve with Kani tribal knowledge; UNESCO MAB."
+  },
+  {
+   "id": "achanakmar-amarkantak-br",
+   "name": "Achanakmar-Amarkantak Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 22.6,
+   "lon": 81.7,
+   "areaKm2": 3835.0,
+   "flagship": [
+    "Bengal tiger",
+    "Gaur"
+   ],
+   "blurb": "Source region of the Narmada and Son; UNESCO MAB."
+  },
+  {
+   "id": "kutch-br",
+   "name": "Great Rann of Kutch Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 23.9,
+   "lon": 70.5,
+   "areaKm2": 12454.0,
+   "flagship": [
+    "Indian wild ass",
+    "Greater flamingo"
+   ],
+   "blurb": "India's largest biosphere reserve on salt flats."
+  },
+  {
+   "id": "cold-desert-br",
+   "name": "Cold Desert Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 32.2,
+   "lon": 77.9,
+   "areaKm2": 7770.0,
+   "flagship": [
+    "Snow leopard",
+    "Ibex"
+   ],
+   "blurb": "Lahaul-Spiti high-altitude desert, added to UNESCO's MAB network in 2025."
+  },
+  {
+   "id": "seshachalam-br",
+   "name": "Seshachalam Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 13.8,
+   "lon": 79.2,
+   "areaKm2": 4756.0,
+   "flagship": [
+    "Red sanders",
+    "Slender loris"
+   ],
+   "blurb": "Eastern Ghats hills of Andhra Pradesh."
+  },
+  {
+   "id": "panna-br",
+   "name": "Panna Biosphere Reserve",
+   "kind": "biosphere",
+   "lat": 24.6,
+   "lon": 80.0,
+   "areaKm2": 2999.0,
+   "flagship": [
+    "Bengal tiger",
+    "Gharial"
+   ],
+   "blurb": "Ken river landscape; UNESCO MAB."
+  },
+  {
+   "id": "chilika-ramsar",
+   "name": "Chilika Lake",
+   "kind": "ramsar",
+   "lat": 19.7,
+   "lon": 85.35,
+   "areaKm2": 1165.0,
+   "flagship": [
+    "Irrawaddy dolphin",
+    "Flamingo"
+   ],
+   "blurb": "Asia's largest brackish-water lagoon and a winter magnet for migratory birds; India's first Ramsar site (1981)."
+  },
+  {
+   "id": "keoladeo-ramsar",
+   "name": "Keoladeo Ghana wetland",
+   "kind": "ramsar",
+   "lat": 27.17,
+   "lon": 77.53,
+   "areaKm2": 29.0,
+   "flagship": [
+    "Painted stork",
+    "Sarus crane"
+   ],
+   "blurb": "Bharatpur's wetland, designated Ramsar in 1981."
+  },
+  {
+   "id": "loktak-ramsar",
+   "name": "Loktak Lake",
+   "kind": "ramsar",
+   "lat": 24.55,
+   "lon": 93.8,
+   "areaKm2": 266.0,
+   "flagship": [
+    "Sangai",
+    "Phumdis"
+   ],
+   "blurb": "Largest freshwater lake of the North-East with floating biomass islands."
+  },
+  {
+   "id": "wular-ramsar",
+   "name": "Wular Lake",
+   "kind": "ramsar",
+   "lat": 34.36,
+   "lon": 74.6,
+   "areaKm2": 189.0,
+   "flagship": [
+    "Water birds",
+    "Fish"
+   ],
+   "blurb": "One of Asia's largest freshwater lakes, fed by the Jhelum."
+  },
+  {
+   "id": "sambhar-ramsar",
+   "name": "Sambhar Lake",
+   "kind": "ramsar",
+   "lat": 26.97,
+   "lon": 75.08,
+   "areaKm2": 240.0,
+   "flagship": [
+    "Flamingo"
+   ],
+   "blurb": "India's largest inland salt lake, near Jaipur."
+  },
+  {
+   "id": "vembanad-ramsar",
+   "name": "Vembanad-Kol Wetland",
+   "kind": "ramsar",
+   "lat": 9.6,
+   "lon": 76.4,
+   "areaKm2": 1512.0,
+   "flagship": [
+    "Water birds",
+    "Black clam"
+   ],
+   "blurb": "Kerala's longest lake and backwater system, setting of the boat races."
+  },
+  {
+   "id": "ashtamudi-ramsar",
+   "name": "Ashtamudi Wetland",
+   "kind": "ramsar",
+   "lat": 8.98,
+   "lon": 76.58,
+   "areaKm2": 61.0,
+   "flagship": [
+    "Mangroves",
+    "Fish"
+   ],
+   "blurb": "Eight-armed estuary at Kollam."
+  },
+  {
+   "id": "harike-ramsar",
+   "name": "Harike Wetland",
+   "kind": "ramsar",
+   "lat": 31.17,
+   "lon": 75.0,
+   "areaKm2": 41.0,
+   "flagship": [
+    "Indus river dolphin (nearby)",
+    "Water birds"
+   ],
+   "blurb": "Reservoir at the Beas-Sutlej confluence."
+  },
+  {
+   "id": "tso-moriri-ramsar",
+   "name": "Tso Moriri",
+   "kind": "ramsar",
+   "lat": 32.9,
+   "lon": 78.3,
+   "areaKm2": 120.0,
+   "flagship": [
+    "Bar-headed goose",
+    "Black-necked crane"
+   ],
+   "blurb": "High-altitude Ladakh lake at 4,500 m."
+  },
+  {
+   "id": "hokera-ramsar",
+   "name": "Hokersar Wetland",
+   "kind": "ramsar",
+   "lat": 34.08,
+   "lon": 74.7,
+   "areaKm2": 14.0,
+   "flagship": [
+    "Migratory ducks"
+   ],
+   "blurb": "Wetland near Srinagar, the 'queen of wetlands' of Kashmir."
+  },
+  {
+   "id": "renuka-ramsar",
+   "name": "Renuka Wetland",
+   "kind": "ramsar",
+   "lat": 30.61,
+   "lon": 77.45,
+   "areaKm2": 0.2,
+   "flagship": [
+    "Fish",
+    "Turtles"
+   ],
+   "blurb": "Smallest Indian Ramsar site at designation, a sacred lake in Sirmaur."
+  },
+  {
+   "id": "chandertal-ramsar",
+   "name": "Chandertal Wetland",
+   "kind": "ramsar",
+   "lat": 32.48,
+   "lon": 77.62,
+   "areaKm2": 0.5,
+   "flagship": [
+    "Snow leopard (region)",
+    "Water birds"
+   ],
+   "blurb": "Crescent 'moon lake' in Lahaul-Spiti."
+  },
+  {
+   "id": "pong-ramsar",
+   "name": "Pong Dam Lake",
+   "kind": "ramsar",
+   "lat": 32.0,
+   "lon": 76.05,
+   "areaKm2": 156.0,
+   "flagship": [
+    "Bar-headed goose"
+   ],
+   "blurb": "Beas reservoir hosting thousands of winter waterfowl."
+  },
+  {
+   "id": "deepor-beel-ramsar",
+   "name": "Deepor Beel",
+   "kind": "ramsar",
+   "lat": 26.12,
+   "lon": 91.65,
+   "areaKm2": 40.0,
+   "flagship": [
+    "Greater adjutant stork",
+    "Water birds"
+   ],
+   "blurb": "Guwahati's old Brahmaputra channel wetland."
+  },
+  {
+   "id": "rudrasagar-ramsar",
+   "name": "Rudrasagar Lake",
+   "kind": "ramsar",
+   "lat": 23.5,
+   "lon": 91.32,
+   "areaKm2": 2.4,
+   "flagship": [
+    "Fish",
+    "Water birds"
+   ],
+   "blurb": "Tripura lake with the Neermahal water palace."
+  },
+  {
+   "id": "upper-ganga-ramsar",
+   "name": "Upper Ganga River (Brijghat-Narora)",
+   "kind": "ramsar",
+   "lat": 28.5,
+   "lon": 78.3,
+   "areaKm2": 265.0,
+   "flagship": [
+    "Gangetic dolphin",
+    "Gharial"
+   ],
+   "blurb": "An 85-km stretch of the Ganga with dolphins and turtles."
+  },
+  {
+   "id": "ekw-ramsar",
+   "name": "East Kolkata Wetlands",
+   "kind": "ramsar",
+   "lat": 22.55,
+   "lon": 88.45,
+   "areaKm2": 125.0,
+   "flagship": [
+    "Fishponds",
+    "Water birds"
+   ],
+   "blurb": "Sewage-fed fisheries that naturally treat Kolkata's wastewater."
+  },
+  {
+   "id": "bhoj-ramsar",
+   "name": "Bhoj Wetland",
+   "kind": "ramsar",
+   "lat": 23.25,
+   "lon": 77.37,
+   "areaKm2": 32.0,
+   "flagship": [
+    "Sarus crane",
+    "Water birds"
+   ],
+   "blurb": "Bhopal's upper and lower lakes, dating to Raja Bhoja."
+  },
+  {
+   "id": "point-calimere-ramsar",
+   "name": "Point Calimere",
+   "kind": "ramsar",
+   "lat": 10.3,
+   "lon": 79.85,
+   "areaKm2": 385.0,
+   "flagship": [
+    "Greater flamingo",
+    "Blackbuck"
+   ],
+   "blurb": "Coastal wetland and sanctuary at Kodiyakkarai."
+  },
+  {
+   "id": "kolleru-ramsar",
+   "name": "Kolleru Lake",
+   "kind": "ramsar",
+   "lat": 16.62,
+   "lon": 81.2,
+   "areaKm2": 901.0,
+   "flagship": [
+    "Grey pelican",
+    "Water birds"
+   ],
+   "blurb": "Large freshwater lake between the Godavari and Krishna deltas."
+  },
+  {
+   "id": "nalsarovar-ramsar",
+   "name": "Nalsarovar",
+   "kind": "ramsar",
+   "lat": 22.8,
+   "lon": 72.03,
+   "areaKm2": 123.0,
+   "flagship": [
+    "Flamingo",
+    "Pelicans"
+   ],
+   "blurb": "Gujarat's largest wetland bird sanctuary."
+  },
+  {
+   "id": "sultanpur-ramsar",
+   "name": "Sultanpur National Park",
+   "kind": "ramsar",
+   "lat": 28.46,
+   "lon": 76.89,
+   "areaKm2": 1.4,
+   "flagship": [
+    "Siberian crane (historic)",
+    "Bar-headed goose"
+   ],
+   "blurb": "Bird park near Gurugram."
+  },
+  {
+   "id": "sundarbans-ramsar",
+   "name": "Sundarban Wetland",
+   "kind": "ramsar",
+   "lat": 21.85,
+   "lon": 88.7,
+   "areaKm2": 4230.0,
+   "flagship": [
+    "Bengal tiger",
+    "Mangroves"
+   ],
+   "blurb": "India's largest Ramsar site."
+  },
+  {
+   "id": "bhitarkanika-ramsar",
+   "name": "Bhitarkanika Mangroves",
+   "kind": "ramsar",
+   "lat": 20.75,
+   "lon": 86.9,
+   "areaKm2": 650.0,
+   "flagship": [
+    "Saltwater crocodile",
+    "Mangroves"
+   ],
+   "blurb": "Odisha mangroves at the Brahmani-Baitarani mouth."
+  },
+  {
+   "id": "lonar-ramsar",
+   "name": "Lonar Lake",
+   "kind": "ramsar",
+   "lat": 19.98,
+   "lon": 76.51,
+   "areaKm2": 4.3,
+   "flagship": [
+    "Meteorite crater",
+    "Alkaline lake"
+   ],
+   "blurb": "Saline lake in an impact crater about 50,000 years old."
+  },
+  {
+   "id": "nandur-ramsar",
+   "name": "Nandur Madhameshwar",
+   "kind": "ramsar",
+   "lat": 20.0,
+   "lon": 74.12,
+   "areaKm2": 14.0,
+   "flagship": [
+    "Water birds"
+   ],
+   "blurb": "Maharashtra's first Ramsar site, on the Godavari."
+  },
+  {
+   "id": "pallikaranai-ramsar",
+   "name": "Pallikaranai Marsh",
+   "kind": "ramsar",
+   "lat": 12.94,
+   "lon": 80.21,
+   "areaKm2": 12.0,
+   "flagship": [
+    "Water birds"
+   ],
+   "blurb": "Chennai's urban freshwater marsh."
+  },
+  {
+   "id": "kabartal-ramsar",
+   "name": "Kabartal Wetland",
+   "kind": "ramsar",
+   "lat": 25.62,
+   "lon": 86.13,
+   "areaKm2": 26.0,
+   "flagship": [
+    "Migratory birds"
+   ],
+   "blurb": "Bihar's first Ramsar site, an oxbow lake in Begusarai."
+  }
+ ],
+ "peaks": [
+  {
+   "name": "Kangchenjunga",
+   "lat": 27.703,
+   "lon": 88.147,
+   "elevationM": 8586
+  },
+  {
+   "name": "Nanda Devi",
+   "lat": 30.376,
+   "lon": 79.971,
+   "elevationM": 7816
+  },
+  {
+   "name": "Kamet",
+   "lat": 30.92,
+   "lon": 79.592,
+   "elevationM": 7756
+  },
+  {
+   "name": "Saltoro Kangri",
+   "lat": 35.399,
+   "lon": 76.848,
+   "elevationM": 7742
+  },
+  {
+   "name": "Saser Kangri I",
+   "lat": 34.867,
+   "lon": 77.752,
+   "elevationM": 7672
+  },
+  {
+   "name": "Mamostong Kangri",
+   "lat": 35.142,
+   "lon": 77.578,
+   "elevationM": 7516
+  },
+  {
+   "name": "Kabru North",
+   "lat": 27.633,
+   "lon": 88.117,
+   "elevationM": 7412
+  },
+  {
+   "name": "Rimo I",
+   "lat": 35.355,
+   "lon": 77.368,
+   "elevationM": 7385
+  },
+  {
+   "name": "Abi Gamin",
+   "lat": 30.933,
+   "lon": 79.603,
+   "elevationM": 7355
+  },
+  {
+   "name": "Chaukhamba I",
+   "lat": 30.749,
+   "lon": 79.288,
+   "elevationM": 7138
+  },
+  {
+   "name": "Nun",
+   "lat": 33.98,
+   "lon": 76.02,
+   "elevationM": 7135
+  },
+  {
+   "name": "Trisul I",
+   "lat": 30.311,
+   "lon": 79.777,
+   "elevationM": 7120
+  },
+  {
+   "name": "Satopanth",
+   "lat": 30.85,
+   "lon": 79.21,
+   "elevationM": 7075
+  },
+  {
+   "name": "Kun",
+   "lat": 34.01,
+   "lon": 76.05,
+   "elevationM": 7077
+  },
+  {
+   "name": "Dunagiri",
+   "lat": 30.516,
+   "lon": 79.833,
+   "elevationM": 7066
+  },
+  {
+   "name": "Kangto",
+   "lat": 27.86,
+   "lon": 92.53,
+   "elevationM": 7060
+  },
+  {
+   "name": "Siniolchu",
+   "lat": 27.69,
+   "lon": 88.42,
+   "elevationM": 6888
+  },
+  {
+   "name": "Panchachuli II",
+   "lat": 30.22,
+   "lon": 80.42,
+   "elevationM": 6904
+  },
+  {
+   "name": "Kedarnath",
+   "lat": 30.79,
+   "lon": 79.06,
+   "elevationM": 6940
+  },
+  {
+   "name": "Nanda Kot",
+   "lat": 30.28,
+   "lon": 80.07,
+   "elevationM": 6861
+  },
+  {
+   "name": "Reo Purgyil",
+   "lat": 31.88,
+   "lon": 78.74,
+   "elevationM": 6816
+  },
+  {
+   "name": "Pandim",
+   "lat": 27.57,
+   "lon": 88.22,
+   "elevationM": 6691
+  },
+  {
+   "name": "Shivling",
+   "lat": 30.88,
+   "lon": 79.06,
+   "elevationM": 6543
+  },
+  {
+   "name": "Gorichen",
+   "lat": 27.32,
+   "lon": 92.15,
+   "elevationM": 6488
+  },
+  {
+   "name": "Bandarpunch",
+   "lat": 31.0,
+   "lon": 78.55,
+   "elevationM": 6316
+  },
+  {
+   "name": "Saramati",
+   "lat": 25.74,
+   "lon": 95.03,
+   "elevationM": 3826
+  },
+  {
+   "name": "Sandakphu",
+   "lat": 27.106,
+   "lon": 88.001,
+   "elevationM": 3636
+  },
+  {
+   "name": "Japfu",
+   "lat": 25.6,
+   "lon": 94.08,
+   "elevationM": 3048
+  },
+  {
+   "name": "Anamudi",
+   "lat": 10.17,
+   "lon": 77.06,
+   "elevationM": 2695
+  },
+  {
+   "name": "Doddabetta",
+   "lat": 11.4,
+   "lon": 76.73,
+   "elevationM": 2637
+  },
+  {
+   "name": "Phawngpui",
+   "lat": 22.63,
+   "lon": 93.04,
+   "elevationM": 2157
+  },
+  {
+   "name": "Mullayanagiri",
+   "lat": 13.39,
+   "lon": 75.72,
+   "elevationM": 1930
+  },
+  {
+   "name": "Shillong Peak",
+   "lat": 25.55,
+   "lon": 91.88,
+   "elevationM": 1965
+  },
+  {
+   "name": "Guru Shikhar",
+   "lat": 24.65,
+   "lon": 72.78,
+   "elevationM": 1722
+  },
+  {
+   "name": "Arma Konda",
+   "lat": 18.217,
+   "lon": 82.717,
+   "elevationM": 1680
+  },
+  {
+   "name": "Kalsubai",
+   "lat": 19.6,
+   "lon": 73.71,
+   "elevationM": 1646
+  },
+  {
+   "name": "Mahendragiri",
+   "lat": 18.97,
+   "lon": 84.37,
+   "elevationM": 1501
+  },
+  {
+   "name": "Dhupgarh",
+   "lat": 22.45,
+   "lon": 78.37,
+   "elevationM": 1350
+  },
+  {
+   "name": "Saddle Peak",
+   "lat": 13.16,
+   "lon": 93.02,
+   "elevationM": 732
+  }
+ ],
+ "passes": [
+  {
+   "name": "Karakoram Pass",
+   "lat": 35.513,
+   "lon": 77.823,
+   "elevationM": 5540
+  },
+  {
+   "name": "Khardung La",
+   "lat": 34.278,
+   "lon": 77.604,
+   "elevationM": 5359
+  },
+  {
+   "name": "Umling La",
+   "lat": 32.7,
+   "lon": 79.3,
+   "elevationM": 5798
+  },
+  {
+   "name": "Marsimik La",
+   "lat": 34.17,
+   "lon": 78.53,
+   "elevationM": 5582
+  },
+  {
+   "name": "Mana Pass",
+   "lat": 31.07,
+   "lon": 79.42,
+   "elevationM": 5545
+  },
+  {
+   "name": "Chang La",
+   "lat": 34.04,
+   "lon": 77.93,
+   "elevationM": 5360
+  },
+  {
+   "name": "Tanglang La",
+   "lat": 33.51,
+   "lon": 77.77,
+   "elevationM": 5328
+  },
+  {
+   "name": "Lipulekh",
+   "lat": 30.23,
+   "lon": 81.03,
+   "elevationM": 5200
+  },
+  {
+   "name": "Niti Pass",
+   "lat": 30.97,
+   "lon": 79.88,
+   "elevationM": 5068
+  },
+  {
+   "name": "Baralacha La",
+   "lat": 32.76,
+   "lon": 77.42,
+   "elevationM": 4890
+  },
+  {
+   "name": "Kunzum Pass",
+   "lat": 32.4,
+   "lon": 77.64,
+   "elevationM": 4551
+  },
+  {
+   "name": "Pensi La",
+   "lat": 33.87,
+   "lon": 76.35,
+   "elevationM": 4400
+  },
+  {
+   "name": "Nathu La",
+   "lat": 27.386,
+   "lon": 88.831,
+   "elevationM": 4310
+  },
+  {
+   "name": "Jelep La",
+   "lat": 27.37,
+   "lon": 88.86,
+   "elevationM": 4267
+  },
+  {
+   "name": "Sela Pass",
+   "lat": 27.505,
+   "lon": 92.105,
+   "elevationM": 4170
+  },
+  {
+   "name": "Rohtang Pass",
+   "lat": 32.372,
+   "lon": 77.247,
+   "elevationM": 3978
+  },
+  {
+   "name": "Shipki La",
+   "lat": 31.82,
+   "lon": 78.75,
+   "elevationM": 3930
+  },
+  {
+   "name": "Zoji La",
+   "lat": 34.28,
+   "lon": 75.47,
+   "elevationM": 3528
+  },
+  {
+   "name": "Banihal Pass",
+   "lat": 33.48,
+   "lon": 75.18,
+   "elevationM": 2832
+  },
+  {
+   "name": "Bomdi La",
+   "lat": 27.27,
+   "lon": 92.42,
+   "elevationM": 2700
+  },
+  {
+   "name": "Diphu Pass",
+   "lat": 28.17,
+   "lon": 97.38,
+   "elevationM": 4587
+  }
+ ]
+}

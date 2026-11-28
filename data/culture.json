@@ -1,0 +1,3795 @@
+{
+ "states": [
+  {
+   "state": "AP",
+   "dances": [
+    "Kuchipudi (classical)",
+    "Dappu",
+    "Butta Bommalu",
+    "Veeranatyam",
+    "Kolattam",
+    "Lambadi",
+    "Dhimsa",
+    "Burrakatha"
+   ],
+   "festivals": [
+    "Sankranti",
+    "Ugadi",
+    "Vinayaka Chavithi",
+    "Dasara",
+    "Tirupati Brahmotsavam",
+    "Rayalaseema Food & Dance Festival",
+    "Visakha Utsav"
+   ],
+   "cuisine": [
+    "Pesarattu",
+    "Gongura pachadi",
+    "Pulihora",
+    "Andhra chicken curry",
+    "Pootharekulu",
+    "Bandar laddu",
+    "Rayalaseema ragi sangati",
+    "Avakaya mango pickle"
+   ],
+   "crafts": [
+    "Kalamkari of Srikalahasti (GI)",
+    "Machilipatnam Kalamkari (GI)",
+    "Kondapalli toys (GI)",
+    "Etikoppaka lacquer toys (GI)",
+    "Mangalagiri saris (GI)",
+    "Venkatagiri saris (GI)",
+    "Dharmavaram silk (GI)",
+    "Uppada Jamdani saris (GI)",
+    "Bobbili veena (GI)",
+    "Tirupati laddu (GI)"
+   ],
+   "music": [
+    "Carnatic music (Tyagaraja and Annamacharya traditions)",
+    "Burrakatha ballads",
+    "Harikatha"
+   ],
+   "attire": [
+    "Langa voni (half-sari)",
+    "Mangalagiri cotton sari",
+    "Panche with kanduva"
+   ],
+   "sports": [
+    "Kabaddi",
+    "Kodi pandalu (Sankranti cockfight tradition)",
+    "Cricket",
+    "Badminton"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Telugu",
+     "pct": 89.2
+    },
+    {
+     "name": "Urdu",
+     "pct": 7.4
+    },
+    {
+     "name": "Tamil",
+     "pct": 1.0
+    },
+    {
+     "name": "Kannada",
+     "pct": 0.7
+    },
+    {
+     "name": "Hindi",
+     "pct": 0.6
+    },
+    {
+     "name": "Odia",
+     "pct": 0.4
+    }
+   ],
+   "religionPct": {
+    "Hindu": 90.87,
+    "Muslim": 7.32,
+    "Christian": 1.38,
+    "Sikh": 0.05,
+    "Buddhist": 0.02,
+    "Jain": 0.02,
+    "Other": 0.34
+   }
+  },
+  {
+   "state": "AR",
+   "dances": [
+    "Aji Lhamu",
+    "Yak dance",
+    "Ponung",
+    "Buiya",
+    "Wancho dance",
+    "Lion and peacock dance",
+    "Rikham Pada",
+    "Popir"
+   ],
+   "festivals": [
+    "Losar",
+    "Solung",
+    "Mopin",
+    "Nyokum",
+    "Dree",
+    "Reh",
+    "Si-Donyi",
+    "Torgya",
+    "Boori Boot",
+    "Siang River Festival",
+    "Ziro Festival of Music"
+   ],
+   "cuisine": [
+    "Thukpa",
+    "Momos",
+    "Pika pila (bamboo-shoot pickle)",
+    "Apong (rice beer)",
+    "Lukter (dried meat)",
+    "Bamboo-steamed fish",
+    "Pehak chutney"
+   ],
+   "crafts": [
+    "Monpa handmade paper (Mon shugu)",
+    "Apatani weaving",
+    "Wancho wood carving",
+    "Idu Mishmi textiles (GI)",
+    "Arunachal Orange (GI)",
+    "Tawang carpets",
+    "Cane and bamboo craft",
+    "Thangka painting"
+   ],
+   "music": [
+    "Nyishi Nyioga songs",
+    "Monastic Buddhist chanting",
+    "Ziro indie and folk"
+   ],
+   "attire": [
+    "Monpa chuba and shingka",
+    "Adi galuk and gale",
+    "Apatani jilan",
+    "Nyishi bopia (hornbill cane headgear)"
+   ],
+   "sports": [
+    "Archery",
+    "Football",
+    "Traditional wrestling",
+    "Boat racing on the Siang"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Nyishi",
+     "pct": 20.7
+    },
+    {
+     "name": "Adi",
+     "pct": 17.3
+    },
+    {
+     "name": "Bengali",
+     "pct": 7.3
+    },
+    {
+     "name": "Hindi",
+     "pct": 7.1
+    },
+    {
+     "name": "Nepali",
+     "pct": 6.9
+    },
+    {
+     "name": "Tagin",
+     "pct": 4.5
+    },
+    {
+     "name": "Wancho",
+     "pct": 4.2
+    },
+    {
+     "name": "Assamese",
+     "pct": 3.9
+    }
+   ],
+   "religionPct": {
+    "Hindu": 29.04,
+    "Muslim": 1.95,
+    "Christian": 30.26,
+    "Sikh": 0.24,
+    "Buddhist": 11.77,
+    "Jain": 0.06,
+    "Other": 26.68
+   }
+  },
+  {
+   "state": "AS",
+   "dances": [
+    "Bihu",
+    "Sattriya (classical)",
+    "Bagurumba",
+    "Ojapali",
+    "Jhumur",
+    "Deodhani",
+    "Ankiya Naat",
+    "Bhortal",
+    "Mishing Gumrag"
+   ],
+   "festivals": [
+    "Rongali (Bohag) Bihu",
+    "Kongali Bihu",
+    "Bhogali (Magh) Bihu",
+    "Ambubachi Mela",
+    "Ali-Aye-Ligang",
+    "Baishagu",
+    "Me-Dam-Me-Phi",
+    "Rongker",
+    "Majuli Raas",
+    "Durga Puja"
+   ],
+   "cuisine": [
+    "Masor tenga (sour fish curry)",
+    "Khar",
+    "Duck with ash gourd",
+    "Pitha",
+    "Aloo pitika",
+    "Bamboo-shoot pork",
+    "Joha rice (GI)",
+    "Assam tea (GI)"
+   ],
+   "crafts": [
+    "Muga silk (GI)",
+    "Assam Gamosa (GI)",
+    "Sualkuchi Pat silk",
+    "Eri silk",
+    "Majuli masks",
+    "Bell metal of Sarthebari",
+    "Jaapi hats",
+    "Ashrikandi terracotta",
+    "Bodo Aronai (GI)",
+    "Tezpur litchi (GI)"
+   ],
+   "music": [
+    "Borgeet",
+    "Bihu geet",
+    "Zikir and Zari",
+    "Goalpariya Lokgeet",
+    "Kamrupi Lokgeet",
+    "Jyoti Sangeet"
+   ],
+   "attire": [
+    "Mekhela chador",
+    "Riha",
+    "Gamosa",
+    "Dhoti with seleng",
+    "Bodo dokhona"
+   ],
+   "sports": [
+    "Buffalo fights (Moh juj, Bhogali Bihu)",
+    "Football",
+    "Boat race",
+    "Archery (Teer)",
+    "Bulbul fights"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Assamese",
+     "pct": 48.4
+    },
+    {
+     "name": "Bengali",
+     "pct": 29.0
+    },
+    {
+     "name": "Hindi",
+     "pct": 6.7
+    },
+    {
+     "name": "Bodo",
+     "pct": 4.5
+    },
+    {
+     "name": "Mishing",
+     "pct": 2.0
+    },
+    {
+     "name": "Nepali",
+     "pct": 1.9
+    },
+    {
+     "name": "Karbi",
+     "pct": 1.6
+    }
+   ],
+   "religionPct": {
+    "Hindu": 61.47,
+    "Muslim": 34.22,
+    "Christian": 3.74,
+    "Sikh": 0.07,
+    "Buddhist": 0.18,
+    "Jain": 0.08,
+    "Other": 0.24
+   }
+  },
+  {
+   "state": "BR",
+   "dances": [
+    "Jat-Jatin",
+    "Jhijhiya",
+    "Bidesia",
+    "Kajari",
+    "Paika",
+    "Jhumar",
+    "Domkach",
+    "Fagua",
+    "Launda Naach"
+   ],
+   "festivals": [
+    "Chhath Puja",
+    "Sonepur Mela",
+    "Bihula",
+    "Sama-Chakeva",
+    "Shravani Mela",
+    "Holi (Phaguwa)",
+    "Makar Sankranti (Tila Sankranti)",
+    "Buddha Purnima at Bodh Gaya",
+    "Rajgir Mahotsav"
+   ],
+   "cuisine": [
+    "Litti chokha",
+    "Sattu paratha",
+    "Thekua",
+    "Khaja of Silao (GI)",
+    "Malpua",
+    "Champaran mutton",
+    "Makhana",
+    "Shahi litchi of Muzaffarpur (GI)",
+    "Anarsa",
+    "Tilkut"
+   ],
+   "crafts": [
+    "Madhubani (Mithila) painting (GI)",
+    "Bhagalpuri silk (GI)",
+    "Sikki grass craft (GI)",
+    "Sujini embroidery (GI)",
+    "Applique (Khatwa) work (GI)",
+    "Manjusha art (GI)",
+    "Tikuli art",
+    "Stone pottery"
+   ],
+   "music": [
+    "Bhojpuri folk",
+    "Maithili Vidyapati geet",
+    "Bidesia",
+    "Sohar",
+    "Dhrupad of Darbhanga gharana"
+   ],
+   "attire": [
+    "Dhoti-kurta",
+    "Sari in seedha-pallu drape",
+    "Gamchha",
+    "Paag (Mithila headgear)"
+   ],
+   "sports": [
+    "Kabaddi",
+    "Kushti (akhara wrestling)",
+    "Cricket",
+    "Gilli-danda"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Hindi (incl. Bhojpuri & Magahi)",
+     "pct": 77.5
+    },
+    {
+     "name": "Maithili",
+     "pct": 12.0
+    },
+    {
+     "name": "Urdu",
+     "pct": 8.4
+    },
+    {
+     "name": "Bengali",
+     "pct": 0.9
+    },
+    {
+     "name": "Santali",
+     "pct": 0.4
+    }
+   ],
+   "religionPct": {
+    "Hindu": 82.69,
+    "Muslim": 16.87,
+    "Christian": 0.12,
+    "Sikh": 0.02,
+    "Buddhist": 0.02,
+    "Jain": 0.02,
+    "Other": 0.26
+   }
+  },
+  {
+   "state": "CT",
+   "dances": [
+    "Panthi",
+    "Raut Nacha",
+    "Karma",
+    "Saila",
+    "Suwa",
+    "Gaur Maria (bison-horn dance)",
+    "Pandavani",
+    "Nacha theatre"
+   ],
+   "festivals": [
+    "Bastar Dussehra (75 days)",
+    "Madai",
+    "Hareli",
+    "Pola",
+    "Cherchera",
+    "Teeja",
+    "Rajim Kumbh Kalp",
+    "Goncha Parv"
+   ],
+   "cuisine": [
+    "Chila",
+    "Fara",
+    "Muthia",
+    "Bafauri",
+    "Chapda (red-ant chutney)",
+    "Aamat",
+    "Dubki kadhi",
+    "Bore baasi"
+   ],
+   "crafts": [
+    "Bastar Dhokra (GI)",
+    "Bastar wrought iron (GI)",
+    "Bastar wooden craft (GI)",
+    "Kosa (tussar) silk of Champa",
+    "Godna painting",
+    "Terracotta of Bastar",
+    "Jeeraphool rice (GI)"
+   ],
+   "music": [
+    "Pandavani (Teejan Bai)",
+    "Sua geet",
+    "Dadaria",
+    "Bhojali songs"
+   ],
+   "attire": [
+    "Lugra sari",
+    "Kosa silk",
+    "Dhoti and pagdi",
+    "Tribal bead and silver ornaments"
+   ],
+   "sports": [
+    "Kabaddi",
+    "Archery",
+    "Gedi (stilt) racing",
+    "Hockey"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Hindi (incl. Chhattisgarhi)",
+     "pct": 83.3
+    },
+    {
+     "name": "Gondi",
+     "pct": 3.8
+    },
+    {
+     "name": "Halbi",
+     "pct": 1.8
+    },
+    {
+     "name": "Kurukh",
+     "pct": 1.6
+    },
+    {
+     "name": "Odia",
+     "pct": 0.9
+    },
+    {
+     "name": "Marathi",
+     "pct": 0.8
+    },
+    {
+     "name": "Bengali",
+     "pct": 0.6
+    }
+   ],
+   "religionPct": {
+    "Hindu": 93.25,
+    "Muslim": 2.02,
+    "Christian": 1.92,
+    "Sikh": 0.27,
+    "Buddhist": 0.28,
+    "Jain": 0.24,
+    "Other": 2.02
+   }
+  },
+  {
+   "state": "GA",
+   "dances": [
+    "Dekhni",
+    "Fugdi",
+    "Dhalo",
+    "Kunbi",
+    "Corridinho",
+    "Mando",
+    "Goff",
+    "Tonnya Mell",
+    "Ghodemodni"
+   ],
+   "festivals": [
+    "Goa Carnival",
+    "Shigmo",
+    "Sao Joao",
+    "Feast of St Francis Xavier",
+    "Ganesh Chaturthi (Chavath)",
+    "Bonderam",
+    "Sunburn"
+   ],
+   "cuisine": [
+    "Fish curry rice",
+    "Pork vindaloo",
+    "Xacuti",
+    "Sorpotel",
+    "Bebinca",
+    "Feni (GI)",
+    "Ros omelette",
+    "Kokum sol kadhi",
+    "Khaje"
+   ],
+   "crafts": [
+    "Goan Kunbi sari weaving",
+    "Terracotta of Bicholim",
+    "Azulejo tiles",
+    "Brass and bell-metal",
+    "Coconut-shell craft",
+    "Feni distilling (GI)"
+   ],
+   "music": [
+    "Mando",
+    "Dulpod",
+    "Fado-influenced songs",
+    "Konkani tiatr"
+   ],
+   "attire": [
+    "Kunbi sari",
+    "Pano bhaju",
+    "Nauvari sari",
+    "Western dress in Catholic communities"
+   ],
+   "sports": [
+    "Football",
+    "Beach volleyball",
+    "Dhirio (bull fights, banned)",
+    "Sailing"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Konkani",
+     "pct": 66.1
+    },
+    {
+     "name": "Marathi",
+     "pct": 10.9
+    },
+    {
+     "name": "Hindi",
+     "pct": 10.1
+    },
+    {
+     "name": "Kannada",
+     "pct": 4.6
+    },
+    {
+     "name": "Urdu",
+     "pct": 3.7
+    },
+    {
+     "name": "Malayalam",
+     "pct": 1.0
+    }
+   ],
+   "religionPct": {
+    "Hindu": 66.08,
+    "Muslim": 8.33,
+    "Christian": 25.1,
+    "Sikh": 0.1,
+    "Buddhist": 0.08,
+    "Jain": 0.08,
+    "Other": 0.23
+   }
+  },
+  {
+   "state": "GJ",
+   "dances": [
+    "Garba",
+    "Dandiya Raas",
+    "Tippani",
+    "Padhar",
+    "Hudo",
+    "Siddi Dhamal",
+    "Bhavai theatre",
+    "Dangi Nritya"
+   ],
+   "festivals": [
+    "Navratri",
+    "Uttarayan (International Kite Festival)",
+    "Rann Utsav",
+    "Tarnetar Mela",
+    "Modhera Dance Festival",
+    "Bhavnath Mela",
+    "Janmashtami at Dwarka"
+   ],
+   "cuisine": [
+    "Dhokla",
+    "Khandvi",
+    "Thepla",
+    "Undhiyu",
+    "Gujarati thali",
+    "Fafda-jalebi",
+    "Khaman",
+    "Dabeli",
+    "Handvo",
+    "Kutchi dabeli",
+    "Gir Kesar mango (GI)"
+   ],
+   "crafts": [
+    "Patan Patola (GI)",
+    "Kutch embroidery (GI)",
+    "Bandhani (GI)",
+    "Ajrakh of Kutch",
+    "Rogan art",
+    "Sankheda furniture (GI)",
+    "Jamnagari bandhej",
+    "Kutchi shawls (GI)",
+    "Tangaliya shawl (GI)",
+    "Pethapur printing blocks (GI)"
+   ],
+   "music": [
+    "Garba songs",
+    "Dayro",
+    "Bhajan of Narsinh Mehta",
+    "Sufi of Kutch",
+    "Lok Dayro"
+   ],
+   "attire": [
+    "Chaniya choli",
+    "Kediyu with dhoti",
+    "Gujarati-drape sari",
+    "Bandhani odhni"
+   ],
+   "sports": [
+    "Kite flying",
+    "Cricket",
+    "Kabaddi",
+    "Kho-kho"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Gujarati",
+     "pct": 84.5
+    },
+    {
+     "name": "Hindi",
+     "pct": 7.1
+    },
+    {
+     "name": "Bhili",
+     "pct": 4.8
+    },
+    {
+     "name": "Sindhi",
+     "pct": 1.5
+    },
+    {
+     "name": "Marathi",
+     "pct": 1.3
+    },
+    {
+     "name": "Urdu",
+     "pct": 1.0
+    }
+   ],
+   "religionPct": {
+    "Hindu": 88.57,
+    "Muslim": 9.67,
+    "Christian": 0.52,
+    "Sikh": 0.1,
+    "Buddhist": 0.05,
+    "Jain": 0.96,
+    "Other": 0.13
+   }
+  },
+  {
+   "state": "HR",
+   "dances": [
+    "Saang",
+    "Phag",
+    "Ghoomar (Haryanvi)",
+    "Jhumar",
+    "Dhamal",
+    "Loor",
+    "Khoria",
+    "Gugga"
+   ],
+   "festivals": [
+    "Teej",
+    "Lohri",
+    "Baisakhi",
+    "Surajkund International Crafts Mela",
+    "Kurukshetra Gita Jayanti",
+    "Gugga Naumi",
+    "Holi"
+   ],
+   "cuisine": [
+    "Bajra khichdi",
+    "Kadhi pakora",
+    "Hara dhania cholia",
+    "Besan masala roti",
+    "Singri ki sabzi",
+    "Mithe chawal",
+    "Lassi and churma"
+   ],
+   "crafts": [
+    "Phulkari (GI, shared with Punjab and Rajasthan)",
+    "Panipat handloom",
+    "Durries",
+    "Pottery",
+    "Chope embroidery",
+    "Basmati rice (GI)"
+   ],
+   "music": [
+    "Ragni",
+    "Saang theatre songs",
+    "Haryanvi folk"
+   ],
+   "attire": [
+    "Daaman with kurti and odhni",
+    "Dhoti-kurta with pagri",
+    "Khaddar"
+   ],
+   "sports": [
+    "Wrestling (kushti)",
+    "Kabaddi",
+    "Boxing",
+    "Hockey",
+    "Javelin (Neeraj Chopra)"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Hindi (incl. Haryanvi)",
+     "pct": 87.3
+    },
+    {
+     "name": "Punjabi",
+     "pct": 10.6
+    },
+    {
+     "name": "Urdu",
+     "pct": 1.2
+    }
+   ],
+   "religionPct": {
+    "Hindu": 87.46,
+    "Muslim": 7.03,
+    "Christian": 0.2,
+    "Sikh": 4.91,
+    "Buddhist": 0.03,
+    "Jain": 0.21,
+    "Other": 0.16
+   }
+  },
+  {
+   "state": "HP",
+   "dances": [
+    "Nati (Kullu Nati)",
+    "Dangi",
+    "Gaddi dance",
+    "Kayang",
+    "Shand",
+    "Losar Shona Chuksam",
+    "Jhanjhar",
+    "Chham"
+   ],
+   "festivals": [
+    "Kullu Dussehra",
+    "Losar",
+    "Minjar Mela (Chamba)",
+    "Shivratri of Mandi",
+    "Lavi Fair (Rampur)",
+    "Phulaich",
+    "Halda"
+   ],
+   "cuisine": [
+    "Dham",
+    "Siddu",
+    "Chha gosht",
+    "Madra",
+    "Babru",
+    "Tudkiya bhaat",
+    "Aktori",
+    "Himachali apples"
+   ],
+   "crafts": [
+    "Kullu shawl (GI)",
+    "Kinnauri shawl (GI)",
+    "Chamba rumal (GI)",
+    "Kangra paintings (GI)",
+    "Kangra tea (GI)",
+    "Chamba chappal",
+    "Thangka paintings",
+    "Kullu cap"
+   ],
+   "music": [
+    "Pahari folk songs",
+    "Jhoori",
+    "Laman",
+    "Kangra Pahari music"
+   ],
+   "attire": [
+    "Kullu cap and shawl",
+    "Pattu",
+    "Dhatu headscarf",
+    "Gaddi chola and dora",
+    "Reshta"
+   ],
+   "sports": [
+    "Skiing",
+    "Paragliding",
+    "Thoda (archery martial game)",
+    "Kabaddi",
+    "Mountaineering"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Hindi (incl. Pahari dialects)",
+     "pct": 88.9
+    },
+    {
+     "name": "Punjabi",
+     "pct": 4.4
+    },
+    {
+     "name": "Nepali",
+     "pct": 1.3
+    },
+    {
+     "name": "Kinnauri",
+     "pct": 1.1
+    },
+    {
+     "name": "Tibetan",
+     "pct": 0.3
+    }
+   ],
+   "religionPct": {
+    "Hindu": 95.17,
+    "Muslim": 2.18,
+    "Christian": 0.18,
+    "Sikh": 1.16,
+    "Buddhist": 1.15,
+    "Jain": 0.03,
+    "Other": 0.13
+   }
+  },
+  {
+   "state": "JH",
+   "dances": [
+    "Chhau (Seraikela style)",
+    "Jhumair",
+    "Paika",
+    "Domkach",
+    "Karma",
+    "Santhal dance",
+    "Mardani Jhumar",
+    "Firkal"
+   ],
+   "festivals": [
+    "Sarhul",
+    "Karma",
+    "Sohrai",
+    "Tusu Parab",
+    "Hal Punhya",
+    "Bandna",
+    "Jitiya",
+    "Chhath"
+   ],
+   "cuisine": [
+    "Dhuska",
+    "Rugra (mushroom) curry",
+    "Litti chokha",
+    "Thekua",
+    "Pitha",
+    "Handia (rice beer)",
+    "Bamboo-shoot curry",
+    "Mahua laddu"
+   ],
+   "crafts": [
+    "Sohrai Khovar painting (GI)",
+    "Paitkar painting",
+    "Dokra metal craft",
+    "Tussar silk",
+    "Bamboo craft",
+    "Jadopatia scrolls"
+   ],
+   "music": [
+    "Jhumar songs",
+    "Akhra music",
+    "Nagpuri folk",
+    "Santhali songs"
+   ],
+   "attire": [
+    "Panchi-parhan (Santhal)",
+    "Lal-paar sari",
+    "Dhoti and gamchha"
+   ],
+   "sports": [
+    "Hockey",
+    "Archery",
+    "Football",
+    "Kabaddi"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Hindi (incl. Khortha & Nagpuri)",
+     "pct": 62.0
+    },
+    {
+     "name": "Santali",
+     "pct": 9.9
+    },
+    {
+     "name": "Bengali",
+     "pct": 9.7
+    },
+    {
+     "name": "Urdu",
+     "pct": 6.0
+    },
+    {
+     "name": "Mundari",
+     "pct": 3.7
+    },
+    {
+     "name": "Ho",
+     "pct": 3.2
+    },
+    {
+     "name": "Kurukh",
+     "pct": 2.9
+    },
+    {
+     "name": "Odia",
+     "pct": 1.6
+    }
+   ],
+   "religionPct": {
+    "Hindu": 67.83,
+    "Muslim": 14.53,
+    "Christian": 4.3,
+    "Sikh": 0.22,
+    "Buddhist": 0.03,
+    "Jain": 0.05,
+    "Other": 13.04
+   }
+  },
+  {
+   "state": "KA",
+   "dances": [
+    "Yakshagana",
+    "Dollu Kunitha",
+    "Kamsale",
+    "Veeragase",
+    "Huttari",
+    "Pooja Kunitha",
+    "Bhuta Kola",
+    "Kodava Bolak-aat"
+   ],
+   "festivals": [
+    "Mysuru Dasara",
+    "Ugadi",
+    "Kambala",
+    "Hampi Utsav",
+    "Karaga of Bengaluru",
+    "Kadalekai Parishe",
+    "Huttari",
+    "Makar Sankranti",
+    "Kaveri Sankramana"
+   ],
+   "cuisine": [
+    "Bisi bele bath",
+    "Mysore pak",
+    "Ragi mudde",
+    "Neer dosa",
+    "Mangalorean fish curry",
+    "Masala dosa",
+    "Mysore masala dosa",
+    "Kori rotti",
+    "Coorg pandi curry",
+    "Dharwad pedha (GI)",
+    "Coorg arabica (GI)"
+   ],
+   "crafts": [
+    "Mysore silk (GI)",
+    "Ilkal saris (GI)",
+    "Channapatna toys (GI)",
+    "Bidriware (GI)",
+    "Mysore sandalwood (GI)",
+    "Navalgund durries (GI)",
+    "Mysore painting (GI)",
+    "Kinhal toys (GI)",
+    "Molakalmuru saris (GI)",
+    "Kasuti embroidery (GI)"
+   ],
+   "music": [
+    "Carnatic music",
+    "Hindustani (Dharwad gharana)",
+    "Vachana sahitya",
+    "Dasa Sahitya",
+    "Yakshagana bhagavata"
+   ],
+   "attire": [
+    "Mysore silk sari",
+    "Ilkal sari",
+    "Panche and shalya",
+    "Mysore peta",
+    "Kodava sari and kupya"
+   ],
+   "sports": [
+    "Kambala (buffalo race)",
+    "Kabaddi",
+    "Cricket",
+    "Hockey (Kodagu)",
+    "Mallakhamb"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Kannada",
+     "pct": 66.5
+    },
+    {
+     "name": "Urdu",
+     "pct": 10.8
+    },
+    {
+     "name": "Telugu",
+     "pct": 5.8
+    },
+    {
+     "name": "Tamil",
+     "pct": 3.5
+    },
+    {
+     "name": "Marathi",
+     "pct": 3.4
+    },
+    {
+     "name": "Hindi",
+     "pct": 3.3
+    },
+    {
+     "name": "Tulu",
+     "pct": 2.6
+    },
+    {
+     "name": "Malayalam",
+     "pct": 1.4
+    },
+    {
+     "name": "Konkani",
+     "pct": 1.3
+    }
+   ],
+   "religionPct": {
+    "Hindu": 84.0,
+    "Muslim": 12.92,
+    "Christian": 1.87,
+    "Sikh": 0.05,
+    "Buddhist": 0.16,
+    "Jain": 0.72,
+    "Other": 0.28
+   }
+  },
+  {
+   "state": "KL",
+   "dances": [
+    "Kathakali",
+    "Mohiniyattam",
+    "Kutiyattam",
+    "Theyyam",
+    "Thiruvathirakali",
+    "Oppana",
+    "Margam Kali",
+    "Ottamthullal",
+    "Padayani",
+    "Kalaripayattu performance"
+   ],
+   "festivals": [
+    "Onam",
+    "Vishu",
+    "Thrissur Pooram",
+    "Attukal Pongala",
+    "Aranmula Vallamkali",
+    "Nehru Trophy Boat Race",
+    "Christmas",
+    "Eid",
+    "Sabarimala Makaravilakku"
+   ],
+   "cuisine": [
+    "Sadya",
+    "Appam with stew",
+    "Puttu-kadala",
+    "Karimeen pollichathu",
+    "Malabar biryani",
+    "Avial",
+    "Payasam",
+    "Kerala parotta and beef fry",
+    "Pazham pori"
+   ],
+   "crafts": [
+    "Aranmula kannadi mirror (GI)",
+    "Kasaragod saris (GI)",
+    "Balaramapuram saris (GI)",
+    "Kuthampully saris (GI)",
+    "Payyannur pavithra ring (GI)",
+    "Alleppey coir (GI)",
+    "Nettipattam",
+    "Kathakali masks",
+    "Brass Nilavilakku",
+    "Chendamangalam dhoti (GI)"
+   ],
+   "music": [
+    "Sopana sangeetham",
+    "Carnatic music (Swathi Thirunal)",
+    "Chenda melam",
+    "Panchavadyam",
+    "Mappila pattu"
+   ],
+   "attire": [
+    "Kasavu sari (set mundu)",
+    "Mundu and neriyathu",
+    "Mundu and shirt"
+   ],
+   "sports": [
+    "Vallam kali (snake-boat racing)",
+    "Kalaripayattu",
+    "Football",
+    "Volleyball"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Malayalam",
+     "pct": 97.0
+    },
+    {
+     "name": "Tamil",
+     "pct": 1.5
+    },
+    {
+     "name": "Kannada",
+     "pct": 0.2
+    },
+    {
+     "name": "Hindi",
+     "pct": 0.2
+    },
+    {
+     "name": "Konkani",
+     "pct": 0.2
+    }
+   ],
+   "religionPct": {
+    "Hindu": 54.73,
+    "Muslim": 26.56,
+    "Christian": 18.38,
+    "Sikh": 0.01,
+    "Buddhist": 0.01,
+    "Jain": 0.01,
+    "Other": 0.3
+   }
+  },
+  {
+   "state": "MP",
+   "dances": [
+    "Matki",
+    "Gaur dance",
+    "Rai",
+    "Tertali",
+    "Karma",
+    "Bhagoria dance",
+    "Jawara",
+    "Badhai",
+    "Maanch theatre"
+   ],
+   "festivals": [
+    "Khajuraho Dance Festival",
+    "Bhagoria Haat",
+    "Simhastha Kumbh (Ujjain)",
+    "Tansen Samaroh",
+    "Lokrang",
+    "Malwa Utsav",
+    "Shivratri at Ujjain"
+   ],
+   "cuisine": [
+    "Poha-jalebi",
+    "Bhutte ka kees",
+    "Dal bafla",
+    "Seekh kebab of Bhopal",
+    "Mawa bati",
+    "Sabudana khichdi",
+    "Indori namkeen"
+   ],
+   "crafts": [
+    "Chanderi saris (GI)",
+    "Maheshwari saris (GI)",
+    "Bagh prints (GI)",
+    "Gond painting (GI)",
+    "Ratlami sev (GI)",
+    "Datia & Tikamgarh bell metal (GI)",
+    "Leather toys of Indore (GI)",
+    "Batik prints"
+   ],
+   "music": [
+    "Hindustani (Gwalior gharana, Maihar gharana, Tansen)",
+    "Dhrupad",
+    "Malwi and Bundeli folk"
+   ],
+   "attire": [
+    "Lehenga-odhni",
+    "Dhoti-bandi",
+    "Saafa turban",
+    "Chanderi and Maheshwari saris"
+   ],
+   "sports": [
+    "Hockey",
+    "Kabaddi",
+    "Mallakhamb (state sport)",
+    "Cricket"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Hindi (incl. Bundeli & Malvi)",
+     "pct": 89.6
+    },
+    {
+     "name": "Bhili",
+     "pct": 4.8
+    },
+    {
+     "name": "Gondi",
+     "pct": 3.2
+    },
+    {
+     "name": "Marathi",
+     "pct": 1.7
+    },
+    {
+     "name": "Urdu",
+     "pct": 1.1
+    }
+   ],
+   "religionPct": {
+    "Hindu": 90.89,
+    "Muslim": 6.57,
+    "Christian": 0.29,
+    "Sikh": 0.21,
+    "Buddhist": 0.3,
+    "Jain": 0.78,
+    "Other": 0.96
+   }
+  },
+  {
+   "state": "MH",
+   "dances": [
+    "Lavani",
+    "Koli dance",
+    "Tamasha",
+    "Povada",
+    "Dhangari Gaja",
+    "Lezim",
+    "Tarpa",
+    "Dindi",
+    "Gondhal"
+   ],
+   "festivals": [
+    "Ganesh Chaturthi",
+    "Gudi Padwa",
+    "Pandharpur Wari",
+    "Diwali",
+    "Shivaji Jayanti",
+    "Kala Ghoda Arts Festival",
+    "Ellora-Ajanta Festival",
+    "Narali Purnima",
+    "Dahi Handi"
+   ],
+   "cuisine": [
+    "Vada pav",
+    "Misal pav",
+    "Puran poli",
+    "Pav bhaji",
+    "Bombil fry",
+    "Kolhapuri tambda-pandhra rassa",
+    "Modak",
+    "Sabudana vada",
+    "Alphonso mango of Ratnagiri (GI)",
+    "Nagpur orange (GI)"
+   ],
+   "crafts": [
+    "Paithani saris (GI)",
+    "Kolhapuri chappals (GI)",
+    "Warli painting (GI)",
+    "Solapur chaddar (GI)",
+    "Himroo shawls",
+    "Bidriware",
+    "Karvath Kati saris (GI)",
+    "Puneri pagadi (GI)"
+   ],
+   "music": [
+    "Abhanga and kirtan",
+    "Natya sangeet",
+    "Hindustani (Kirana and Jaipur gharanas in Pune)",
+    "Bollywood film music",
+    "Powada"
+   ],
+   "attire": [
+    "Nauvari sari",
+    "Dhoti-kurta with pheta",
+    "Paithani sari",
+    "Nath nose ring"
+   ],
+   "sports": [
+    "Kabaddi",
+    "Kho-kho",
+    "Mallakhamb",
+    "Cricket",
+    "Dahi Handi human towers"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Marathi",
+     "pct": 69.9
+    },
+    {
+     "name": "Hindi",
+     "pct": 12.9
+    },
+    {
+     "name": "Urdu",
+     "pct": 7.0
+    },
+    {
+     "name": "Gujarati",
+     "pct": 2.0
+    },
+    {
+     "name": "Bhili",
+     "pct": 1.4
+    },
+    {
+     "name": "Telugu",
+     "pct": 1.2
+    },
+    {
+     "name": "Kannada",
+     "pct": 1.2
+    }
+   ],
+   "religionPct": {
+    "Hindu": 79.83,
+    "Muslim": 11.54,
+    "Christian": 0.96,
+    "Sikh": 0.2,
+    "Buddhist": 5.81,
+    "Jain": 1.25,
+    "Other": 0.41
+   }
+  },
+  {
+   "state": "MN",
+   "dances": [
+    "Manipuri Raas Leela (classical)",
+    "Thang-Ta",
+    "Pung Cholom",
+    "Lai Haraoba",
+    "Maibi dance",
+    "Khamba Thoibi",
+    "Kabui Naga dance"
+   ],
+   "festivals": [
+    "Yaoshang",
+    "Lai Haraoba",
+    "Cheiraoba",
+    "Ningol Chakouba",
+    "Kut",
+    "Lui-Ngai-Ni",
+    "Sangai Festival",
+    "Gang-Ngai"
+   ],
+   "cuisine": [
+    "Eromba",
+    "Singju",
+    "Chak-hao kheer (black rice, GI)",
+    "Kangshoi",
+    "Ooti",
+    "Nga thongba"
+   ],
+   "crafts": [
+    "Wangkhei Phee",
+    "Moirang Phee (GI)",
+    "Shaphee Lanphee (GI)",
+    "Longpi black pottery",
+    "Kauna water-reed craft",
+    "Manipuri silk"
+   ],
+   "music": [
+    "Nata Sankirtana",
+    "Pena music",
+    "Khullang Eshei",
+    "Manipuri classical"
+   ],
+   "attire": [
+    "Phanek and innaphi",
+    "Potloi (Raas costume)",
+    "Khudei",
+    "Naga shawls"
+   ],
+   "sports": [
+    "Sagol Kangjei (polo)",
+    "Yubi Lakpi",
+    "Mukna wrestling",
+    "Hiyang Tanaba boat race",
+    "Boxing",
+    "Football"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Manipuri (Meitei)",
+     "pct": 53.3
+    },
+    {
+     "name": "Thadou",
+     "pct": 7.5
+    },
+    {
+     "name": "Tangkhul",
+     "pct": 6.4
+    },
+    {
+     "name": "Kabui",
+     "pct": 3.4
+    },
+    {
+     "name": "Mao",
+     "pct": 3.2
+    },
+    {
+     "name": "Poumai",
+     "pct": 2.0
+    },
+    {
+     "name": "Paite",
+     "pct": 2.0
+    },
+    {
+     "name": "Nepali",
+     "pct": 2.0
+    }
+   ],
+   "religionPct": {
+    "Hindu": 41.39,
+    "Muslim": 8.4,
+    "Christian": 41.29,
+    "Sikh": 0.05,
+    "Buddhist": 0.25,
+    "Jain": 0.06,
+    "Other": 8.56
+   }
+  },
+  {
+   "state": "ML",
+   "dances": [
+    "Shad Suk Mynsiem",
+    "Nongkrem dance",
+    "Wangala dance",
+    "Behdienkhlam dance",
+    "Laho",
+    "Doregata"
+   ],
+   "festivals": [
+    "Wangala (100 Drums)",
+    "Shad Suk Mynsiem",
+    "Nongkrem",
+    "Behdienkhlam",
+    "Christmas",
+    "Cherry Blossom Festival",
+    "Ahaia"
+   ],
+   "cuisine": [
+    "Jadoh",
+    "Dohneiiong",
+    "Tungrymbai",
+    "Pumaloi",
+    "Nakham bitchi",
+    "Doh khlieh",
+    "Khasi mandarin (GI)",
+    "Lakadong turmeric"
+   ],
+   "crafts": [
+    "Garo dakmanda weaving",
+    "Ryndia (eri silk) weaving",
+    "Cane and bamboo craft",
+    "Living root bridges (cultural landscape)",
+    "Pineapple fibre craft"
+   ],
+   "music": [
+    "Khasi Phawar",
+    "Duitara and tangmuri music",
+    "Shillong rock and blues",
+    "Garo Dama drums"
+   ],
+   "attire": [
+    "Jainsem and dhara",
+    "Dakmanda",
+    "Jymphong"
+   ],
+   "sports": [
+    "Archery (Teer)",
+    "Football",
+    "Rock climbing"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Khasi",
+     "pct": 33.8
+    },
+    {
+     "name": "Garo",
+     "pct": 31.6
+    },
+    {
+     "name": "Pnar",
+     "pct": 10.6
+    },
+    {
+     "name": "Bengali",
+     "pct": 6.4
+    },
+    {
+     "name": "Hindi",
+     "pct": 2.1
+    },
+    {
+     "name": "Nepali",
+     "pct": 1.9
+    },
+    {
+     "name": "Hajong",
+     "pct": 1.4
+    },
+    {
+     "name": "War",
+     "pct": 1.6
+    }
+   ],
+   "religionPct": {
+    "Hindu": 11.53,
+    "Muslim": 4.39,
+    "Christian": 74.59,
+    "Sikh": 0.1,
+    "Buddhist": 0.33,
+    "Jain": 0.02,
+    "Other": 9.04
+   }
+  },
+  {
+   "state": "MZ",
+   "dances": [
+    "Cheraw (bamboo dance)",
+    "Khuallam",
+    "Chheih Lam",
+    "Chai",
+    "Sarlamkai",
+    "Rallu Lam"
+   ],
+   "festivals": [
+    "Chapchar Kut",
+    "Mim Kut",
+    "Pawl Kut",
+    "Christmas",
+    "Anthurium Festival"
+   ],
+   "cuisine": [
+    "Bai",
+    "Vawksa rep (smoked pork)",
+    "Sawchiar",
+    "Chhum han",
+    "Koat pitha",
+    "Mizo bird-eye chilli (GI)"
+   ],
+   "crafts": [
+    "Puan weaving (Mizo puanchei, GI)",
+    "Pawndum",
+    "Ngotekherh",
+    "Bamboo and cane craft",
+    "Mizo Tawlhlohpuan (GI)"
+   ],
+   "music": [
+    "Mizo hymns and choir",
+    "Khuang drum music",
+    "Mizo folk ballads"
+   ],
+   "attire": [
+    "Puan",
+    "Puanchei",
+    "Kawrchei blouse",
+    "Thangchhuah puan"
+   ],
+   "sports": [
+    "Football",
+    "Inbuan wrestling",
+    "Boxing"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Mizo",
+     "pct": 73.2
+    },
+    {
+     "name": "Chakma",
+     "pct": 8.5
+    },
+    {
+     "name": "Mara",
+     "pct": 3.9
+    },
+    {
+     "name": "Lai",
+     "pct": 2.6
+    },
+    {
+     "name": "Hmar",
+     "pct": 1.8
+    },
+    {
+     "name": "Hindi",
+     "pct": 1.0
+    }
+   ],
+   "religionPct": {
+    "Hindu": 2.75,
+    "Muslim": 1.35,
+    "Christian": 87.16,
+    "Sikh": 0.03,
+    "Buddhist": 8.51,
+    "Jain": 0.03,
+    "Other": 0.17
+   }
+  },
+  {
+   "state": "NL",
+   "dances": [
+    "Zeliang war dance",
+    "Changai dance",
+    "Kuki dance",
+    "Leshalaptu",
+    "Mayur dance",
+    "Aaluyattu"
+   ],
+   "festivals": [
+    "Hornbill Festival",
+    "Moatsu",
+    "Sekrenyi",
+    "Tuluni",
+    "Aoleang",
+    "Ngada",
+    "Tokhu Emong",
+    "Christmas"
+   ],
+   "cuisine": [
+    "Smoked pork with bamboo shoot",
+    "Axone (fermented soybean)",
+    "Galho",
+    "Anishi",
+    "Raja mircha (Naga chilli, GI)",
+    "Rice beer"
+   ],
+   "crafts": [
+    "Naga shawls (Chakhesang shawl GI)",
+    "Naga tree tomato (GI)",
+    "Wood carving",
+    "Konyak beadwork",
+    "Cane and bamboo craft",
+    "Brass headgear"
+   ],
+   "music": [
+    "Naga folk polyphony (Li)",
+    "Choral gospel",
+    "Hornbill rock music"
+   ],
+   "attire": [
+    "Tsungkotepsu (Ao warrior shawl)",
+    "Mekhala wrap skirts",
+    "Hornbill-feather headgear",
+    "Bead necklaces"
+   ],
+   "sports": [
+    "Wrestling (Naga wrestling)",
+    "Football",
+    "Aki kiti (kick fighting)"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Konyak",
+     "pct": 12.4
+    },
+    {
+     "name": "Sumi",
+     "pct": 12.0
+    },
+    {
+     "name": "Ao",
+     "pct": 11.6
+    },
+    {
+     "name": "Lotha",
+     "pct": 9.0
+    },
+    {
+     "name": "Angami",
+     "pct": 7.7
+    },
+    {
+     "name": "Chang",
+     "pct": 3.3
+    },
+    {
+     "name": "Hindi",
+     "pct": 3.2
+    },
+    {
+     "name": "Bengali",
+     "pct": 3.1
+    },
+    {
+     "name": "Phom",
+     "pct": 2.8
+    }
+   ],
+   "religionPct": {
+    "Hindu": 8.75,
+    "Muslim": 2.47,
+    "Christian": 87.93,
+    "Sikh": 0.1,
+    "Buddhist": 0.34,
+    "Jain": 0.13,
+    "Other": 0.28
+   }
+  },
+  {
+   "state": "OR",
+   "dances": [
+    "Odissi (classical)",
+    "Gotipua",
+    "Sambalpuri",
+    "Chhau (Mayurbhanj style)",
+    "Ghumura",
+    "Dalkhai",
+    "Ranappa",
+    "Danda Nata",
+    "Prahlad Natak"
+   ],
+   "festivals": [
+    "Rath Yatra",
+    "Durga Puja",
+    "Raja Parba",
+    "Konark Dance Festival",
+    "Bali Jatra",
+    "Nuakhai",
+    "Kalinga Mahotsav",
+    "Dhanu Yatra",
+    "Chandan Yatra"
+   ],
+   "cuisine": [
+    "Dalma",
+    "Pakhala bhata",
+    "Chhena poda (GI)",
+    "Rasagola of Odisha (GI)",
+    "Machha besara",
+    "Chhena jhili",
+    "Kakara pitha",
+    "Mahaprasad of Puri"
+   ],
+   "crafts": [
+    "Pattachitra (GI)",
+    "Sambalpuri ikat (GI)",
+    "Bomkai sari (GI)",
+    "Kotpad handloom (GI)",
+    "Konark stone carving (GI)",
+    "Pipli applique (GI)",
+    "Cuttack silver filigree (Tarakasi, GI)",
+    "Dhokra",
+    "Khandua sari (GI)",
+    "Ganjam Kewda (GI)"
+   ],
+   "music": [
+    "Odissi music",
+    "Sambalpuri folk",
+    "Jagannath bhajans",
+    "Gita Govinda singing"
+   ],
+   "attire": [
+    "Sambalpuri sari",
+    "Bomkai sari",
+    "Dhoti and gamuchha"
+   ],
+   "sports": [
+    "Hockey",
+    "Kabaddi",
+    "Football",
+    "Kho-kho"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Odia",
+     "pct": 82.7
+    },
+    {
+     "name": "Santali",
+     "pct": 3.9
+    },
+    {
+     "name": "Hindi",
+     "pct": 3.0
+    },
+    {
+     "name": "Kui",
+     "pct": 2.3
+    },
+    {
+     "name": "Bengali",
+     "pct": 1.5
+    },
+    {
+     "name": "Ho",
+     "pct": 1.4
+    },
+    {
+     "name": "Urdu",
+     "pct": 1.2
+    },
+    {
+     "name": "Telugu",
+     "pct": 1.1
+    }
+   ],
+   "religionPct": {
+    "Hindu": 93.63,
+    "Muslim": 2.17,
+    "Christian": 2.77,
+    "Sikh": 0.05,
+    "Buddhist": 0.03,
+    "Jain": 0.02,
+    "Other": 1.33
+   }
+  },
+  {
+   "state": "PB",
+   "dances": [
+    "Bhangra",
+    "Giddha",
+    "Jhumar",
+    "Malwai Giddha",
+    "Sammi",
+    "Luddi",
+    "Jaago",
+    "Gatka performance"
+   ],
+   "festivals": [
+    "Baisakhi",
+    "Lohri",
+    "Gurpurab",
+    "Hola Mohalla (Anandpur Sahib)",
+    "Teeyan",
+    "Kila Raipur Rural Olympics",
+    "Basant"
+   ],
+   "cuisine": [
+    "Sarson da saag and makki di roti",
+    "Amritsari kulcha",
+    "Butter chicken",
+    "Chole bhature",
+    "Lassi",
+    "Pinni",
+    "Amritsari fish",
+    "Kadhi chawal"
+   ],
+   "crafts": [
+    "Phulkari (GI)",
+    "Punjabi jutti",
+    "Thathera brass and copper ware (Jandiala Guru, UNESCO)",
+    "Parandi",
+    "Durries",
+    "Wooden furniture of Hoshiarpur"
+   ],
+   "music": [
+    "Gurbani kirtan",
+    "Punjabi folk (boliyan, heer)",
+    "Bhangra pop",
+    "Sufi qawwali",
+    "Tumbi and dhol music"
+   ],
+   "attire": [
+    "Salwar kameez with phulkari dupatta",
+    "Kurta-pajama with turban (pagg)",
+    "Tehmat",
+    "Jutti"
+   ],
+   "sports": [
+    "Kabaddi (circle style)",
+    "Hockey",
+    "Wrestling",
+    "Gatka",
+    "Bullock-cart racing"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Punjabi",
+     "pct": 89.8
+    },
+    {
+     "name": "Hindi",
+     "pct": 9.4
+    },
+    {
+     "name": "Urdu",
+     "pct": 0.2
+    }
+   ],
+   "religionPct": {
+    "Hindu": 38.49,
+    "Muslim": 1.93,
+    "Christian": 1.26,
+    "Sikh": 57.69,
+    "Buddhist": 0.12,
+    "Jain": 0.16,
+    "Other": 0.35
+   }
+  },
+  {
+   "state": "RJ",
+   "dances": [
+    "Ghoomar",
+    "Kalbelia",
+    "Chari",
+    "Bhavai",
+    "Kathputli",
+    "Terah Taali",
+    "Kachchhi Ghodi",
+    "Gair",
+    "Fire dance of Bikaner"
+   ],
+   "festivals": [
+    "Pushkar Camel Fair",
+    "Teej",
+    "Gangaur",
+    "Desert Festival (Jaisalmer)",
+    "Jaipur Literature Festival",
+    "Urs at Ajmer Sharif",
+    "Mewar Festival",
+    "Marwar Festival"
+   ],
+   "cuisine": [
+    "Dal baati churma",
+    "Laal maas",
+    "Gatte ki sabzi",
+    "Ker sangri",
+    "Pyaaz kachori",
+    "Ghevar",
+    "Mawa kachori",
+    "Bikaneri bhujia (GI)",
+    "Mirchi bada"
+   ],
+   "crafts": [
+    "Blue Pottery of Jaipur (GI)",
+    "Sanganeri prints (GI)",
+    "Bagru prints (GI)",
+    "Kota Doria (GI)",
+    "Molela clay work (GI)",
+    "Thewa jewellery (GI)",
+    "Kathputli puppets",
+    "Bandhej",
+    "Phad painting",
+    "Makrana marble (GI)",
+    "Pokaran pottery (GI)"
+   ],
+   "music": [
+    "Manganiyar and Langa folk",
+    "Maand",
+    "Kamaycha and Ravanahatha",
+    "Dhrupad (Dagar tradition)",
+    "Panihari"
+   ],
+   "attire": [
+    "Lehenga-choli and odhni",
+    "Ghagra",
+    "Angrakha with dhoti",
+    "Safa (turban)",
+    "Poshak"
+   ],
+   "sports": [
+    "Polo",
+    "Camel racing",
+    "Kabaddi",
+    "Shooting",
+    "Wrestling"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Hindi (incl. Rajasthani & Marwari)",
+     "pct": 89.0
+    },
+    {
+     "name": "Bhili",
+     "pct": 4.6
+    },
+    {
+     "name": "Punjabi",
+     "pct": 1.3
+    },
+    {
+     "name": "Urdu",
+     "pct": 1.2
+    },
+    {
+     "name": "Sindhi",
+     "pct": 0.6
+    }
+   ],
+   "religionPct": {
+    "Hindu": 88.49,
+    "Muslim": 9.07,
+    "Christian": 0.14,
+    "Sikh": 1.27,
+    "Buddhist": 0.02,
+    "Jain": 0.91,
+    "Other": 0.1
+   }
+  },
+  {
+   "state": "SK",
+   "dances": [
+    "Singhi Chham (snow lion)",
+    "Yak Chham",
+    "Maruni",
+    "Tamang Selo",
+    "Zo-mal-lok (Lepcha)",
+    "Gha-to-kito",
+    "Rechungma",
+    "Cham masked dances"
+   ],
+   "festivals": [
+    "Losar",
+    "Saga Dawa",
+    "Pang Lhabsol",
+    "Losoong",
+    "Tihar",
+    "Dasain",
+    "Bumchu",
+    "Drukpa Tshechi",
+    "Tendong Lho Rum Faat"
+   ],
+   "cuisine": [
+    "Momos",
+    "Thukpa",
+    "Phagshapa",
+    "Gundruk",
+    "Sel roti",
+    "Chhurpi",
+    "Sinki",
+    "Sikkim large cardamom (GI)",
+    "Dalle Khursani chilli (GI)"
+   ],
+   "crafts": [
+    "Thangka painting",
+    "Lepcha weaving",
+    "Sikkimese carpets",
+    "Choktse tables",
+    "Bamboo craft",
+    "Mask making"
+   ],
+   "music": [
+    "Buddhist chanting",
+    "Nepali folk (Lok geet)",
+    "Lepcha music",
+    "Sikkimese contemporary rock"
+   ],
+   "attire": [
+    "Bakhu (kho)",
+    "Daura suruwali",
+    "Gunyu cholo",
+    "Lepcha dumvum"
+   ],
+   "sports": [
+    "Football",
+    "Archery",
+    "Mountaineering",
+    "River rafting"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Nepali",
+     "pct": 62.6
+    },
+    {
+     "name": "Hindi",
+     "pct": 8.0
+    },
+    {
+     "name": "Bhutia",
+     "pct": 7.0
+    },
+    {
+     "name": "Lepcha",
+     "pct": 6.9
+    },
+    {
+     "name": "Limbu",
+     "pct": 6.3
+    },
+    {
+     "name": "Sherpa",
+     "pct": 2.3
+    },
+    {
+     "name": "Tamang",
+     "pct": 1.9
+    },
+    {
+     "name": "Rai",
+     "pct": 1.5
+    }
+   ],
+   "religionPct": {
+    "Hindu": 57.76,
+    "Muslim": 1.62,
+    "Christian": 9.91,
+    "Sikh": 0.31,
+    "Buddhist": 27.39,
+    "Jain": 0.05,
+    "Other": 2.96
+   }
+  },
+  {
+   "state": "TN",
+   "dances": [
+    "Bharatanatyam (classical)",
+    "Karagattam",
+    "Kavadi Attam",
+    "Mayilattam",
+    "Poikkal Kuthirai",
+    "Oyilattam",
+    "Therukoothu",
+    "Kummi",
+    "Kolattam",
+    "Parai Attam"
+   ],
+   "festivals": [
+    "Pongal",
+    "Jallikattu",
+    "Tamil Puthandu",
+    "Karthigai Deepam",
+    "Chithirai Thiruvizha (Madurai)",
+    "Natyanjali",
+    "Madras December Music Season",
+    "Thaipusam",
+    "Mahamaham (Kumbakonam)"
+   ],
+   "cuisine": [
+    "Idli-sambar",
+    "Dosa",
+    "Chettinad chicken",
+    "Pongal",
+    "Filter coffee",
+    "Ambur biryani",
+    "Kothu parotta",
+    "Madurai jigarthanda",
+    "Tirunelveli halwa",
+    "Palani panchamirtham (GI)",
+    "Kovilpatti kadalai mittai (GI)"
+   ],
+   "crafts": [
+    "Kanchipuram silk (GI)",
+    "Thanjavur paintings (GI)",
+    "Thanjavur dolls (GI)",
+    "Swamimalai bronze icons (GI)",
+    "Madurai Sungudi (GI)",
+    "Bhavani jamakkalam (GI)",
+    "Arani silk (GI)",
+    "Toda embroidery (GI)",
+    "Nachiarkoil kuthuvilakku (GI)",
+    "Chettinad kottan (GI)"
+   ],
+   "music": [
+    "Carnatic music (Trinity: Tyagaraja, Dikshitar, Shyama Shastri)",
+    "Thevaram and Divya Prabandham",
+    "Gaana",
+    "Tamil film music (Ilaiyaraaja, A. R. Rahman)",
+    "Nadaswaram and thavil"
+   ],
+   "attire": [
+    "Kanchipuram silk sari",
+    "Veshti and angavastram",
+    "Pavadai sattai",
+    "Madisar"
+   ],
+   "sports": [
+    "Jallikattu",
+    "Silambam",
+    "Kabaddi (Sadugudu)",
+    "Cricket",
+    "Chess (Chennai's grandmasters)",
+    "Rekla race"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Tamil",
+     "pct": 88.4
+    },
+    {
+     "name": "Telugu",
+     "pct": 5.9
+    },
+    {
+     "name": "Kannada",
+     "pct": 1.7
+    },
+    {
+     "name": "Urdu",
+     "pct": 1.7
+    },
+    {
+     "name": "Malayalam",
+     "pct": 0.9
+    },
+    {
+     "name": "Hindi",
+     "pct": 0.4
+    }
+   ],
+   "religionPct": {
+    "Hindu": 87.58,
+    "Muslim": 5.86,
+    "Christian": 6.12,
+    "Sikh": 0.02,
+    "Buddhist": 0.02,
+    "Jain": 0.12,
+    "Other": 0.28
+   }
+  },
+  {
+   "state": "TG",
+   "dances": [
+    "Perini Shivatandavam",
+    "Lambadi",
+    "Gussadi",
+    "Dappu",
+    "Kolattam",
+    "Oggu Katha",
+    "Bathukamma dance",
+    "Mathuri"
+   ],
+   "festivals": [
+    "Bathukamma",
+    "Bonalu",
+    "Sammakka-Saralamma Jatara (Medaram)",
+    "Ugadi",
+    "Sankranti",
+    "Dasara",
+    "Eid in Hyderabad",
+    "Deccan Festival"
+   ],
+   "cuisine": [
+    "Hyderabadi biryani",
+    "Haleem (GI)",
+    "Sarva pindi",
+    "Sakinalu",
+    "Qubani ka meetha",
+    "Pachi pulusu",
+    "Double ka meetha",
+    "Irani chai and Osmania biscuits"
+   ],
+   "crafts": [
+    "Pochampally ikat (GI)",
+    "Nirmal toys and paintings (GI)",
+    "Bidriware",
+    "Karimnagar silver filigree (GI)",
+    "Cheriyal scroll paintings (GI)",
+    "Gadwal saris (GI)",
+    "Narayanpet saris (GI)",
+    "Siddipet Gollabhama saris (GI)",
+    "Dokra of Adilabad (GI)",
+    "Hyderabad pearls"
+   ],
+   "music": [
+    "Oggu Katha",
+    "Qawwali and Dakhni ghazal",
+    "Telangana folk (Gaddar tradition)",
+    "Carnatic music"
+   ],
+   "attire": [
+    "Gadwal and Pochampally saris",
+    "Sherwani and Hyderabadi khada dupatta",
+    "Panche"
+   ],
+   "sports": [
+    "Kabaddi",
+    "Badminton (Gopichand academy)",
+    "Cricket",
+    "Chess",
+    "Tennis"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Telugu",
+     "pct": 76.9
+    },
+    {
+     "name": "Urdu",
+     "pct": 12.0
+    },
+    {
+     "name": "Hindi",
+     "pct": 3.3
+    },
+    {
+     "name": "Marathi",
+     "pct": 2.5
+    },
+    {
+     "name": "Lambadi",
+     "pct": 2.0
+    },
+    {
+     "name": "Kannada",
+     "pct": 0.8
+    }
+   ],
+   "religionPct": {
+    "Hindu": 85.09,
+    "Muslim": 12.69,
+    "Christian": 1.27,
+    "Sikh": 0.1,
+    "Buddhist": 0.09,
+    "Jain": 0.09,
+    "Other": 0.67
+   }
+  },
+  {
+   "state": "TR",
+   "dances": [
+    "Hojagiri",
+    "Garia",
+    "Lebang Boomani",
+    "Mamita",
+    "Mosak Sulmani",
+    "Bizhu",
+    "Wangala",
+    "Sangrai"
+   ],
+   "festivals": [
+    "Kharchi Puja",
+    "Garia Puja",
+    "Ker Puja",
+    "Durga Puja",
+    "Ashokastami",
+    "Neermahal Festival",
+    "Pous Sankranti Mela"
+   ],
+   "cuisine": [
+    "Mui borok",
+    "Chakhwi",
+    "Berma (fermented fish)",
+    "Wahan mosdeng",
+    "Gudok",
+    "Awandru",
+    "Queen pineapple (GI)"
+   ],
+   "crafts": [
+    "Risa and rignai weaving",
+    "Bamboo and cane craft",
+    "Tripura Queen pineapple (GI)",
+    "Kokborok handloom"
+   ],
+   "music": [
+    "Kokborok folk",
+    "Rabindra Sangeet",
+    "Bengali Baul",
+    "Sumui flute"
+   ],
+   "attire": [
+    "Rignai and risa",
+    "Sari",
+    "Dhoti and kamchwlwi borok"
+   ],
+   "sports": [
+    "Football",
+    "Gymnastics (Dipa Karmakar)",
+    "Kabaddi"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Bengali",
+     "pct": 63.5
+    },
+    {
+     "name": "Kokborok",
+     "pct": 25.9
+    },
+    {
+     "name": "Hindi",
+     "pct": 2.1
+    },
+    {
+     "name": "Chakma",
+     "pct": 2.2
+    },
+    {
+     "name": "Mog",
+     "pct": 0.9
+    },
+    {
+     "name": "Halam",
+     "pct": 0.8
+    }
+   ],
+   "religionPct": {
+    "Hindu": 83.4,
+    "Muslim": 8.6,
+    "Christian": 4.35,
+    "Sikh": 0.03,
+    "Buddhist": 3.41,
+    "Jain": 0.02,
+    "Other": 0.19
+   }
+  },
+  {
+   "state": "UP",
+   "dances": [
+    "Kathak (Lucknow gharana)",
+    "Raslila",
+    "Charkula",
+    "Nautanki",
+    "Kajari",
+    "Jhoomar",
+    "Dhobia",
+    "Karma",
+    "Ramlila"
+   ],
+   "festivals": [
+    "Kumbh Mela (Prayagraj)",
+    "Deepotsav (Ayodhya)",
+    "Dev Deepawali (Varanasi)",
+    "Holi of Mathura-Vrindavan (Lathmar Holi)",
+    "Ramlila",
+    "Eid",
+    "Taj Mahotsav",
+    "Lucknow Mahotsav",
+    "Ganga Dussehra"
+   ],
+   "cuisine": [
+    "Lucknowi biryani",
+    "Galouti kebab",
+    "Tunday kebab",
+    "Bedmi puri",
+    "Petha of Agra",
+    "Banarasi paan (GI)",
+    "Malaiyo",
+    "Kachori-sabzi",
+    "Mathura peda",
+    "Dasheri mango (GI)"
+   ],
+   "crafts": [
+    "Banarasi silk saris and brocades (GI)",
+    "Lucknow chikankari (GI)",
+    "Moradabad brassware (GI)",
+    "Firozabad glass (GI)",
+    "Bhadohi carpets (GI)",
+    "Kannauj perfume (GI)",
+    "Khurja pottery (GI)",
+    "Saharanpur woodcraft (GI)",
+    "Agra marble inlay",
+    "Varanasi wooden toys (GI)",
+    "Nizamabad black pottery (GI)"
+   ],
+   "music": [
+    "Hindustani (Benares and Lucknow gharanas)",
+    "Thumri and dadra",
+    "Qawwali",
+    "Birha",
+    "Kajari and chaiti",
+    "Ghazal"
+   ],
+   "attire": [
+    "Sari (Banarasi)",
+    "Chikan kurta",
+    "Sherwani",
+    "Dhoti-kurta",
+    "Gharara"
+   ],
+   "sports": [
+    "Wrestling (akhara)",
+    "Hockey (Dhyan Chand)",
+    "Cricket",
+    "Kabaddi"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Hindi (incl. Awadhi, Bhojpuri & Braj)",
+     "pct": 94.1
+    },
+    {
+     "name": "Urdu",
+     "pct": 5.4
+    },
+    {
+     "name": "Punjabi",
+     "pct": 0.3
+    },
+    {
+     "name": "Bengali",
+     "pct": 0.1
+    }
+   ],
+   "religionPct": {
+    "Hindu": 79.73,
+    "Muslim": 19.26,
+    "Christian": 0.18,
+    "Sikh": 0.32,
+    "Buddhist": 0.1,
+    "Jain": 0.11,
+    "Other": 0.3
+   }
+  },
+  {
+   "state": "UT",
+   "dances": [
+    "Langvir Nritya",
+    "Barada Nati",
+    "Chholiya",
+    "Pandav Nritya",
+    "Jhora",
+    "Chhapeli",
+    "Thali-Jado",
+    "Ramman"
+   ],
+   "festivals": [
+    "Kumbh Mela (Haridwar)",
+    "Nanda Devi Raj Jat",
+    "Uttarayani",
+    "Phool Dei",
+    "Harela",
+    "Kanwar Yatra",
+    "Ganga Aarti",
+    "Ramman (Saloor-Dungra)",
+    "International Yoga Festival (Rishikesh)"
+   ],
+   "cuisine": [
+    "Aloo ke gutke",
+    "Kafuli",
+    "Bhang ki chutney",
+    "Bal mithai",
+    "Singori",
+    "Chainsoo",
+    "Jhangora kheer",
+    "Arsa"
+   ],
+   "crafts": [
+    "Aipan art (GI)",
+    "Ringaal bamboo craft (GI)",
+    "Thulma blankets (GI)",
+    "Bhotiya dann carpets (GI)",
+    "Copper ware of Almora (GI)",
+    "Munsyari rajma (GI)",
+    "Tamta copper craft",
+    "Likhai wood carving"
+   ],
+   "music": [
+    "Garhwali and Kumaoni folk",
+    "Jagar",
+    "Dhol-damau",
+    "Hudka",
+    "Narendra Singh Negi songs"
+   ],
+   "attire": [
+    "Rangwali pichhaura",
+    "Ghagri-pichhaura",
+    "Kurta-pajama with Pahadi cap",
+    "Nath (large nose ring)"
+   ],
+   "sports": [
+    "Mountaineering",
+    "River rafting",
+    "Skiing (Auli)",
+    "Football"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Hindi (incl. Garhwali & Kumaoni)",
+     "pct": 89.1
+    },
+    {
+     "name": "Urdu",
+     "pct": 4.2
+    },
+    {
+     "name": "Punjabi",
+     "pct": 2.6
+    },
+    {
+     "name": "Bengali",
+     "pct": 1.0
+    },
+    {
+     "name": "Nepali",
+     "pct": 1.0
+    }
+   ],
+   "religionPct": {
+    "Hindu": 82.97,
+    "Muslim": 13.95,
+    "Christian": 0.37,
+    "Sikh": 2.34,
+    "Buddhist": 0.15,
+    "Jain": 0.09,
+    "Other": 0.13
+   }
+  },
+  {
+   "state": "WB",
+   "dances": [
+    "Gaudiya Nritya",
+    "Chhau (Purulia style)",
+    "Baul",
+    "Santhali dance",
+    "Raibenshe",
+    "Gambhira",
+    "Jhumur",
+    "Rabindra Nritya",
+    "Brita"
+   ],
+   "festivals": [
+    "Durga Puja (UNESCO)",
+    "Kali Puja",
+    "Poila Baishakh",
+    "Rath Yatra",
+    "Gangasagar Mela",
+    "Poush Mela (Santiniketan)",
+    "Dol Jatra",
+    "Saraswati Puja",
+    "Kolkata Book Fair",
+    "Christmas on Park Street"
+   ],
+   "cuisine": [
+    "Macher jhol",
+    "Shorshe ilish",
+    "Kosha mangsho",
+    "Rosogolla (Banglar Rasagolla, GI)",
+    "Mishti doi",
+    "Sandesh",
+    "Kolkata biryani",
+    "Luchi-alur dom",
+    "Joynagar moa (GI)",
+    "Darjeeling tea (GI)",
+    "Phuchka"
+   ],
+   "crafts": [
+    "Baluchari saris (GI)",
+    "Shantiniketan leather (GI)",
+    "Bankura Panchmura terracotta horse (GI)",
+    "Kantha stitch (GI)",
+    "Shantipur saris (GI)",
+    "Dhaniakhali saris (GI)",
+    "Purulia Chhau masks (GI)",
+    "Dokra of Bikna",
+    "Madur mats (GI)",
+    "Krishnanagar clay dolls (GI)"
+   ],
+   "music": [
+    "Rabindra Sangeet",
+    "Nazrul Geeti",
+    "Baul",
+    "Bhatiali",
+    "Kirtan",
+    "Bengali modern (adhunik)"
+   ],
+   "attire": [
+    "Lal-paar sari",
+    "Dhoti-panjabi",
+    "Tant sari",
+    "Shola topor (wedding)"
+   ],
+   "sports": [
+    "Football (Mohun Bagan vs East Bengal)",
+    "Cricket",
+    "Archery",
+    "Chess",
+    "Swimming"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Bengali",
+     "pct": 86.2
+    },
+    {
+     "name": "Hindi",
+     "pct": 7.0
+    },
+    {
+     "name": "Santali",
+     "pct": 2.7
+    },
+    {
+     "name": "Urdu",
+     "pct": 1.8
+    },
+    {
+     "name": "Nepali",
+     "pct": 1.3
+    }
+   ],
+   "religionPct": {
+    "Hindu": 70.54,
+    "Muslim": 27.01,
+    "Christian": 0.72,
+    "Sikh": 0.07,
+    "Buddhist": 0.31,
+    "Jain": 0.07,
+    "Other": 1.28
+   }
+  },
+  {
+   "state": "AN",
+   "dances": [
+    "Nicobarese dance",
+    "Ossuary Feast dance",
+    "Pig festival dance",
+    "Bengali and Tamil folk forms of settlers"
+   ],
+   "festivals": [
+    "Island Tourism Festival",
+    "Ossuary Feast (Nicobar)",
+    "Subhash Mela",
+    "Beach Festival (Havelock)",
+    "Durga Puja",
+    "Pongal"
+   ],
+   "cuisine": [
+    "Coconut prawn curry",
+    "Fish tikka",
+    "Grilled lobster",
+    "Chilli curry crab",
+    "Nicobari pandanus fruit"
+   ],
+   "crafts": [
+    "Shell craft",
+    "Coconut-shell craft",
+    "Cane and bamboo",
+    "Nicobarese canoe making",
+    "Padauk woodwork"
+   ],
+   "music": [
+    "Nicobarese chants",
+    "Folk music of settler communities"
+   ],
+   "attire": [
+    "Nicobarese grass skirts (traditional)",
+    "Sari and dhoti",
+    "Lungi"
+   ],
+   "sports": [
+    "Scuba diving",
+    "Canoeing",
+    "Football",
+    "Swimming"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Bengali",
+     "pct": 28.5
+    },
+    {
+     "name": "Hindi",
+     "pct": 19.3
+    },
+    {
+     "name": "Tamil",
+     "pct": 15.2
+    },
+    {
+     "name": "Telugu",
+     "pct": 13.2
+    },
+    {
+     "name": "Nicobarese",
+     "pct": 7.6
+    },
+    {
+     "name": "Malayalam",
+     "pct": 7.2
+    }
+   ],
+   "religionPct": {
+    "Hindu": 69.45,
+    "Muslim": 8.52,
+    "Christian": 21.28,
+    "Sikh": 0.33,
+    "Buddhist": 0.09,
+    "Jain": 0.02,
+    "Other": 0.31
+   }
+  },
+  {
+   "state": "CH",
+   "dances": [
+    "Bhangra",
+    "Giddha",
+    "Jhumar"
+   ],
+   "festivals": [
+    "Rose Festival",
+    "Teej Festival",
+    "Chandigarh Carnival",
+    "Baisakhi",
+    "Lohri",
+    "Mango Festival"
+   ],
+   "cuisine": [
+    "Amritsari kulcha",
+    "Chole bhature",
+    "Tandoori chicken",
+    "Lassi"
+   ],
+   "crafts": [
+    "Nek Chand's Rock Garden recycled art",
+    "Phulkari",
+    "Jutti",
+    "Le Corbusier heritage furniture"
+   ],
+   "music": [
+    "Punjabi folk",
+    "Gurbani",
+    "Indie and pop"
+   ],
+   "attire": [
+    "Salwar kameez",
+    "Kurta-pajama",
+    "Turban"
+   ],
+   "sports": [
+    "Cricket",
+    "Hockey",
+    "Shooting",
+    "Golf"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Hindi",
+     "pct": 73.6
+    },
+    {
+     "name": "Punjabi",
+     "pct": 22.0
+    },
+    {
+     "name": "Urdu",
+     "pct": 0.6
+    },
+    {
+     "name": "Nepali",
+     "pct": 1.0
+    },
+    {
+     "name": "Bengali",
+     "pct": 0.6
+    }
+   ],
+   "religionPct": {
+    "Hindu": 80.78,
+    "Muslim": 4.87,
+    "Christian": 0.83,
+    "Sikh": 13.11,
+    "Buddhist": 0.11,
+    "Jain": 0.19,
+    "Other": 0.11
+   }
+  },
+  {
+   "state": "DH",
+   "dances": [
+    "Tarpa",
+    "Bhavada",
+    "Dhol dance",
+    "Gheria",
+    "Mando",
+    "Vira",
+    "Tur and Thali"
+   ],
+   "festivals": [
+    "Tarpa Festival",
+    "Diwaso",
+    "Navratri",
+    "Kite Festival",
+    "Nariyal Purnima",
+    "Raksha Bandhan",
+    "Feast of St Thomas"
+   ],
+   "cuisine": [
+    "Ubadiyu",
+    "Nagli roti",
+    "Fish curries of Daman",
+    "Toddy",
+    "Dhokla"
+   ],
+   "crafts": [
+    "Warli painting",
+    "Bamboo craft",
+    "Daman wood carving",
+    "Tribal bead jewellery"
+   ],
+   "music": [
+    "Tarpa music",
+    "Konkani-Portuguese mando"
+   ],
+   "attire": [
+    "Lugdu (Warli sari)",
+    "Dhoti and pagdi",
+    "Gujarati attire"
+   ],
+   "sports": [
+    "Cricket",
+    "Kabaddi",
+    "Football"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Gujarati",
+     "pct": 30.0
+    },
+    {
+     "name": "Hindi",
+     "pct": 30.0
+    },
+    {
+     "name": "Bhili",
+     "pct": 15.0
+    },
+    {
+     "name": "Konkani",
+     "pct": 8.0
+    },
+    {
+     "name": "Marathi",
+     "pct": 7.0
+    }
+   ],
+   "religionPct": {
+    "Hindu": 92.5,
+    "Muslim": 5.5,
+    "Christian": 1.37,
+    "Sikh": 0.07,
+    "Buddhist": 0.2,
+    "Jain": 0.3,
+    "Other": 0.06
+   }
+  },
+  {
+   "state": "DL",
+   "dances": [
+    "Kathak",
+    "Bhangra",
+    "Giddha",
+    "Qawwali performances",
+    "Ramlila"
+   ],
+   "festivals": [
+    "Diwali",
+    "Republic Day Parade",
+    "Independence Day",
+    "Qutub Festival",
+    "Phool Walon Ki Sair",
+    "Eid at Jama Masjid",
+    "Chhath on the Yamuna",
+    "Delhi International Arts Festival"
+   ],
+   "cuisine": [
+    "Chole bhature",
+    "Butter chicken",
+    "Paranthe of Paranthe Wali Gali",
+    "Nihari",
+    "Chaat",
+    "Daulat ki chaat",
+    "Kebabs of Jama Masjid",
+    "Momos"
+   ],
+   "crafts": [
+    "Zardozi embroidery",
+    "Meenakari",
+    "Kundan jewellery",
+    "Blue pottery",
+    "Miniature painting",
+    "Ivory-style carving"
+   ],
+   "music": [
+    "Hindustani (Delhi gharana)",
+    "Qawwali (Nizamuddin)",
+    "Ghazal",
+    "Indie and hip hop"
+   ],
+   "attire": [
+    "Salwar kameez",
+    "Sari",
+    "Sherwani",
+    "Kurta-pajama"
+   ],
+   "sports": [
+    "Cricket",
+    "Wrestling",
+    "Football",
+    "Hockey"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Hindi",
+     "pct": 80.9
+    },
+    {
+     "name": "Urdu",
+     "pct": 6.3
+    },
+    {
+     "name": "Punjabi",
+     "pct": 5.0
+    },
+    {
+     "name": "Bengali",
+     "pct": 1.5
+    },
+    {
+     "name": "Maithili",
+     "pct": 1.0
+    }
+   ],
+   "religionPct": {
+    "Hindu": 81.68,
+    "Muslim": 12.86,
+    "Christian": 0.87,
+    "Sikh": 3.4,
+    "Buddhist": 0.11,
+    "Jain": 0.99,
+    "Other": 0.09
+   }
+  },
+  {
+   "state": "JK",
+   "dances": [
+    "Rouf",
+    "Dumhal",
+    "Bhand Pather",
+    "Hafiza",
+    "Kud",
+    "Bhaand Jashn",
+    "Gojri dance",
+    "Bacha Nagma"
+   ],
+   "festivals": [
+    "Eid-ul-Fitr",
+    "Navroz",
+    "Tulip Festival",
+    "Shikara Festival",
+    "Amarnath Yatra",
+    "Baisakhi",
+    "Lohri",
+    "Mela Kheer Bhawani",
+    "Urs of Sufi saints"
+   ],
+   "cuisine": [
+    "Wazwan",
+    "Rogan josh",
+    "Gushtaba",
+    "Yakhni",
+    "Dum aloo",
+    "Kahwa",
+    "Noon chai",
+    "Kashmiri saffron (GI)",
+    "Rajma of Bhaderwah",
+    "Kalari cheese"
+   ],
+   "crafts": [
+    "Kashmir Pashmina (GI)",
+    "Kani shawl (GI)",
+    "Kashmiri sozni embroidery (GI)",
+    "Papier-mache (GI)",
+    "Kashmir walnut wood carving (GI)",
+    "Khatamband (GI)",
+    "Kashmir hand-knotted carpets (GI)",
+    "Namda",
+    "Basohli painting (GI)"
+   ],
+   "music": [
+    "Sufiana Kalam",
+    "Chakri",
+    "Ladi Shah",
+    "Dogri folk",
+    "Santoor music"
+   ],
+   "attire": [
+    "Pheran",
+    "Taranga headdress",
+    "Kangri (fire pot)",
+    "Dogri kurta-churidar"
+   ],
+   "sports": [
+    "Cricket",
+    "Skiing (Gulmarg)",
+    "Ice hockey",
+    "Boating",
+    "Football"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Kashmiri",
+     "pct": 53.3
+    },
+    {
+     "name": "Dogri",
+     "pct": 20.6
+    },
+    {
+     "name": "Hindi (incl. Gojri & Pahari)",
+     "pct": 20.0
+    },
+    {
+     "name": "Punjabi",
+     "pct": 1.8
+    }
+   ],
+   "religionPct": {
+    "Hindu": 28.8,
+    "Muslim": 68.8,
+    "Christian": 0.28,
+    "Sikh": 1.9,
+    "Buddhist": 0.03,
+    "Jain": 0.02,
+    "Other": 0.17
+   }
+  },
+  {
+   "state": "LA",
+   "dances": [
+    "Cham masked dance",
+    "Jabro",
+    "Shondol",
+    "Koshan",
+    "Spawo"
+   ],
+   "festivals": [
+    "Hemis Tsechu",
+    "Losar",
+    "Ladakh Festival",
+    "Sindhu Darshan",
+    "Dosmoche",
+    "Saka Dawa",
+    "Galdan Namchot",
+    "Yuru Kabgyat"
+   ],
+   "cuisine": [
+    "Thukpa",
+    "Skyu",
+    "Chhurtagi",
+    "Momos",
+    "Butter tea (gur gur cha)",
+    "Khambir bread",
+    "Apricots of Ladakh (GI)",
+    "Chhang"
+   ],
+   "crafts": [
+    "Pashmina wool (Changthangi goats)",
+    "Thangka painting",
+    "Ladakhi carpets",
+    "Copper and silver craft",
+    "Wood carving",
+    "Ladakh Raktsey Karpo apricot (GI)"
+   ],
+   "music": [
+    "Buddhist chanting of Ladakh (UNESCO)",
+    "Ladakhi folk",
+    "Balti songs"
+   ],
+   "attire": [
+    "Goncha",
+    "Perak (turquoise headdress)",
+    "Tibi hat",
+    "Papu shoes"
+   ],
+   "sports": [
+    "Polo",
+    "Archery",
+    "Ice hockey",
+    "Mountaineering"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Ladakhi (Bhoti)",
+     "pct": 37.0
+    },
+    {
+     "name": "Purgi",
+     "pct": 33.0
+    },
+    {
+     "name": "Hindi",
+     "pct": 10.0
+    },
+    {
+     "name": "Shina",
+     "pct": 8.0
+    },
+    {
+     "name": "Balti",
+     "pct": 6.0
+    }
+   ],
+   "religionPct": {
+    "Hindu": 12.11,
+    "Muslim": 46.4,
+    "Christian": 0.48,
+    "Sikh": 0.83,
+    "Buddhist": 39.65,
+    "Jain": 0.04,
+    "Other": 0.49
+   }
+  },
+  {
+   "state": "LD",
+   "dances": [
+    "Lava",
+    "Kolkali",
+    "Parichakali",
+    "Oppana"
+   ],
+   "festivals": [
+    "Eid-ul-Fitr",
+    "Eid-ul-Adha",
+    "Milad-un-Nabi",
+    "Muharram"
+   ],
+   "cuisine": [
+    "Mas podichathu",
+    "Octopus fry",
+    "Coconut-based curries",
+    "Kilanji",
+    "Tuna curry"
+   ],
+   "crafts": [
+    "Coir twisting",
+    "Boat building",
+    "Coconut-shell craft",
+    "Mat weaving"
+   ],
+   "music": [
+    "Mappila songs",
+    "Daff music"
+   ],
+   "attire": [
+    "Mundu and kurta",
+    "Thattam (headscarf)"
+   ],
+   "sports": [
+    "Water sports",
+    "Volleyball",
+    "Football",
+    "Kayaking"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Malayalam",
+     "pct": 84.2
+    },
+    {
+     "name": "Mahl (Dhivehi)",
+     "pct": 13.0
+    },
+    {
+     "name": "Hindi",
+     "pct": 1.3
+    }
+   ],
+   "religionPct": {
+    "Hindu": 2.77,
+    "Muslim": 96.58,
+    "Christian": 0.49,
+    "Sikh": 0.0,
+    "Buddhist": 0.0,
+    "Jain": 0.0,
+    "Other": 0.16
+   }
+  },
+  {
+   "state": "PY",
+   "dances": [
+    "Bharatanatyam",
+    "Karagattam",
+    "Kummi",
+    "Kolattam",
+    "French quadrille (heritage)"
+   ],
+   "festivals": [
+    "Bastille Day",
+    "Masi Magam",
+    "Pongal",
+    "Villianur Temple Car Festival",
+    "International Yoga Festival",
+    "Fete de Pondichery"
+   ],
+   "cuisine": [
+    "Creole curries",
+    "Bouillabaisse-style fish stew",
+    "Puducherry baguettes",
+    "Idli-dosa",
+    "Mahe Malabar dishes"
+   ],
+   "crafts": [
+    "Terracotta of Villianur (GI)",
+    "Handmade paper",
+    "Pondicherry pottery",
+    "Auroville crafts",
+    "Leather puppets"
+   ],
+   "music": [
+    "Carnatic music",
+    "Tamil folk",
+    "French chansons"
+   ],
+   "attire": [
+    "Sari",
+    "Veshti",
+    "Western attire"
+   ],
+   "sports": [
+    "Cricket",
+    "Kabaddi",
+    "Surfing",
+    "Football"
+   ],
+   "languagesSpoken": [
+    {
+     "name": "Tamil",
+     "pct": 88.2
+    },
+    {
+     "name": "Telugu",
+     "pct": 5.6
+    },
+    {
+     "name": "Malayalam",
+     "pct": 4.8
+    },
+    {
+     "name": "Urdu",
+     "pct": 0.5
+    }
+   ],
+   "religionPct": {
+    "Hindu": 87.3,
+    "Muslim": 6.05,
+    "Christian": 6.29,
+    "Sikh": 0.02,
+    "Buddhist": 0.03,
+    "Jain": 0.04,
+    "Other": 0.27
+   }
+  }
+ ],
+ "languages": [
+  {
+   "name": "Hindi",
+   "family": "Indo-Aryan",
+   "speakersMn": 528.3,
+   "script": "Devanagari",
+   "color": "#b62020"
+  },
+  {
+   "name": "Bengali",
+   "family": "Indo-Aryan",
+   "speakersMn": 97.2,
+   "script": "Bengali-Assamese",
+   "color": "#dd423c"
+  },
+  {
+   "name": "Marathi",
+   "family": "Indo-Aryan",
+   "speakersMn": 83.0,
+   "script": "Devanagari",
+   "color": "#e5756c"
+  },
+  {
+   "name": "Gujarati",
+   "family": "Indo-Aryan",
+   "speakersMn": 55.5,
+   "script": "Gujarati",
+   "color": "#b63120"
+  },
+  {
+   "name": "Urdu",
+   "family": "Indo-Aryan",
+   "speakersMn": 50.8,
+   "script": "Perso-Arabic (Nastaliq)",
+   "color": "#dd543c"
+  },
+  {
+   "name": "Odia",
+   "family": "Indo-Aryan",
+   "speakersMn": 37.5,
+   "script": "Odia",
+   "color": "#e5836c"
+  },
+  {
+   "name": "Punjabi",
+   "family": "Indo-Aryan",
+   "speakersMn": 33.1,
+   "script": "Gurmukhi",
+   "color": "#b64220"
+  },
+  {
+   "name": "Assamese",
+   "family": "Indo-Aryan",
+   "speakersMn": 15.3,
+   "script": "Bengali-Assamese",
+   "color": "#dd673c"
+  },
+  {
+   "name": "Maithili",
+   "family": "Indo-Aryan",
+   "speakersMn": 13.6,
+   "script": "Devanagari (historically Tirhuta)",
+   "color": "#e5916c"
+  },
+  {
+   "name": "Kashmiri",
+   "family": "Indo-Aryan",
+   "speakersMn": 6.8,
+   "script": "Perso-Arabic; Devanagari",
+   "color": "#b65420"
+  },
+  {
+   "name": "Nepali",
+   "family": "Indo-Aryan",
+   "speakersMn": 2.9,
+   "script": "Devanagari",
+   "color": "#dd793c"
+  },
+  {
+   "name": "Sindhi",
+   "family": "Indo-Aryan",
+   "speakersMn": 2.8,
+   "script": "Perso-Arabic; Devanagari",
+   "color": "#e59e6c"
+  },
+  {
+   "name": "Dogri",
+   "family": "Indo-Aryan",
+   "speakersMn": 2.6,
+   "script": "Devanagari",
+   "color": "#b66520"
+  },
+  {
+   "name": "Konkani",
+   "family": "Indo-Aryan",
+   "speakersMn": 2.3,
+   "script": "Devanagari; Roman; Kannada",
+   "color": "#dd8b3c"
+  },
+  {
+   "name": "Sanskrit",
+   "family": "Indo-Aryan",
+   "speakersMn": 0.025,
+   "script": "Devanagari",
+   "color": "#e5ac6c"
+  },
+  {
+   "name": "Bhili",
+   "family": "Indo-Aryan",
+   "speakersMn": 10.4,
+   "script": "Devanagari; Gujarati",
+   "color": "#b67620"
+  },
+  {
+   "name": "Khandeshi",
+   "family": "Indo-Aryan",
+   "speakersMn": 1.86,
+   "script": "Devanagari",
+   "color": "#dd9e3c"
+  },
+  {
+   "name": "Halbi",
+   "family": "Indo-Aryan",
+   "speakersMn": 1.2,
+   "script": "Devanagari",
+   "color": "#e5ba6c"
+  },
+  {
+   "name": "Bhojpuri (counted under Hindi)",
+   "family": "Indo-Aryan",
+   "speakersMn": 50.6,
+   "script": "Devanagari; Kaithi",
+   "color": "#b68720"
+  },
+  {
+   "name": "Rajasthani (counted under Hindi)",
+   "family": "Indo-Aryan",
+   "speakersMn": 25.8,
+   "script": "Devanagari",
+   "color": "#ddb03c"
+  },
+  {
+   "name": "Chhattisgarhi (counted under Hindi)",
+   "family": "Indo-Aryan",
+   "speakersMn": 16.2,
+   "script": "Devanagari",
+   "color": "#e5c86c"
+  },
+  {
+   "name": "Magahi (counted under Hindi)",
+   "family": "Indo-Aryan",
+   "speakersMn": 12.7,
+   "script": "Devanagari",
+   "color": "#b69820"
+  },
+  {
+   "name": "Telugu",
+   "family": "Dravidian",
+   "speakersMn": 81.1,
+   "script": "Telugu",
+   "color": "#61a630"
+  },
+  {
+   "name": "Tamil",
+   "family": "Dravidian",
+   "speakersMn": 69.0,
+   "script": "Tamil",
+   "color": "#71cb4d"
+  },
+  {
+   "name": "Kannada",
+   "family": "Dravidian",
+   "speakersMn": 43.7,
+   "script": "Kannada",
+   "color": "#87d879"
+  },
+  {
+   "name": "Malayalam",
+   "family": "Dravidian",
+   "speakersMn": 34.8,
+   "script": "Malayalam",
+   "color": "#33a630"
+  },
+  {
+   "name": "Gondi",
+   "family": "Dravidian",
+   "speakersMn": 2.98,
+   "script": "Devanagari; Telugu; Gunjala Gondi",
+   "color": "#4dcb5b"
+  },
+  {
+   "name": "Kurukh",
+   "family": "Dravidian",
+   "speakersMn": 1.99,
+   "script": "Devanagari; Tolong Siki",
+   "color": "#79d88f"
+  },
+  {
+   "name": "Tulu",
+   "family": "Dravidian",
+   "speakersMn": 1.85,
+   "script": "Kannada; Tigalari",
+   "color": "#30a65c"
+  },
+  {
+   "name": "Kui",
+   "family": "Dravidian",
+   "speakersMn": 0.94,
+   "script": "Odia",
+   "color": "#4dcb8c"
+  },
+  {
+   "name": "Santali",
+   "family": "Austroasiatic",
+   "speakersMn": 7.4,
+   "script": "Ol Chiki",
+   "color": "#2bab96"
+  },
+  {
+   "name": "Khasi",
+   "family": "Austroasiatic",
+   "speakersMn": 1.43,
+   "script": "Latin",
+   "color": "#47d1c6"
+  },
+  {
+   "name": "Ho",
+   "family": "Austroasiatic",
+   "speakersMn": 1.42,
+   "script": "Warang Citi; Devanagari",
+   "color": "#74dcdc"
+  },
+  {
+   "name": "Mundari",
+   "family": "Austroasiatic",
+   "speakersMn": 1.13,
+   "script": "Devanagari; Latin",
+   "color": "#2ba1ab"
+  },
+  {
+   "name": "Nicobarese",
+   "family": "Austroasiatic",
+   "speakersMn": 0.05,
+   "script": "Latin",
+   "color": "#47bad1"
+  },
+  {
+   "name": "Manipuri (Meitei)",
+   "family": "Tibeto-Burman",
+   "speakersMn": 1.8,
+   "script": "Meitei Mayek; Bengali",
+   "color": "#6236a1"
+  },
+  {
+   "name": "Bodo",
+   "family": "Tibeto-Burman",
+   "speakersMn": 1.5,
+   "script": "Devanagari",
+   "color": "#8b53c6"
+  },
+  {
+   "name": "Garo",
+   "family": "Tibeto-Burman",
+   "speakersMn": 1.15,
+   "script": "Latin",
+   "color": "#ae7dd4"
+  },
+  {
+   "name": "Kokborok",
+   "family": "Tibeto-Burman",
+   "speakersMn": 1.01,
+   "script": "Latin; Bengali",
+   "color": "#7a36a1"
+  },
+  {
+   "name": "Mizo",
+   "family": "Tibeto-Burman",
+   "speakersMn": 0.83,
+   "script": "Latin",
+   "color": "#a553c6"
+  },
+  {
+   "name": "Tangkhul",
+   "family": "Tibeto-Burman",
+   "speakersMn": 0.18,
+   "script": "Latin",
+   "color": "#c17dd4"
+  },
+  {
+   "name": "Ao",
+   "family": "Tibeto-Burman",
+   "speakersMn": 0.26,
+   "script": "Latin",
+   "color": "#9236a1"
+  },
+  {
+   "name": "Konyak",
+   "family": "Tibeto-Burman",
+   "speakersMn": 0.25,
+   "script": "Latin",
+   "color": "#be53c6"
+  },
+  {
+   "name": "Lepcha",
+   "family": "Tibeto-Burman",
+   "speakersMn": 0.07,
+   "script": "Lepcha (Rong)",
+   "color": "#d47dd3"
+  },
+  {
+   "name": "Ladakhi (Bhoti)",
+   "family": "Tibeto-Burman",
+   "speakersMn": 0.11,
+   "script": "Tibetan",
+   "color": "#a13698"
+  },
+  {
+   "name": "English",
+   "family": "Germanic",
+   "speakersMn": 0.26,
+   "script": "Latin",
+   "color": "#506b86"
+  }
+ ],
+ "unescoIntangible": [
+  {
+   "name": "Kutiyattam, Sanskrit theatre",
+   "year": 2008,
+   "state": "KL"
+  },
+  {
+   "name": "Tradition of Vedic chanting",
+   "year": 2008
+  },
+  {
+   "name": "Ramlila, the traditional performance of the Ramayana",
+   "year": 2008,
+   "state": "UP"
+  },
+  {
+   "name": "Ramman, religious festival and ritual theatre of the Garhwal Himalayas",
+   "year": 2009,
+   "state": "UT"
+  },
+  {
+   "name": "Mudiyettu, ritual theatre and dance drama of Kerala",
+   "year": 2010,
+   "state": "KL"
+  },
+  {
+   "name": "Kalbelia folk songs and dances of Rajasthan",
+   "year": 2010,
+   "state": "RJ"
+  },
+  {
+   "name": "Chhau dance",
+   "year": 2010,
+   "state": "JH"
+  },
+  {
+   "name": "Buddhist chanting of Ladakh",
+   "year": 2012,
+   "state": "LA"
+  },
+  {
+   "name": "Sankirtana, ritual singing, drumming and dancing of Manipur",
+   "year": 2013,
+   "state": "MN"
+  },
+  {
+   "name": "Traditional brass and copper craft of utensil making among the Thatheras of Jandiala Guru",
+   "year": 2014,
+   "state": "PB"
+  },
+  {
+   "name": "Yoga",
+   "year": 2016
+  },
+  {
+   "name": "Nowruz (multinational inscription)",
+   "year": 2016
+  },
+  {
+   "name": "Kumbh Mela",
+   "year": 2017
+  },
+  {
+   "name": "Durga Puja in Kolkata",
+   "year": 2021,
+   "state": "WB"
+  },
+  {
+   "name": "Garba of Gujarat",
+   "year": 2023,
+   "state": "GJ"
+  },
+  {
+   "name": "Deepavali",
+   "year": 2025
+  }
+ ]
+}

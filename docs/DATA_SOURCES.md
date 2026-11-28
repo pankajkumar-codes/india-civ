@@ -51,3 +51,26 @@ Run `python3 data/validate.py` to check them against the interfaces in `src/core
 ## Caveats
 - Recent changes (e.g. Port Blair → Sri Vijaya Puram, Aurangabad → Chhatrapati Sambhajinagar, the USBRL rail link to Srinagar, new airports at Navi Mumbai and Jewar) reflect public announcements up to 2025. Statuses of projects marked "under construction" or "commissioning" may have changed since.
 - Where sources disagree, a single representative value was chosen.
+
+## History, culture & nature (`history.json`, `culture.json`, `nature.json`)
+All blurbs are original writing for this project. Figures are rounded and approximate. Run `python3 data/validate_history.py` to check schema, ids, coordinates and state coverage.
+
+### History (`history.json`)
+- **Eras, empires, rulers, dates:** standard survey histories of India (e.g. Romila Thapar, *Early India*; Upinder Singh, *A History of Ancient and Early Medieval India*; Satish Chandra, *Medieval India*; Bipan Chandra et al., *India's Struggle for Independence*). NCERT history textbooks were used for cross-checks. Dates for early periods are conventional ("c.") and scholars disagree about many of them.
+- **Empire extents:** hand-drawn simplified polygons of each polity *at its peak*, loosely following historical atlases (Joseph E. Schwartzberg, *A Historical Atlas of South Asia*). They are plausible outlines, not authoritative borders. Vassal and tributary zones are treated generously. The Republic of India polygon follows India's claimed boundary in simplified form.
+- **Sites:** coordinates from ASI monument listings, the UNESCO World Heritage Centre and standard gazetteer coordinates, rounded to about 0.01°. Battlefield points mark the conventional battle location, which is approximate for older battles. Harappa, Mohenjo-daro, Taxila and Lumbini lie outside India and are included for context.
+- **Events:** widely cited dates. Ancient dates (e.g. the Buddha's enlightenment, Rigveda) are traditional or approximate. Modern events use official dates (ISRO, Election Commission, UN DESA population estimates).
+
+### Culture (`culture.json`)
+- **Languages per state (`languagesSpoken`):** Census of India 2011, Statement 1/C-16 "language" tables (scheduled and non-scheduled languages, rounded %). The Census groups many mother tongues under Hindi (for example Bhojpuri, Rajasthani, Chhattisgarhi, Garhwali, Gojri), and labels say so where it matters. Figures for the post-2014 Andhra Pradesh/Telangana split, the post-2019 J&K/Ladakh split, the merged DH UT and the mother-tongue shares for Nagaland, Meghalaya, Ladakh and DH are approximate reconstructions.
+- **Religion (`religionPct`):** Census of India 2011 religion tables (C-1). "Other" includes other religions, persuasions and "religion not stated". J&K and Ladakh are split from the 2011 J&K district totals. DH is population-weighted.
+- **Language list (`languages`):** Census 2011 speaker strength (first language, millions) for the 22 Eighth Schedule languages, English and major non-scheduled languages. Entries marked "counted under Hindi" give the Census mother-tongue figure. Colours are grouped by family: Indo-Aryan warm hues, Dravidian greens, Tibeto-Burman purples, Austroasiatic teals, Germanic grey-blue.
+- **Dances, festivals, cuisine, crafts, music, attire, sports:** Ministry of Culture and Sangeet Natak Akademi lists, state tourism departments, and the Geographical Indications Registry (Controller General of Patents, Designs & Trade Marks) for items marked "(GI)". The lists are representative, not exhaustive.
+- **UNESCO Intangible Cultural Heritage:** UNESCO ICH Lists (ich.unesco.org), entries for India through the December 2025 session (Deepavali). Multinational entries such as Nowruz have no state.
+
+### Nature (`nature.json`)
+- **Tiger reserves:** National Tiger Conservation Authority (NTCA) list of 58 tiger reserves up to Madhav (March 2025). Areas are core plus buffer (km², rounded). Points mark approximate reserve centres.
+- **National parks:** Wildlife Institute of India ENVIS / National Wildlife Database. Major parks that are not already listed as tiger reserves.
+- **Biosphere reserves:** MoEFCC list of 18 biosphere reserves. "UNESCO MAB" marks those in UNESCO's World Network of Biosphere Reserves (Cold Desert was added in 2025).
+- **Ramsar sites:** Ramsar Sites Information Service. This is a selection of about 28 notable sites; India has more than 90.
+- **Peaks and passes:** Survey of India heights where available, otherwise commonly cited figures (Himalayan Index / standard references), rounded to the metre. Some pass heights (e.g. Khardung La) are often quoted higher on road signs. Here the surveyed figure is used. Saltoro Kangri, Rimo and Mamostong Kangri lie in the Siachen / Karakoram region that India administers.
