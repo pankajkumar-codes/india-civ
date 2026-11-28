@@ -268,10 +268,20 @@ function stateNameLL(lon: number, lat: number) { const id = stateOfLL(lon, lat);
 
 // ---- districts ----
 let lastHex = -1;
-const pctBar = (label: string, v: number, good?: boolean, src?: string) => {
-  const col = good === undefined ? "#8a6a3a" : (good ? v / 100 : 1 - v / 100) > 0.66 ? "#3f8f6a" : (good ? v / 100 : 1 - v / 100) > 0.4 ? "#c9a13a" : "#b8492e";
+const pctBar = (label: string, v: number, good?: boolean, src?: string, avg?: number) => {
+  // With a national average, colour relative to it (better / about the same / worse); otherwise by absolute share.
+  const rel = avg !== undefined && good !== undefined && avg > 0 ? (good ? v / avg : avg / Math.max(v, 0.01)) : null;
+  const col = good === undefined ? "#8a6a3a" : rel !== null ? (rel > 1.1 ? "#3f8f6a" : rel < 0.9 ? "#b8492e" : "#c9a13a") : (good ? v / 100 : 1 - v / 100) > 0.66 ? "#3f8f6a" : (good ? v / 100 : 1 - v / 100) > 0.4 ? "#c9a13a" : "#b8492e";
+  if (avg !== undefined) src = `${src ?? ""}${src ? " · " : ""}All-district average ${n1(avg)}%`;
   return `<div class="bar" title="${esc(src ?? "")}"><span>${esc(label)}</span><div class="tr"><div class="fi" style="width:${Math.max(1, Math.min(100, v))}%;background:${col}"></div></div><span class="v">${n1(v)}%</span></div>`;
 };
+const _nfAvg: Record<string, number> = {};
+function nfhsAvg(k: string): number | undefined {
+  if (k in _nfAvg) return _nfAvg[k];
+  let s = 0, n = 0;
+  for (const d of districts) { const v = (d.nfhs5 as Record<string, number> | undefined)?.[k]; if (typeof v === "number") { s += v; n++; } }
+  return (_nfAvg[k] = n ? s / n : NaN), n ? _nfAvg[k] : undefined;
+}
 function districtCities(id: string) {
   const out: (typeof cities)[number][] = [];
   for (const c of cities) { const [x, y] = projectLonLat(c.lon, c.lat); const [cc, rr] = cellAt(x, y); if (inGrid(cc, rr) && districtIdOf(districtIdx[idx(cc, rr)]) === id) out.push(c); }
@@ -315,7 +325,7 @@ function districtPanel(id: string) {
   if (nf && Object.keys(nf).length) {
     h += `<h3>Health & household (NFHS-5)</h3><div class="nfb">`;
     const keys = Object.keys(NFHS_META).filter((k) => typeof nf[k] === "number");
-    for (const k of keys) { const m = NFHS_META[k]; const v = nf[k]; if (m.unit.includes("1000")) h += `<div class="bar"><span>${esc(m.label)}</span><div class="tr"><div class="fi" style="width:${Math.max(1, Math.min(100, (v - 800) / 3))}%;background:#8a6a3a"></div></div><span class="v">${n0(v)}</span></div>`; else h += pctBar(m.label, v, m.good); }
+    for (const k of keys) { const m = NFHS_META[k]; const v = nf[k]; if (m.unit.includes("1000")) h += `<div class="bar"><span>${esc(m.label)}</span><div class="tr"><div class="fi" style="width:${Math.max(1, Math.min(100, (v - 800) / 3))}%;background:#8a6a3a"></div></div><span class="v">${n0(v)}</span></div>`; else h += pctBar(m.label, v, m.good, undefined, nfhsAvg(k)); }
     h += `</div>` + srcCap(srcOf("District health"));
   }
   const ec = d?.economy;
