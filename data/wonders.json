@@ -24,7 +24,7 @@
   "lon": 77.185,
   "kind": "monument",
   "year": "c. 1220",
-  "blurb": "A fluted brick victory tower rising 73 m over the ruins of Delhi's first sultanate."
+  "blurb": "A fluted red-sandstone victory tower rising 73 m over the ruins of Delhi's first sultanate."
  },
  {
   "id": "humayuns-tomb",
@@ -303,7 +303,7 @@
   "lon": 70.401,
   "kind": "temple",
   "year": "1951",
-  "blurb": "A shore temple rebuilt many times, facing an ocean with no land until Antarctica."
+  "blurb": "A shore temple rebuilt many times; tradition holds there is no land between it and Antarctica."
  },
  {
   "id": "dwarkadhish",
@@ -491,7 +491,7 @@
   "lat": 19.72,
   "lon": 85.32,
   "kind": "natural",
-  "blurb": "Asia's largest brackish lagoon, winter home to vast flocks of migratory birds."
+  "blurb": "India's largest coastal lagoon, winter home to vast flocks of migratory birds."
  },
  {
   "id": "loktak",
@@ -524,5 +524,140 @@
   "lon": 76.43,
   "kind": "natural",
   "blurb": "An ancient rainforest spine older than the Himalaya, rich in life found nowhere else."
+ },
+ {
+  "id": "agra-fort",
+  "name": "Agra Fort",
+  "lat": 27.18,
+  "lon": 78.021,
+  "kind": "fort",
+  "year": "1565-1573",
+  "blurb": "Akbar's red sandstone citadel on the Yamuna, later filled with Shah Jahan's marble pavilions."
+ },
+ {
+  "id": "churches-of-goa",
+  "name": "Churches and Convents of Goa",
+  "lat": 15.501,
+  "lon": 73.912,
+  "kind": "monument",
+  "year": "16th-17th c.",
+  "blurb": "Baroque churches of Old Goa, among them the basilica that keeps St Francis Xavier's relics."
+ },
+ {
+  "id": "pattadakal",
+  "name": "Group of Monuments at Pattadakal",
+  "lat": 15.948,
+  "lon": 75.816,
+  "kind": "temple",
+  "year": "7th-8th c.",
+  "blurb": "Chalukya temples on the Malaprabha where northern and southern spires rise side by side."
+ },
+ {
+  "id": "darjeeling-railway",
+  "name": "Darjeeling Himalayan Railway",
+  "lat": 26.982,
+  "lon": 88.257,
+  "kind": "modern",
+  "year": "1881",
+  "blurb": "A toy train that loops and zigzags up to Ghum, part of the Mountain Railways of India."
+ },
+ {
+  "id": "capitol-complex",
+  "name": "Capitol Complex, Chandigarh",
+  "lat": 30.759,
+  "lon": 76.807,
+  "kind": "modern",
+  "year": "1950s-1960s",
+  "blurb": "Le Corbusier's concrete assembly, court and secretariat set against the Shivalik foothills."
+ },
+ {
+  "id": "ahmedabad-old-city",
+  "name": "Historic City of Ahmedabad",
+  "lat": 23.024,
+  "lon": 72.581,
+  "kind": "monument",
+  "year": "1411",
+  "blurb": "A walled sultanate city of carved pols, stepwells and mosques: India's first World Heritage City."
+ },
+ {
+  "id": "ramappa",
+  "name": "Ramappa Temple",
+  "lat": 18.259,
+  "lon": 79.943,
+  "kind": "temple",
+  "year": "1213",
+  "blurb": "A Kakatiya temple of sculpted bracket-figures, built with bricks light enough to float."
+ },
+ {
+  "id": "dholavira",
+  "name": "Dholavira",
+  "lat": 23.887,
+  "lon": 70.213,
+  "kind": "monument",
+  "year": "c. 3000-1500 BCE",
+  "blurb": "A Harappan city on an island in the Rann, with reservoirs cut into the rock."
+ },
+ {
+  "id": "santiniketan",
+  "name": "Santiniketan",
+  "lat": 23.68,
+  "lon": 87.685,
+  "kind": "monument",
+  "year": "1901",
+  "blurb": "Tagore's open-air school and university, where classes still meet under the trees."
+ },
+ {
+  "id": "hoysala-belur",
+  "name": "Hoysala Temples of Belur and Halebidu",
+  "lat": 13.162,
+  "lon": 75.86,
+  "kind": "temple",
+  "year": "12th-13th c.",
+  "blurb": "Star-shaped soapstone temples carved as finely as ivory."
+ },
+ {
+  "id": "charaideo-moidams",
+  "name": "Moidams of Charaideo",
+  "lat": 26.94,
+  "lon": 94.87,
+  "kind": "monument",
+  "year": "13th-19th c.",
+  "blurb": "Grassy burial mounds of the Ahom kings, the pyramids of the Brahmaputra valley."
+ },
+ {
+  "id": "maratha-forts",
+  "name": "Maratha Military Landscapes (Raigad)",
+  "lat": 18.234,
+  "lon": 73.441,
+  "kind": "fort",
+  "year": "17th c.",
+  "blurb": "Raigad leads a chain of twelve Maratha hill and sea forts, from the Sahyadri to Gingee."
+ },
+ {
+  "id": "keoladeo",
+  "name": "Keoladeo National Park",
+  "lat": 27.159,
+  "lon": 77.523,
+  "kind": "natural",
+  "year": "1982",
+  "blurb": "A man-made wetland near Bharatpur that fills each winter with thousands of migratory birds."
+ },
+ {
+  "id": "manas",
+  "name": "Manas National Park",
+  "lat": 26.75,
+  "lon": 90.95,
+  "kind": "natural",
+  "year": "1990",
+  "blurb": "Foothill forest and grassland on the Bhutan border, home to golden langurs and pygmy hogs."
+ },
+ {
+  "id": "great-himalayan-np",
+  "name": "Great Himalayan National Park",
+  "lat": 31.75,
+  "lon": 77.55,
+  "kind": "natural",
+  "year": "1984",
+  "blurb": "Roadless Himalayan valleys of Kullu where western tragopans and blue sheep roam."
  }
 ]

@@ -2577,7 +2577,7 @@
     "Aurangzeb",
     "Bahadur Shah Zafar"
    ],
-   "blurb": "Timurid-descended emperors whose court produced the Taj Mahal, miniature painting and a quarter of world GDP."
+   "blurb": "Timurid-descended emperors whose court produced the Taj Mahal and miniature painting, ruling an economy some historians put at about a quarter of world output."
   },
   {
    "id": "maratha",
@@ -4679,7 +4679,7 @@
    "era": "freedom",
    "period": "1906-1938 CE",
    "kind": "freedom",
-   "blurb": "Star-shaped 'Kala Pani' prison in Port Blair for political prisoners."
+   "blurb": "Star-shaped 'Kala Pani' prison in Sri Vijaya Puram (Port Blair) where many freedom fighters were held."
   },
   {
    "id": "sevagram",
@@ -4771,7 +4771,7 @@
    "blurb": "Siddhartha Gautama attains awakening at Bodh Gaya (traditional dating)."
   },
   {
-   "year": -327,
+   "year": -326,
    "title": "Alexander reaches the Indus",
    "lat": 32.9,
    "lon": 73.6,
@@ -4977,9 +4977,9 @@
   {
    "year": 1707,
    "title": "Death of Aurangzeb",
-   "lat": 19.9,
-   "lon": 75.3,
-   "blurb": "The last strong Mughal emperor dies in the Deccan; provinces drift toward autonomy."
+   "lat": 19.09,
+   "lon": 74.74,
+   "blurb": "The last strong Mughal emperor dies near Ahmednagar (now Ahilyanagar) in the Deccan; provinces drift toward autonomy."
   },
   {
    "year": 1739,
@@ -5103,7 +5103,7 @@
    "title": "Azad Hind government",
    "lat": 11.67,
    "lon": 92.74,
-   "blurb": "Subhas Chandra Bose proclaims a provisional government and raises the flag at Port Blair."
+   "blurb": "Subhas Chandra Bose proclaims the Provisional Government of Free India in Singapore and in December raises the tricolour at Port Blair (now Sri Vijaya Puram)."
   },
   {
    "year": 1947,
@@ -5129,7 +5129,7 @@
   {
    "year": 1951,
    "title": "First general election",
-   "blurb": "Over 170 million voters take part in the largest election held until then."
+   "blurb": "About 173 million eligible voters, most voting for the first time, make the 1951-52 polls the largest election held until then."
   },
   {
    "year": 1956,

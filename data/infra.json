@@ -1223,5 +1223,69 @@
   "lat": 25.92,
   "lon": 72.27,
   "capacity": "9 MMTPA, under construction"
+ },
+ {
+  "id": "port-vadhavan-port",
+  "kind": "port",
+  "name": "Vadhavan Port",
+  "lat": 19.93,
+  "lon": 72.66,
+  "capacity": "Under construction; approved 2024 as India's 13th major port"
+ },
+ {
+  "id": "iim-iim-ranchi",
+  "kind": "iim",
+  "name": "IIM Ranchi",
+  "lat": 23.3,
+  "lon": 85.25
+ },
+ {
+  "id": "iim-iim-kashipur",
+  "kind": "iim",
+  "name": "IIM Kashipur",
+  "lat": 29.24,
+  "lon": 78.96
+ },
+ {
+  "id": "iim-iim-amritsar",
+  "kind": "iim",
+  "name": "IIM Amritsar",
+  "lat": 31.65,
+  "lon": 74.93
+ },
+ {
+  "id": "iim-iim-bodh-gaya",
+  "kind": "iim",
+  "name": "IIM Bodh Gaya",
+  "lat": 24.73,
+  "lon": 84.99
+ },
+ {
+  "id": "iim-iim-jammu",
+  "kind": "iim",
+  "name": "IIM Jammu",
+  "lat": 32.8,
+  "lon": 74.88
+ },
+ {
+  "id": "iim-iim-sambalpur",
+  "kind": "iim",
+  "name": "IIM Sambalpur",
+  "lat": 21.5,
+  "lon": 83.88
+ },
+ {
+  "id": "iim-iim-sirmaur",
+  "kind": "iim",
+  "name": "IIM Sirmaur",
+  "lat": 30.44,
+  "lon": 77.62
+ },
+ {
+  "id": "iim-iim-visakhapatnam",
+  "kind": "iim",
+  "name": "IIM Visakhapatnam",
+  "lat": 17.86,
+  "lon": 83.38
  }
 ]
