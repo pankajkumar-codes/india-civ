@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "build:web": "tsc && vite build --mode web",
+    "preview": "vite preview",
+    "preview:web": "vite preview --outDir dist-web"
   },
   "keywords": [],
   "author": "",

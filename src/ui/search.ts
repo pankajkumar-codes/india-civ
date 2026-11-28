@@ -1,10 +1,12 @@
 // Fuzzy prefix search across cities, states, wonders, sites, parks, peaks, empires.
 import { app, emit, type Selection } from "../state";
-import { cities, states, wonders, history, nature, culture, infra, stateById } from "../core/data";
+import { cities, states, wonders, history, nature, culture, infra, stateById, districts, military } from "../core/data";
 import { INFRA_LABEL } from "../core/lore";
 import { flyTo, fitScale, INDIA_BOX } from "../view";
 import { worldStates } from "../core/world";
-import { badgeURL, PARK_COLOR, SITE_COLOR, INFRA_COLOR } from "../render/icons";
+import { badgeURL, PARK_COLOR, SITE_COLOR, INFRA_COLOR, MIL_COLOR } from "../render/icons";
+import { LENSES } from "../render/lens";
+import { setLens } from "./hud";
 import { $, esc, fmtBig } from "./hud";
 import { select, setStateTab } from "./panel";
 
@@ -31,11 +33,16 @@ function build() {
     const lang = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><rect x='3' y='3' width='16' height='16' rx='3' fill='${l.color || "#8e44ad"}' stroke='#3a2a10'/></svg>`)}`;
     add({ name: l.name, sub: `Language · ${l.family} · ${l.speakersMn} mn`, icon: lang, sel: null, rank: 3, act: () => {
       if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
-      app.lens = "language"; emit("lens");
+      setLens("language");
       if (best) { setStateTab("people"); select({ kind: "state", id: best }); }
       else { select(null); flyTo((INDIA_BOX.x0 + INDIA_BOX.x1) / 2, (INDIA_BOX.y0 + INDIA_BOX.y1) / 2, fitScale()); }
     } });
   }
+  const distIcon = ic("district", "#5a4a7a", "hex");
+  for (const d of districts) add({ name: d.name, sub: `District · ${stateById.get(d.state)?.name ?? d.state}${d.hq && d.hq !== d.name ? " · HQ " + d.hq : ""}${d.census2011?.population ? " · " + fmtBig(d.census2011.population) : ""}`, icon: distIcon, sel: { kind: "district", id: d.id }, rank: 3.2 });
+  for (const m of military) add({ name: m.name, sub: `Defence · ${m.branch.replace(/-/g, " ")}`, icon: ic("military", MIL_COLOR[m.branch] ?? "#4b5320", "diamond"), sel: { kind: "military", id: m.id }, rank: 0.8 });
+  const lensIcon = (stops?: string[]) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><defs><linearGradient id='g'>${(stops ?? ["#888", "#ccc"]).map((c, i, a) => `<stop offset='${i / Math.max(1, a.length - 1)}' stop-color='${c}'/>`).join("")}</linearGradient></defs><rect x='2' y='6' width='18' height='10' rx='3' fill='url(#g)' stroke='#3a2a10'/></svg>`)}`;
+  for (const l of LENSES) add({ name: l.name, sub: `Lens · ${l.group} · ${l.level}`, icon: lensIcon(l.stops), sel: null, rank: 1.8, act: () => setLens(l.id) });
   for (const p of nature.passes) add({ name: p.name, sub: `Pass · ${p.elevationM.toLocaleString()} m`, icon: ic("pass", "#8a7258"), sel: { kind: "peak", id: p.name }, rank: 1.2 });
 }
 function score(it: Item, q: string): number {
@@ -57,7 +64,7 @@ function score(it: Item, q: string): number {
 export function initSearch() {
   build();
   const inp = $<HTMLInputElement>("search"), box = $("results");
-  const ph = () => { inp.placeholder = app.W <= 640 ? "Search India…" : app.W < 1400 ? "Search cities, states…  ( / )" : "Search cities, states, wonders…  ( / )"; };
+  const ph = () => { inp.placeholder = app.W <= 640 ? "Search India…" : app.W < 1400 ? "Search places, lenses…  ( / )" : "Search cities, districts, wonders, lenses…  ( / )"; };
   ph(); window.addEventListener("resize", ph);
   let res: Item[] = [], active = 0;
   const show = () => {
@@ -73,6 +80,7 @@ export function initSearch() {
     if (r.act) { r.act(); return; }
     if (r.year !== undefined) { app.yearTouched = true; app.year = r.year; if (app.mode !== "history") { app.mode = "history"; emit("mode"); } emit("year"); }
     else if (r.sel && r.sel.kind !== "site" && r.sel.kind !== "empire" && app.mode === "history") { app.mode = "map"; emit("mode"); }
+    if (r.sel?.kind === "military" && !app.layers.defence) { app.layers.defence = true; emit("layers"); }
     select(r.sel);
   };
   inp.addEventListener("input", show);

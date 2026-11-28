@@ -1,53 +1,96 @@
-// Loads all data/*.json at build time. Missing files are tolerated (glob only matches existing files).
-import type { WorldFile, StateInfo, City, Wonder, Resource, Infra, Route, HistoryFile, CultureFile, NatureFile } from "./types";
+// Data registry. The JSON files are loaded once by main.ts (inlined in the single-file build, fetched as
+// cache-friendly hashed assets in the web build) and handed to initData() BEFORE the app modules are imported,
+// so every module can read these live bindings at import time.
+import type {
+  WorldFile, StateInfo, City, Wonder, Resource, Infra, Route, HistoryFile, CultureFile, NatureFile,
+  DistrictInfo, SourceInfo, Indicator, Breakdown, MilitarySite, HazardZone, HazardEvent, FreightFlow, Traffic,
+} from "./types";
+import { inlineRaw } from "@databoot";
 
-const files = import.meta.glob(
-  ["../../data/world.json", "../../data/states.json", "../../data/cities.json", "../../data/wonders.json", "../../data/resources.json",
-   "../../data/infra.json", "../../data/routes.json", "../../data/history.json", "../../data/culture.json", "../../data/nature.json"],
-  { eager: true, import: "default" },
-) as Record<string, unknown>;
-const get = <T>(name: string): T | undefined => files[`../../data/${name}.json`] as T | undefined;
+/** data/<name>.json files the app reads (world.stub.json and generated folders are excluded) */
+export const DATA_FILES = ["world", "states", "cities", "wonders", "resources", "infra", "routes", "history", "culture", "nature",
+  "districts", "sources", "indicators", "military", "hazards", "commerce"] as const;
+
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : d);
-
-export const worldFile = get<WorldFile>("world");
-if (!worldFile) throw new Error("data/world.json missing: run node scripts/make_stub_world.mjs");
-
-export const states: StateInfo[] = arr<StateInfo>(get("states")).map((s) => ({
-  ...s, languages: arr<string>(s.languages), population: num(s.population), areaKm2: num(s.areaKm2),
-  gsdpUsdBn: num(s.gsdpUsdBn), perCapitaUsd: num(s.perCapitaUsd), literacy: num(s.literacy), sexRatio: num(s.sexRatio),
-  rainfallMm: num(s.rainfallMm), urbanPct: num(s.urbanPct),
-}));
-const Y0 = { food: 0, production: 0, gold: 0, science: 0, culture: 0, faith: 0 };
-export const cities: City[] = arr<City>(get("cities"))
-  .filter((c) => c && typeof c.lat === "number" && typeof c.lon === "number" && c.id)
-  .map((c) => ({ ...c, tier: ([1, 2, 3, 4].includes(c.tier) ? c.tier : 4) as City["tier"], population: num(c.population),
-    districts: arr<City["districts"][number]>(c.districts), yields: { ...Y0, ...(c.yields || {}) }, facts: arr<string>(c.facts) }))
-  .sort((a, b) => a.tier - b.tier || b.population - a.population);
 const okLL = (o: { lat?: unknown; lon?: unknown }) => typeof o?.lat === "number" && typeof o?.lon === "number";
-export const wonders: Wonder[] = arr<Wonder>(get("wonders")).filter(okLL);
-export const resources: Resource[] = arr<Resource>(get("resources")).filter(okLL);
-export const infra: Infra[] = arr<Infra>(get("infra")).filter(okLL);
-export const routes: Route[] = arr<Route>(get("routes")).filter((r) => Array.isArray(r.cities));
-const h = (get<Partial<HistoryFile>>("history") || {}) as Partial<HistoryFile>;
-export const history: HistoryFile = {
-  eras: arr<HistoryFile["eras"][number]>(h.eras).sort((a, b) => a.start - b.start),
-  empires: arr<HistoryFile["empires"][number]>(h.empires).filter((e) => Array.isArray(e.extent) && e.extent.length > 2),
-  sites: arr<HistoryFile["sites"][number]>(h.sites).filter(okLL),
-  events: arr<HistoryFile["events"][number]>(h.events).filter((e) => typeof e.year === "number").sort((a, b) => a.year - b.year),
-};
-const cu = (get<Partial<CultureFile>>("culture") || {}) as Partial<CultureFile>;
-export const culture: CultureFile = {
-  states: arr<CultureFile["states"][number]>(cu.states),
-  languages: arr<CultureFile["languages"][number]>(cu.languages),
-  unescoIntangible: arr<CultureFile["unescoIntangible"][number]>(cu.unescoIntangible),
-};
-const na = (get<Partial<NatureFile>>("nature") || {}) as Partial<NatureFile>;
-export const nature: NatureFile = {
-  parks: arr<NatureFile["parks"][number]>(na.parks).filter(okLL),
-  peaks: arr<NatureFile["peaks"][number]>(na.peaks).filter(okLL),
-  passes: arr<NatureFile["passes"][number]>(na.passes).filter(okLL),
-};
-export const stateById = new Map(states.map((s) => [s.id, s]));
-export const cityById = new Map(cities.map((c) => [c.id, c]));
-export const cultureByState = new Map(culture.states.map((s) => [s.state, s]));
+
+export let worldFile: WorldFile;
+export let states: StateInfo[] = [];
+export let cities: City[] = [];
+export let wonders: Wonder[] = [];
+export let resources: Resource[] = [];
+export let infra: Infra[] = [];
+export let routes: Route[] = [];
+export let history: HistoryFile = { eras: [], empires: [], sites: [], events: [] };
+export let culture: CultureFile = { states: [], languages: [], unescoIntangible: [] };
+export let nature: NatureFile = { parks: [], peaks: [], passes: [] };
+export let districts: DistrictInfo[] = [];
+export let sources: SourceInfo[] = [];
+export let indicators: Indicator[] = [];
+export let breakdowns: Breakdown[] = [];
+export let military: MilitarySite[] = [];
+export let hazards: { zones: HazardZone[]; events: HazardEvent[] } = { zones: [], events: [] };
+export let commerce: { freight: FreightFlow[]; traffic: Traffic[] } = { freight: [], traffic: [] };
+export let stateById = new Map<string, StateInfo>();
+export let cityById = new Map<string, City>();
+export let cultureByState = new Map<string, CultureFile["states"][number]>();
+export let districtById = new Map<string, DistrictInfo>();
+export let indicatorById = new Map<string, Indicator>();
+
+export function initData(files: Record<string, unknown>) {
+  const get = <T>(name: string): T | undefined => files[name] as T | undefined;
+  const wf = get<WorldFile>("world");
+  if (!wf) throw new Error("data/world.json missing: run node scripts/make_stub_world.mjs");
+  worldFile = wf;
+  states = arr<StateInfo>(get("states")).map((s) => ({
+    ...s, languages: arr<string>(s.languages), population: num(s.population), areaKm2: num(s.areaKm2),
+    gsdpUsdBn: num(s.gsdpUsdBn), perCapitaUsd: num(s.perCapitaUsd), literacy: num(s.literacy), sexRatio: num(s.sexRatio),
+    rainfallMm: num(s.rainfallMm), urbanPct: num(s.urbanPct),
+  }));
+  const Y0 = { food: 0, production: 0, gold: 0, science: 0, culture: 0, faith: 0 };
+  cities = arr<City>(get("cities"))
+    .filter((c) => c && typeof c.lat === "number" && typeof c.lon === "number" && c.id)
+    .map((c) => ({ ...c, tier: ([1, 2, 3, 4].includes(c.tier) ? c.tier : 4) as City["tier"], population: num(c.population),
+      districts: arr<City["districts"][number]>(c.districts), yields: { ...Y0, ...(c.yields || {}) }, facts: arr<string>(c.facts) }))
+    .sort((a, b) => a.tier - b.tier || b.population - a.population);
+  wonders = arr<Wonder>(get("wonders")).filter(okLL);
+  resources = arr<Resource>(get("resources")).filter(okLL);
+  infra = arr<Infra>(get("infra")).filter(okLL);
+  routes = arr<Route>(get("routes")).filter((r) => Array.isArray(r.cities));
+  const h = (get<Partial<HistoryFile>>("history") || {}) as Partial<HistoryFile>;
+  history = {
+    eras: arr<HistoryFile["eras"][number]>(h.eras).sort((a, b) => a.start - b.start),
+    empires: arr<HistoryFile["empires"][number]>(h.empires).filter((e) => Array.isArray(e.extent) && e.extent.length > 2),
+    sites: arr<HistoryFile["sites"][number]>(h.sites).filter(okLL),
+    events: arr<HistoryFile["events"][number]>(h.events).filter((e) => typeof e.year === "number").sort((a, b) => a.year - b.year),
+  };
+  const cu = (get<Partial<CultureFile>>("culture") || {}) as Partial<CultureFile>;
+  culture = { states: arr(cu.states), languages: arr(cu.languages), unescoIntangible: arr(cu.unescoIntangible) };
+  const na = (get<Partial<NatureFile>>("nature") || {}) as Partial<NatureFile>;
+  nature = { parks: arr<NatureFile["parks"][number]>(na.parks).filter(okLL), peaks: arr<NatureFile["peaks"][number]>(na.peaks).filter(okLL), passes: arr<NatureFile["passes"][number]>(na.passes).filter(okLL) };
+  districts = arr<DistrictInfo>(get("districts")).filter((d) => d && d.id && d.name);
+  sources = arr<SourceInfo>(get("sources")).filter((s) => s && s.dataset);
+  const ind = (get<{ indicators?: Indicator[]; breakdowns?: Breakdown[] }>("indicators") || {});
+  indicators = arr<Indicator>(ind.indicators).filter((i) => i && i.id && i.values);
+  breakdowns = arr<Breakdown>(ind.breakdowns);
+  military = arr<MilitarySite>(get("military")).filter(okLL);
+  const hz = (get<{ zones?: HazardZone[]; events?: HazardEvent[] }>("hazards") || {});
+  hazards = { zones: arr<HazardZone>(hz.zones).filter((z) => Array.isArray(z.polygon) && z.polygon.length > 2), events: arr<HazardEvent>(hz.events).filter(okLL) };
+  const cm = (get<{ freight?: FreightFlow[]; traffic?: Traffic[] }>("commerce") || {});
+  commerce = { freight: arr(cm.freight), traffic: arr<Traffic>(cm.traffic).filter(okLL) };
+  stateById = new Map(states.map((s) => [s.id, s]));
+  cityById = new Map(cities.map((c) => [c.id, c]));
+  cultureByState = new Map(culture.states.map((s) => [s.state, s]));
+  districtById = new Map(districts.map((d) => [d.id, d]));
+  indicatorById = new Map(indicators.map((i) => [i.id, i]));
+}
+
+// single-file build: the "@databoot" alias resolves to data-inline.ts, so data is ready before any other module runs
+if (inlineRaw) initData(inlineRaw);
+
+/** find the sources.json entry whose dataset name matches (case-insensitive substring) */
+export function sourceFor(...needles: string[]): SourceInfo | undefined {
+  for (const n of needles) { const q = n.toLowerCase(); const s = sources.find((x) => x.dataset.toLowerCase().includes(q)); if (s) return s; }
+  return undefined;
+}

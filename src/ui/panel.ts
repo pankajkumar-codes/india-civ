@@ -1,16 +1,17 @@
 // Right-side panel (bottom sheet on phones) for selections + hex tooltip.
 import { app, emit, type Selection } from "../state";
-import { cities, wonders, resources, infra, history, nature, culture, stateById, cityById, cultureByState } from "../core/data";
+import { cities, wonders, resources, infra, history, nature, culture, stateById, cityById, cultureByState, districts, districtById, military, hazards } from "../core/data";
 import { projectLonLat } from "../core/geo";
-import { terrain, elevation, stateIdx, riverCls, stateIdOf, stateNameOf, stateGeo, COLS, cellAt, inGrid, idx, cellX, cellY, stateIdAtLL } from "../core/world";
+import { terrain, elevation, stateIdx, riverCls, stateIdOf, stateNameOf, stateGeo, COLS, cellAt, inGrid, idx, cellX, cellY, stateIdAtLL, districtIdx, districtIdOf, districtGeoById, worldDistricts } from "../core/world";
 import { TERRAIN_NAME } from "../render/palette";
-import { lensById, languageColor } from "../render/lens";
-import { badgeURL, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR } from "../render/icons";
+import { lensById, languageColor, NFHS_META, RELIGION_COLOR, HAZARD_COLOR, zonesAtCell, hazardZonePts } from "../render/lens";
+import { badgeURL, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, MIL_COLOR } from "../render/icons";
 import { cityGeoById, fmtYear, llOf } from "../render/scene";
 import { flyTo } from "../view";
 import { RESOURCE_INFO, INFRA_INFO, INFRA_LABEL } from "../core/lore";
-import { $, esc, fmtBig } from "./hud";
+import { $, esc, fmtBig, srcCap, srcOf, setLens } from "./hud";
 import { openCompare } from "./compare";
+import { follow3D } from "./view3dctl";
 
 const panel = () => $("panel");
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, " ");
@@ -30,22 +31,34 @@ export function initPanel() {
   panel().addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
     if (t.closest(".close")) { select(null); return; }
-    const lk = t.closest<HTMLElement>("[data-sel]"); if (lk) { const [k, ...rest] = lk.dataset.sel!.split(":"); select({ kind: k, id: rest.join(":") } as Selection); return; }
+    const ds = t.closest<HTMLElement>("[data-dsort]"); if (ds) { dSort = ds.dataset.dsort as typeof dSort; render(); return; }
+    const ll = t.closest<HTMLElement>("[data-lens]"); if (ll) { setLens(ll.dataset.lens!); return; }
+    const lk = t.closest<HTMLElement>("[data-sel]"); if (lk) { if (lk.dataset.statetab) stateTab = lk.dataset.statetab; const [k, ...rest] = lk.dataset.sel!.split(":"); select({ kind: k, id: rest.join(":") } as Selection); return; }
     const tab = t.closest<HTMLElement>("[data-tab]"); if (tab) { stateTab = tab.dataset.tab!; render(); return; }
     const cmp = t.closest<HTMLElement>("[data-compare]"); if (cmp) { const [k, id] = cmp.dataset.compare!.split(":"); openCompare(k as "state" | "city", id); return; }
     const yr = t.closest<HTMLElement>("[data-year]"); if (yr) { app.yearTouched = true; app.year = parseInt(yr.dataset.year!, 10); if (app.mode !== "history") { app.mode = "history"; emit("mode"); } emit("year"); }
   });
 }
 
+let keepZoomForHex = false;
 export function select(sel: Selection, fly = true) {
   app.selection = sel; emit("select");
   if (!sel) { panel().hidden = true; return; }
-  if (fly) {
+  if (fly && app.view3d) { const p = selPos(sel); if (p) follow3D(p[0], p[1]); }
+  else if (fly) {
     const p = selPos(sel);
     if (p) {
       const wide = app.W > 640; const offX = wide && app.W > 900 ? 185 : 0, offY = wide ? 0 : app.H * 0.22;
       let ss = sel.kind === "empire" ? Math.min(app.s, 0.35) : Math.max(app.s, 1.6);
       let tx = p[0], ty = p[1];
+      const dg = sel.kind === "district" ? districtGeoById.get(sel.id) : undefined;
+      if (dg) {
+        const bw = dg.x1 - dg.x0 + 50, bh = dg.y1 - dg.y0 + 50;
+        const aw = app.W - (wide && app.W > 900 ? 420 : 40), ah = wide ? app.H - 170 : app.H * 0.42 - 110;
+        ss = Math.max(0.5, Math.min(6, aw / bw, ah / bh)); tx = (dg.x0 + dg.x1) / 2; ty = (dg.y0 + dg.y1) / 2;
+        if (keepZoomForHex) { ss = Math.max(app.s, Math.min(ss, app.s * 1.6)); tx = app.cx - offX / ss; ty = app.cy - offY / ss; }
+      } else if (sel.kind === "military" || (sel.kind === "hazard" && hazards.events.some((e) => e.id === sel.id))) ss = Math.max(app.s, 1.2);
+      else if (sel.kind === "hazard") ss = Math.min(Math.max(app.s, 0.3), 0.7);
       if (sel.kind === "state") {
         // fit the whole state into the part of the screen not covered by the panel / bottom sheet
         const g = stateGeo.find((x) => x.id === sel.id);
@@ -72,6 +85,15 @@ function selPos(sel: NonNullable<Selection>): [number, number] | null {
     case "resource": return P(resources.find((w) => w.id === sel.id));
     case "peak": return P([...nature.peaks, ...nature.passes].find((w) => w.name === sel.id));
     case "empire": { const e = history.empires.find((w) => w.id === sel.id); return e?.capitalLatLon ? projectLonLat(...llOf(e.capitalLatLon)) : null; }
+    case "district": { const g = districtGeoById.get(sel.id); if (g) return [g.cx, g.cy]; return P(districtById.get(sel.id)); }
+    case "military": return P(military.find((w) => w.id === sel.id));
+    case "hazard": {
+      const e = hazards.events.find((w) => w.id === sel.id); if (e) return P(e);
+      const z = hazards.zones.find((w) => w.id === sel.id); if (!z) return null;
+      const pts = hazardZonePts(z); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      return [(x0 + x1) / 2, (y0 + y1) / 2];
+    }
   }
   return null;
 }
@@ -100,6 +122,7 @@ function render() {
   let html = "";
   if (sel.kind === "city") html = cityPanel(sel.id);
   else if (sel.kind === "state") html = statePanel(sel.id);
+  else if (sel.kind === "district") html = districtPanel(sel.id);
   else html = miscPanel(sel);
   if (!html) { el.hidden = true; app.selection = null; return; } // unknown id (e.g. stale link): drop it
   el.innerHTML = html; el.hidden = false;
@@ -128,8 +151,8 @@ function statePanel(id: string) {
   const name = s?.name ?? sg?.name ?? id;
   const cu = cultureByState.get(id);
   let h = header(name, s?.motto, s ? `${s.type === "ut" ? "Union territory" : "State"} · Capital: ${esc(s.capital)}` : "");
-  h += `<div class="pb"><div class="tabs">${["economy", "people", "culture"].map((t) => `<button class="tab ${stateTab === t ? "on" : ""}" data-tab="${t}">${cap(t)}</button>`).join("")}</div>`;
-  if (!s && stateTab !== "culture") h += `<p class="muted">No curated statistics for this region yet.</p>`;
+  h += `<div class="pb"><div class="tabs">${["economy", "people", "districts", "culture"].map((t) => `<button class="tab ${stateTab === t ? "on" : ""}" data-tab="${t}">${cap(t)}</button>`).join("")}</div>`;
+  if (!s && stateTab !== "culture" && stateTab !== "districts") h += `<p class="muted">No curated statistics for this region yet.</p>`;
   const top = cities.filter((c) => c.state === id).sort((a, b) => (b.populationEst || b.population) - (a.populationEst || a.population));
   if (stateTab === "economy" && s) {
     const pop = s.populationEst2024 || s.population;
@@ -157,6 +180,7 @@ function statePanel(id: string) {
       h += `<h3>Religion</h3>` + bars(Object.entries(cu.religionPct).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, v, color: RC[k] })), "%", 100);
     }
   }
+  if (stateTab === "districts") h += stateDistricts(id);
   if (stateTab === "culture") {
     if (!cu) h += `<p class="muted">No culture entries for this state yet.</p>`;
     else for (const [k, label] of [["dances", "Dances"], ["festivals", "Festivals"], ["cuisine", "Cuisine"], ["crafts", "Crafts"], ["music", "Music"], ["attire", "Attire"], ["sports", "Sports"]] as const) {
@@ -213,27 +237,141 @@ function miscPanel(sel: NonNullable<Selection>) {
     return header(e.name, `${fmtYear(e.start)} – ${fmtYear(e.end)}`, `Capital: ${esc(e.capital)}`, badgeURL("capital", e.color || "#7a2f3a", 26)) +
       `<div class="pb"><p class="blurb">${esc(e.blurb)}</p>${e.rulers?.length ? `<h3>Notable rulers</h3>${chips(e.rulers)}` : ""}<button class="pbtn" data-year="${Math.round((e.start + e.end) / 2)}">Show on timeline</button></div>`;
   }
+  if (sel.kind === "military") {
+    const m = military.find((x) => x.id === sel.id); if (!m) return "";
+    const nc = nearestCity(m.lon, m.lat);
+    return header(m.name, `${cap(m.branch)} · ${cap(m.kind)}`, stateNameLL(m.lon, m.lat), badgeURL("military", MIL_COLOR[m.branch] ?? "#4b5320", 26, "diamond")) +
+      `<div class="pb">${m.blurb ? `<p class="blurb">${esc(m.blurb)}</p>` : ""}${kv([["Branch", esc(cap(m.branch))], ["Type", esc(cap(m.kind))], ["State", stateNameLL(m.lon, m.lat) || "—"], ["Nearest city", nc ? `<a data-sel="city:${esc(nc.c.id)}" class="ilink">${esc(nc.c.name)}</a> (${Math.round(nc.d)} km)` : "—"]])}
+      <h3>Others of this branch</h3><ul class="list">${military.filter((x) => x.branch === m.branch && x.id !== m.id).slice(0, 12).map((x) => `<li class="link" data-sel="military:${esc(x.id)}">${esc(x.name)}<span class="r">${stateNameLL(x.lon, x.lat)}</span></li>`).join("")}</ul>${srcCap(srcOf("military.json"))}</div>`;
+  }
+  if (sel.kind === "hazard") {
+    const ev = hazards.events.find((x) => x.id === sel.id);
+    if (!ev) {
+      const z = hazards.zones.find((x) => x.id === sel.id); if (!z) return "";
+      const others = hazards.zones.filter((x) => x.kind === z.kind && x.id !== z.id).sort((a, b) => b.severity - a.severity);
+      const evs = hazards.events.filter((x) => x.kind === z.kind || (z.kind === "flood" && x.kind === "tsunami")).sort((a, b) => b.year - a.year).slice(0, 8);
+      return header(z.label, `${cap(z.kind)} hazard zone`, `Severity ${z.severity} of 5`, badgeURL("hazard", HAZARD_COLOR[z.kind] ?? "#7a1f1a", 26)) +
+        `<div class="pb">${kv([["Hazard", esc(cap(z.kind))], ["Severity", `${"●".repeat(z.severity)}${"○".repeat(5 - z.severity)} (${z.severity}/5)`]])}
+        <p class="muted small">Zones are simplified outlines of official hazard maps, drawn for orientation only.</p>
+        <p><a class="ilink" data-lens="hz:${esc(z.kind)}">Show the ${esc(z.kind)} hazard lens</a></p>
+        ${others.length ? `<h3>Other ${esc(z.kind)} zones</h3><ul class="list">${others.map((x) => `<li class="link" data-sel="hazard:${esc(x.id)}">${esc(x.label)}<span class="r">${x.severity}/5</span></li>`).join("")}</ul>` : ""}
+        ${evs.length ? `<h3>Past ${esc(z.kind)} disasters</h3><ul class="list">${evs.map((x) => `<li class="link" data-sel="hazard:${esc(x.id)}">${esc(x.name)}<span class="r">${x.year}</span></li>`).join("")}</ul>` : ""}
+        ${srcCap(srcOf("hazards.json: zones", "hazard"), true)}</div>`;
+    }
+    return header(ev.name, `${cap(ev.kind)} · ${ev.year}`, stateNameLL(ev.lon, ev.lat), badgeURL("hazard", HAZARD_COLOR[ev.kind] ?? "#7a1f1a", 26)) +
+      `<div class="pb"><p class="blurb">${esc(ev.blurb)}</p>${kv([["Year", String(ev.year)], ["Deaths (approx.)", ev.deaths ? n0(ev.deaths) : "—"], ["Where", stateNameLL(ev.lon, ev.lat) || "—"]])}
+      <h3>Other ${esc(ev.kind)} disasters</h3><ul class="list">${hazards.events.filter((x) => x.kind === ev.kind && x.id !== ev.id).sort((a, b) => b.year - a.year).slice(0, 10).map((x) => `<li class="link" data-sel="hazard:${esc(x.id)}">${esc(x.name)}<span class="r">${x.year}</span></li>`).join("")}</ul>${srcCap(srcOf("hazards.json: events"), true)}</div>`;
+  }
   return "";
 }
 function stateNameLL(lon: number, lat: number) { const id = stateOfLL(lon, lat); return esc(stateById.get(id)?.name ?? (id || "")); }
 
-// ---- tooltip ----
-export function showTooltip(x: number, y: number, i: number) {
-  const tt = $("tooltip"); const t = terrain[i], k = stateIdx[i];
+// ---- districts ----
+let lastHex = -1;
+const pctBar = (label: string, v: number, good?: boolean, src?: string) => {
+  const col = good === undefined ? "#8a6a3a" : (good ? v / 100 : 1 - v / 100) > 0.66 ? "#3f8f6a" : (good ? v / 100 : 1 - v / 100) > 0.4 ? "#c9a13a" : "#b8492e";
+  return `<div class="bar" title="${esc(src ?? "")}"><span>${esc(label)}</span><div class="tr"><div class="fi" style="width:${Math.max(1, Math.min(100, v))}%;background:${col}"></div></div><span class="v">${n1(v)}%</span></div>`;
+};
+function districtCities(id: string) {
+  const out: (typeof cities)[number][] = [];
+  for (const c of cities) { const [x, y] = projectLonLat(c.lon, c.lat); const [cc, rr] = cellAt(x, y); if (inGrid(cc, rr) && districtIdOf(districtIdx[idx(cc, rr)]) === id) out.push(c); }
+  return out;
+}
+function districtPanel(id: string) {
+  const d = districtById.get(id); const g = districtGeoById.get(id); const wd = worldDistricts.find((w) => w.id === id);
+  if (!d && !wd) return "";
+  const name = d?.name ?? wd!.name, stId = d?.state ?? wd!.state, st = stateById.get(stId);
+  const c = d?.census2011, nf = d?.nfhs5;
+  const formed = d?.formed && d.formed !== "pre-2011" ? d.formed : "";
+  const parent = d?.parent ? districtById.get(d.parent) : undefined;
+  let h = header(name, `District of ${st?.name ?? stId}`, `${d?.hq ? `HQ: ${esc(d.hq)} · ` : ""}<a data-sel="state:${esc(stId)}" class="ilink gold">${esc(st?.name ?? stId)}</a>`);
+  h += `<div class="pb">`;
+  if (formed || d?.dataNote || parent) {
+    h += `<div class="banner">${formed ? `<b>Formed ${esc(formed)}</b>${parent ? ` from <a data-sel="district:${esc(parent.id)}" class="ilink">${esc(parent.name)}</a>` : ""}. ` : parent ? `Carved from <a data-sel="district:${esc(parent.id)}" class="ilink">${esc(parent.name)}</a>. ` : ""}${d?.dataNote ? esc(d.dataNote) : formed ? "Census 2011 figures belong to its parent district." : ""}</div>`;
+  }
+  if (lastHex >= 0 && districtIdOf(districtIdx[lastHex]) === id) {
+    const t = terrain[lastHex];
+    h += `<div class="hexrow" title="The hex you clicked">⬡ Hex ${lastHex % COLS}, ${Math.floor(lastHex / COLS)} · ${esc(TERRAIN_NAME[t] ?? "")} · ${elevation[lastHex] > 0 ? elevation[lastHex].toLocaleString() + " m" : "sea level"}${riverCls[lastHex] ? " · " + ["", "stream", "river", "great river"][riverCls[lastHex]] : ""}</div>`;
+    const zs = zonesAtCell(lastHex).slice(0, 3);
+    if (zs.length) h += `<div class="hexrow hz">⚠ ${zs.map((z) => `<span style="color:${HAZARD_COLOR[z.kind] ?? "#7a1f1a"}">${esc(z.label)}</span>`).join(" · ")}</div>`;
+  }
+  h += kv([["State", `<a data-sel="state:${esc(stId)}" class="ilink">${esc(st?.name ?? stId)}</a>`], ["Headquarters", d?.hq ? esc(d.hq) : "—"], ["Formed", d?.formed ? esc(d.formed) : "—"],
+    ["Area", d?.areaKm2 ? `${n0(d.areaKm2)} km²` : "—"], ["Hexes on the map", g ? n0(g.cells) : "point only"]]);
+  h += srcCap(srcOf("District list"));
+  if (c) {
+    h += `<h3>Census 2011</h3>` + kv([
+      ["Population", n0(c.population)], ["Men · women", c.male && c.female ? `${n0(c.male)} · ${n0(c.female)}` : "—"],
+      ["Density", c.density ? `${n0(c.density)} /km²` : "—"], ["Literacy", c.literacy ? `${n1(c.literacy)}%` : "—"],
+      ["Sex ratio", c.sexRatio ? `${n0(c.sexRatio)} ♀ / 1000 ♂` : "—"], ["Child sex ratio (0–6)", c.childSexRatio ? `${n0(c.childSexRatio)} ♀ / 1000 ♂` : "—"],
+      ["Urban", c.urbanPct !== undefined ? `${n1(c.urbanPct) === "—" ? "0" : n1(c.urbanPct)}%` : "—"], ["Scheduled Castes", c.scPct !== undefined ? `${n1(c.scPct) === "—" ? "0" : n1(c.scPct)}%` : "—"],
+      ["Scheduled Tribes", c.stPct !== undefined ? `${n1(c.stPct) === "—" ? "0" : n1(c.stPct)}%` : "—"], ["Households", c.households ? n0(c.households) : "—"], ["Workers", c.workersPct ? `${n1(c.workersPct)}%` : "—"],
+    ]);
+    h += srcCap(srcOf("District population"));
+    if (c.religion && Object.keys(c.religion).length) {
+      h += `<h3>Religion (2011)</h3>` + bars(Object.entries(c.religion).filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, v, color: RELIGION_COLOR[k] })), "%", 100);
+      h += srcCap(srcOf("District religion"));
+    }
+  } else h += `<h3>Census 2011</h3><p class="muted">${formed ? "This district did not exist in 2011; see its parent district for census figures." : "No census figures for this district."}</p>`;
+  if (nf && Object.keys(nf).length) {
+    h += `<h3>Health & household (NFHS-5)</h3>`;
+    const keys = Object.keys(NFHS_META).filter((k) => typeof nf[k] === "number");
+    for (const k of keys) { const m = NFHS_META[k]; const v = nf[k]; if (m.unit.includes("1000")) h += `<div class="bar"><span>${esc(m.label)}</span><div class="tr"><div class="fi" style="width:${Math.max(1, Math.min(100, (v - 800) / 3))}%;background:#8a6a3a"></div></div><span class="v">${n0(v)}</span></div>`; else h += pctBar(m.label, v, m.good); }
+    h += srcCap(srcOf("District health"));
+  }
+  const ec = d?.economy;
+  if (ec?.mainCrops?.length || ec?.industries?.length || d?.notes?.length || ec?.gddpUsdBn) {
+    h += `<h3>Economy & character</h3>`;
+    if (ec?.gddpUsdBn) h += kv([["District GDP", `$${n1(ec.gddpUsdBn)} bn${ec.gddpYear ? ` <span class="muted">(${esc(ec.gddpYear)})</span>` : ""}`]]);
+    if (ec?.mainCrops?.length) h += `<div class="sub">Main crops</div>${chips(ec.mainCrops.map(cap))}`;
+    if (ec?.industries?.length) h += `<div class="sub">Industries</div>${chips(ec.industries.map(cap))}`;
+    if (d?.notes?.length) h += `<ul class="facts">${d.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
+    h += srcCap(srcOf("District notes"), true);
+  }
+  const inside = districtCities(id);
+  const p = g ? [g.cx, g.cy] as [number, number] : d ? projectLonLat(d.lon, d.lat) : null;
+  const near = p ? cities.filter((x) => !inside.includes(x)).map((x) => ({ x, d: dist(p, projectLonLat(x.lon, x.lat)) })).sort((a, b) => a.d - b.d).slice(0, 5) : [];
+  if (inside.length || near.length) h += `<h3>Cities</h3><ul class="list">${inside.map((x) => `<li class="link" data-sel="city:${esc(x.id)}">★ ${esc(x.name)}<span class="r">in district · ${fmtBig(x.populationEst || x.population)}</span></li>`).join("")}${near.map(({ x, d: dd }) => `<li class="link" data-sel="city:${esc(x.id)}">${esc(x.name)}<span class="r">${Math.round(dd)} km</span></li>`).join("")}</ul>`;
+  const sib = districts.filter((x) => x.state === stId && x.id !== id).length;
+  h += `<button class="pbtn" data-sel="state:${esc(stId)}" data-statetab="districts">All ${sib + 1} districts of ${esc(st?.name ?? stId)}</button>`;
+  return h + `</div>`;
+}
+let dSort: "name" | "pop" | "lit" | "density" = "pop";
+function stateDistricts(id: string) {
+  const ds = districts.filter((d) => d.state === id);
+  if (!ds.length) return `<p class="muted">No districts listed.</p>`;
+  const val = (d: (typeof ds)[number]) => dSort === "pop" ? d.census2011?.population ?? -1 : dSort === "lit" ? d.census2011?.literacy ?? -1 : dSort === "density" ? d.census2011?.density ?? -1 : 0;
+  const rows = [...ds].sort((a, b) => dSort === "name" ? a.name.localeCompare(b.name) : val(b) - val(a));
+  const mx = Math.max(1, ...rows.map((d) => (dSort === "name" ? d.census2011?.population ?? 0 : val(d))));
+  const fmt = (d: (typeof ds)[number]) => dSort === "lit" ? (d.census2011?.literacy ? n1(d.census2011.literacy) + "%" : "—") : dSort === "density" ? (d.census2011?.density ? n0(d.census2011.density) + "/km²" : "—") : (d.census2011?.population ? fmtBig(d.census2011.population) : d.formed && d.formed !== "pre-2011" ? `new ${esc(d.formed)}` : "—");
+  return `<div class="dsort">Sort: ${(["pop", "density", "lit", "name"] as const).map((k) => `<button class="chip ${dSort === k ? "on" : ""}" data-dsort="${k}">${{ pop: "Population", density: "Density", lit: "Literacy", name: "A–Z" }[k]}</button>`).join("")}</div>
+    <ul class="list dlist">${rows.map((d) => { const v = dSort === "name" ? d.census2011?.population ?? 0 : val(d); return `<li class="link" data-sel="district:${esc(d.id)}"><span class="dn">${esc(d.name)}${d.formed && d.formed !== "pre-2011" ? ' <i class="newd" title="Formed after 2011">new</i>' : ""}</span><span class="mini"><i style="width:${Math.max(0, (v / mx) * 100)}%"></i></span><span class="r">${fmt(d)}</span></li>`; }).join("")}</ul>${srcCap(srcOf("District population"))}`;
+}
+
+// ---- hex click / tooltip ----
+/** click on an empty hex: open its district (or its state on state-level lenses) */
+export function showTooltip(_x: number, _y: number, i: number) {
+  const k = stateIdx[i]; const sid = stateIdOf(k); hideTooltip();
+  if (!k || !sid) { select(null); return; }
   const L = lensById(app.lens);
-  const sid = stateIdOf(k);
-  let h = `<b>${esc(TERRAIN_NAME[t] ?? "Unknown")}</b>`;
-  h += `<div class="row"><span>Elevation</span><span>${elevation[i] > 0 ? elevation[i].toLocaleString() + " m" : "sea level"}</span></div>`;
-  if (k) h += `<div class="row"><span>State</span><span>${esc(stateNameOf(k))}</span></div>`;
-  if (riverCls[i]) h += `<div class="row"><span>River</span><span>${["", "stream", "river", "great river"][riverCls[i]]}</span></div>`;
-  if (k && L.value) h += `<div class="row"><span>${esc(L.short)}</span><span>${esc(L.value(k))}</span></div>`;
-  const c = i % COLS, r = Math.floor(i / COLS); h += `<div class="row"><span>Hex</span><span>${c}, ${r}</span></div>`;
-  if (k && sid) h += `<a data-state="${esc(sid)}">Open ${esc(stateNameOf(k))} →</a>`;
-  tt.innerHTML = h; tt.hidden = false;
-  const w = tt.offsetWidth, hh = tt.offsetHeight;
-  tt.style.left = Math.min(app.W - w - 8, x + 14) + "px"; tt.style.top = Math.min(app.H - hh - 8, Math.max(60, y + 10)) + "px";
-  const a = tt.querySelector<HTMLElement>("a[data-state]"); if (a) a.onclick = () => { hideTooltip(); select({ kind: "state", id: a.dataset.state! }); };
-  // political-ish lenses: click directly opens state
-  if (k && sid && app.lens !== "terrain" && app.lens !== "elevation" && app.mode === "map") { hideTooltip(); select({ kind: "state", id: sid }, false); }
+  const did = districtIdOf(districtIdx[i]);
+  lastHex = i;
+  keepZoomForHex = true;
+  try {
+    if (app.mode === "map" && (L.level === "state" || app.lens === "political") || !did) select({ kind: "state", id: sid }, false);
+    else select({ kind: "district", id: did }, app.W <= 640);
+  } finally { keepZoomForHex = false; }
+}
+/** small floating label for hover (desktop) */
+export function hoverInfo(i: number): string {
+  const k = stateIdx[i]; if (!k) return "";
+  const L = lensById(app.lens);
+  const did = districtIdOf(districtIdx[i]); const d = did ? districtById.get(did) : undefined;
+  let h = `<b>${esc(d?.name ?? worldDistricts[districtIdx[i] - 1]?.name ?? stateNameOf(k))}</b>${did ? `<span>${esc(stateNameOf(k))}</span>` : ""}`;
+  if (app.mode === "map") {
+    const v = L.cellValue ? L.cellValue(i) : L.value ? L.value(k) : "";
+    if (v) h += `<em>${esc(L.short)}: ${esc(v)}</em>`;
+    else h += `<em>${esc(TERRAIN_NAME[terrain[i]] ?? "")}${elevation[i] > 0 ? " · " + elevation[i].toLocaleString() + " m" : ""}</em>`;
+  }
+  return h;
 }
 export function hideTooltip() { $("tooltip").hidden = true; }

@@ -1,7 +1,6 @@
 // URL hash <-> state (camera, lens, mode, year, selection) for shareable links.
 import { app, emit, type Selection } from "../state";
-import type { LensId } from "../core/types";
-import { LENSES } from "../render/lens";
+import { hasLens } from "../render/lens";
 import { select } from "./panel";
 
 let timer = 0, applying = false;
@@ -24,7 +23,7 @@ export function readHash(): boolean {
     const x = parseFloat(p.get("x") ?? ""), y = parseFloat(p.get("y") ?? ""), z = parseFloat(p.get("z") ?? "");
     if (isFinite(x) && isFinite(y)) { app.cx = x; app.cy = y; }
     if (isFinite(z) && z > 0) app.s = z;
-    const lens = p.get("lens") as LensId | null; if (lens && LENSES.some((l) => l.id === lens)) { app.lens = lens; emit("lens"); }
+    const lens = p.get("lens"); if (lens && hasLens(lens)) { app.lens = lens; emit("lens"); }
     const mode = p.get("mode"); if (mode === "history") { app.mode = "history"; const yr = parseInt(p.get("year") ?? "", 10); if (isFinite(yr)) { app.year = yr; app.yearTouched = true; } emit("mode"); emit("year"); }
     const sel = p.get("sel"); if (sel && sel.includes(":")) { const i = sel.indexOf(":"); select({ kind: sel.slice(0, i), id: sel.slice(i + 1) } as Selection, !(isFinite(x) && isFinite(y))); } // keep an explicit camera from the link
     emit("camera");

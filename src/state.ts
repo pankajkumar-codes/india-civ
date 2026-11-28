@@ -1,5 +1,4 @@
 // Global app state + tiny event bus.
-import type { LensId } from "./core/types";
 
 export type Mode = "map" | "history";
 export interface Layers {
@@ -7,16 +6,21 @@ export interface Layers {
   rail: boolean; expressway: boolean; air: boolean; rivers: boolean; grid: boolean;
   nature: boolean; peaks: boolean; sites: boolean; empires: boolean; labels: boolean;
   territory: boolean; yields: boolean; units: boolean; weather: boolean;
+  admin: boolean; defence: boolean; hazards: boolean;
 }
 export type Selection =
   | { kind: "city"; id: string } | { kind: "state"; id: string } | { kind: "wonder"; id: string }
   | { kind: "site"; id: string } | { kind: "park"; id: string } | { kind: "infra"; id: string }
-  | { kind: "resource"; id: string } | { kind: "empire"; id: string } | { kind: "peak"; id: string } | null;
+  | { kind: "resource"; id: string } | { kind: "empire"; id: string } | { kind: "peak"; id: string }
+  | { kind: "district"; id: string } | { kind: "military"; id: string } | { kind: "hazard"; id: string } | null;
+export type HighlightKind = "state" | "district" | "city";
 
 export const app = {
   cx: 0, cy: 0, s: 0.3, // camera centre km, css px per km
   W: 800, H: 600, dpr: 1,
-  lens: "terrain" as LensId,
+  lens: "terrain" as string,
+  view3d: false,
+  highlight: null as null | { kind: HighlightKind; ids: Set<string>; v: number },
   mode: "map" as Mode,
   year: 1600,
   playing: false,
@@ -24,6 +28,7 @@ export const app = {
     cities: true, districts: true, wonders: true, resources: true, infra: true, rail: true, expressway: true, air: false,
     rivers: true, grid: false, nature: true, peaks: true, sites: true, empires: true, labels: true,
     territory: true, yields: false, units: true, weather: true,
+    admin: true, defence: false, hazards: false,
   } as Layers,
   yearTouched: false,
   reducedMotion: typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,

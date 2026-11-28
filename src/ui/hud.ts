@@ -1,31 +1,47 @@
-// Top bar stats, lens bar, layer toggles, legend, zoom buttons.
+// Top bar (national yields), quick lens bar + grouped lens picker, layer toggles, legend, zoom buttons, data-as-of chip.
 import { app, emit, on, type Layers } from "../state";
-import { states, cities, wonders, history, nature, culture } from "../core/data";
-import { worldStates } from "../core/world";
-import { LENSES, lensById } from "../render/lens";
-import type { LensId } from "../core/types";
+import { states, cities, wonders, history, nature, indicators, indicatorById, breakdowns, military, hazards, sources, sourceFor } from "../core/data";
+import { LENSES, LENS_GROUPS, QUICK_LENSES, lensById, hasLens, resolveLensId, type LensDef } from "../render/lens";
+import { liveValue, liveNational } from "../core/live";
+export const fmtDate = (iso?: string) => { if (!iso) return ""; const d = new Date(iso); return isNaN(+d) ? iso : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); };
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 export const fmtBig = (v: number) => (v >= 1e12 ? (v / 1e12).toFixed(2) + "T" : v >= 1e9 ? (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e3 ? (v / 1e3).toFixed(0) + "k" : String(Math.round(v)));
+/** "Source: X · vintage" caption, with an ≈ badge for approximate figures */
+export const srcCap = (src?: string, approx?: boolean) => (src || approx ? `<div class="src">${approx ? `<span class="approx" title="Approximate figure: rounded, estimated or derived">≈ approx.</span> ` : ""}${src ? `Source: ${esc(src)}` : ""}</div>` : "");
+export const srcOf = (...needles: string[]) => { const s = sourceFor(...needles); return s ? `${s.source} · ${s.vintage}` : ""; };
 
+const sumInd = (id: string) => { const i = indicatorById.get(id); return i ? Object.values(i.values).reduce((a, b) => a + (isFinite(b) ? b : 0), 0) : 0; };
 export function nationalTotals() {
   const pop = states.reduce((a, s) => a + (s.populationEst2024 || s.population || 0), 0);
-  const gdp = states.reduce((a, s) => a + (s.gsdpUsdBn || 0), 0) * 1e9;
-  return { pop: pop || 1.43e9, gdp: gdp || 3.9e12, popReal: pop > 0, gdpReal: gdp > 0 };
+  const gdpBn = states.reduce((a, s) => a + (s.gsdpUsdBn || 0), 0);
+  // food / production: agriculture and industry shares of each state's GSVA, applied to its GSDP
+  const sec = breakdowns.find((b) => b.id === "gva_sector_share");
+  let agri = 0, ind = 0;
+  for (const s of states) { const v = sec?.values[s.id] ?? sec?.values.IN; if (v && s.gsdpUsdBn) { agri += (s.gsdpUsdBn * v[0]) / 100; ind += (s.gsdpUsdBn * v[1]) / 100; } }
+  const iit = sumInd("iit_count"), iim = sumInd("iim_count"), whs = sumInd("unesco_whs_count") || wonders.length;
+  const holy = cities.reduce((a, c) => a + c.districts.filter((d) => d.type === "holy").length, 0) + wonders.filter((w) => w.kind === "temple").length + history.sites.filter((s) => s.kind === "temple" || s.kind === "buddhist").length;
+  // monthly World Bank refresh (data/live/national.json) overrides the compiled sums when present
+  const lp = liveValue("population"), lg = liveValue("gdp_usd");
+  return { livePop: lp, liveGdp: lg, pop: lp?.value ?? (pop || 1.43e9), gdp: lg?.value ?? (gdpBn || 3900) * 1e9, agri: agri * 1e9, ind: ind * 1e9, iit, iim, whs, holy, popReal: pop > 0, gdpReal: gdpBn > 0, secVintage: sec?.vintage ?? "" };
 }
 
+const YI = (bg: string, sym: string, fg = "#fff") => `<i class="yico" style="background:${bg};color:${fg}">${sym}</i>`;
 export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () => void }) {
   const t = nationalTotals();
-  const stat = (color: string, label: string, val: string, title: string, opt = false) =>
-    `<div class="stat${opt ? " opt" : ""}" title="${esc(title)}"><i class="ico" style="background:${color}"></i><span class="lbl">${label}</span><b>${val}</b></div>`;
+  const stat = (key: string, icon: string, label: string, val: string, title: string, opt = false) =>
+    `<div class="stat${opt ? " opt" : ""}" data-stat="${key}" title="${esc(title)}" tabindex="0" aria-label="${esc(label + ": " + title)}">${icon}<span class="lbl">${label}</span><b>${val}</b></div>`;
+  const gsdpSrc = srcOf("State GSDP"), popSrc = srcOf("State population estimates");
   $("stats").innerHTML =
-    stat("radial-gradient(#9fd0ff,#2b6c9e)", "Turn", `<span id="turnYear">2024 CE</span>`, "Flavour: the current turn is the present day") +
-    stat("radial-gradient(#ffb0a0,#b5523a)", "Pop", fmtBig(t.pop), t.popReal ? "Total population (sum of states, latest estimates where available)" : "Approximate national population") +
-    stat("radial-gradient(#fff1a8,#b8862e)", "Gold", "$" + fmtBig(t.gdp), t.gdpReal ? "National GDP as the sum of state GSDPs (nominal USD)" : "Approximate national GDP") +
-    stat("radial-gradient(#d9e8c8,#5b9a54)", "States", String(worldStates.length || states.length), "States & union territories on the map", true) +
-    stat("radial-gradient(#f2ead8,#8a6a3a)", "Cities", String(cities.length), "Cities on the map", true) +
-    stat("radial-gradient(#e0c0f0,#6a2a5a)", "Wonders", String(wonders.length), "Wonders on the map", true);
+    stat("turn", YI("radial-gradient(#9fd0ff,#2b6c9e)", "⌛"), "Turn", `<span id="turnYear">2024 CE</span>`, "The current turn: the present day (or the History-mode year)") +
+    stat("pop", YI("radial-gradient(#ffb0a0,#b5523a)", "☺"), "Pop", fmtBig(t.pop), t.livePop ? `Population ${t.livePop.year ?? ""}: World Bank (${t.livePop.code ?? "SP.POP.TOTL"}), refreshed automatically ${fmtDate(liveNational?.fetchedAt)}` : `Population: sum of state estimates for 2024 (${popSrc})`) +
+    stat("food", YI("#6aa84f", "F"), "Food", "$" + fmtBig(t.agri), `Food: agriculture & allied GVA — each state's GSDP × its farm share (${t.secVintage}, approx.)`) +
+    stat("prod", YI("#b5653a", "P"), "Prod", "$" + fmtBig(t.ind), `Production: industry GVA (mining, manufacturing, power, construction) — GSDP × industry share (approx.)`) +
+    stat("gold", YI("#d4a017", "G"), "Gold", "$" + fmtBig(t.gdp), t.liveGdp ? `Gold: national GDP ${t.liveGdp.year ?? ""}, current USD: World Bank (${t.liveGdp.code ?? "NY.GDP.MKTP.CD"}), refreshed automatically ${fmtDate(liveNational?.fetchedAt)}` : `Gold: national GDP as the sum of state GSDPs, nominal USD (${gsdpSrc})`) +
+    stat("sci", YI("#3d7fc4", "S"), "Science", `${t.iit + t.iim}`, `Science: ${t.iit} Indian Institutes of Technology + ${t.iim} Indian Institutes of Management`, true) +
+    stat("cult", YI("#9b59b6", "C"), "Culture", String(t.whs), `Culture: UNESCO World Heritage Sites counted by state`, true) +
+    stat("faith", YI("#efe6cc", "✦", "#6a4a22"), "Faith", String(t.holy), "Faith: holy cities' sacred districts, temple wonders and historic temple & Buddhist sites on the map", true);
   // Responsive top bar: hide the lowest-priority chips (right-most first) until the rest fit without clipping.
   const statsEl = $("stats");
   const fitStats = () => {
@@ -35,56 +51,119 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
   };
   if (typeof ResizeObserver === "function") new ResizeObserver(fitStats).observe(statsEl);
   window.addEventListener("resize", fitStats); requestAnimationFrame(fitStats);
-  on("year", () => { const el = document.getElementById("turnYear"); if (el) el.textContent = app.mode === "history" ? (app.year < 0 ? `${-app.year} BCE` : `${app.year} CE`) : "2024 CE"; });
-  on("mode", () => emit("year"));
-
-  // lens bar
-  const lb = $("lensbar");
-  const modeBtns = `<button class="btn mode" data-mode="map" title="Present-day map">Map</button><button class="btn mode" data-mode="history" title="History: empires through time">History</button><span class="sep"></span>`;
-  const swatch: Record<string, string> = { terrain: "#7aa646", political: "#c4553f", population: "#e3934d", gdp: "#e2b847", literacy: "#6fb28a", rainfall: "#2c7fa8", language: "#8e44ad", elevation: "#b07a48" };
-  lb.innerHTML = modeBtns + LENSES.map((l) => `<button class="btn lens" data-lens="${l.id}" title="${esc(l.name)} lens"><i class="sw" style="background:${swatch[l.id]}"></i>${esc(l.short)}</button>`).join("");
-  lb.addEventListener("click", (e) => {
-    const b = (e.target as HTMLElement).closest("button"); if (!b) return;
-    if (b.dataset.lens) { app.lens = b.dataset.lens as LensId; if (app.mode !== "map") { app.mode = "map"; emit("mode"); } emit("lens"); }
-    if (b.dataset.mode) { app.mode = b.dataset.mode as typeof app.mode; emit("mode"); }
-  });
-  const sync = () => {
-    lb.querySelectorAll<HTMLElement>(".lens").forEach((b) => b.classList.toggle("on", app.mode === "map" && b.dataset.lens === app.lens));
-    lb.querySelectorAll<HTMLElement>(".mode").forEach((b) => b.classList.toggle("on", b.dataset.mode === app.mode));
-    renderLegend();
+  const syncStats = () => {
+    const hist = app.mode === "history";
+    const el = document.getElementById("turnYear"); if (el) el.textContent = hist ? (app.year < 0 ? `${-app.year} BCE` : `${app.year} CE`) : "2024 CE";
+    for (const k of ["pop", "food", "prod", "gold"]) {
+      const s = statsEl.querySelector<HTMLElement>(`[data-stat=${k}] b`); if (!s) continue;
+      if (!s.dataset.v) s.dataset.v = s.textContent ?? "";
+      s.textContent = hist ? "—" : s.dataset.v; s.parentElement!.classList.toggle("dim", hist);
+      s.parentElement!.title = hist ? "Present-day figure: not estimated for historical years" : s.parentElement!.title;
+    }
   };
-  on("lens", sync); on("mode", sync);
+  on("year", syncStats); on("mode", syncStats);
+
+  initQuickbar();
+  initLensPicker();
 
   // layers
-  const groups: [string, [keyof Layers, string, number][]][] = [
-    ["Map", [["cities", "Cities", cities.length], ["districts", "Districts", 1], ["wonders", "Wonders", wonders.length], ["resources", "Resources", 1], ["infra", "Infrastructure", 1], ["labels", "Labels", 1]]],
-    ["Routes", [["rail", "Railways", 1], ["expressway", "Expressways", 1], ["air", "Air routes", 1]]],
-    ["Nature", [["rivers", "Rivers", 1], ["nature", "Parks & reserves", nature.parks.length], ["peaks", "Peaks & passes", nature.peaks.length + nature.passes.length]]],
-    ["History mode", [["empires", "Empires", history.empires.length], ["sites", "Historic sites", history.sites.length]]],
-    ["Display", [["territory", "City territories", 1], ["yields", "Yield pips (close zoom)", 1], ["units", "Animated trains, ships & planes", 1], ["weather", "Water shimmer & clouds", 1], ["grid", "Hex grid lines", 1]]],
+  const groups: [string, [keyof Layers, string][]][] = [
+    ["Map", [["cities", "Cities"], ["districts", "City districts (badges)"], ["wonders", "Wonders"], ["resources", "Resources"], ["infra", "Infrastructure"], ["labels", "Labels"]]],
+    ["Administrative", [["admin", "District borders & names"], ["territory", "City territories"]]],
+    ["Routes", [["rail", "Railways"], ["expressway", "Expressways"], ["air", "Air routes"]]],
+    ["Nature & risk", [["rivers", "Rivers"], ["nature", "Parks & reserves"], ["peaks", "Peaks & passes"], ["hazards", "Disaster events"]]],
+    ["Defence", [["defence", "Defence establishments"]]],
+    ["History mode", [["empires", "Empires"], ["sites", "Historic sites"]]],
+    ["Display", [["yields", "Yield pips (close zoom)"], ["units", "Animated trains, ships & planes"], ["weather", "Water shimmer & clouds"], ["grid", "Hex grid lines"]]],
   ];
   $("layers").innerHTML = groups.map(([g, items]) => `<h4>${g}</h4>` + items.map(([k, label]) => `<label><input type="checkbox" data-layer="${k}" ${app.layers[k] ? "checked" : ""}/> ${label}</label>`).join("")).join("");
   $("layers").addEventListener("change", (e) => { const i = e.target as HTMLInputElement; const k = i.dataset.layer as keyof Layers; if (k) { app.layers[k] = i.checked; emit("layers"); } });
-  $("btnLayers").addEventListener("click", (e) => { e.stopPropagation(); $("layers").hidden = !$("layers").hidden; });
+  on("layers", () => $("layers").querySelectorAll<HTMLInputElement>("input[data-layer]").forEach((i) => (i.checked = !!app.layers[i.dataset.layer as keyof Layers])));
+  $("btnLayers").addEventListener("click", (e) => { e.stopPropagation(); $("layers").hidden = !$("layers").hidden; $("btnLayers").setAttribute("aria-expanded", String(!$("layers").hidden)); });
   document.addEventListener("pointerdown", (e) => { if (!$("layersWrap").contains(e.target as Node)) $("layers").hidden = true; });
 
-  $("legend").addEventListener("click", () => $("legend").classList.toggle("open"));
+  $("legend").addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("[data-more]")) $("legend").classList.toggle("open"); });
   $("zin").onclick = z.zoomIn; $("zout").onclick = z.zoomOut; $("zhome").onclick = z.home;
-  sync();
-  void culture;
+
+  // data-as-of chip
+  const v = (needle: string, fallback: string) => { const s = sourceFor(needle); const m = s?.vintage.match(/(19|20)\d\d(-\d\d)?/); return m ? m[0] : fallback; };
+  $("asof").innerHTML = `<button class="asof" title="Every figure reflects its own source's vintage. Click for the full list of sources." aria-label="Data vintages: open the sources list">Data as of: Census 2011 · GSDP ${esc(v("State GSDP", "2023-24"))} · NFHS-5 2019-21 · Boundaries Nov 2026 · <u>details</u></button>`;
+  void sources; void military; void hazards; void nature; void indicators;
+  on("lens", renderLegend); on("mode", renderLegend);
+  renderLegend(); syncStats();
 }
 
+/** switch to a lens (or "history" mode) from anywhere */
+export function setLens(id: string) {
+  if (id === "mode:history") { if (app.mode !== "history") { app.mode = "history"; emit("mode"); } return; }
+  id = resolveLensId(id);
+  if (!hasLens(id)) { console.warn("unknown lens", id); return; }
+  if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
+  app.lens = id; emit("lens");
+}
+
+// ---------------- quick bar ----------------
+function initQuickbar() {
+  const qb = $("quickbar");
+  const render = () => {
+    const hist = app.mode === "history";
+    const btn = (id: string) => { const l = lensById(id); return `<button class="qbtn ${!hist && app.lens === id ? "on" : ""}" data-lens="${id}" title="${esc(l.name)}">${grad(l, "qsw")}${esc(l.short)}</button>`; };
+    let h = hist ? `<button class="qbtn" data-lens="political" title="Back to the present-day map">⟵ Present day</button>` : QUICK_LENSES.map(btn).join("");
+    if (!hist && !QUICK_LENSES.includes(app.lens)) h += `<span class="qsep"></span>${btn(app.lens)}`;
+    h += `<button class="qbtn ${hist ? "on" : ""}" data-lens="mode:history" title="History: empires through time">⏳ History</button>`;
+    h += `<button class="qbtn qmore" id="btnLenses" aria-haspopup="dialog" title="Choose from all ${LENSES.length} lenses">Lenses ▾</button>`;
+    qb.innerHTML = h;
+  };
+  qb.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("button"); if (!b) return;
+    if (b.id === "btnLenses") { openLensPicker(); return; }
+    if (b.dataset.lens) setLens(b.dataset.lens);
+  });
+  on("lens", render); on("mode", render); render();
+}
+const grad = (l: LensDef, cls: string) => l.stops?.length ? `<i class="${cls}" style="background:linear-gradient(90deg,${l.stops.join(",")})"></i>` : `<i class="${cls}" style="background:#888"></i>`;
+
+// ---------------- lens picker ----------------
+const LEVEL_TAG: Record<string, string> = { base: "Base", state: "State", district: "District", overlay: "Overlay" };
+export function openLensPicker() { const m = $("lensPicker"); m.hidden = false; renderPicker(); setTimeout(() => $<HTMLInputElement>("lensFilter")?.focus(), 30); }
+let pickerQ = "";
+function renderPicker() {
+  const q = pickerQ.trim().toLowerCase();
+  const match = (l: LensDef) => !q || `${l.name} ${l.short} ${l.group} ${l.desc ?? ""} ${LEVEL_TAG[l.level]}`.toLowerCase().includes(q);
+  let h = "";
+  for (const g of LENS_GROUPS) {
+    const ls = LENSES.filter((l) => l.group === g && match(l));
+    const extra = g === "History" && (!q || "history empires timeline".includes(q)) ? `<button class="lcard ${app.mode === "history" ? "on" : ""}" data-lens="mode:history"><span class="lname">History mode</span><i class="lgrad" style="background:linear-gradient(90deg,#7a2f3a,#c4553f,#d9a33a,#3f7fb6)"></i><span class="ltags"><span class="tag">Timeline</span></span><span class="ldesc">Empires, sites and events from 2600 BCE to today.</span></button>` : "";
+    if (!ls.length && !extra) continue;
+    h += `<section><h3>${esc(g)} <span class="muted">${ls.length + (extra ? 1 : 0)}</span></h3><div class="lgrid">${extra}${ls.map((l) => `<button class="lcard ${app.mode === "map" && app.lens === l.id ? "on" : ""}" data-lens="${esc(l.id)}" title="${esc(l.desc ?? l.name)}"><span class="lname">${esc(l.name)}</span>${grad(l, "lgrad")}<span class="ltags"><span class="tag t-${l.level}">${LEVEL_TAG[l.level]}</span>${l.approx ? `<span class="approx">≈ approx.</span>` : ""}</span>${l.source ? `<span class="lsrc">${esc(l.source.length > 90 ? l.source.slice(0, 88) + "…" : l.source)}</span>` : ""}</button>`).join("")}</div></section>`;
+  }
+  $("lensBody").innerHTML = h || `<p class="muted">No lens matches “${esc(pickerQ)}”.</p>`;
+}
+function initLensPicker() {
+  const m = $("lensPicker");
+  m.innerHTML = `<div class="lp-box" role="dialog" aria-modal="true" aria-label="Choose a lens"><div class="mh"><span class="lp-title">Choose a lens</span><input id="lensFilter" type="search" placeholder="Filter ${LENSES.length} lenses…" aria-label="Filter lenses"><button class="btn round x" aria-label="Close lens picker">✕</button></div><div class="lp-body" id="lensBody"></div></div>`;
+  m.addEventListener("click", (e) => {
+    const t = e.target as HTMLElement;
+    if (t === m || t.closest(".x")) { m.hidden = true; return; }
+    const b = t.closest<HTMLElement>("[data-lens]"); if (b) { setLens(b.dataset.lens!); m.hidden = true; }
+  });
+  $("lensFilter").addEventListener("input", (e) => { pickerQ = (e.target as HTMLInputElement).value; renderPicker(); });
+  $("lensFilter").addEventListener("keydown", (e) => { if (e.key === "Enter") { const b = $("lensBody").querySelector<HTMLElement>("[data-lens]"); if (b) b.click(); } });
+}
+
+// ---------------- legend ----------------
 export function renderLegend() {
   const el = $("legend");
   if (app.mode === "history") {
-    el.innerHTML = `<h5>History</h5><div class="note" style="margin:0">Drag the timeline or press play. Coloured areas are approximate empire extents; dashed borders fade near their rise and fall.</div>`;
+    el.innerHTML = `<h5>History</h5><div class="note" style="margin:0">Drag the timeline or press play. Coloured areas are approximate empire extents; dashed borders fade near their rise and fall.</div>${srcCap(srcOf("History, culture"), true)}`;
     return;
   }
-  const L = lensById(app.lens).legend();
-  let h = `<h5>${esc(L.title)}</h5>`;
+  const l = lensById(app.lens); const L = l.legend();
+  let h = `<h5>${esc(L.title)}<button class="lmore" data-more title="Show more / less" aria-label="Toggle legend details">⋯</button></h5>`;
   if (L.kind === "ramp" && L.stops) h += `<div class="ramp" style="background:linear-gradient(90deg,${L.stops.join(",")})"></div><div class="rl"><span>${esc(L.min)}</span><span>${esc(L.max)}</span></div>`;
   if (L.cats?.length) h += `<div class="cats">${L.cats.map((c) => `<div class="cat" title="${esc(c.label)}"><i style="background:${c.color}"></i>${esc(c.label)}</div>`).join("")}</div>`;
+  if (L.hatch) h += `<div class="note"><i class="hatchsw"></i> no data (district formed after the survey)</div>`;
   if (L.note) h += `<div class="note">${esc(L.note)}</div>`;
-  if (app.lens === "terrain") h += `<div class="note">Gold line: international border · dashed: state borders</div>`;
+  h += srcCap(L.source, L.approx);
   el.innerHTML = h;
 }

@@ -3,7 +3,7 @@ const { chromium } = require("playwright");
 const path = require("path");
 const out = process.argv[2] || path.join(__dirname, "../docs/screens");
 const only = process.argv.slice(3);
-const url = "file://" + path.join(__dirname, "../dist/index.html");
+const url = process.env.SHOT_URL || "file://" + path.join(__dirname, "../dist/index.html");
 const views = [
   { name: "01-india-terrain", hash: "" },
   { name: "02-mid-north", hash: "#x=-400&y=-650&z=1.2" },
@@ -37,6 +37,23 @@ const views = [
   { name: "30-history-1000", hash: "#x=-200&y=-300&z=0.35&mode=history&year=1000" },
   { name: "31-resource-panel", hash: "#x=-300&y=1000&z=0.6&sel=resource:spices-malabar-pepper" },
   { name: "32-mobile-pedia", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnPedia"); } },
+  { name: "33-districts-close", hash: "#x=-900&y=280&z=3&lens=d:density" },
+  { name: "34-district-panel", hash: "#x=-880&y=380&z=2.5&sel=district:mh-pune" },
+  { name: "35-lens-picker", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnLenses"); } },
+  { name: "36-almanac-sources", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#asof"); } },
+  { name: "37-3d-toggle", hash: "#x=-380&y=-900&z=1.5", act: async (p) => { await p.click("#btn3d"); await p.waitForTimeout(4000); } },
+  { name: "38-hazards-lens", hash: "#x=0&y=-50&z=0.32&lens=hz:all" },
+  { name: "39-defence-lens", hash: "#x=0&y=-50&z=0.32&lens=military" },
+  { name: "40-district-literacy", hash: "#x=0&y=-50&z=0.32&lens=d:literacy" },
+  { name: "41-nfhs-stunting", hash: "#x=0&y=-50&z=0.32&lens=nf:stunted_u5_pct" },
+  { name: "42-state-districts-tab", hash: "#x=-300&y=1000&z=0.6&lens=political&sel=state:KL", act: async (p) => { await p.click("[data-tab=districts]"); } },
+  { name: "43-pedia-districts", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnPedia"); await p.click("[data-cat=districts]"); } },
+  { name: "44-rankings-districts", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnRank"); await p.click("#rankings [data-tab=districts]"); } },
+  { name: "45-share", hash: "#x=-542&y=-731&z=2.2", act: async (p) => { await p.click("#btnShare"); await p.click("#shSnap"); await p.waitForTimeout(800); } },
+  { name: "46-advisors", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnAdvisors"); await p.waitForTimeout(1200); } },
+  { name: "47-mobile-district", hash: "#x=-880&y=380&z=2.5&sel=district:mh-pune" },
+  { name: "48-mobile-lenses", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnLenses"); } },
+  { name: "49-indicator-lens", hash: "#x=0&y=-50&z=0.32&lens=ind:" + "IND_PLACEHOLDER" },
 ];
 (async () => {
   const browser = await chromium.launch();

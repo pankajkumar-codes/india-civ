@@ -1,10 +1,10 @@
 // Per-frame vector overlays: routes, cities, districts, markers, history, labels, selection.
 import { app, type Selection } from "../state";
-import { cities, wonders, resources, infra, routes, history, nature, stateById } from "../core/data";
+import { cities, wonders, resources, infra, routes, history, nature, stateById, military, hazards, districtById } from "../core/data";
 import { projectLonLat } from "../core/geo";
-import { COLS, ROWS, stateIdx, cellAt, cellX, cellY, inGrid, idx, terrain, isWater, hexRing, HW, R, CORNER, stateGeo, hash2 } from "../core/world";
-import { badge, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, star } from "./icons";
-import { lensById } from "./lens";
+import { COLS, ROWS, stateIdx, cellAt, cellX, cellY, inGrid, idx, terrain, isWater, hexRing, HW, R, CORNER, stateGeo, hash2, neighbor, districtIdx, districtGeo, districtGeoById, pointDistricts, worldStates } from "../core/world";
+import { badge, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, MIL_COLOR, star } from "./icons";
+import { lensById, HAZARD_COLOR, hazardZonePts } from "./lens";
 import { hexYields } from "../core/territory";
 import type { City, Empire } from "../core/types";
 
@@ -156,6 +156,51 @@ function curve(ctx: C, pts: [number, number][], tx: (x: number, y: number) => [n
   }
 }
 
+// ---- region outlines (states, districts, advisor highlights) in world coordinates, cached ----
+interface Region { fill: Path2D; edge: Path2D }
+const regionCache = new Map<string, Region>();
+function buildRegion(test: (i: number) => boolean, x0: number, y0: number, x1: number, y1: number): Region {
+  const fill = new Path2D(), edge = new Path2D();
+  const [c0, r0] = cellAt(x0, y0), [c1, r1] = cellAt(x1, y1);
+  for (let r = Math.max(0, r0 - 1); r <= Math.min(ROWS - 1, r1 + 1); r++) for (let c = Math.max(0, c0 - 2); c <= Math.min(COLS - 1, c1 + 2); c++) {
+    const i = r * COLS + c; if (!test(i)) continue; const x = cellX(c, r), y = cellY(r);
+    fill.moveTo(x + CORNER[0][0] * R, y + CORNER[0][1] * R); for (let k = 1; k < 6; k++) fill.lineTo(x + CORNER[k][0] * R, y + CORNER[k][1] * R); fill.closePath();
+    for (let k = 0; k < 6; k++) { const [nc, nr] = neighbor(c, r, k); if (inGrid(nc, nr) && test(nr * COLS + nc)) continue; edge.moveTo(x + CORNER[k][0] * R, y + CORNER[k][1] * R); edge.lineTo(x + CORNER[(k + 1) % 6][0] * R, y + CORNER[(k + 1) % 6][1] * R); }
+  }
+  return { fill, edge };
+}
+export function stateRegion(id: string): Region | null {
+  const g = stateGeo.find((x) => x.id === id); if (!g) return null; const key = "s:" + id;
+  let rg = regionCache.get(key); if (!rg) { rg = buildRegion((i) => stateIdx[i] === g.k, g.x0, g.y0, g.x1, g.y1); regionCache.set(key, rg); } return rg;
+}
+export function districtRegion(id: string): Region | null {
+  const g = districtGeoById.get(id); if (!g) return null; const key = "d:" + id;
+  let rg = regionCache.get(key); if (!rg) { rg = buildRegion((i) => districtIdx[i] === g.k, g.x0, g.y0, g.x1, g.y1); regionCache.set(key, rg); } return rg;
+}
+let hlCache: { v: number; rg: Region | null; pts: [number, number][] } = { v: -1, rg: null, pts: [] };
+function highlightRegion(): typeof hlCache {
+  const h = app.highlight; if (!h) return { v: -1, rg: null, pts: [] };
+  if (hlCache.v === h.v) return hlCache;
+  let rg: Region | null = null; const pts: [number, number][] = [];
+  if (h.kind === "state") {
+    const ks = new Set(worldStates.map((w, i) => (h.ids.has(w.id) ? i + 1 : 0)).filter(Boolean));
+    const gs = stateGeo.filter((g) => ks.has(g.k));
+    if (gs.length) rg = buildRegion((i) => ks.has(stateIdx[i]), Math.min(...gs.map((g) => g.x0)), Math.min(...gs.map((g) => g.y0)), Math.max(...gs.map((g) => g.x1)), Math.max(...gs.map((g) => g.y1)));
+  } else if (h.kind === "district") {
+    const gs = districtGeo.filter((g) => h.ids.has(g.id)); const ks = new Set(gs.map((g) => g.k));
+    if (gs.length) rg = buildRegion((i) => ks.has(districtIdx[i]), Math.min(...gs.map((g) => g.x0)), Math.min(...gs.map((g) => g.y0)), Math.max(...gs.map((g) => g.x1)), Math.max(...gs.map((g) => g.y1)));
+    for (const d of pointDistricts) if (h.ids.has(d.id)) pts.push(projectLonLat(d.lon, d.lat));
+  } else for (const g of cityGeo) if (h.ids.has(g.c.id)) pts.push([g.x, g.y]);
+  hlCache = { v: h.v, rg, pts }; return hlCache;
+}
+/** screen rects covered by HUD chrome (top bar, quick bar, legend…): labels avoid them */
+export const uiRects: { x0: number; y0: number; x1: number; y1: number }[] = [];
+const milGeo = () => military.map((m) => ({ m, xy: P(m.lon, m.lat) }));
+let _mil: ReturnType<typeof milGeo> | null = null;
+const hzEvGeo = () => hazards.events.map((e) => ({ e, xy: P(e.lon, e.lat) }));
+let _hz: ReturnType<typeof hzEvGeo> | null = null;
+const ptDistGeo = pointDistricts.map((d) => ({ d, xy: P(d.lon, d.lat) }));
+
 export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   hits.length = 0;
   const { s, W, H, cx, cy, layers: L } = app;
@@ -163,7 +208,10 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   const vis = (x: number, y: number, m = 60) => { const sx = (x - cx) * s + W / 2, sy = (y - cy) * s + H / 2; return sx > -m && sx < W + m && sy > -m && sy < H + m; };
   const hexPx = HW * s;
   const col = new Collide();
+  for (const r of uiRects) col.add(r);
   const hist = app.mode === "history";
+  const lensDef = lensById(app.lens);
+  const inWorld = (fn: () => void) => { ctx.save(); ctx.translate(W / 2 - cx * s, H / 2 - cy * s); ctx.scale(s, s); fn(); ctx.restore(); };
 
   // ---- history: empires ----
   if (hist && L.empires) {
@@ -193,6 +241,28 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   }
 
   afterRoutes?.();
+
+  // ---- hazard zone outlines (hazard lenses) ----
+  if (!hist && lensDef.overlay === "hazards") {
+    const kind = app.lens.slice(3);
+    for (const z of hazards.zones) {
+      if (kind !== "all" && z.kind !== kind) continue;
+      const pts = hazardZonePts(z); ctx.beginPath(); pts.forEach(([x, y], k) => { const [a, b] = tx(x, y); k ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath();
+      ctx.setLineDash([6, 4]); ctx.strokeStyle = HAZARD_COLOR[z.kind] ?? "#7a1f1a"; ctx.globalAlpha = 0.35 + z.severity * 0.1; ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    }
+  }
+  // ---- advisor highlight ----
+  if (app.highlight) {
+    const hl = highlightRegion();
+    if (hl.rg) inWorld(() => {
+      ctx.fillStyle = "rgba(255,214,90,0.30)"; ctx.fill(hl.rg!.fill);
+      ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(60,30,0,0.55)"; ctx.lineWidth = 5 / s; ctx.stroke(hl.rg!.edge);
+      ctx.strokeStyle = "#ffd75e"; ctx.lineWidth = 2.2 / s; ctx.stroke(hl.rg!.edge);
+    });
+    const pulse = 1 + 0.12 * Math.sin(t / 220);
+    for (const [x, y] of hl.pts) { if (!vis(x, y)) continue; const [sx, sy] = tx(x, y); ctx.beginPath(); ctx.arc(sx, sy, 13 * pulse, 0, Math.PI * 2); ctx.strokeStyle = "#ffd75e"; ctx.lineWidth = 3; ctx.shadowColor = "rgba(255,200,60,.9)"; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0; }
+    if (hl.pts.length) app.dirty = true;
+  }
 
   // ---- per-hex yield pips (closest zoom) ----
   if (L.yields && hexPx >= 56 && !hist) {
@@ -227,7 +297,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   // ---- label layout: tier-1 banners, then state labels (choropleth lenses), then other banners ----
   const bannerList: { g: CityGeo; x: number; y: number; sel: boolean }[] = [];
   const stateLabels: { sg: (typeof stateGeo)[number]; x: number; y: number; fs: number }[] = [];
-  const choro = !hist && app.lens !== "terrain" && app.lens !== "elevation" && L.labels;
+  const choro = !hist && !lensDef.terrainLike && L.labels;
   const selId = app.selection?.kind === "city" ? app.selection.id : "";
   const layoutBanners = (pass: number) => {
     if (!(L.cities && L.labels && !hist)) return;
@@ -284,7 +354,8 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
     hits.push({ x: sx, y: sy, r: size / 2 + 2, sel, pri }); return [sx, sy];
   };
   if (!hist) {
-    if (L.resources && hexPx >= 13) { const sz = Math.min(26, 12 + hexPx * 0.12); for (const g of resGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.r.kind, RESOURCE_COLOR[g.r.kind] ?? "#777", g.p[0], g.p[1], sz, { kind: "resource", id: g.r.id }, "circle", 1, 1, true); }
+    const resLens = lensDef.overlay === "resources";
+    if ((L.resources && hexPx >= 13) || (resLens && hexPx >= 2.5)) { const sz = resLens ? Math.min(30, 15 + hexPx * 0.14) : Math.min(26, 12 + hexPx * 0.12); for (const g of resGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.r.kind, RESOURCE_COLOR[g.r.kind] ?? "#777", g.p[0], g.p[1], sz, { kind: "resource", id: g.r.id }, "circle", 1, 1, true); }
     if (L.infra && hexPx >= 18) { const sz = Math.min(24, 12 + hexPx * 0.1); for (const g of infraGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.f.kind, INFRA_COLOR[g.f.kind] ?? "#556", g.p[0] + R * 0.4, g.p[1] - R * 0.35, sz, { kind: "infra", id: g.f.id }, "diamond", 1, 1, true); }
     if (L.nature) {
       const sz = Math.min(26, 10 + hexPx * 0.14);
@@ -309,6 +380,28 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
       if (L.labels && hexPx >= 10) labelText(ctx, g.w.name, sx, sy + sz / 2 + 1, 11.5, "#ffe9a8", col, true, true);
     }
   }
+  if (!hist && (lensDef.overlay === "military" || L.defence) && hexPx >= 2.5) {
+    const sz = Math.min(26, (lensDef.overlay === "military" ? 14 : 11) + hexPx * 0.12);
+    for (const g of (_mil ??= milGeo())) if (vis(g.xy[0], g.xy[1])) {
+      const pos = drawBadge("military", MIL_COLOR[g.m.branch] ?? "#4b5320", g.xy[0], g.xy[1], sz, { kind: "military", id: g.m.id }, "diamond", 2, 1, true);
+      if (pos && L.labels && hexPx >= 24) labelText(ctx, g.m.name, pos[0], pos[1] + sz / 2 + 1, 10.5, "#e6ecf5", col, true);
+    }
+  }
+  if (!hist && (lensDef.overlay === "hazards" || L.hazards)) {
+    const kind = lensDef.overlay === "hazards" ? app.lens.slice(3) : "all";
+    for (const g of (_hz ??= hzEvGeo())) {
+      if (kind !== "all" && g.e.kind !== kind) continue; if (!vis(g.xy[0], g.xy[1])) continue;
+      const sz = Math.max(14, Math.min(34, 10 + Math.sqrt(g.e.deaths ?? 100) * 0.12));
+      const pos = drawBadge(g.e.kind in HAZARD_COLOR ? g.e.kind : "hazard", HAZARD_COLOR[g.e.kind] ?? "#7a1f1a", g.xy[0], g.xy[1], sz, { kind: "hazard", id: g.e.id }, "circle", 2, 1, hexPx < 6);
+      if (pos && L.labels && hexPx >= 10) labelText(ctx, `${g.e.name} ${g.e.year}`, pos[0], pos[1] + sz / 2 + 1, 10.5, "#ffe2d2", col, true, true);
+    }
+  }
+  if (!hist && L.admin && hexPx >= 5) {
+    for (const g of ptDistGeo) if (vis(g.xy[0], g.xy[1])) {
+      const pos = drawBadge("district", "#5a4a7a", g.xy[0], g.xy[1], Math.min(20, 10 + hexPx * 0.1), { kind: "district", id: g.d.id }, "diamond", 1, 1, true);
+      if (pos && L.labels && hexPx >= 12) labelText(ctx, g.d.name, pos[0], pos[1] + 9, 10.5, "#efe6ff", col, true, true);
+    }
+  }
   if (hist && L.sites) {
     const sz = Math.min(28, 12 + hexPx * 0.16);
     const eraOf = new Map(history.eras.map((e) => [e.id, e]));
@@ -328,7 +421,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   }
 
   // ---- state labels (choropleth/political lenses) ----
-  const lens = lensById(app.lens);
+  const lens = lensDef;
   for (const { sg, x: sx, y: sy, fs } of stateLabels) {
     ctx.font = `bold ${fs}px ${SERIF}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     const name = (stateById.get(sg.id)?.name ?? sg.name).toUpperCase();
@@ -336,6 +429,17 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
     ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(20,15,10,0.55)"; ctx.strokeText(spaced, sx, sy); ctx.fillStyle = "rgba(255,250,235,0.95)"; ctx.fillText(spaced, sx, sy);
     if (lens.value && fs >= 10) { ctx.font = `600 ${Math.max(10, fs * 0.65)}px ${SANS}`; const v = lens.value(sg.k); ctx.strokeText(v, sx, sy + fs * 0.95); ctx.fillStyle = "#ffe9a8"; ctx.fillText(v, sx, sy + fs * 0.95); }
     ctx.textBaseline = "alphabetic";
+  }
+  // ---- district names (admin layer, mid/close zoom) ----
+  if (!hist && L.admin && L.labels && hexPx >= 9) {
+    const sel = app.selection?.kind === "district" ? app.selection.id : "";
+    for (const g of districtGeo) {
+      const span = Math.sqrt(g.cells) * hexPx; if (span < 70 && g.id !== sel) continue;
+      if (!vis(g.cx, g.cy, 40)) continue; const [sx, sy] = tx(g.cx, g.cy);
+      const fs = Math.max(10, Math.min(15, span / 14));
+      const nm = (districtById.get(g.id)?.name ?? g.name).toUpperCase();
+      labelText(ctx, nm, sx, sy - fs / 2, fs, g.id === sel ? "#ffe08a" : "rgba(255,246,225,0.92)", col, true, true);
+    }
   }
 
   // ---- history labels ----
@@ -410,6 +514,25 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
     else if (sel.kind === "infra") p = infraGeo.find((g) => g.f.id === sel.id)?.p ?? null;
     else if (sel.kind === "peak") p = peakGeo.find((g) => g.p.name === sel.id)?.xy ?? null;
     else if (sel.kind === "resource") p = resGeo.find((g) => g.r.id === sel.id)?.p ?? null;
+    else if (sel.kind === "military") p = (_mil ??= milGeo()).find((g) => g.m.id === sel.id)?.xy ?? null;
+    else if (sel.kind === "hazard") {
+      p = (_hz ??= hzEvGeo()).find((g) => g.e.id === sel.id)?.xy ?? null;
+      const z = p ? undefined : hazards.zones.find((q) => q.id === sel.id);
+      if (z) {
+        const pts = hazardZonePts(z); ctx.beginPath(); pts.forEach(([x, y], k) => { const [a, b] = tx(x, y); k ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath();
+        ctx.fillStyle = (HAZARD_COLOR[z.kind] ?? "#b8492e") + "33"; ctx.fill();
+        ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(20,10,0,0.55)"; ctx.lineWidth = 5; ctx.stroke();
+        ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 2.4; ctx.shadowColor = "rgba(255,210,90,0.9)"; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0;
+      }
+    }
+    else if (sel.kind === "district" || sel.kind === "state") {
+      const rg = sel.kind === "district" ? districtRegion(sel.id) : stateRegion(sel.id);
+      if (rg) inWorld(() => {
+        ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(20,10,0,0.55)"; ctx.lineWidth = 5 / s; ctx.stroke(rg.edge);
+        ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 2.4 / s; ctx.shadowColor = "rgba(255,210,90,0.9)"; ctx.shadowBlur = 8; ctx.stroke(rg.edge); ctx.shadowBlur = 0;
+      });
+      else if (sel.kind === "district") { const d = ptDistGeo.find((g) => g.d.id === sel.id); if (d) p = d.xy; }
+    }
     if (p) {
       const [c, r] = cellAt(p[0], p[1]); const [sx, sy] = tx(cellX(c, r), cellY(r));
       const pulse = 1 + 0.06 * Math.sin(t / 250);
@@ -419,7 +542,12 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
       app.dirty = true;
     }
   }
-  // hover hex
+  // hover: district outline + hex
+  if (app.hoverCell >= 0 && !hist && L.admin && hexPx >= 2.5 && app.selection?.kind !== "district") {
+    const k = districtIdx[app.hoverCell]; const g = k ? districtGeo.find((x) => x.k === k) : undefined;
+    const rg = g ? districtRegion(g.id) : null;
+    if (rg) inWorld(() => { ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 1.6 / s; ctx.stroke(rg.edge); });
+  }
   if (app.hoverCell >= 0 && hexPx >= 14) {
     const c = app.hoverCell % COLS, r = Math.floor(app.hoverCell / COLS);
     const [sx, sy] = tx(cellX(c, r), cellY(r));

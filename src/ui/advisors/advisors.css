@@ -79,7 +79,7 @@
 .seg button:last-child { border-right: 0; }
 .seg button:hover { background: rgba(176,141,87,.2); }
 .seg button.on { background: #1e3152; color: var(--a-gold2); }
-.seg button:focus-visible, .lensbtn:focus-visible, .more:focus-visible, .chip:focus-visible { outline: 2px solid var(--a-hot); outline-offset: 1px; }
+.adv .seg button:focus-visible, .adv .lensbtn:focus-visible, .adv .more:focus-visible, .adv .chip:focus-visible { outline: 2px solid var(--a-hot); outline-offset: 1px; }
 .selc { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--a-ink2); }
 .selc select, .selc input, .xp select, .xp input[type=search] { font: inherit; font-size: 12.5px; color: var(--a-ink); background: rgba(255,255,255,.6); border: 1px solid rgba(106,74,34,.45); border-radius: 5px; padding: 3px 5px; max-width: 210px; }
 .selc input[type=number] { width: 56px; }
@@ -89,8 +89,8 @@
 .lensbtn.on { background: linear-gradient(#b8923f, #7d5f25); color: #1b1206; border-color: var(--a-gold2); }
 .lensbtn.alt { background: rgba(255,255,255,.4); color: var(--a-ink); }
 .lensbtn.sm { padding: 1px 6px; font-size: 11px; }
-.more { display: block; width: 100%; margin: 4px 0 0; background: none; border: 0; border-top: 1px dashed rgba(106,74,34,.3); padding: 5px 0 1px; color: #6a4a22; font-family: var(--a-serif); font-size: 12px; cursor: pointer; }
-.more:hover { color: #3a2814; text-decoration: underline; }
+.adv .more { display: block; width: 100%; margin: 4px 0 0; background: none; border: 0; border-top: 1px dashed rgba(106,74,34,.3); padding: 5px 0 1px; color: #6a4a22; font-family: var(--a-serif); font-size: 12px; cursor: pointer; }
+.adv .more:hover { color: #3a2814; text-decoration: underline; }
 .acard figcaption { margin-top: 5px; padding-top: 4px; border-top: 1px solid rgba(106,74,34,.16); font-size: 10.8px; color: #6e5a40; line-height: 1.35; display: flex; flex-direction: column; gap: 2px; }
 .acard figcaption b { font-weight: 600; color: #5a4630; }
 .approx { display: inline-block; background: #efe0b8; border: 1px solid #c9a868; color: #6a4a22; border-radius: 8px; padding: 0 5px; font-size: 10px; font-weight: 600; white-space: nowrap; }

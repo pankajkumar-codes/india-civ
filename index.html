@@ -19,13 +19,20 @@
       <div id="results" role="listbox"></div>
     </div>
     <div class="top-actions">
-      <button id="btnPedia" class="btn" title="Civilopedia: browse every state, city, wonder, empire and more" aria-label="Open Civilopedia">📜&#xFE0E;<span class="tl"> Civilopedia</span></button>
-      <button id="btnRank" class="btn" title="Demographics: rankings of cities and states, national totals" aria-label="Open demographics and rankings">🏆&#xFE0E;<span class="tl"> Rankings</span></button>
+      <button id="btnAdvisors" class="btn" title="Advisors: themed briefings and charts on India's economy, people and more" aria-label="Open advisors">🏛&#xFE0E;<span class="tl"> Advisors</span></button>
+      <button id="btnPedia" class="btn" title="Civilopedia: browse every state, district, city, wonder, empire and more" aria-label="Open Civilopedia">📜&#xFE0E;<span class="tl"> Civilopedia</span></button>
+      <button id="btnRank" class="btn" title="Demographics: rankings of districts, cities and states, national totals" aria-label="Open demographics and rankings">🏆&#xFE0E;<span class="tl"> Rankings</span></button>
       <button id="btnCompare" class="btn" title="Compare two states or cities" aria-label="Compare two states or cities">⚖&#xFE0E;<span class="tl"> Compare</span></button>
-      <button id="btnAbout" class="btn round" title="About &amp; credits" aria-label="About and credits">?</button>
+      <button id="btnAlmanac" class="btn" title="Almanac: how this map is built, yields, terrain, lenses and sources" aria-label="Open the Almanac">📖&#xFE0E;<span class="tl"> Almanac</span></button>
+      <button id="btn3d" class="btn" title="Switch to the 3D diorama view" aria-label="Switch to 3D view" aria-pressed="false">3D</button>
+      <button id="btnShare" class="btn round" title="Share: copy a link or download a picture of this view" aria-label="Share this view">⤴&#xFE0E;</button>
+      <button id="btnHelp" class="btn round" title="Help &amp; controls" aria-label="Help and controls">?</button>
     </div>
   </header>
-  <nav id="lensbar" aria-label="Mode and lens"></nav>
+  <nav id="quickbar" aria-label="Map lenses"></nav>
+  <div id="asof"></div>
+  <div id="view3d" hidden></div>
+  <div id="hoverTag" hidden aria-hidden="true"></div>
   <div id="layersWrap"><button id="btnLayers" class="btn" aria-haspopup="true" aria-controls="layers" title="Show or hide map layers">Layers ▾</button><div id="layers" hidden role="group" aria-label="Map layers"></div></div>
   <div id="legend"></div>
   <div id="zoomctl"><button class="btn round" id="zin" title="Zoom in (+)" aria-label="Zoom in">+</button><button class="btn round" id="zout" title="Zoom out (-)" aria-label="Zoom out">−</button><button class="btn round" id="zhome" title="Whole India" aria-label="Show all of India">⌂</button></div>
@@ -35,10 +42,13 @@
   <div id="timeline" hidden></div>
   <div id="events" hidden></div>
   <div id="compare" class="modal" hidden></div>
-  <div id="about" class="modal" hidden></div>
+  <div id="almanac" class="modal" hidden></div>
+  <div id="lensPicker" class="modal" hidden></div>
+  <div id="share" class="modal" hidden></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
   <div id="pedia" class="modal" hidden></div>
   <div id="rankings" class="modal" hidden></div>
-  <div id="hint" role="note"><span>🖐&#xFE0E; Drag to pan</span><span>⇳ Scroll or pinch to zoom</span><span>◉ Click a city, state or hex</span><span>⌕ Press / to search</span></div>
+  <div id="hint" role="note"><span>🖐&#xFE0E; Drag to pan</span><span>⇳ Scroll or pinch to zoom</span><span>◉ Click a city, district or hex</span><span>⌕ Press / to search</span></div>
   <div id="intro"></div>
   <div id="loading" role="status" aria-live="polite"><div class="lcard"><div class="lhex"></div><div class="ltxt">Surveying the subcontinent…</div><div class="lbar"><i></i></div></div></div>
 </div>

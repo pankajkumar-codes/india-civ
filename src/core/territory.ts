@@ -25,7 +25,7 @@ export const owner = new Uint16Array(N);
 }
 
 // food, production, gold by terrain (game-style, original table)
-const BASE: Record<number, [number, number, number]> = {
+export const BASE: Record<number, [number, number, number]> = {
   [Terrain.Ocean]: [1, 0, 0], [Terrain.Coast]: [1, 0, 1], [Terrain.Lake]: [2, 0, 1], [Terrain.Grassland]: [2, 0, 0],
   [Terrain.Plains]: [1, 1, 0], [Terrain.Farmland]: [3, 0, 0], [Terrain.Desert]: [0, 0, 0], [Terrain.SaltFlat]: [0, 1, 1],
   [Terrain.Scrub]: [1, 1, 0], [Terrain.Forest]: [1, 2, 0], [Terrain.Jungle]: [2, 1, 0], [Terrain.Mangrove]: [1, 1, 1],

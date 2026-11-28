@@ -1,11 +1,12 @@
 // Civilopedia: full-screen browsable encyclopedia of every dataset, with search, sorting and "Show on map".
 import { app, emit, type Selection, type Layers } from "../state";
-import { states, cities, wonders, resources, infra, routes, history, culture, nature, stateById, cityById } from "../core/data";
+import { states, cities, wonders, resources, infra, routes, history, culture, nature, stateById, cityById, districts, military, hazards } from "../core/data";
 import { projectLonLat } from "../core/geo";
 import { stateIdAtLL, worldStates } from "../core/world";
 import { RESOURCE_INFO, INFRA_LABEL } from "../core/lore";
 import { fmtYear, llOf } from "../render/scene";
-import { badgeURL, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR } from "../render/icons";
+import { badgeURL, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, MIL_COLOR } from "../render/icons";
+import { HAZARD_COLOR } from "../render/lens";
 import { languageColor } from "../render/lens";
 import { flyTo, fitScale, INDIA_BOX } from "../view";
 import { $, esc, fmtBig } from "./hud";
@@ -20,6 +21,8 @@ const n1 = (v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 1 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, " ");
 const stOf = (lon: number, lat: number) => { const id = stateIdAtLL(lon, lat); return stateById.get(id)?.name ?? worldStates.find((w) => w.id === id)?.name ?? ""; };
 const ll = (r: Row) => r as unknown as { lon: number; lat: number };
+const dc = (r: Row) => ((r.census2011 ?? {}) as Record<string, number | undefined>);
+const dn = (r: Row) => ((r.nfhs5 ?? {}) as Record<string, number | undefined>);
 
 function close() { $("pedia").hidden = true; }
 function toMap(mode: "map" | "history") { if (app.mode !== mode) { app.mode = mode; emit("mode"); } }
@@ -50,6 +53,26 @@ const CATS: Cat[] = [
       { k: "gdp", label: "GDP $bn", get: (r) => (r.gdpUsdBn as number | undefined), num: true, fmt: n1 },
       { k: "dist", label: "Districts", get: (r) => (r.districts as { name: string }[]).map((d) => d.name).join(", "), wide: true },
     ], show: (r) => go({ kind: "city", id: String(r.id) }) },
+  { id: "districts", label: "Districts", icon: badgeURL("district", "#5a4a7a", 20, "hex"), rows: () => districts as unknown as Row[], name: (r) => String(r.name),
+    cols: [
+      { k: "name", label: "District", get: (r) => String(r.name) }, { k: "state", label: "State", get: (r) => stateById.get(String(r.state))?.name ?? String(r.state) },
+      { k: "hq", label: "HQ", get: (r) => String(r.hq ?? "") }, { k: "formed", label: "Formed", get: (r) => (r.formed === "pre-2011" ? "≤2011" : String(r.formed ?? "")) },
+      { k: "pop", label: "Pop. 2011", get: (r) => dc(r).population, num: true, fmt: fmtBig },
+      { k: "area", label: "Area km²", get: (r) => r.areaKm2 as number | undefined, num: true, fmt: n0 },
+      { k: "dens", label: "Density", get: (r) => dc(r).density, num: true, fmt: n0 },
+      { k: "lit", label: "Literacy %", get: (r) => dc(r).literacy, num: true, fmt: n1 },
+      { k: "sr", label: "Sex ratio", get: (r) => dc(r).sexRatio, num: true, fmt: n0 },
+      { k: "csr", label: "Child SR", get: (r) => dc(r).childSexRatio, num: true, fmt: n0 },
+      { k: "urb", label: "Urban %", get: (r) => dc(r).urbanPct, num: true, fmt: n1 },
+      { k: "st", label: "ST %", get: (r) => dc(r).stPct, num: true, fmt: n1 },
+      { k: "stunt", label: "Stunting %", get: (r) => dn(r).stunted_u5_pct, num: true, fmt: n1 },
+      { k: "inst", label: "Inst. births %", get: (r) => dn(r).institutional_births_pct, num: true, fmt: n1 },
+      { k: "imm", label: "Immunised %", get: (r) => dn(r).full_immunization_12_23m_pct, num: true, fmt: n1 },
+      { k: "fuel", label: "Clean fuel %", get: (r) => dn(r).clean_cooking_fuel_pct, num: true, fmt: n1 },
+      { k: "san", label: "Sanitation %", get: (r) => dn(r).improved_sanitation_pct, num: true, fmt: n1 },
+      { k: "wlit", label: "Women literate %", get: (r) => dn(r).women_literate_pct, num: true, fmt: n1 },
+      { k: "crops", label: "Main crops", get: (r) => (((r.economy as { mainCrops?: string[] }) ?? {}).mainCrops ?? []).join(", "), wide: true },
+    ], show: (r) => { layerOn("admin"); go({ kind: "district", id: String(r.id) }); } },
   { id: "wonders", label: "Wonders", icon: badgeURL("monument", "#6a2a5a", 20, "diamond"), rows: () => wonders as unknown as Row[], name: (r) => String(r.name),
     iconOf: (r) => badgeURL(String(r.kind), "#6a2a5a", 20, "diamond"),
     cols: [{ k: "name", label: "Name", get: (r) => String(r.name) }, { k: "kind", label: "Kind", get: (r) => cap(String(r.kind)) }, { k: "year", label: "Year", get: (r) => String(r.year ?? "") },
@@ -102,6 +125,16 @@ const CATS: Cat[] = [
     iconOf: (r) => badgeURL(String(r.kind), INFRA_COLOR[String(r.kind)] ?? "#556", 20, "diamond"),
     cols: [{ k: "name", label: "Name", get: (r) => String(r.name) }, { k: "kind", label: "Type", get: (r) => INFRA_LABEL[String(r.kind)] ?? String(r.kind) }, { k: "cap", label: "Capacity", get: (r) => String(r.capacity ?? "") }, { k: "st", label: "State", get: (r) => stOf(ll(r).lon, ll(r).lat) }],
     show: (r) => { layerOn("infra"); go({ kind: "infra", id: String(r.id) }); } },
+  { id: "defence", label: "Defence sites", icon: badgeURL("military", "#4b5320", 20, "diamond"), rows: () => military as unknown as Row[], name: (r) => String(r.name),
+    iconOf: (r) => badgeURL("military", MIL_COLOR[String(r.branch)] ?? "#4b5320", 20, "diamond"),
+    cols: [{ k: "name", label: "Name", get: (r) => String(r.name) }, { k: "branch", label: "Branch", get: (r) => cap(String(r.branch)) }, { k: "kind", label: "Type", get: (r) => cap(String(r.kind)) },
+      { k: "st", label: "State", get: (r) => stOf(ll(r).lon, ll(r).lat) }, { k: "blurb", label: "About", get: (r) => String(r.blurb ?? ""), wide: true }],
+    show: (r) => { layerOn("defence"); go({ kind: "military", id: String(r.id) }); } },
+  { id: "disasters", label: "Disasters", icon: badgeURL("hazard", "#7a1f1a", 20), rows: () => hazards.events as unknown as Row[], name: (r) => String(r.name),
+    iconOf: (r) => badgeURL(String(r.kind), HAZARD_COLOR[String(r.kind)] ?? "#7a1f1a", 20),
+    cols: [{ k: "name", label: "Event", get: (r) => String(r.name) }, { k: "kind", label: "Kind", get: (r) => cap(String(r.kind)) }, { k: "year", label: "Year", get: (r) => Number(r.year), num: true, fmt: String },
+      { k: "deaths", label: "Deaths", get: (r) => r.deaths as number | undefined, num: true, fmt: n0 }, { k: "st", label: "State", get: (r) => stOf(ll(r).lon, ll(r).lat) }, { k: "blurb", label: "About", get: (r) => String(r.blurb ?? ""), wide: true }],
+    show: (r) => { layerOn("hazards"); go({ kind: "hazard", id: String(r.id) }); } },
   { id: "routes", label: "Routes", icon: badgeURL("car", "#c4572b", 20), rows: () => routes.map((r) => ({ ...r, name: r.name || r.cities.map((c) => cityById.get(c)?.name ?? c).join(" – ") })) as unknown as Row[], name: (r) => String(r.name),
     iconOf: (r) => badgeURL(r.kind === "air" ? "plane" : r.kind === "rail" ? "steel" : "car", r.kind === "air" ? "#4a6d8c" : r.kind === "rail" ? "#3a2a1a" : "#c4572b", 20),
     cols: [{ k: "name", label: "Route", get: (r) => String(r.name) }, { k: "kind", label: "Kind", get: (r) => cap(String(r.kind)) }, { k: "n", label: "Stops", get: (r) => (r.cities as string[]).length, num: true, fmt: n0 },
@@ -127,7 +160,7 @@ function render() {
   const fmt = (c: Col, v: unknown) => (v === undefined || v === "" || (c.num && !(Number(v) || v === 0)) ? "—" : c.num && c.fmt ? c.fmt(Number(v)) : String(v));
   $("pediaHead").innerHTML = `<h2>${esc(cur.label)}</h2><span class="muted">${rows.length} of ${cur.rows().length}</span>`;
   $("pediaBody").innerHTML = `<table class="ptable"><thead><tr><th></th>${cur.cols.map((c) => `<th class="${c.num ? "num" : ""}" data-sort="${c.k}" tabindex="0" aria-sort="${sortK === c.k ? (sortDir > 0 ? "ascending" : "descending") : "none"}">${esc(c.label)}${sortK === c.k ? (sortDir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}<th></th></tr></thead><tbody>${
-    rows.slice(0, 600).map((r, i) => `<tr data-i="${i}" class="${cur.show ? "rowlink" : ""}"><td class="ic">${cur.iconOf ? `<img src="${cur.iconOf(r)}" width="20" height="20" alt="">` : ""}</td>${cur.cols.map((c) => { const v = fmt(c, c.get(r)); return `<td class="${c.num ? "num" : ""}${c.wide ? " wide" : ""}" title="${c.wide ? esc(v) : ""}">${esc(v)}</td>`; }).join("")}<td>${cur.show ? `<button class="pbtn sm" data-i="${i}" aria-label="Show ${esc(cur.name(r))} on map">Show on map</button>` : ""}</td></tr>`).join("")
+    rows.slice(0, 1000).map((r, i) => `<tr data-i="${i}" class="${cur.show ? "rowlink" : ""}"><td class="ic">${cur.iconOf ? `<img src="${cur.iconOf(r)}" width="20" height="20" alt="">` : ""}</td>${cur.cols.map((c) => { const v = fmt(c, c.get(r)); return `<td class="${c.num ? "num" : ""}${c.wide ? " wide" : ""}" title="${c.wide ? esc(v) : ""}">${esc(v)}</td>`; }).join("")}<td>${cur.show ? `<button class="pbtn sm" data-i="${i}" aria-label="Show ${esc(cur.name(r))} on map">Show on map</button>` : ""}</td></tr>`).join("")
   }</tbody></table>`;
   ($("pediaBody") as HTMLElement & { _rows?: Row[] })._rows = rows;
 }

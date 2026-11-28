@@ -1,16 +1,16 @@
 // Terrain layer: per-lens cell colours, chunked offscreen rendering with zoom buckets + LRU cache, overview bitmap.
-import { Terrain, type LensId } from "../core/types";
+import { Terrain } from "../core/types";
 import {
-  N, COLS, ROWS, R, HW, RS, OX, OY, MAP_X0, MAP_Y0, MAP_W, MAP_H, terrain, elevation, stateIdx, rivers,
+  N, COLS, ROWS, R, HW, RS, OX, OY, MAP_X0, MAP_Y0, MAP_W, MAP_H, terrain, elevation, stateIdx, districtIdx, rivers,
   cellAt, cellX, cellY, inGrid, neighbor, CORNER, hash2, isWater,
 } from "../core/world";
 import { TERRAIN_RGB, hypso, mix, rgb, type RGB } from "./palette";
-import { lensById, politicalColor } from "./lens";
+import { lensById, politicalColor, NODATA } from "./lens";
 import { owner } from "../core/territory";
 import { cities } from "../core/data";
 import { drawGlyph } from "./glyphs";
 
-export interface LayerFlags { rivers: boolean; grid: boolean; territory: boolean; }
+export interface LayerFlags { rivers: boolean; grid: boolean; territory: boolean; districts: boolean; }
 
 // --- relief shading (precomputed once): light from the north-west ---
 const relief = new Float32Array(N);
@@ -40,8 +40,13 @@ function glyphSprite(t: number, v: number, band: number, detail: number, sc: num
 export class CellColors {
   rgb = new Uint8ClampedArray(N * 3);
   css: string[] = new Array(N);
-  constructor(public lens: LensId) {
+  /** 1 = "no data" cell (district formed after the source survey): drawn with a hatch */
+  hatch = new Uint8Array(N);
+  terrainLike: boolean;
+  constructor(public lens: string) {
     const L = lensById(lens);
+    this.terrainLike = !!L.terrainLike;
+    const base = L.base ?? (L.terrainLike ? "terrain" : undefined);
     const stateCol: (RGB | null)[] = [];
     for (let i = 0; i < N; i++) {
       const t = terrain[i], e = elevation[i], h = hash2(i, 7) - 0.5;
@@ -49,17 +54,22 @@ export class CellColors {
       if (t === Terrain.Ocean) c = mix(TERRAIN_RGB[Terrain.Ocean], [14, 40, 72], Math.min(1, Math.max(0, -e / 4000)) * 0.8);
       else if (isWater(t)) c = TERRAIN_RGB[t];
       else if (t === Terrain.OutsideLand || !stateIdx[i]) {
-        c = lens === "elevation" ? mix(hypso(e), FOG, 0.55) : mix(TERRAIN_RGB[Terrain.OutsideLand], FOG, 0.3);
+        c = base === "elevation" ? mix(hypso(e), FOG, 0.55) : mix(TERRAIN_RGB[Terrain.OutsideLand], FOG, 0.3);
         c = mix(c, relief[i] > 0 ? [255, 255, 255] : [0, 0, 0], Math.abs(relief[i]) * 0.18);
       } else {
-        if (lens === "terrain") c = TERRAIN_RGB[t] ?? TERRAIN_RGB[Terrain.Plains];
-        else if (lens === "elevation") c = hypso(e);
+        const tc = TERRAIN_RGB[t] ?? TERRAIN_RGB[Terrain.Plains];
+        const cc = L.cellColor ? L.cellColor(i) : undefined;
+        if (cc) c = mix(cc, tc, 0.14);
+        else if (cc === null) { c = mix(NODATA, tc, 0.25); this.hatch[i] = 1; }
+        else if (base === "terrain") c = tc;
+        else if (base === "elevation") c = hypso(e);
+        else if (base === "muted") c = mix(tc, [205, 198, 182], 0.55);
         else {
           const k = stateIdx[i]; if (stateCol[k] === undefined) stateCol[k] = L.stateColor ? L.stateColor(k) : null;
-          const sc = stateCol[k]; const base = TERRAIN_RGB[t] ?? TERRAIN_RGB[Terrain.Plains];
-          c = sc ? mix(sc, base, 0.18) : base;
+          const sc = stateCol[k];
+          c = sc ? mix(sc, tc, 0.18) : tc;
         }
-        const rf = relief[i] * (lens === "terrain" || lens === "elevation" ? 0.3 : 0.15);
+        const rf = relief[i] * (base === "terrain" || base === "elevation" ? 0.3 : 0.15);
         c = mix(c, rf > 0 ? [255, 250, 230] : [20, 15, 10], Math.abs(rf));
         c = mix(c, h > 0 ? [255, 255, 255] : [0, 0, 0], Math.abs(h) * 0.07);
       }
@@ -105,6 +115,7 @@ export function renderRegion(ctx: CanvasRenderingContext2D, colors: CellColors, 
           const hn = Math.max(Math.abs(dx), Math.abs(dx * 0.5 + dy * 0.866), Math.abs(dx * 0.5 - dy * 0.866));
           f = 1 - (dx + dy) * 0.04; if (hn > 0.86) f *= 0.9;
         }
+        if (colors.hatch[i] && ((px + py) & 6) === 0) f *= 0.8;
         d[o] = cr[i * 3] * f; d[o + 1] = cr[i * 3 + 1] * f; d[o + 2] = cr[i * 3 + 2] * f; d[o + 3] = 255;
       }
     }
@@ -139,6 +150,14 @@ export function renderRegion(ctx: CanvasRenderingContext2D, colors: CellColors, 
     ctx.lineWidth = bw; ctx.lineJoin = "round";
     ctx.strokeStyle = "rgba(255,250,225,0.16)"; ctx.stroke(light);
     ctx.strokeStyle = "rgba(25,18,8,0.16)"; ctx.stroke(dark);
+    // "no data" hatch (e.g. district formed after the survey)
+    const hp = new Path2D(); let anyH = false;
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const i = r * COLS + c; if (!colors.hatch[i]) continue; anyH = true;
+      const cx = cellX(c, r), cy = cellY(r), q = R * 0.62;
+      for (const o of [-0.5, 0, 0.5]) { hp.moveTo(cx - q + o * R, cy + q * 0.9 + o * R * 0.2); hp.lineTo(cx + q * 0.4 + o * R, cy - q * 0.9 + o * R * 0.2); }
+    }
+    if (anyH) { ctx.strokeStyle = "rgba(60,50,40,0.35)"; ctx.lineWidth = Math.max(lw, R * 0.06); ctx.stroke(hp); }
     // glyphs (from cached sprites: terrain x variant x elevation band, rendered at this bucket's scale)
     if (hexPx >= 11) {
       const detail = hexPx >= 26 ? 1 : 0;
@@ -147,7 +166,7 @@ export function renderRegion(ctx: CanvasRenderingContext2D, colors: CellColors, 
         const i = r * COLS + c; let t = terrain[i]; const e = elevation[i];
         let alpha = 1;
         if (t === Terrain.OutsideLand) { if (!(detail && e > 3500 && hash2(c, r) < 0.6)) continue; t = Terrain.Mountains; alpha = 0.45; }
-        else if (colors.lens !== "terrain" && colors.lens !== "elevation" && t !== Terrain.Mountains && t !== Terrain.Snow && !isWater(t)) continue;
+        else if (!colors.terrainLike && t !== Terrain.Mountains && t !== Terrain.Snow && !isWater(t)) continue;
         const band = t === Terrain.Mountains ? (e > 4200 ? 2 : e > 3000 ? 1 : 0) : 0;
         const sp = glyphSprite(t, (hash2(c, r) * 4) | 0, band, alpha < 1 ? 0 : detail, sc);
         if (!sp) continue;
@@ -164,7 +183,8 @@ export function renderRegion(ctx: CanvasRenderingContext2D, colors: CellColors, 
     ctx.strokeStyle = "rgba(20,15,5,0.22)"; ctx.lineWidth = lw; ctx.stroke(g);
   }
   // edges: coast, state borders, international border
-  const coast = new Path2D(), sb = new Path2D(), ib = new Path2D();
+  const coast = new Path2D(), sb = new Path2D(), ib = new Path2D(), dbp = new Path2D();
+  const wantDist = flags.districts && hexPx >= 3;
   for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
     const i = r * COLS + c, t = terrain[i], s = stateIdx[i], wa = isWater(t);
     const cx = cellX(c, r), cy = cellY(r);
@@ -174,6 +194,7 @@ export function renderRegion(ctx: CanvasRenderingContext2D, colors: CellColors, 
       const ax = cx + CORNER[k][0] * R, ay = cy + CORNER[k][1] * R, bx = cx + CORNER[(k + 1) % 6][0] * R, by = cy + CORNER[(k + 1) % 6][1] * R;
       if (!wa && wn) { coast.moveTo(ax, ay); coast.lineTo(bx, by); }
       if (k < 3 && s && sn && s !== sn) { sb.moveTo(ax, ay); sb.lineTo(bx, by); }
+      else if (wantDist && k < 3 && s && s === sn && districtIdx[i] !== districtIdx[j] && !wa && !wn) { dbp.moveTo(ax, ay); dbp.lineTo(bx, by); }
       if (s && !sn && !wn) { ib.moveTo(ax, ay); ib.lineTo(bx, by); }
     }
   }
@@ -193,7 +214,15 @@ export function renderRegion(ctx: CanvasRenderingContext2D, colors: CellColors, 
       if (hexPx > 20) { ctx.strokeStyle = "rgba(200,235,255,0.5)"; ctx.lineWidth = wv * 0.3; ctx.stroke(); }
     }
   }
-  const pol = colors.lens !== "terrain" && colors.lens !== "elevation";
+  const pol = !colors.terrainLike;
+  // district borders: thin, beneath state borders
+  if (wantDist) {
+    const a = Math.min(1, (hexPx - 3) / 6);
+    ctx.lineCap = "round";
+    const w = Math.max(0.8 * lw, Math.min(2 * lw, R * 0.07));
+    if (pol) { ctx.strokeStyle = `rgba(30,20,10,${0.3 * a})`; ctx.lineWidth = w * 2.2; ctx.stroke(dbp); }
+    ctx.strokeStyle = pol ? `rgba(255,250,235,${0.7 * a})` : `rgba(45,30,15,${0.6 * a})`; ctx.lineWidth = w; ctx.stroke(dbp);
+  }
   if (hexPx >= 2.5) {
     const L = R; // edge length
     if (pol) { ctx.setLineDash([]); ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = Math.max(0.8 * lw, Math.min(3 * lw, R * 0.1)); ctx.stroke(sb); ctx.strokeStyle = "rgba(30,20,10,0.45)"; ctx.lineWidth *= 0.4; ctx.stroke(sb); }
@@ -241,7 +270,7 @@ interface Chunk { canvas: HTMLCanvasElement; used: number }
 
 export class TerrainLayer {
   colors: CellColors;
-  flags: LayerFlags = { rivers: true, grid: false, territory: true };
+  flags: LayerFlags = { rivers: true, grid: false, territory: true, districts: true };
   cache = new Map<string, Chunk>();
   overview!: HTMLCanvasElement; ovScale = 1;
   pending = false;
@@ -250,8 +279,8 @@ export class TerrainLayer {
   avgBuild = new Map<number, number>();
   stats = { total: 1, missing: 1 };
   version = 0;
-  constructor(lens: LensId) { this.colors = new CellColors(lens); this.buildOverview(); }
-  setLens(lens: LensId) { if (lens === this.colors.lens) return; this.colors = new CellColors(lens); this.reset(); }
+  constructor(lens: string) { this.colors = new CellColors(lens); this.buildOverview(); }
+  setLens(lens: string) { if (lens === this.colors.lens) return; this.colors = new CellColors(lens); this.reset(); }
   setFlags(f: Partial<LayerFlags>) { Object.assign(this.flags, f); this.reset(); }
   reset() { this.cache.clear(); this.buildOverview(); this.version++; }
   buildOverview() {

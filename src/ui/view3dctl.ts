@@ -1,0 +1,70 @@
+// 2D <-> 3D switching. The three.js diorama (src/view3d) is loaded lazily on first use.
+import { app, emit, on } from "../state";
+import { districtIdOf, districtIdx, idx, stateIdx, isWater, terrain } from "../core/world";
+import { lensById } from "../render/lens";
+import type { View3DHandle } from "../view3d/index";
+import { $ } from "./hud";
+
+let handle: View3DHandle | null = null, loading = false;
+let saved: { cx: number; cy: number; s: number } | null = null;
+let colorsOf: (() => { css: string[] }) | null = null;
+let selectFn: ((sel: { kind: string; id: string } | null) => void) | null = null;
+
+export function init3D(opts: { colors: () => { css: string[] }; select: (sel: { kind: string; id: string } | null) => void }) {
+  colorsOf = opts.colors; selectFn = opts.select;
+  $("btn3d").addEventListener("click", () => (app.view3d ? exit3D() : enter3D()));
+  on("lens", () => applyLens());
+  window.addEventListener("resize", () => handle?.resize());
+}
+export const is3D = () => app.view3d;
+/** fly the 3D camera (if active) to world km x,y */
+export function fly3D(x: number, y: number, dist?: number) { if (handle) handle.flyTo(x, y, dist); }
+
+function applyLens() {
+  if (!handle?.setLens) return;
+  const L = lensById(app.lens);
+  if (L.base === "terrain" || L.base === "elevation") { handle.setLens(null); return; }
+  const css = colorsOf?.().css; if (!css) return;
+  handle.setLens((i) => (stateIdx[i] && !isWater(terrain[i]) ? css[i] : null));
+}
+
+export async function enter3D() {
+  if (app.view3d || loading) return;
+  loading = true; const btn = $("btn3d"); btn.classList.add("busy"); btn.textContent = "3D…";
+  try {
+    const mod = await import("../view3d/index");
+    saved = { cx: app.cx, cy: app.cy, s: app.s };
+    if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
+    const box = $("view3d"); box.hidden = false;
+    handle = mod.mount3D(box, {
+      initialFocus: { x: app.cx, y: app.cy, zoom: app.s },
+      onSelectCity: (id) => selectFn?.({ kind: "city", id }),
+      onSelectHex: (c, r) => { const i = idx(c, r); const d = districtIdOf(districtIdx[i]); if (d) selectFn?.({ kind: "district", id: d }); },
+      onExit: () => exit3D(),
+    });
+    app.view3d = true; document.body.classList.add("v3d");
+    btn.setAttribute("aria-pressed", "true"); btn.title = "Back to the 2D map";
+    applyLens();
+    emit("view3d");
+  } catch (e) {
+    console.error("3D view failed", e);
+    toast("The 3D view could not start on this device (WebGL unavailable?).");
+    $("view3d").hidden = true;
+  } finally { loading = false; btn.classList.remove("busy"); btn.textContent = app.view3d ? "2D" : "3D"; }
+}
+export function exit3D() {
+  if (!app.view3d) return;
+  handle?.dispose(); handle = null; app.view3d = false;
+  const box = $("view3d"); box.hidden = true; box.innerHTML = "";
+  document.body.classList.remove("v3d");
+  const btn = $("btn3d"); btn.textContent = "3D"; btn.setAttribute("aria-pressed", "false"); btn.title = "Switch to the 3D diorama view";
+  if (saved) { app.cx = saved.cx; app.cy = saved.cy; app.s = saved.s; saved = null; emit("camera"); }
+  app.dirty = true; emit("view3d");
+}
+/** called by select(): keep the 3D camera following selections */
+export function follow3D(x: number, y: number) { if (app.view3d && handle) handle.flyTo(x, y); }
+
+let toastT = 0;
+export function toast(msg: string) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = window.setTimeout(() => (t.hidden = true), 3200);
+}
