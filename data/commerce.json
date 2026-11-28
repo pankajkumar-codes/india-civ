@@ -1,0 +1,809 @@
+{
+ "freight": [
+  {
+   "id": "edfc",
+   "kind": "rail-dfc",
+   "name": "Eastern Dedicated Freight Corridor (Ludhiana–Sonnagar)",
+   "cities": [
+    "ludhiana",
+    "ambala",
+    "saharanpur",
+    "meerut",
+    "aligarh",
+    "kanpur",
+    "prayagraj",
+    "varanasi",
+    "gaya"
+   ],
+   "volume": "1,337 km; fully commissioned 2024; mainly coal, steel, foodgrain (Sonnagar near Dehri-on-Sone)",
+   "vintage": "2024"
+  },
+  {
+   "id": "wdfc",
+   "kind": "rail-dfc",
+   "name": "Western Dedicated Freight Corridor (Dadri–JNPT)",
+   "cities": [
+    "noida",
+    "gurugram",
+    "jaipur",
+    "ajmer",
+    "ahmedabad",
+    "vadodara",
+    "bharuch",
+    "surat",
+    "vapi",
+    "vasai-virar",
+    "mumbai"
+   ],
+   "volume": "1,506 km; double-stack container corridor, final JNPT section due 2025-26",
+   "vintage": "2025"
+  },
+  {
+   "id": "coal-talcher-paradip",
+   "kind": "rail",
+   "name": "Talcher coalfield → Paradip (rail-sea coal to southern power plants)",
+   "cities": [
+    "talcher",
+    "cuttack",
+    "paradip"
+   ],
+   "volume": "Mahanadi Coalfields is India's largest coal-producing subsidiary",
+   "vintage": "2023-24"
+  },
+  {
+   "id": "coal-ib-talcher-south",
+   "kind": "rail",
+   "name": "Mahanadi coal → Andhra & Tamil Nadu thermal plants (East Coast rail)",
+   "cities": [
+    "sambalpur",
+    "talcher",
+    "berhampur",
+    "visakhapatnam",
+    "vijayawada",
+    "nellore",
+    "chennai"
+   ],
+   "volume": "Coal rakes on the Howrah–Chennai trunk",
+   "vintage": "2023-24"
+  },
+  {
+   "id": "coal-korba-west",
+   "kind": "rail",
+   "name": "Korba/Gevra coal → Maharashtra & western grid",
+   "cities": [
+    "korba",
+    "bilaspur",
+    "raipur",
+    "bhilai",
+    "nagpur",
+    "chandrapur"
+   ],
+   "volume": "SECL Gevra is among the world's largest coal mines",
+   "vintage": "2023-24"
+  },
+  {
+   "id": "coal-singrauli-north",
+   "kind": "rail",
+   "name": "Singrauli (NCL) coal → north Indian power hubs",
+   "cities": [
+    "singrauli",
+    "rewa",
+    "prayagraj",
+    "kanpur",
+    "agra",
+    "delhi"
+   ],
+   "volume": "Much Singrauli coal is burnt at pit-head plants; the rest moves north",
+   "vintage": "2023-24"
+  },
+  {
+   "id": "coal-jharia-bengal",
+   "kind": "rail",
+   "name": "Jharia/Raniganj coal → Bengal industry & Kolkata",
+   "cities": [
+    "dhanbad",
+    "asansol",
+    "durgapur",
+    "kolkata"
+   ],
+   "volume": "India's oldest coalfields feeding the Damodar valley steel and power belt",
+   "vintage": "2023-24"
+  },
+  {
+   "id": "iron-ore-bailadila",
+   "kind": "rail",
+   "name": "Bailadila iron ore → Visakhapatnam (Kirandul–Kottavalasa line)",
+   "cities": [
+    "jagdalpur",
+    "koraput",
+    "visakhapatnam"
+   ],
+   "volume": "NMDC ore for export and the Vizag steel plant",
+   "vintage": "2023-24"
+  },
+  {
+   "id": "gq",
+   "kind": "road",
+   "name": "Golden Quadrilateral (Delhi–Kolkata–Chennai–Mumbai)",
+   "cities": [
+    "delhi",
+    "agra",
+    "kanpur",
+    "prayagraj",
+    "varanasi",
+    "dhanbad",
+    "asansol",
+    "durgapur",
+    "kolkata",
+    "kharagpur",
+    "cuttack",
+    "bhubaneswar",
+    "berhampur",
+    "visakhapatnam",
+    "rajahmundry",
+    "vijayawada",
+    "nellore",
+    "chennai",
+    "bengaluru",
+    "davanagere",
+    "hubballi",
+    "belagavi",
+    "kolhapur",
+    "pune",
+    "mumbai",
+    "surat",
+    "vadodara",
+    "ahmedabad",
+    "udaipur",
+    "ajmer",
+    "jaipur",
+    "gurugram",
+    "delhi"
+   ],
+   "volume": "5,846 km four/six-lane loop, completed 2012",
+   "vintage": "2012"
+  },
+  {
+   "id": "ns-corridor",
+   "kind": "road",
+   "name": "North–South Corridor (Srinagar–Kanyakumari)",
+   "cities": [
+    "srinagar",
+    "jammu",
+    "jalandhar",
+    "ludhiana",
+    "delhi",
+    "agra",
+    "gwalior",
+    "jhansi",
+    "sagar",
+    "nagpur",
+    "hyderabad",
+    "kurnool",
+    "bengaluru",
+    "salem",
+    "madurai",
+    "tirunelveli",
+    "kanyakumari"
+   ],
+   "volume": "~4,000 km (NHDP Phase II)",
+   "vintage": "2023"
+  },
+  {
+   "id": "ew-corridor",
+   "kind": "road",
+   "name": "East–West Corridor (Porbandar–Silchar)",
+   "cities": [
+    "porbandar",
+    "rajkot",
+    "udaipur",
+    "chittorgarh",
+    "kota",
+    "jhansi",
+    "kanpur",
+    "lucknow",
+    "ayodhya",
+    "gorakhpur",
+    "muzaffarpur",
+    "darbhanga",
+    "purnia",
+    "siliguri",
+    "guwahati",
+    "silchar"
+   ],
+   "volume": "~3,300 km (NHDP Phase II)",
+   "vintage": "2023"
+  },
+  {
+   "id": "nw1",
+   "kind": "waterway",
+   "name": "National Waterway 1 — Ganga (Prayagraj–Haldia)",
+   "cities": [
+    "prayagraj",
+    "varanasi",
+    "ghazipur",
+    "patna",
+    "bhagalpur",
+    "malda",
+    "kolkata",
+    "haldia"
+   ],
+   "volume": "1,620 km; Jal Marg Vikas project terminals at Varanasi, Sahibganj, Haldia",
+   "vintage": "2023-24"
+  },
+  {
+   "id": "nw2",
+   "kind": "waterway",
+   "name": "National Waterway 2 — Brahmaputra (Dhubri–Sadiya)",
+   "cities": [
+    "guwahati",
+    "tezpur",
+    "jorhat",
+    "dibrugarh"
+   ],
+   "volume": "891 km; linked to Kolkata/Haldia via the Indo-Bangladesh Protocol Route",
+   "vintage": "2023-24"
+  },
+  {
+   "id": "nw3",
+   "kind": "waterway",
+   "name": "National Waterway 3 — West Coast Canal (Kollam–Kottapuram)",
+   "cities": [
+    "kollam",
+    "alappuzha",
+    "kochi"
+   ],
+   "volume": "205 km incl. Champakara and Udyogmandal canals",
+   "vintage": "2023-24"
+  },
+  {
+   "id": "coastal-west",
+   "kind": "coastal",
+   "name": "Sagarmala west coast shipping route",
+   "cities": [
+    "gandhidham",
+    "jamnagar",
+    "porbandar",
+    "mumbai",
+    "ratnagiri",
+    "vasco-da-gama",
+    "karwar",
+    "mangaluru",
+    "kochi"
+   ],
+   "volume": "Coastal cargo (coal, petroleum, containers, cement)",
+   "vintage": "2023-24"
+  },
+  {
+   "id": "coastal-east",
+   "kind": "coastal",
+   "name": "Sagarmala east coast shipping route",
+   "cities": [
+    "haldia",
+    "paradip",
+    "visakhapatnam",
+    "kakinada",
+    "chennai",
+    "thoothukudi"
+   ],
+   "volume": "Incl. rail-sea coal from Paradip to Tamil Nadu plants",
+   "vintage": "2023-24"
+  },
+  {
+   "id": "coastal-andaman",
+   "kind": "coastal",
+   "name": "Mainland–Andaman shipping lifeline",
+   "cities": [
+    "kolkata",
+    "visakhapatnam",
+    "chennai",
+    "port-blair",
+    "campbell-bay"
+   ],
+   "volume": "Passenger and supply ships to Sri Vijaya Puram",
+   "vintage": "2023-24"
+  }
+ ],
+ "traffic": [
+  {
+   "id": "port-paradip",
+   "kind": "port",
+   "name": "Paradip Port",
+   "lat": 20.26,
+   "lon": 86.67,
+   "value": 145.4,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-kandla",
+   "kind": "port",
+   "name": "Deendayal Port (Kandla)",
+   "lat": 23.01,
+   "lon": 70.22,
+   "value": 132.4,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-jnpa",
+   "kind": "port",
+   "name": "Jawaharlal Nehru Port (JNPA)",
+   "lat": 18.95,
+   "lon": 72.95,
+   "value": 85.8,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-vizag-port",
+   "kind": "port",
+   "name": "Visakhapatnam Port",
+   "lat": 17.69,
+   "lon": 83.29,
+   "value": 81.1,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-mumbai-port",
+   "kind": "port",
+   "name": "Mumbai Port",
+   "lat": 18.95,
+   "lon": 72.85,
+   "value": 64.6,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-chennai-port",
+   "kind": "port",
+   "name": "Chennai Port",
+   "lat": 13.1,
+   "lon": 80.3,
+   "value": 51.5,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-kamarajar",
+   "kind": "port",
+   "name": "Kamarajar Port (Ennore)",
+   "lat": 13.26,
+   "lon": 80.33,
+   "value": 44.6,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-nmpt",
+   "kind": "port",
+   "name": "New Mangalore Port",
+   "lat": 12.92,
+   "lon": 74.81,
+   "value": 45.0,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-voc",
+   "kind": "port",
+   "name": "V.O. Chidambaranar Port (Tuticorin)",
+   "lat": 8.75,
+   "lon": 78.2,
+   "value": 41.4,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-cochin-port",
+   "kind": "port",
+   "name": "Cochin Port",
+   "lat": 9.97,
+   "lon": 76.27,
+   "value": 36.0,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-haldia",
+   "kind": "port",
+   "name": "Haldia Dock Complex (SMP Kolkata)",
+   "lat": 22.03,
+   "lon": 88.08,
+   "value": 48.0,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-kolkata-dock",
+   "kind": "port",
+   "name": "Kolkata Dock System (SMP Kolkata)",
+   "lat": 22.55,
+   "lon": 88.31,
+   "value": 18.4,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-mormugao",
+   "kind": "port",
+   "name": "Mormugao Port",
+   "lat": 15.41,
+   "lon": 73.8,
+   "value": 23.8,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-mundra",
+   "kind": "port",
+   "name": "Mundra Port",
+   "lat": 22.74,
+   "lon": 69.7,
+   "value": 180.0,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-sikka",
+   "kind": "port",
+   "name": "Sikka / Reliance Jamnagar terminals",
+   "lat": 22.43,
+   "lon": 69.83,
+   "value": 70.0,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-krishnapatnam",
+   "kind": "port",
+   "name": "Krishnapatnam Port",
+   "lat": 14.25,
+   "lon": 80.12,
+   "value": 50.0,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-dahej",
+   "kind": "port",
+   "name": "Dahej Port",
+   "lat": 21.7,
+   "lon": 72.53,
+   "value": 45.0,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-dhamra",
+   "kind": "port",
+   "name": "Dhamra Port",
+   "lat": 20.8,
+   "lon": 86.95,
+   "value": 40.0,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-gangavaram",
+   "kind": "port",
+   "name": "Gangavaram Port",
+   "lat": 17.62,
+   "lon": 83.23,
+   "value": 35.0,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-hazira",
+   "kind": "port",
+   "name": "Hazira Port",
+   "lat": 21.09,
+   "lon": 72.64,
+   "value": 27.0,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-kakinada",
+   "kind": "port",
+   "name": "Kakinada Port",
+   "lat": 16.97,
+   "lon": 82.28,
+   "value": 20.0,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "port-pipavav",
+   "kind": "port",
+   "name": "Pipavav Port",
+   "lat": 20.92,
+   "lon": 71.52,
+   "value": 15.0,
+   "unit": "million tonnes",
+   "vintage": "2023-24 (major ports: IPA; non-major: maritime boards/operators, approx.)"
+  },
+  {
+   "id": "airport-del",
+   "kind": "airport",
+   "name": "Delhi (Indira Gandhi Intl)",
+   "lat": 28.556,
+   "lon": 77.1,
+   "value": 73.7,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-bom",
+   "kind": "airport",
+   "name": "Mumbai (Chhatrapati Shivaji Maharaj Intl)",
+   "lat": 19.09,
+   "lon": 72.866,
+   "value": 52.8,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-blr",
+   "kind": "airport",
+   "name": "Bengaluru (Kempegowda Intl)",
+   "lat": 13.199,
+   "lon": 77.706,
+   "value": 37.5,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-hyd",
+   "kind": "airport",
+   "name": "Hyderabad (Rajiv Gandhi Intl)",
+   "lat": 17.24,
+   "lon": 78.429,
+   "value": 25.0,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-maa",
+   "kind": "airport",
+   "name": "Chennai Intl",
+   "lat": 12.994,
+   "lon": 80.171,
+   "value": 20.9,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-ccu",
+   "kind": "airport",
+   "name": "Kolkata (Netaji Subhas Chandra Bose Intl)",
+   "lat": 22.654,
+   "lon": 88.447,
+   "value": 19.8,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-amd",
+   "kind": "airport",
+   "name": "Ahmedabad (Sardar Vallabhbhai Patel Intl)",
+   "lat": 23.077,
+   "lon": 72.635,
+   "value": 11.6,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-cok",
+   "kind": "airport",
+   "name": "Kochi (Cochin Intl)",
+   "lat": 10.152,
+   "lon": 76.402,
+   "value": 10.5,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-pnq",
+   "kind": "airport",
+   "name": "Pune",
+   "lat": 18.582,
+   "lon": 73.92,
+   "value": 9.5,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-gau",
+   "kind": "airport",
+   "name": "Guwahati (Lokpriya Gopinath Bordoloi Intl)",
+   "lat": 26.106,
+   "lon": 91.586,
+   "value": 6.5,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-lko",
+   "kind": "airport",
+   "name": "Lucknow (Chaudhary Charan Singh Intl)",
+   "lat": 26.761,
+   "lon": 80.889,
+   "value": 5.7,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-jai",
+   "kind": "airport",
+   "name": "Jaipur Intl",
+   "lat": 26.824,
+   "lon": 75.812,
+   "value": 5.5,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-goi",
+   "kind": "airport",
+   "name": "Goa (Dabolim)",
+   "lat": 15.381,
+   "lon": 73.831,
+   "value": 4.7,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-gox",
+   "kind": "airport",
+   "name": "Goa (Manohar Intl, Mopa)",
+   "lat": 15.73,
+   "lon": 73.87,
+   "value": 4.4,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-bbi",
+   "kind": "airport",
+   "name": "Bhubaneswar (Biju Patnaik Intl)",
+   "lat": 20.244,
+   "lon": 85.818,
+   "value": 4.6,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-trv",
+   "kind": "airport",
+   "name": "Thiruvananthapuram Intl",
+   "lat": 8.482,
+   "lon": 76.92,
+   "value": 4.4,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-sxr",
+   "kind": "airport",
+   "name": "Srinagar",
+   "lat": 33.987,
+   "lon": 74.774,
+   "value": 4.2,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-ccj",
+   "kind": "airport",
+   "name": "Kozhikode (Calicut Intl)",
+   "lat": 11.137,
+   "lon": 75.955,
+   "value": 3.9,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-idr",
+   "kind": "airport",
+   "name": "Indore (Devi Ahilyabai Holkar)",
+   "lat": 22.722,
+   "lon": 75.801,
+   "value": 3.7,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-pat",
+   "kind": "airport",
+   "name": "Patna (Jay Prakash Narayan)",
+   "lat": 25.591,
+   "lon": 85.088,
+   "value": 3.5,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-ixc",
+   "kind": "airport",
+   "name": "Chandigarh Intl",
+   "lat": 30.673,
+   "lon": 76.788,
+   "value": 3.4,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-ixb",
+   "kind": "airport",
+   "name": "Bagdogra",
+   "lat": 26.681,
+   "lon": 88.329,
+   "value": 3.3,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-vns",
+   "kind": "airport",
+   "name": "Varanasi (Lal Bahadur Shastri Intl)",
+   "lat": 25.452,
+   "lon": 82.859,
+   "value": 3.2,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-atq",
+   "kind": "airport",
+   "name": "Amritsar (Sri Guru Ram Dass Jee Intl)",
+   "lat": 31.708,
+   "lon": 74.797,
+   "value": 3.1,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-cjb",
+   "kind": "airport",
+   "name": "Coimbatore Intl",
+   "lat": 11.02,
+   "lon": 76.96,
+   "value": 2.9,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-vtz",
+   "kind": "airport",
+   "name": "Visakhapatnam",
+   "lat": 17.69,
+   "lon": 83.22,
+   "value": 2.9,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-nag",
+   "kind": "airport",
+   "name": "Nagpur (Dr Babasaheb Ambedkar Intl)",
+   "lat": 21.092,
+   "lon": 79.047,
+   "value": 2.8,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  },
+  {
+   "id": "airport-ixe",
+   "kind": "airport",
+   "name": "Mangaluru Intl",
+   "lat": 12.91,
+   "lon": 74.86,
+   "value": 2.2,
+   "unit": "million passengers",
+   "vintage": "FY2023-24 (AAI traffic statistics, approx.)"
+  }
+ ]
+}

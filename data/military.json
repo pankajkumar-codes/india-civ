@@ -1,0 +1,1298 @@
+[
+ {
+  "id": "ihq-mod",
+  "name": "Integrated HQ of MoD & HQ Integrated Defence Staff",
+  "branch": "joint",
+  "kind": "national-hq",
+  "lat": 28.615,
+  "lon": 77.205,
+  "blurb": "Tri-service headquarters around South Block, New Delhi."
+ },
+ {
+  "id": "anc",
+  "name": "Andaman & Nicobar Command",
+  "branch": "joint",
+  "kind": "command-hq",
+  "lat": 11.667,
+  "lon": 92.735,
+  "blurb": "India's first and only tri-service theatre command, at Sri Vijaya Puram (Port Blair), raised 2001."
+ },
+ {
+  "id": "ndc",
+  "name": "National Defence College",
+  "branch": "joint",
+  "kind": "academy",
+  "lat": 28.598,
+  "lon": 77.214,
+  "blurb": "Senior strategic-studies college for officers and civil servants, New Delhi."
+ },
+ {
+  "id": "nda",
+  "name": "National Defence Academy",
+  "branch": "joint",
+  "kind": "academy",
+  "lat": 18.435,
+  "lon": 73.77,
+  "blurb": "Tri-service cadet academy at Khadakwasla, Pune."
+ },
+ {
+  "id": "dssc",
+  "name": "Defence Services Staff College",
+  "branch": "joint",
+  "kind": "academy",
+  "lat": 11.365,
+  "lon": 76.795,
+  "blurb": "Mid-career staff college at Wellington, Nilgiris."
+ },
+ {
+  "id": "afmc",
+  "name": "Armed Forces Medical College",
+  "branch": "joint",
+  "kind": "academy",
+  "lat": 18.502,
+  "lon": 73.89,
+  "blurb": "Military medical college in Pune."
+ },
+ {
+  "id": "army-northern",
+  "name": "Northern Command HQ",
+  "branch": "army",
+  "kind": "command-hq",
+  "lat": 32.925,
+  "lon": 75.14,
+  "blurb": "Army command at Udhampur covering J&K and Ladakh."
+ },
+ {
+  "id": "army-western",
+  "name": "Western Command HQ",
+  "branch": "army",
+  "kind": "command-hq",
+  "lat": 30.722,
+  "lon": 76.88,
+  "blurb": "Army command at Chandimandir near Chandigarh."
+ },
+ {
+  "id": "army-southwestern",
+  "name": "South Western Command HQ",
+  "branch": "army",
+  "kind": "command-hq",
+  "lat": 26.89,
+  "lon": 75.8,
+  "blurb": "Youngest Army command (2005), Jaipur."
+ },
+ {
+  "id": "army-central",
+  "name": "Central Command HQ",
+  "branch": "army",
+  "kind": "command-hq",
+  "lat": 26.84,
+  "lon": 80.96,
+  "blurb": "Army command headquartered in Lucknow."
+ },
+ {
+  "id": "army-eastern",
+  "name": "Eastern Command HQ",
+  "branch": "army",
+  "kind": "command-hq",
+  "lat": 22.556,
+  "lon": 88.338,
+  "blurb": "Army command at Fort William, Kolkata."
+ },
+ {
+  "id": "army-southern",
+  "name": "Southern Command HQ",
+  "branch": "army",
+  "kind": "command-hq",
+  "lat": 18.512,
+  "lon": 73.885,
+  "blurb": "Oldest Army command (1895), Pune."
+ },
+ {
+  "id": "army-artrac",
+  "name": "Army Training Command (ARTRAC)",
+  "branch": "army",
+  "kind": "command-hq",
+  "lat": 31.1,
+  "lon": 77.17,
+  "blurb": "Army's doctrine and training command, Shimla."
+ },
+ {
+  "id": "ima",
+  "name": "Indian Military Academy",
+  "branch": "army",
+  "kind": "academy",
+  "lat": 30.333,
+  "lon": 77.99,
+  "blurb": "Officer academy at Dehradun, founded 1932."
+ },
+ {
+  "id": "ota-chennai",
+  "name": "Officers Training Academy, Chennai",
+  "branch": "army",
+  "kind": "academy",
+  "lat": 12.995,
+  "lon": 80.18,
+  "blurb": "Short-service commission academy at St Thomas Mount."
+ },
+ {
+  "id": "ota-gaya",
+  "name": "Officers Training Academy, Gaya",
+  "branch": "army",
+  "kind": "academy",
+  "lat": 24.75,
+  "lon": 84.95,
+  "blurb": "Officer training academy at Gaya, Bihar (2011)."
+ },
+ {
+  "id": "cme",
+  "name": "College of Military Engineering",
+  "branch": "army",
+  "kind": "academy",
+  "lat": 18.6,
+  "lon": 73.83,
+  "blurb": "Corps of Engineers training college at Dapodi, Pune."
+ },
+ {
+  "id": "mcte",
+  "name": "Military College of Telecommunication Engineering",
+  "branch": "army",
+  "kind": "academy",
+  "lat": 22.555,
+  "lon": 75.76,
+  "blurb": "Signals training college at Mhow."
+ },
+ {
+  "id": "infantry-school",
+  "name": "Infantry School",
+  "branch": "army",
+  "kind": "academy",
+  "lat": 22.552,
+  "lon": 75.765,
+  "blurb": "Oldest and largest Army training establishment, Mhow."
+ },
+ {
+  "id": "awc",
+  "name": "Army War College",
+  "branch": "army",
+  "kind": "academy",
+  "lat": 22.56,
+  "lon": 75.755,
+  "blurb": "Higher command training college at Mhow."
+ },
+ {
+  "id": "hawc",
+  "name": "High Altitude Warfare School",
+  "branch": "army",
+  "kind": "academy",
+  "lat": 34.05,
+  "lon": 74.38,
+  "blurb": "Mountain and snowcraft school at Gulmarg."
+ },
+ {
+  "id": "cijws",
+  "name": "Counter Insurgency & Jungle Warfare School",
+  "branch": "army",
+  "kind": "academy",
+  "lat": 24.5,
+  "lon": 92.75,
+  "blurb": "Jungle warfare school at Vairengte, Mizoram."
+ },
+ {
+  "id": "artillery-centre",
+  "name": "School of Artillery & Artillery Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 19.94,
+  "lon": 73.83,
+  "blurb": "Home of the Regiment of Artillery at Devlali, Nashik."
+ },
+ {
+  "id": "acc-ahmednagar",
+  "name": "Armoured Corps Centre & School",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 19.09,
+  "lon": 74.74,
+  "blurb": "Training home of the Armoured Corps, Ahmednagar."
+ },
+ {
+  "id": "mirc",
+  "name": "Mechanised Infantry Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 19.08,
+  "lon": 74.73,
+  "blurb": "Mechanised Infantry's regimental home, Ahmednagar."
+ },
+ {
+  "id": "madras-regt",
+  "name": "Madras Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 11.37,
+  "lon": 76.79,
+  "blurb": "One of the oldest infantry regiments, Wellington."
+ },
+ {
+  "id": "sikh-regt",
+  "name": "Sikh Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 23.63,
+  "lon": 85.52,
+  "blurb": "Regimental centre of the Sikh Regiment at Ramgarh Cantonment."
+ },
+ {
+  "id": "punjab-regt",
+  "name": "Punjab Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 23.64,
+  "lon": 85.51,
+  "blurb": "Regimental centre at Ramgarh, Jharkhand."
+ },
+ {
+  "id": "rajrif",
+  "name": "Rajputana Rifles Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 28.59,
+  "lon": 77.13,
+  "blurb": "Senior-most rifle regiment, Delhi Cantonment."
+ },
+ {
+  "id": "rajput-regt",
+  "name": "Rajput Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 27.37,
+  "lon": 79.63,
+  "blurb": "Regimental centre at Fatehgarh."
+ },
+ {
+  "id": "jat-regt",
+  "name": "Jat Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 28.36,
+  "lon": 79.42,
+  "blurb": "Regimental centre at Bareilly."
+ },
+ {
+  "id": "mli",
+  "name": "Maratha Light Infantry Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 15.85,
+  "lon": 74.5,
+  "blurb": "Regimental centre at Belagavi."
+ },
+ {
+  "id": "garhwal-rifles",
+  "name": "Garhwal Rifles Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 29.84,
+  "lon": 78.68,
+  "blurb": "Regimental centre at Lansdowne, Uttarakhand."
+ },
+ {
+  "id": "kumaon-regt",
+  "name": "Kumaon Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 29.64,
+  "lon": 79.43,
+  "blurb": "Regimental centre at Ranikhet."
+ },
+ {
+  "id": "dogra-regt",
+  "name": "Dogra Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 26.78,
+  "lon": 82.14,
+  "blurb": "Regimental centre at Ayodhya (Faizabad) Cantonment."
+ },
+ {
+  "id": "assam-regt",
+  "name": "Assam Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 25.56,
+  "lon": 91.89,
+  "blurb": "Regimental centre at Happy Valley, Shillong."
+ },
+ {
+  "id": "bihar-regt",
+  "name": "Bihar Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 25.63,
+  "lon": 85.05,
+  "blurb": "Regimental centre at Danapur, Patna."
+ },
+ {
+  "id": "mahar-regt",
+  "name": "Mahar Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 23.84,
+  "lon": 78.74,
+  "blurb": "Regimental centre at Sagar, Madhya Pradesh."
+ },
+ {
+  "id": "grenadiers",
+  "name": "Grenadiers Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 23.165,
+  "lon": 79.94,
+  "blurb": "Regimental centre at Jabalpur."
+ },
+ {
+  "id": "jak-rif",
+  "name": "JAK Rifles Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 23.17,
+  "lon": 79.955,
+  "blurb": "Regimental centre at Jabalpur."
+ },
+ {
+  "id": "gorkha-11gr",
+  "name": "11 Gorkha Rifles Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 26.85,
+  "lon": 80.94,
+  "blurb": "Gorkha regimental centre at Lucknow."
+ },
+ {
+  "id": "ladakh-scouts",
+  "name": "Ladakh Scouts Regimental Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 34.16,
+  "lon": 77.58,
+  "blurb": "Mountain infantry regimental centre at Leh."
+ },
+ {
+  "id": "para-regt",
+  "name": "Parachute Regiment Training Centre",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 12.95,
+  "lon": 77.62,
+  "blurb": "Parachute Regiment's training centre, Bengaluru."
+ },
+ {
+  "id": "madras-sappers",
+  "name": "Madras Engineer Group",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 13.0,
+  "lon": 77.61,
+  "blurb": "Madras Sappers' home in Bengaluru."
+ },
+ {
+  "id": "bombay-sappers",
+  "name": "Bombay Engineer Group",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 18.56,
+  "lon": 73.85,
+  "blurb": "Bombay Sappers at Kirkee, Pune."
+ },
+ {
+  "id": "bengal-sappers",
+  "name": "Bengal Engineer Group",
+  "branch": "army",
+  "kind": "regimental-centre",
+  "lat": 29.86,
+  "lon": 77.89,
+  "blurb": "Bengal Sappers at Roorkee."
+ },
+ {
+  "id": "navy-wnc",
+  "name": "Western Naval Command HQ",
+  "branch": "navy",
+  "kind": "command-hq",
+  "lat": 18.925,
+  "lon": 72.835,
+  "blurb": "Navy's sword arm, headquartered in Mumbai."
+ },
+ {
+  "id": "navy-enc",
+  "name": "Eastern Naval Command HQ",
+  "branch": "navy",
+  "kind": "command-hq",
+  "lat": 17.69,
+  "lon": 83.29,
+  "blurb": "Navy command headquartered at Visakhapatnam."
+ },
+ {
+  "id": "navy-snc",
+  "name": "Southern Naval Command HQ",
+  "branch": "navy",
+  "kind": "command-hq",
+  "lat": 9.95,
+  "lon": 76.27,
+  "blurb": "Navy's training command, Kochi."
+ },
+ {
+  "id": "naval-dockyard-mumbai",
+  "name": "Naval Dockyard Mumbai",
+  "branch": "navy",
+  "kind": "naval-base",
+  "lat": 18.93,
+  "lon": 72.84,
+  "blurb": "Historic dockyard dating to 1735, Mumbai."
+ },
+ {
+  "id": "naval-dockyard-vizag",
+  "name": "Naval Dockyard Visakhapatnam",
+  "branch": "navy",
+  "kind": "naval-base",
+  "lat": 17.695,
+  "lon": 83.28,
+  "blurb": "Main repair base of the Eastern Fleet."
+ },
+ {
+  "id": "ins-kadamba",
+  "name": "INS Kadamba (Karwar)",
+  "branch": "navy",
+  "kind": "naval-base",
+  "lat": 14.78,
+  "lon": 74.13,
+  "blurb": "Naval base at Karwar under Project Seabird."
+ },
+ {
+  "id": "ins-garuda",
+  "name": "INS Garuda",
+  "branch": "navy",
+  "kind": "naval-air-station",
+  "lat": 9.94,
+  "lon": 76.27,
+  "blurb": "Naval air station at Willingdon Island, Kochi."
+ },
+ {
+  "id": "ins-hansa",
+  "name": "INS Hansa",
+  "branch": "navy",
+  "kind": "naval-air-station",
+  "lat": 15.38,
+  "lon": 73.83,
+  "blurb": "Naval air station at Dabolim, Goa."
+ },
+ {
+  "id": "ins-rajali",
+  "name": "INS Rajali",
+  "branch": "navy",
+  "kind": "naval-air-station",
+  "lat": 13.07,
+  "lon": 79.69,
+  "blurb": "Naval air station at Arakkonam, Tamil Nadu."
+ },
+ {
+  "id": "ins-dega",
+  "name": "INS Dega",
+  "branch": "navy",
+  "kind": "naval-air-station",
+  "lat": 17.72,
+  "lon": 83.22,
+  "blurb": "Naval air station at Visakhapatnam."
+ },
+ {
+  "id": "ins-jatayu",
+  "name": "INS Jatayu",
+  "branch": "navy",
+  "kind": "naval-base",
+  "lat": 8.285,
+  "lon": 73.05,
+  "blurb": "Naval base at Minicoy, Lakshadweep (2024)."
+ },
+ {
+  "id": "ins-dweeprakshak",
+  "name": "INS Dweeprakshak",
+  "branch": "navy",
+  "kind": "naval-base",
+  "lat": 10.56,
+  "lon": 72.64,
+  "blurb": "Naval detachment at Kavaratti, Lakshadweep."
+ },
+ {
+  "id": "ins-baaz",
+  "name": "INS Baaz",
+  "branch": "navy",
+  "kind": "naval-air-station",
+  "lat": 7.01,
+  "lon": 93.92,
+  "blurb": "Southernmost naval air station at Campbell Bay, Great Nicobar."
+ },
+ {
+  "id": "ins-valsura",
+  "name": "INS Valsura",
+  "branch": "navy",
+  "kind": "training",
+  "lat": 22.43,
+  "lon": 70.05,
+  "blurb": "Navy's electrical training school, Jamnagar."
+ },
+ {
+  "id": "ins-shivaji",
+  "name": "INS Shivaji",
+  "branch": "navy",
+  "kind": "training",
+  "lat": 18.75,
+  "lon": 73.4,
+  "blurb": "Marine engineering training school, Lonavala."
+ },
+ {
+  "id": "ins-chilka",
+  "name": "INS Chilka",
+  "branch": "navy",
+  "kind": "training",
+  "lat": 19.73,
+  "lon": 85.4,
+  "blurb": "Sailor training establishment on Chilika Lake."
+ },
+ {
+  "id": "ina",
+  "name": "Indian Naval Academy",
+  "branch": "navy",
+  "kind": "academy",
+  "lat": 12.03,
+  "lon": 75.21,
+  "blurb": "Officer academy at Ezhimala, Kerala."
+ },
+ {
+  "id": "iaf-wac",
+  "name": "Western Air Command HQ",
+  "branch": "air-force",
+  "kind": "command-hq",
+  "lat": 28.58,
+  "lon": 77.14,
+  "blurb": "IAF command at Subroto Park, New Delhi."
+ },
+ {
+  "id": "iaf-swac",
+  "name": "South Western Air Command HQ",
+  "branch": "air-force",
+  "kind": "command-hq",
+  "lat": 23.22,
+  "lon": 72.65,
+  "blurb": "IAF command at Gandhinagar."
+ },
+ {
+  "id": "iaf-cac",
+  "name": "Central Air Command HQ",
+  "branch": "air-force",
+  "kind": "command-hq",
+  "lat": 25.44,
+  "lon": 81.84,
+  "blurb": "IAF command at Prayagraj."
+ },
+ {
+  "id": "iaf-eac",
+  "name": "Eastern Air Command HQ",
+  "branch": "air-force",
+  "kind": "command-hq",
+  "lat": 25.57,
+  "lon": 91.88,
+  "blurb": "IAF command at Upper Shillong."
+ },
+ {
+  "id": "iaf-sac",
+  "name": "Southern Air Command HQ",
+  "branch": "air-force",
+  "kind": "command-hq",
+  "lat": 8.52,
+  "lon": 76.94,
+  "blurb": "IAF command at Thiruvananthapuram."
+ },
+ {
+  "id": "iaf-tc",
+  "name": "Training Command HQ",
+  "branch": "air-force",
+  "kind": "command-hq",
+  "lat": 12.97,
+  "lon": 77.59,
+  "blurb": "IAF Training Command, Bengaluru."
+ },
+ {
+  "id": "iaf-mc",
+  "name": "Maintenance Command HQ",
+  "branch": "air-force",
+  "kind": "command-hq",
+  "lat": 21.13,
+  "lon": 79.07,
+  "blurb": "IAF Maintenance Command, Nagpur."
+ },
+ {
+  "id": "afa",
+  "name": "Air Force Academy",
+  "branch": "air-force",
+  "kind": "academy",
+  "lat": 17.63,
+  "lon": 78.4,
+  "blurb": "IAF pre-commissioning academy at Dundigal, Hyderabad."
+ },
+ {
+  "id": "afs-ambala",
+  "name": "Air Force Station Ambala",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 30.37,
+  "lon": 76.82,
+  "blurb": "One of the IAF's oldest bases; first Rafale squadron arrived 2020."
+ },
+ {
+  "id": "afs-hindan",
+  "name": "Air Force Station Hindan",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 28.7,
+  "lon": 77.36,
+  "blurb": "Large IAF base near Ghaziabad; Air Force Day parade venue."
+ },
+ {
+  "id": "afs-adampur",
+  "name": "Air Force Station Adampur",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 31.43,
+  "lon": 75.76,
+  "blurb": "IAF base near Jalandhar."
+ },
+ {
+  "id": "afs-halwara",
+  "name": "Air Force Station Halwara",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 30.75,
+  "lon": 75.63,
+  "blurb": "IAF base near Ludhiana."
+ },
+ {
+  "id": "afs-pathankot",
+  "name": "Air Force Station Pathankot",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 32.23,
+  "lon": 75.63,
+  "blurb": "IAF base in northern Punjab."
+ },
+ {
+  "id": "afs-srinagar",
+  "name": "Air Force Station Srinagar",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 33.99,
+  "lon": 74.77,
+  "blurb": "IAF base sharing Srinagar airport."
+ },
+ {
+  "id": "afs-leh",
+  "name": "Air Force Station Leh",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 34.14,
+  "lon": 77.55,
+  "blurb": "High-altitude IAF base sharing Leh airport."
+ },
+ {
+  "id": "afs-chandigarh",
+  "name": "Air Force Station Chandigarh",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 30.67,
+  "lon": 76.79,
+  "blurb": "Transport base sharing Chandigarh airport."
+ },
+ {
+  "id": "afs-jodhpur",
+  "name": "Air Force Station Jodhpur",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 26.25,
+  "lon": 73.05,
+  "blurb": "IAF base sharing Jodhpur airport."
+ },
+ {
+  "id": "afs-jamnagar",
+  "name": "Air Force Station Jamnagar",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 22.47,
+  "lon": 70.01,
+  "blurb": "IAF base sharing Jamnagar airport."
+ },
+ {
+  "id": "afs-pune",
+  "name": "Air Force Station Lohegaon",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 18.58,
+  "lon": 73.92,
+  "blurb": "IAF base sharing Pune airport."
+ },
+ {
+  "id": "afs-gwalior",
+  "name": "Air Force Station Gwalior",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 26.29,
+  "lon": 78.23,
+  "blurb": "Maharajpur air base, home of the Mirage 2000."
+ },
+ {
+  "id": "afs-agra",
+  "name": "Air Force Station Agra",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 27.16,
+  "lon": 77.96,
+  "blurb": "Transport and paratroop training base."
+ },
+ {
+  "id": "afs-bareilly",
+  "name": "Air Force Station Bareilly",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 28.42,
+  "lon": 79.45,
+  "blurb": "IAF base in Uttar Pradesh."
+ },
+ {
+  "id": "afs-gorakhpur",
+  "name": "Air Force Station Gorakhpur",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 26.74,
+  "lon": 83.45,
+  "blurb": "IAF base sharing Gorakhpur airport."
+ },
+ {
+  "id": "afs-kalaikunda",
+  "name": "Air Force Station Kalaikunda",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 22.34,
+  "lon": 87.21,
+  "blurb": "IAF base near Kharagpur, West Bengal."
+ },
+ {
+  "id": "afs-hasimara",
+  "name": "Air Force Station Hasimara",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 26.7,
+  "lon": 89.37,
+  "blurb": "IAF base in the Dooars; second Rafale squadron."
+ },
+ {
+  "id": "afs-bagdogra",
+  "name": "Air Force Station Bagdogra",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 26.68,
+  "lon": 88.33,
+  "blurb": "IAF base sharing Bagdogra airport near Siliguri."
+ },
+ {
+  "id": "afs-tezpur",
+  "name": "Air Force Station Tezpur",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 26.71,
+  "lon": 92.78,
+  "blurb": "IAF base on the north bank of the Brahmaputra."
+ },
+ {
+  "id": "afs-chabua",
+  "name": "Air Force Station Chabua",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 27.46,
+  "lon": 95.12,
+  "blurb": "IAF base in Upper Assam."
+ },
+ {
+  "id": "afs-jorhat",
+  "name": "Air Force Station Jorhat",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 26.73,
+  "lon": 94.18,
+  "blurb": "Transport base in Assam."
+ },
+ {
+  "id": "afs-thanjavur",
+  "name": "Air Force Station Thanjavur",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 10.72,
+  "lon": 79.1,
+  "blurb": "IAF base in Tamil Nadu (2013)."
+ },
+ {
+  "id": "afs-sulur",
+  "name": "Air Force Station Sulur",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 11.01,
+  "lon": 77.16,
+  "blurb": "IAF base near Coimbatore; first Tejas squadron."
+ },
+ {
+  "id": "afs-bidar",
+  "name": "Air Force Station Bidar",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 17.91,
+  "lon": 77.49,
+  "blurb": "Jet trainer base in Karnataka."
+ },
+ {
+  "id": "afs-hakimpet",
+  "name": "Air Force Station Hakimpet",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 17.55,
+  "lon": 78.52,
+  "blurb": "Helicopter training base, Secunderabad."
+ },
+ {
+  "id": "afs-yelahanka",
+  "name": "Air Force Station Yelahanka",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 13.13,
+  "lon": 77.61,
+  "blurb": "Bengaluru base hosting the Aero India show."
+ },
+ {
+  "id": "afs-car-nicobar",
+  "name": "Air Force Station Car Nicobar",
+  "branch": "air-force",
+  "kind": "air-base",
+  "lat": 9.15,
+  "lon": 92.82,
+  "blurb": "IAF base in the Nicobar Islands."
+ },
+ {
+  "id": "cg-hq",
+  "name": "Coast Guard Headquarters",
+  "branch": "coast-guard",
+  "kind": "national-hq",
+  "lat": 28.6,
+  "lon": 77.22,
+  "blurb": "Indian Coast Guard HQ, New Delhi."
+ },
+ {
+  "id": "cg-west",
+  "name": "Coast Guard Region (West)",
+  "branch": "coast-guard",
+  "kind": "regional-hq",
+  "lat": 18.93,
+  "lon": 72.83,
+  "blurb": "Regional HQ in Mumbai."
+ },
+ {
+  "id": "cg-east",
+  "name": "Coast Guard Region (East)",
+  "branch": "coast-guard",
+  "kind": "regional-hq",
+  "lat": 13.08,
+  "lon": 80.29,
+  "blurb": "Regional HQ in Chennai."
+ },
+ {
+  "id": "cg-ne",
+  "name": "Coast Guard Region (North East)",
+  "branch": "coast-guard",
+  "kind": "regional-hq",
+  "lat": 22.56,
+  "lon": 88.33,
+  "blurb": "Regional HQ in Kolkata."
+ },
+ {
+  "id": "cg-nw",
+  "name": "Coast Guard Region (North West)",
+  "branch": "coast-guard",
+  "kind": "regional-hq",
+  "lat": 23.22,
+  "lon": 72.64,
+  "blurb": "Regional HQ in Gandhinagar."
+ },
+ {
+  "id": "cg-an",
+  "name": "Coast Guard Region (Andaman & Nicobar)",
+  "branch": "coast-guard",
+  "kind": "regional-hq",
+  "lat": 11.67,
+  "lon": 92.74,
+  "blurb": "Regional HQ in Sri Vijaya Puram."
+ },
+ {
+  "id": "assam-rifles-hq",
+  "name": "Assam Rifles Directorate General",
+  "branch": "paramilitary",
+  "kind": "hq",
+  "lat": 25.58,
+  "lon": 91.89,
+  "blurb": "Oldest paramilitary force (1835), HQ Shillong."
+ },
+ {
+  "id": "bsf-academy",
+  "name": "BSF Academy Tekanpur",
+  "branch": "paramilitary",
+  "kind": "academy",
+  "lat": 26.0,
+  "lon": 78.27,
+  "blurb": "Border Security Force officers' academy near Gwalior."
+ },
+ {
+  "id": "drdo-hq",
+  "name": "DRDO Bhawan",
+  "branch": "research",
+  "kind": "hq",
+  "lat": 28.61,
+  "lon": 77.21,
+  "blurb": "Headquarters of the Defence Research & Development Organisation, New Delhi."
+ },
+ {
+  "id": "drdl",
+  "name": "DRDL & Missile Complex (Dr APJ Abdul Kalam Missile Complex)",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 17.33,
+  "lon": 78.52,
+  "blurb": "Missile R&D labs (DRDL, RCI, ASL) in Hyderabad."
+ },
+ {
+  "id": "dmrl",
+  "name": "Defence Metallurgical Research Laboratory",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 17.34,
+  "lon": 78.51,
+  "blurb": "Materials lab in Hyderabad."
+ },
+ {
+  "id": "ade",
+  "name": "Aeronautical Development Establishment",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 12.96,
+  "lon": 77.66,
+  "blurb": "UAV and aircraft systems lab, Bengaluru."
+ },
+ {
+  "id": "ada",
+  "name": "Aeronautical Development Agency",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 12.965,
+  "lon": 77.67,
+  "blurb": "Designer of the Tejas light combat aircraft, Bengaluru."
+ },
+ {
+  "id": "gtre",
+  "name": "Gas Turbine Research Establishment",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 12.95,
+  "lon": 77.65,
+  "blurb": "Aero-engine lab (Kaveri engine), Bengaluru."
+ },
+ {
+  "id": "lrde",
+  "name": "Electronics & Radar Development Establishment",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 12.97,
+  "lon": 77.68,
+  "blurb": "Radar lab, Bengaluru."
+ },
+ {
+  "id": "arde",
+  "name": "Armament Research & Development Establishment",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 18.54,
+  "lon": 73.84,
+  "blurb": "Armaments lab at Pashan, Pune."
+ },
+ {
+  "id": "hemrl",
+  "name": "High Energy Materials Research Laboratory",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 18.53,
+  "lon": 73.85,
+  "blurb": "Propellants and explosives lab, Pune."
+ },
+ {
+  "id": "cvrde",
+  "name": "Combat Vehicles R&D Establishment",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 13.12,
+  "lon": 80.1,
+  "blurb": "Designer of the Arjun tank, Avadi."
+ },
+ {
+  "id": "nstl",
+  "name": "Naval Science & Technological Laboratory",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 17.72,
+  "lon": 83.32,
+  "blurb": "Underwater weapons lab, Visakhapatnam."
+ },
+ {
+  "id": "npol",
+  "name": "Naval Physical & Oceanographic Laboratory",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 10.02,
+  "lon": 76.3,
+  "blurb": "Sonar lab, Kochi."
+ },
+ {
+  "id": "tbrl",
+  "name": "Terminal Ballistics Research Laboratory",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 30.7,
+  "lon": 76.8,
+  "blurb": "Ballistics lab, Chandigarh."
+ },
+ {
+  "id": "drde",
+  "name": "Defence R&D Establishment",
+  "branch": "research",
+  "kind": "lab",
+  "lat": 26.22,
+  "lon": 78.18,
+  "blurb": "Chemical and biological defence lab, Gwalior."
+ },
+ {
+  "id": "itr-chandipur",
+  "name": "Integrated Test Range, Chandipur",
+  "branch": "research",
+  "kind": "test-range",
+  "lat": 21.44,
+  "lon": 87.02,
+  "blurb": "Missile test range on the Odisha coast near Balasore."
+ },
+ {
+  "id": "hal-hq",
+  "name": "Hindustan Aeronautics Ltd (HQ & Bengaluru complex)",
+  "branch": "defence-industry",
+  "kind": "psu",
+  "lat": 12.95,
+  "lon": 77.668,
+  "blurb": "India's aerospace PSU; builds Tejas, Dhruv and engines."
+ },
+ {
+  "id": "hal-nashik",
+  "name": "HAL Nashik",
+  "branch": "defence-industry",
+  "kind": "psu",
+  "lat": 20.0,
+  "lon": 73.9,
+  "blurb": "Aircraft division at Ozar; Su-30MKI assembly, Tejas line."
+ },
+ {
+  "id": "hal-kanpur",
+  "name": "HAL Kanpur",
+  "branch": "defence-industry",
+  "kind": "psu",
+  "lat": 26.45,
+  "lon": 80.36,
+  "blurb": "Transport aircraft division (Dornier)."
+ },
+ {
+  "id": "hal-lucknow",
+  "name": "HAL Lucknow",
+  "branch": "defence-industry",
+  "kind": "psu",
+  "lat": 26.8,
+  "lon": 80.89,
+  "blurb": "Accessories division."
+ },
+ {
+  "id": "hal-koraput",
+  "name": "HAL Koraput",
+  "branch": "defence-industry",
+  "kind": "psu",
+  "lat": 18.81,
+  "lon": 82.71,
+  "blurb": "Aero-engine division in Odisha."
+ },
+ {
+  "id": "hal-tumakuru",
+  "name": "HAL Helicopter Factory, Tumakuru",
+  "branch": "defence-industry",
+  "kind": "psu",
+  "lat": 13.43,
+  "lon": 76.9,
+  "blurb": "Greenfield helicopter factory (2023)."
+ },
+ {
+  "id": "bel",
+  "name": "Bharat Electronics Ltd",
+  "branch": "defence-industry",
+  "kind": "psu",
+  "lat": 13.03,
+  "lon": 77.55,
+  "blurb": "Defence electronics PSU, Bengaluru."
+ },
+ {
+  "id": "bel-ghaziabad",
+  "name": "BEL Ghaziabad",
+  "branch": "defence-industry",
+  "kind": "psu",
+  "lat": 28.67,
+  "lon": 77.43,
+  "blurb": "Radar and communication unit."
+ },
+ {
+  "id": "beml",
+  "name": "BEML Ltd",
+  "branch": "defence-industry",
+  "kind": "psu",
+  "lat": 12.97,
+  "lon": 77.7,
+  "blurb": "Heavy vehicles PSU, Bengaluru (plants also at KGF and Mysuru)."
+ },
+ {
+  "id": "bdl",
+  "name": "Bharat Dynamics Ltd",
+  "branch": "defence-industry",
+  "kind": "psu",
+  "lat": 17.45,
+  "lon": 78.5,
+  "blurb": "Missile manufacturer, Hyderabad."
+ },
+ {
+  "id": "midhani",
+  "name": "Mishra Dhatu Nigam",
+  "branch": "defence-industry",
+  "kind": "psu",
+  "lat": 17.35,
+  "lon": 78.5,
+  "blurb": "Special alloys PSU, Hyderabad."
+ },
+ {
+  "id": "mdl",
+  "name": "Mazagon Dock Shipbuilders",
+  "branch": "defence-industry",
+  "kind": "shipyard",
+  "lat": 18.96,
+  "lon": 72.845,
+  "blurb": "Builds destroyers and submarines, Mumbai."
+ },
+ {
+  "id": "grse",
+  "name": "Garden Reach Shipbuilders & Engineers",
+  "branch": "defence-industry",
+  "kind": "shipyard",
+  "lat": 22.54,
+  "lon": 88.31,
+  "blurb": "Warship builder, Kolkata."
+ },
+ {
+  "id": "csl",
+  "name": "Cochin Shipyard",
+  "branch": "defence-industry",
+  "kind": "shipyard",
+  "lat": 9.95,
+  "lon": 76.29,
+  "blurb": "Built INS Vikrant, India's first indigenous carrier."
+ },
+ {
+  "id": "gsl",
+  "name": "Goa Shipyard",
+  "branch": "defence-industry",
+  "kind": "shipyard",
+  "lat": 15.4,
+  "lon": 73.81,
+  "blurb": "Patrol-vessel builder at Vasco da Gama."
+ },
+ {
+  "id": "hsl",
+  "name": "Hindustan Shipyard",
+  "branch": "defence-industry",
+  "kind": "shipyard",
+  "lat": 17.68,
+  "lon": 83.25,
+  "blurb": "Shipyard at Visakhapatnam."
+ },
+ {
+  "id": "avnl-hvf",
+  "name": "Heavy Vehicles Factory, Avadi",
+  "branch": "defence-industry",
+  "kind": "ordnance-factory",
+  "lat": 13.11,
+  "lon": 80.1,
+  "blurb": "Tank factory (T-90, Arjun) under AVNL."
+ },
+ {
+  "id": "gcf",
+  "name": "Gun Carriage Factory, Jabalpur",
+  "branch": "defence-industry",
+  "kind": "ordnance-factory",
+  "lat": 23.18,
+  "lon": 79.92,
+  "blurb": "Artillery maker (Dhanush gun) under AWEIL."
+ },
+ {
+  "id": "ofk",
+  "name": "Ordnance Factory Kanpur",
+  "branch": "defence-industry",
+  "kind": "ordnance-factory",
+  "lat": 26.47,
+  "lon": 80.33,
+  "blurb": "Small-arms and artillery factory."
+ },
+ {
+  "id": "rfi",
+  "name": "Rifle Factory Ishapore",
+  "branch": "defence-industry",
+  "kind": "ordnance-factory",
+  "lat": 22.8,
+  "lon": 88.38,
+  "blurb": "Historic rifle factory near Kolkata."
+ },
+ {
+  "id": "oft",
+  "name": "Ordnance Factory Tiruchirappalli",
+  "branch": "defence-industry",
+  "kind": "ordnance-factory",
+  "lat": 10.79,
+  "lon": 78.77,
+  "blurb": "Small-arms factory in Tamil Nadu."
+ },
+ {
+  "id": "c295-vadodara",
+  "name": "Tata Aircraft Complex (C-295 FAL)",
+  "branch": "defence-industry",
+  "kind": "private",
+  "lat": 22.3,
+  "lon": 73.2,
+  "blurb": "India's first private military aircraft final assembly line (2024)."
+ },
+ {
+  "id": "brahmos-lucknow",
+  "name": "BrahMos Integration & Testing Facility",
+  "branch": "defence-industry",
+  "kind": "private",
+  "lat": 26.75,
+  "lon": 80.88,
+  "blurb": "Missile facility in the UP Defence Corridor (2025)."
+ }
+]

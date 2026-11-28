@@ -1,0 +1,2339 @@
+{
+ "zones": [
+  {
+   "id": "eq-v-western-himalaya",
+   "kind": "earthquake",
+   "label": "Seismic Zone V — Kashmir, Himachal & Uttarakhand Himalaya",
+   "severity": 5,
+   "polygon": [
+    [
+     74.3,
+     33.0
+    ],
+    [
+     75.0,
+     32.8
+    ],
+    [
+     75.6,
+     32.4
+    ],
+    [
+     76.2,
+     31.9
+    ],
+    [
+     76.9,
+     31.2
+    ],
+    [
+     77.6,
+     30.6
+    ],
+    [
+     78.4,
+     30.0
+    ],
+    [
+     79.3,
+     29.6
+    ],
+    [
+     80.1,
+     29.3
+    ],
+    [
+     80.9,
+     29.4
+    ],
+    [
+     81.0,
+     30.2
+    ],
+    [
+     80.2,
+     30.6
+    ],
+    [
+     79.4,
+     31.0
+    ],
+    [
+     78.6,
+     31.8
+    ],
+    [
+     77.8,
+     32.7
+    ],
+    [
+     77.0,
+     33.6
+    ],
+    [
+     76.3,
+     34.5
+    ],
+    [
+     75.0,
+     34.9
+    ],
+    [
+     73.9,
+     34.6
+    ],
+    [
+     73.8,
+     33.2
+    ]
+   ]
+  },
+  {
+   "id": "eq-v-northeast",
+   "kind": "earthquake",
+   "label": "Seismic Zone V — Northeast India",
+   "severity": 5,
+   "polygon": [
+    [
+     89.9,
+     25.3
+    ],
+    [
+     90.4,
+     25.2
+    ],
+    [
+     91.4,
+     24.2
+    ],
+    [
+     91.2,
+     23.5
+    ],
+    [
+     91.6,
+     22.9
+    ],
+    [
+     92.3,
+     23.0
+    ],
+    [
+     92.6,
+     21.9
+    ],
+    [
+     93.3,
+     22.2
+    ],
+    [
+     93.8,
+     23.2
+    ],
+    [
+     94.5,
+     24.2
+    ],
+    [
+     94.6,
+     25.3
+    ],
+    [
+     95.2,
+     26.0
+    ],
+    [
+     95.6,
+     26.8
+    ],
+    [
+     97.0,
+     27.4
+    ],
+    [
+     97.3,
+     28.3
+    ],
+    [
+     96.3,
+     29.4
+    ],
+    [
+     95.5,
+     28.9
+    ],
+    [
+     94.5,
+     28.3
+    ],
+    [
+     93.5,
+     27.6
+    ],
+    [
+     92.0,
+     26.9
+    ],
+    [
+     91.0,
+     26.8
+    ],
+    [
+     89.9,
+     26.4
+    ],
+    [
+     89.8,
+     25.8
+    ]
+   ]
+  },
+  {
+   "id": "eq-v-kutch",
+   "kind": "earthquake",
+   "label": "Seismic Zone V — Kutch",
+   "severity": 5,
+   "polygon": [
+    [
+     68.4,
+     23.2
+    ],
+    [
+     68.9,
+     22.9
+    ],
+    [
+     69.6,
+     22.8
+    ],
+    [
+     70.3,
+     22.9
+    ],
+    [
+     70.9,
+     23.3
+    ],
+    [
+     71.4,
+     24.0
+    ],
+    [
+     71.2,
+     24.6
+    ],
+    [
+     70.4,
+     24.4
+    ],
+    [
+     69.5,
+     24.4
+    ],
+    [
+     68.6,
+     24.3
+    ],
+    [
+     68.2,
+     23.6
+    ]
+   ]
+  },
+  {
+   "id": "eq-v-north-bihar",
+   "kind": "earthquake",
+   "label": "Seismic Zone V — North Bihar (Nepal border)",
+   "severity": 5,
+   "polygon": [
+    [
+     84.0,
+     26.6
+    ],
+    [
+     84.6,
+     26.3
+    ],
+    [
+     85.4,
+     25.9
+    ],
+    [
+     86.3,
+     25.8
+    ],
+    [
+     87.2,
+     25.7
+    ],
+    [
+     88.1,
+     26.0
+    ],
+    [
+     88.0,
+     26.5
+    ],
+    [
+     87.0,
+     26.5
+    ],
+    [
+     86.2,
+     26.6
+    ],
+    [
+     85.4,
+     26.9
+    ],
+    [
+     84.6,
+     27.4
+    ],
+    [
+     84.0,
+     27.3
+    ]
+   ]
+  },
+  {
+   "id": "eq-v-andaman",
+   "kind": "earthquake",
+   "label": "Seismic Zone V — Andaman & Nicobar Islands",
+   "severity": 5,
+   "polygon": [
+    [
+     92.2,
+     12.0
+    ],
+    [
+     92.4,
+     10.5
+    ],
+    [
+     92.5,
+     9.0
+    ],
+    [
+     92.9,
+     7.5
+    ],
+    [
+     93.4,
+     6.6
+    ],
+    [
+     94.0,
+     6.6
+    ],
+    [
+     94.0,
+     7.8
+    ],
+    [
+     93.6,
+     9.2
+    ],
+    [
+     93.1,
+     10.6
+    ],
+    [
+     93.4,
+     12.0
+    ],
+    [
+     93.2,
+     13.8
+    ],
+    [
+     92.2,
+     13.8
+    ]
+   ]
+  },
+  {
+   "id": "eq-iv-indo-gangetic",
+   "kind": "earthquake",
+   "label": "Seismic Zone IV — Himalayan foothills & Indo-Gangetic plain (incl. Delhi)",
+   "severity": 4,
+   "polygon": [
+    [
+     74.2,
+     31.9
+    ],
+    [
+     74.0,
+     31.0
+    ],
+    [
+     74.6,
+     30.2
+    ],
+    [
+     75.6,
+     29.4
+    ],
+    [
+     76.6,
+     28.6
+    ],
+    [
+     77.4,
+     28.0
+    ],
+    [
+     78.4,
+     28.0
+    ],
+    [
+     79.6,
+     27.4
+    ],
+    [
+     80.8,
+     26.8
+    ],
+    [
+     82.2,
+     26.2
+    ],
+    [
+     83.6,
+     25.6
+    ],
+    [
+     85.0,
+     25.2
+    ],
+    [
+     86.4,
+     24.9
+    ],
+    [
+     87.5,
+     24.8
+    ],
+    [
+     88.6,
+     25.2
+    ],
+    [
+     89.7,
+     25.6
+    ],
+    [
+     89.8,
+     26.4
+    ],
+    [
+     88.8,
+     26.3
+    ],
+    [
+     88.1,
+     25.8
+    ],
+    [
+     86.6,
+     25.4
+    ],
+    [
+     85.4,
+     25.7
+    ],
+    [
+     84.2,
+     26.6
+    ],
+    [
+     84.0,
+     27.2
+    ],
+    [
+     83.0,
+     27.5
+    ],
+    [
+     81.6,
+     28.3
+    ],
+    [
+     80.6,
+     28.8
+    ],
+    [
+     79.4,
+     29.2
+    ],
+    [
+     78.2,
+     29.9
+    ],
+    [
+     77.2,
+     30.8
+    ],
+    [
+     76.2,
+     31.6
+    ],
+    [
+     75.4,
+     32.3
+    ],
+    [
+     74.5,
+     32.4
+    ]
+   ]
+  },
+  {
+   "id": "eq-iv-ladakh",
+   "kind": "earthquake",
+   "label": "Seismic Zone IV — Ladakh",
+   "severity": 4,
+   "polygon": [
+    [
+     76.6,
+     34.0
+    ],
+    [
+     77.4,
+     33.2
+    ],
+    [
+     78.2,
+     32.6
+    ],
+    [
+     78.9,
+     32.9
+    ],
+    [
+     79.4,
+     34.0
+    ],
+    [
+     79.0,
+     35.0
+    ],
+    [
+     77.8,
+     35.6
+    ],
+    [
+     77.1,
+     35.5
+    ],
+    [
+     76.4,
+     35.4
+    ],
+    [
+     75.6,
+     34.6
+    ]
+   ]
+  },
+  {
+   "id": "eq-iv-koyna",
+   "kind": "earthquake",
+   "label": "Seismic Zone IV — Koyna–Warna (Maharashtra)",
+   "severity": 4,
+   "polygon": [
+    [
+     73.15,
+     18.1
+    ],
+    [
+     73.1,
+     17.6
+    ],
+    [
+     73.2,
+     17.25
+    ],
+    [
+     73.3,
+     16.9
+    ],
+    [
+     73.9,
+     16.8
+    ],
+    [
+     74.3,
+     17.4
+    ],
+    [
+     74.25,
+     17.9
+    ],
+    [
+     74.2,
+     18.4
+    ],
+    [
+     73.7,
+     18.5
+    ],
+    [
+     73.2,
+     18.6
+    ]
+   ]
+  },
+  {
+   "id": "cy-bay-north",
+   "kind": "cyclone",
+   "label": "Very high cyclone & storm-surge risk — West Bengal, Odisha & north Andhra coast",
+   "severity": 5,
+   "polygon": [
+    [
+     88.913,
+     22.395
+    ],
+    [
+     88.153,
+     22.298
+    ],
+    [
+     87.294,
+     22.269
+    ],
+    [
+     86.327,
+     21.601
+    ],
+    [
+     86.154,
+     20.869
+    ],
+    [
+     85.932,
+     20.52
+    ],
+    [
+     85.468,
+     20.316
+    ],
+    [
+     84.712,
+     19.882
+    ],
+    [
+     84.105,
+     19.395
+    ],
+    [
+     83.505,
+     18.695
+    ],
+    [
+     82.859,
+     18.143
+    ],
+    [
+     81.882,
+     17.371
+    ],
+    [
+     81.621,
+     16.67
+    ],
+    [
+     82.3,
+     16.5
+    ],
+    [
+     82.4,
+     16.9
+    ],
+    [
+     83.3,
+     17.6
+    ],
+    [
+     84.0,
+     18.2
+    ],
+    [
+     84.6,
+     18.9
+    ],
+    [
+     85.1,
+     19.3
+    ],
+    [
+     85.8,
+     19.7
+    ],
+    [
+     86.4,
+     20.0
+    ],
+    [
+     86.8,
+     20.6
+    ],
+    [
+     86.9,
+     21.2
+    ],
+    [
+     87.5,
+     21.6
+    ],
+    [
+     88.2,
+     21.6
+    ],
+    [
+     89.0,
+     21.7
+    ]
+   ]
+  },
+  {
+   "id": "cy-bay-south",
+   "kind": "cyclone",
+   "label": "High cyclone risk — south Andhra & Tamil Nadu coast",
+   "severity": 4,
+   "polygon": [
+    [
+     82.182,
+     17.088
+    ],
+    [
+     81.032,
+     16.837
+    ],
+    [
+     80.476,
+     16.224
+    ],
+    [
+     79.652,
+     15.444
+    ],
+    [
+     79.501,
+     13.973
+    ],
+    [
+     79.703,
+     13.06
+    ],
+    [
+     79.322,
+     12.161
+    ],
+    [
+     79.201,
+     11.235
+    ],
+    [
+     79.263,
+     10.568
+    ],
+    [
+     78.715,
+     10.353
+    ],
+    [
+     78.539,
+     9.584
+    ],
+    [
+     77.829,
+     9.272
+    ],
+    [
+     77.144,
+     8.49
+    ],
+    [
+     77.6,
+     8.1
+    ],
+    [
+     78.2,
+     8.8
+    ],
+    [
+     79.0,
+     9.2
+    ],
+    [
+     79.2,
+     10.0
+    ],
+    [
+     79.8,
+     10.3
+    ],
+    [
+     79.8,
+     11.2
+    ],
+    [
+     79.9,
+     12.0
+    ],
+    [
+     80.3,
+     13.0
+    ],
+    [
+     80.1,
+     14.0
+    ],
+    [
+     80.2,
+     15.2
+    ],
+    [
+     80.9,
+     15.8
+    ],
+    [
+     81.3,
+     16.3
+    ],
+    [
+     82.3,
+     16.5
+    ]
+   ]
+  },
+  {
+   "id": "cy-arabian-gujarat",
+   "kind": "cyclone",
+   "label": "High cyclone risk — Gujarat coast (Saurashtra & Kutch)",
+   "severity": 4,
+   "polygon": [
+    [
+     71.807,
+     22.282
+    ],
+    [
+     71.753,
+     21.824
+    ],
+    [
+     71.397,
+     21.257
+    ],
+    [
+     70.571,
+     21.27
+    ],
+    [
+     69.776,
+     21.929
+    ],
+    [
+     69.467,
+     22.579
+    ],
+    [
+     69.329,
+     23.157
+    ],
+    [
+     68.754,
+     23.754
+    ],
+    [
+     68.4,
+     23.4
+    ],
+    [
+     68.9,
+     22.9
+    ],
+    [
+     69.0,
+     22.4
+    ],
+    [
+     69.4,
+     21.6
+    ],
+    [
+     70.4,
+     20.8
+    ],
+    [
+     71.6,
+     20.8
+    ],
+    [
+     72.2,
+     21.6
+    ],
+    [
+     72.3,
+     22.2
+    ]
+   ]
+  },
+  {
+   "id": "cy-arabian-konkan-malabar",
+   "kind": "cyclone",
+   "label": "Moderate cyclone risk — Konkan, Goa, Karnataka & Kerala coast",
+   "severity": 3,
+   "polygon": [
+    [
+     77.756,
+     8.407
+    ],
+    [
+     77.212,
+     8.85
+    ],
+    [
+     76.665,
+     9.764
+    ],
+    [
+     76.378,
+     10.732
+    ],
+    [
+     75.967,
+     11.759
+    ],
+    [
+     75.369,
+     13.054
+    ],
+    [
+     74.968,
+     14.158
+    ],
+    [
+     74.467,
+     15.159
+    ],
+    [
+     73.973,
+     16.444
+    ],
+    [
+     73.482,
+     17.718
+    ],
+    [
+     73.197,
+     18.95
+    ],
+    [
+     73.2,
+     20.0
+    ],
+    [
+     72.8,
+     20.0
+    ],
+    [
+     72.8,
+     18.9
+    ],
+    [
+     73.1,
+     17.6
+    ],
+    [
+     73.6,
+     16.3
+    ],
+    [
+     74.1,
+     15.0
+    ],
+    [
+     74.6,
+     14.0
+    ],
+    [
+     75.0,
+     12.9
+    ],
+    [
+     75.6,
+     11.6
+    ],
+    [
+     76.0,
+     10.6
+    ],
+    [
+     76.3,
+     9.6
+    ],
+    [
+     76.9,
+     8.6
+    ],
+    [
+     77.5,
+     8.1
+    ]
+   ]
+  },
+  {
+   "id": "fl-brahmaputra",
+   "kind": "flood",
+   "label": "Brahmaputra & Barak valley flood plains (Assam)",
+   "severity": 5,
+   "polygon": [
+    [
+     90.2,
+     25.8
+    ],
+    [
+     91.0,
+     25.9
+    ],
+    [
+     92.0,
+     25.9
+    ],
+    [
+     92.8,
+     26.1
+    ],
+    [
+     93.8,
+     26.4
+    ],
+    [
+     94.6,
+     26.9
+    ],
+    [
+     95.6,
+     27.4
+    ],
+    [
+     95.8,
+     27.9
+    ],
+    [
+     95.0,
+     27.9
+    ],
+    [
+     94.0,
+     27.4
+    ],
+    [
+     93.0,
+     27.0
+    ],
+    [
+     92.0,
+     26.9
+    ],
+    [
+     91.0,
+     26.7
+    ],
+    [
+     89.9,
+     26.5
+    ],
+    [
+     89.8,
+     26.0
+    ]
+   ]
+  },
+  {
+   "id": "fl-ganga-kosi",
+   "kind": "flood",
+   "label": "Ganga–Ghaghara–Gandak–Kosi plains (east UP & north Bihar)",
+   "severity": 5,
+   "polygon": [
+    [
+     82.3,
+     26.4
+    ],
+    [
+     83.0,
+     25.9
+    ],
+    [
+     84.0,
+     25.6
+    ],
+    [
+     85.0,
+     25.5
+    ],
+    [
+     86.0,
+     25.3
+    ],
+    [
+     87.0,
+     25.2
+    ],
+    [
+     88.0,
+     25.3
+    ],
+    [
+     88.2,
+     26.2
+    ],
+    [
+     87.6,
+     26.5
+    ],
+    [
+     86.6,
+     26.6
+    ],
+    [
+     85.6,
+     26.8
+    ],
+    [
+     84.6,
+     27.2
+    ],
+    [
+     83.5,
+     27.4
+    ],
+    [
+     82.5,
+     27.4
+    ]
+   ]
+  },
+  {
+   "id": "fl-bengal-delta",
+   "kind": "flood",
+   "label": "Lower Ganga–Hooghly delta (West Bengal)",
+   "severity": 4,
+   "polygon": [
+    [
+     87.55,
+     24.0
+    ],
+    [
+     87.5,
+     23.4
+    ],
+    [
+     87.4,
+     22.4
+    ],
+    [
+     88.0,
+     21.8
+    ],
+    [
+     88.9,
+     22.0
+    ],
+    [
+     88.9,
+     23.0
+    ],
+    [
+     88.75,
+     23.7
+    ],
+    [
+     88.6,
+     24.4
+    ],
+    [
+     88.1,
+     24.5
+    ],
+    [
+     87.6,
+     24.6
+    ]
+   ]
+  },
+  {
+   "id": "fl-mahanadi-delta",
+   "kind": "flood",
+   "label": "Mahanadi–Brahmani–Baitarani delta (Odisha)",
+   "severity": 4,
+   "polygon": [
+    [
+     85.2,
+     20.2
+    ],
+    [
+     85.6,
+     19.9
+    ],
+    [
+     86.1,
+     19.8
+    ],
+    [
+     86.7,
+     20.0
+    ],
+    [
+     87.0,
+     20.6
+    ],
+    [
+     86.6,
+     20.9
+    ],
+    [
+     86.2,
+     20.9
+    ],
+    [
+     85.8,
+     20.9
+    ],
+    [
+     85.4,
+     20.85
+    ],
+    [
+     85.0,
+     20.8
+    ]
+   ]
+  },
+  {
+   "id": "fl-godavari-krishna",
+   "kind": "flood",
+   "label": "Godavari–Krishna delta (Andhra Pradesh)",
+   "severity": 3,
+   "polygon": [
+    [
+     80.65,
+     16.45
+    ],
+    [
+     80.5,
+     16.0
+    ],
+    [
+     80.9,
+     15.7
+    ],
+    [
+     81.4,
+     16.0
+    ],
+    [
+     81.85,
+     16.2
+    ],
+    [
+     82.3,
+     16.4
+    ],
+    [
+     82.3,
+     17.0
+    ],
+    [
+     81.55,
+     16.95
+    ],
+    [
+     81.175,
+     16.925
+    ],
+    [
+     80.8,
+     16.9
+    ]
+   ]
+  },
+  {
+   "id": "dr-thar",
+   "kind": "drought",
+   "label": "Arid western Rajasthan (Thar)",
+   "severity": 5,
+   "polygon": [
+    [
+     70.2,
+     24.6
+    ],
+    [
+     71.2,
+     24.8
+    ],
+    [
+     72.6,
+     25.4
+    ],
+    [
+     73.6,
+     26.2
+    ],
+    [
+     74.4,
+     27.2
+    ],
+    [
+     74.6,
+     28.4
+    ],
+    [
+     74.4,
+     29.6
+    ],
+    [
+     73.5,
+     29.8
+    ],
+    [
+     72.7,
+     29.3
+    ],
+    [
+     71.5,
+     28.2
+    ],
+    [
+     70.4,
+     27.5
+    ],
+    [
+     70.0,
+     26.6
+    ],
+    [
+     70.5,
+     25.5
+    ],
+    [
+     69.5,
+     24.8
+    ]
+   ]
+  },
+  {
+   "id": "dr-marathwada",
+   "kind": "drought",
+   "label": "Marathwada (Maharashtra)",
+   "severity": 4,
+   "polygon": [
+    [
+     74.8,
+     19.3
+    ],
+    [
+     75.2,
+     18.4
+    ],
+    [
+     75.9,
+     18.0
+    ],
+    [
+     76.8,
+     18.0
+    ],
+    [
+     77.6,
+     18.4
+    ],
+    [
+     77.8,
+     19.3
+    ],
+    [
+     77.4,
+     20.0
+    ],
+    [
+     76.8,
+     20.3
+    ],
+    [
+     76.2,
+     20.6
+    ],
+    [
+     75.0,
+     20.4
+    ]
+   ]
+  },
+  {
+   "id": "dr-north-karnataka",
+   "kind": "drought",
+   "label": "North interior Karnataka",
+   "severity": 4,
+   "polygon": [
+    [
+     74.8,
+     16.2
+    ],
+    [
+     74.9,
+     14.9
+    ],
+    [
+     75.6,
+     14.2
+    ],
+    [
+     76.4,
+     14.6
+    ],
+    [
+     77.0,
+     15.6
+    ],
+    [
+     77.1,
+     16.3
+    ],
+    [
+     77.2,
+     17.0
+    ],
+    [
+     76.4,
+     17.6
+    ],
+    [
+     75.7,
+     17.5
+    ],
+    [
+     75.0,
+     17.4
+    ]
+   ]
+  },
+  {
+   "id": "dr-rayalaseema",
+   "kind": "drought",
+   "label": "Rayalaseema (Andhra Pradesh)",
+   "severity": 4,
+   "polygon": [
+    [
+     77.1,
+     15.35
+    ],
+    [
+     77.0,
+     14.8
+    ],
+    [
+     77.4,
+     13.8
+    ],
+    [
+     78.2,
+     13.2
+    ],
+    [
+     79.0,
+     13.4
+    ],
+    [
+     79.4,
+     14.4
+    ],
+    [
+     79.2,
+     15.4
+    ],
+    [
+     78.4,
+     16.0
+    ],
+    [
+     77.8,
+     15.95
+    ],
+    [
+     77.2,
+     15.9
+    ]
+   ]
+  },
+  {
+   "id": "dr-bundelkhand",
+   "kind": "drought",
+   "label": "Bundelkhand (UP–MP)",
+   "severity": 4,
+   "polygon": [
+    [
+     78.0,
+     25.0
+    ],
+    [
+     78.6,
+     24.2
+    ],
+    [
+     79.6,
+     24.0
+    ],
+    [
+     80.6,
+     24.4
+    ],
+    [
+     81.2,
+     25.2
+    ],
+    [
+     80.6,
+     25.8
+    ],
+    [
+     80.0,
+     25.9
+    ],
+    [
+     79.4,
+     26.0
+    ],
+    [
+     78.8,
+     25.95
+    ],
+    [
+     78.2,
+     25.9
+    ]
+   ]
+  },
+  {
+   "id": "ls-western-himalaya",
+   "kind": "landslide",
+   "label": "Western Himalaya landslide belt (J&K, Himachal, Uttarakhand)",
+   "severity": 5,
+   "polygon": [
+    [
+     74.8,
+     32.5
+    ],
+    [
+     75.6,
+     32.0
+    ],
+    [
+     76.4,
+     31.2
+    ],
+    [
+     77.4,
+     30.4
+    ],
+    [
+     78.4,
+     29.8
+    ],
+    [
+     79.4,
+     29.2
+    ],
+    [
+     80.4,
+     29.1
+    ],
+    [
+     81.0,
+     30.0
+    ],
+    [
+     80.4,
+     30.4
+    ],
+    [
+     79.6,
+     31.0
+    ],
+    [
+     78.6,
+     31.9
+    ],
+    [
+     77.6,
+     32.8
+    ],
+    [
+     76.6,
+     33.8
+    ],
+    [
+     75.5,
+     34.7
+    ],
+    [
+     74.3,
+     34.4
+    ],
+    [
+     74.0,
+     33.0
+    ]
+   ]
+  },
+  {
+   "id": "ls-sikkim-darjeeling",
+   "kind": "landslide",
+   "label": "Sikkim–Darjeeling Himalaya",
+   "severity": 5,
+   "polygon": [
+    [
+     88.5,
+     26.8
+    ],
+    [
+     88.9,
+     27.0
+    ],
+    [
+     88.9,
+     27.55
+    ],
+    [
+     88.9,
+     28.1
+    ],
+    [
+     88.45,
+     28.05
+    ],
+    [
+     88.0,
+     28.0
+    ],
+    [
+     88.0,
+     27.725
+    ],
+    [
+     88.0,
+     27.45
+    ],
+    [
+     88.0,
+     27.175
+    ],
+    [
+     88.0,
+     26.9
+    ]
+   ]
+  },
+  {
+   "id": "ls-northeast-hills",
+   "kind": "landslide",
+   "label": "Northeast hill states",
+   "severity": 4,
+   "polygon": [
+    [
+     92.3,
+     26.6
+    ],
+    [
+     93.4,
+     25.8
+    ],
+    [
+     93.0,
+     24.8
+    ],
+    [
+     92.4,
+     23.6
+    ],
+    [
+     92.6,
+     22.2
+    ],
+    [
+     93.5,
+     22.4
+    ],
+    [
+     94.3,
+     23.8
+    ],
+    [
+     94.8,
+     25.2
+    ],
+    [
+     95.2,
+     26.5
+    ],
+    [
+     96.0,
+     27.3
+    ],
+    [
+     97.2,
+     28.2
+    ],
+    [
+     96.0,
+     29.2
+    ],
+    [
+     94.5,
+     28.4
+    ],
+    [
+     93.0,
+     27.6
+    ],
+    [
+     91.5,
+     27.0
+    ]
+   ]
+  },
+  {
+   "id": "ls-western-ghats",
+   "kind": "landslide",
+   "label": "Western Ghats & Konkan escarpment",
+   "severity": 4,
+   "polygon": [
+    [
+     73.4,
+     20.6
+    ],
+    [
+     73.4,
+     19.0
+    ],
+    [
+     73.6,
+     17.5
+    ],
+    [
+     73.9,
+     16.0
+    ],
+    [
+     74.3,
+     14.4
+    ],
+    [
+     74.9,
+     13.0
+    ],
+    [
+     75.5,
+     11.8
+    ],
+    [
+     76.2,
+     10.8
+    ],
+    [
+     76.8,
+     9.6
+    ],
+    [
+     76.9,
+     8.6
+    ],
+    [
+     77.2,
+     8.4
+    ],
+    [
+     77.4,
+     9.0
+    ],
+    [
+     77.2,
+     10.0
+    ],
+    [
+     76.6,
+     11.2
+    ],
+    [
+     75.9,
+     12.0
+    ],
+    [
+     75.3,
+     13.2
+    ],
+    [
+     74.7,
+     14.5
+    ],
+    [
+     74.3,
+     16.0
+    ],
+    [
+     74.1,
+     17.5
+    ],
+    [
+     74.0,
+     19.0
+    ],
+    [
+     73.9,
+     20.8
+    ],
+    [
+     73.6,
+     20.8
+    ]
+   ]
+  },
+  {
+   "id": "hw-core",
+   "kind": "heatwave",
+   "label": "IMD core heatwave zone (NW, central & east-central India)",
+   "severity": 4,
+   "polygon": [
+    [
+     71.6,
+     28.8
+    ],
+    [
+     70.6,
+     27.4
+    ],
+    [
+     70.4,
+     25.6
+    ],
+    [
+     71.4,
+     24.4
+    ],
+    [
+     72.8,
+     23.0
+    ],
+    [
+     74.2,
+     21.8
+    ],
+    [
+     75.6,
+     20.6
+    ],
+    [
+     76.8,
+     19.0
+    ],
+    [
+     77.4,
+     17.0
+    ],
+    [
+     78.2,
+     15.4
+    ],
+    [
+     79.4,
+     14.6
+    ],
+    [
+     80.6,
+     15.6
+    ],
+    [
+     82.0,
+     17.0
+    ],
+    [
+     83.6,
+     19.0
+    ],
+    [
+     85.0,
+     21.0
+    ],
+    [
+     86.4,
+     22.4
+    ],
+    [
+     87.0,
+     24.0
+    ],
+    [
+     86.4,
+     25.6
+    ],
+    [
+     84.6,
+     27.0
+    ],
+    [
+     82.6,
+     27.4
+    ],
+    [
+     80.2,
+     28.6
+    ],
+    [
+     78.2,
+     29.8
+    ],
+    [
+     76.5,
+     30.8
+    ],
+    [
+     74.5,
+     31.2
+    ],
+    [
+     72.5,
+     30.0
+    ]
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "kangra-1905",
+   "kind": "earthquake",
+   "name": "Kangra earthquake",
+   "year": 1905,
+   "lat": 32.1,
+   "lon": 76.3,
+   "deaths": 20000,
+   "blurb": "M7.8 quake that flattened Dharamshala and Kangra."
+  },
+  {
+   "id": "bihar-nepal-1934",
+   "kind": "earthquake",
+   "name": "Bihar–Nepal earthquake",
+   "year": 1934,
+   "lat": 26.6,
+   "lon": 86.8,
+   "deaths": 7253,
+   "blurb": "M8.0; India toll shown, ~10,700 including Nepal."
+  },
+  {
+   "id": "shillong-1897",
+   "kind": "earthquake",
+   "name": "Great Shillong earthquake",
+   "year": 1897,
+   "lat": 25.5,
+   "lon": 91.0,
+   "deaths": 1542,
+   "blurb": "M8+ quake that reshaped the Shillong Plateau."
+  },
+  {
+   "id": "assam-tibet-1950",
+   "kind": "earthquake",
+   "name": "Assam–Tibet (Medog) earthquake",
+   "year": 1950,
+   "lat": 28.5,
+   "lon": 96.5,
+   "deaths": 1526,
+   "blurb": "M8.6, the largest quake recorded on land in India's neighbourhood."
+  },
+  {
+   "id": "bengal-famine-1943",
+   "kind": "famine",
+   "name": "Bengal famine",
+   "year": 1943,
+   "lat": 22.6,
+   "lon": 88.4,
+   "deaths": 3000000,
+   "blurb": "Wartime famine; estimates of deaths range 2.1–3 million."
+  },
+  {
+   "id": "diviseema-1977",
+   "kind": "cyclone",
+   "name": "Andhra Pradesh (Diviseema) cyclone",
+   "year": 1977,
+   "lat": 15.9,
+   "lon": 81.2,
+   "deaths": 10000,
+   "blurb": "Storm surge swept the Krishna delta; ~10,000 dead (approx.)."
+  },
+  {
+   "id": "morbi-1979",
+   "kind": "flood",
+   "name": "Machchhu-II dam failure (Morbi)",
+   "year": 1979,
+   "lat": 22.82,
+   "lon": 70.84,
+   "deaths": 1800,
+   "blurb": "Dam burst drowned Morbi town; official toll ~1,800, unofficial far higher."
+  },
+  {
+   "id": "bhopal-1984",
+   "kind": "industrial",
+   "name": "Bhopal gas tragedy",
+   "year": 1984,
+   "lat": 23.28,
+   "lon": 77.41,
+   "deaths": 3787,
+   "blurb": "Methyl isocyanate leak at Union Carbide plant; official immediate toll, later estimates 15,000+."
+  },
+  {
+   "id": "uttarkashi-1991",
+   "kind": "earthquake",
+   "name": "Uttarkashi earthquake",
+   "year": 1991,
+   "lat": 30.78,
+   "lon": 78.77,
+   "deaths": 768,
+   "blurb": "M6.8 quake in the Garhwal Himalaya."
+  },
+  {
+   "id": "latur-1993",
+   "kind": "earthquake",
+   "name": "Latur (Killari) earthquake",
+   "year": 1993,
+   "lat": 18.07,
+   "lon": 76.62,
+   "deaths": 9748,
+   "blurb": "M6.2 shallow quake in the Deccan, a supposedly stable region."
+  },
+  {
+   "id": "kandla-1998",
+   "kind": "cyclone",
+   "name": "Gujarat (Kandla) cyclone",
+   "year": 1998,
+   "lat": 23.0,
+   "lon": 70.2,
+   "deaths": 1173,
+   "blurb": "Storm surge struck Kandla port; official toll."
+  },
+  {
+   "id": "odisha-1999",
+   "kind": "cyclone",
+   "name": "Odisha super cyclone",
+   "year": 1999,
+   "lat": 20.2,
+   "lon": 86.4,
+   "deaths": 9887,
+   "blurb": "Strongest recorded north Indian Ocean cyclone; storm surge at Ersama."
+  },
+  {
+   "id": "bhuj-2001",
+   "kind": "earthquake",
+   "name": "Bhuj (Gujarat) earthquake",
+   "year": 2001,
+   "lat": 23.42,
+   "lon": 70.23,
+   "deaths": 20000,
+   "blurb": "M7.7 quake on Republic Day; ~20,000 dead (approx.)."
+  },
+  {
+   "id": "tsunami-2004",
+   "kind": "tsunami",
+   "name": "Indian Ocean tsunami",
+   "year": 2004,
+   "lat": 10.77,
+   "lon": 79.84,
+   "deaths": 10749,
+   "blurb": "Sumatra M9.1 quake; worst hit Nagapattinam and the Nicobar Islands."
+  },
+  {
+   "id": "mumbai-2005",
+   "kind": "flood",
+   "name": "Mumbai deluge",
+   "year": 2005,
+   "lat": 19.07,
+   "lon": 72.88,
+   "deaths": 1094,
+   "blurb": "944 mm of rain in 24 h at Santacruz; Maharashtra toll."
+  },
+  {
+   "id": "kashmir-2005",
+   "kind": "earthquake",
+   "name": "Kashmir earthquake",
+   "year": 2005,
+   "lat": 34.08,
+   "lon": 74.05,
+   "deaths": 1360,
+   "blurb": "M7.6 quake centred in PoK; toll on the Indian side."
+  },
+  {
+   "id": "kosi-2008",
+   "kind": "flood",
+   "name": "Kosi breach flood",
+   "year": 2008,
+   "lat": 26.12,
+   "lon": 86.6,
+   "deaths": 527,
+   "blurb": "Embankment breach at Kusaha (Nepal) sent the Kosi into a new course across Bihar."
+  },
+  {
+   "id": "aila-2009",
+   "kind": "cyclone",
+   "name": "Cyclone Aila",
+   "year": 2009,
+   "lat": 21.9,
+   "lon": 88.7,
+   "deaths": 140,
+   "blurb": "Breached Sundarbans embankments (approx. India toll)."
+  },
+  {
+   "id": "leh-2010",
+   "kind": "flood",
+   "name": "Leh cloudburst",
+   "year": 2010,
+   "lat": 34.16,
+   "lon": 77.58,
+   "deaths": 255,
+   "blurb": "Cloudburst-driven mudflows through Leh town."
+  },
+  {
+   "id": "sikkim-2011",
+   "kind": "earthquake",
+   "name": "Sikkim earthquake",
+   "year": 2011,
+   "lat": 27.72,
+   "lon": 88.06,
+   "blurb": "M6.9 quake triggering landslides across Sikkim."
+  },
+  {
+   "id": "kedarnath-2013",
+   "kind": "flood",
+   "name": "Kedarnath / Uttarakhand floods",
+   "year": 2013,
+   "lat": 30.73,
+   "lon": 79.07,
+   "deaths": 5700,
+   "blurb": "Glacial-lake outburst and cloudbursts during the yatra season; ~5,700 presumed dead."
+  },
+  {
+   "id": "phailin-2013",
+   "kind": "cyclone",
+   "name": "Cyclone Phailin",
+   "year": 2013,
+   "lat": 19.27,
+   "lon": 84.86,
+   "deaths": 45,
+   "blurb": "Mass evacuation of ~1 million kept the toll low."
+  },
+  {
+   "id": "malin-2014",
+   "kind": "landslide",
+   "name": "Malin landslide",
+   "year": 2014,
+   "lat": 19.16,
+   "lon": 73.69,
+   "deaths": 151,
+   "blurb": "A hillside buried Malin village, Pune district."
+  },
+  {
+   "id": "kashmir-2014",
+   "kind": "flood",
+   "name": "Kashmir floods",
+   "year": 2014,
+   "lat": 34.08,
+   "lon": 74.8,
+   "deaths": 280,
+   "blurb": "Jhelum overflowed Srinagar (approx. India toll)."
+  },
+  {
+   "id": "hudhud-2014",
+   "kind": "cyclone",
+   "name": "Cyclone Hudhud",
+   "year": 2014,
+   "lat": 17.7,
+   "lon": 83.3,
+   "deaths": 120,
+   "blurb": "Direct hit on Visakhapatnam (approx.)."
+  },
+  {
+   "id": "heatwave-2015",
+   "kind": "heatwave",
+   "name": "Andhra–Telangana heatwave",
+   "year": 2015,
+   "lat": 17.0,
+   "lon": 79.5,
+   "deaths": 2500,
+   "blurb": "Temperatures near 48 °C; ~2,500 deaths nationally (approx.)."
+  },
+  {
+   "id": "chennai-2015",
+   "kind": "flood",
+   "name": "Chennai floods",
+   "year": 2015,
+   "lat": 13.08,
+   "lon": 80.27,
+   "deaths": 500,
+   "blurb": "Record November–December rain and reservoir releases (approx.)."
+  },
+  {
+   "id": "latur-water-2016",
+   "kind": "drought",
+   "name": "Marathwada drought (Latur water trains)",
+   "year": 2016,
+   "lat": 18.4,
+   "lon": 76.56,
+   "blurb": "Water was brought to Latur by train after successive failed monsoons."
+  },
+  {
+   "id": "ockhi-2017",
+   "kind": "cyclone",
+   "name": "Cyclone Ockhi",
+   "year": 2017,
+   "lat": 8.0,
+   "lon": 77.0,
+   "deaths": 250,
+   "blurb": "Rapid intensification caught fishing boats off Kerala and Tamil Nadu (approx.)."
+  },
+  {
+   "id": "kerala-2018",
+   "kind": "flood",
+   "name": "Kerala floods",
+   "year": 2018,
+   "lat": 9.6,
+   "lon": 76.5,
+   "deaths": 483,
+   "blurb": "Worst Kerala flood in a century; dozens of dams opened."
+  },
+  {
+   "id": "fani-2019",
+   "kind": "cyclone",
+   "name": "Cyclone Fani",
+   "year": 2019,
+   "lat": 19.8,
+   "lon": 85.8,
+   "deaths": 64,
+   "blurb": "Extremely severe cyclone landfall at Puri; Odisha toll."
+  },
+  {
+   "id": "amphan-2020",
+   "kind": "cyclone",
+   "name": "Super Cyclone Amphan",
+   "year": 2020,
+   "lat": 21.6,
+   "lon": 88.3,
+   "deaths": 98,
+   "blurb": "Landfall near the Sundarbans during the COVID-19 lockdown."
+  },
+  {
+   "id": "vizag-gas-2020",
+   "kind": "industrial",
+   "name": "Visakhapatnam styrene gas leak",
+   "year": 2020,
+   "lat": 17.75,
+   "lon": 83.22,
+   "deaths": 12,
+   "blurb": "Leak at the LG Polymers plant."
+  },
+  {
+   "id": "pettimudi-2020",
+   "kind": "landslide",
+   "name": "Pettimudi landslide",
+   "year": 2020,
+   "lat": 10.17,
+   "lon": 77.0,
+   "deaths": 70,
+   "blurb": "Landslide buried tea-estate workers' lines near Munnar."
+  },
+  {
+   "id": "chamoli-2021",
+   "kind": "flood",
+   "name": "Chamoli (Rishiganga) disaster",
+   "year": 2021,
+   "lat": 30.4,
+   "lon": 79.7,
+   "deaths": 200,
+   "blurb": "Rock-ice avalanche destroyed two hydro projects (dead and missing, approx.)."
+  },
+  {
+   "id": "tauktae-2021",
+   "kind": "cyclone",
+   "name": "Cyclone Tauktae",
+   "year": 2021,
+   "lat": 20.8,
+   "lon": 71.1,
+   "deaths": 174,
+   "blurb": "Extremely severe cyclone hit Diu–Saurashtra; includes Barge P305 off Mumbai."
+  },
+  {
+   "id": "yaas-2021",
+   "kind": "cyclone",
+   "name": "Cyclone Yaas",
+   "year": 2021,
+   "lat": 21.4,
+   "lon": 86.9,
+   "deaths": 20,
+   "blurb": "Landfall near Dhamra, Odisha (approx.)."
+  },
+  {
+   "id": "joshimath-2023",
+   "kind": "landslide",
+   "name": "Joshimath land subsidence",
+   "year": 2023,
+   "lat": 30.56,
+   "lon": 79.56,
+   "blurb": "Cracks forced hundreds of families out of the Himalayan town."
+  },
+  {
+   "id": "biparjoy-2023",
+   "kind": "cyclone",
+   "name": "Cyclone Biparjoy",
+   "year": 2023,
+   "lat": 23.2,
+   "lon": 68.6,
+   "deaths": 2,
+   "blurb": "Landfall near Jakhau after ~1 lakh people were evacuated."
+  },
+  {
+   "id": "south-lhonak-2023",
+   "kind": "flood",
+   "name": "South Lhonak GLOF (Teesta)",
+   "year": 2023,
+   "lat": 27.9,
+   "lon": 88.2,
+   "deaths": 100,
+   "blurb": "Glacial lake outburst washed away the Teesta-III dam (dead and missing, approx.)."
+  },
+  {
+   "id": "himachal-2023",
+   "kind": "flood",
+   "name": "Himachal monsoon floods",
+   "year": 2023,
+   "lat": 31.6,
+   "lon": 77.1,
+   "blurb": "Record July rain on the Beas and its tributaries caused widespread landslides."
+  },
+  {
+   "id": "michaung-2023",
+   "kind": "cyclone",
+   "name": "Cyclone Michaung",
+   "year": 2023,
+   "lat": 15.9,
+   "lon": 80.47,
+   "blurb": "Stalled near Chennai bringing extreme rain before landfall at Bapatla."
+  },
+  {
+   "id": "wayanad-2024",
+   "kind": "landslide",
+   "name": "Wayanad landslides",
+   "year": 2024,
+   "lat": 11.49,
+   "lon": 76.14,
+   "deaths": 250,
+   "blurb": "Debris flows destroyed Mundakkai and Chooralmala (approx.; over 100 more missing)."
+  }
+ ]
+}
