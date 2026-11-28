@@ -52,7 +52,7 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
     ["Routes", [["rail", "Railways", 1], ["expressway", "Expressways", 1], ["air", "Air routes", 1]]],
     ["Nature", [["rivers", "Rivers", 1], ["nature", "Parks & reserves", nature.parks.length], ["peaks", "Peaks & passes", nature.peaks.length + nature.passes.length]]],
     ["History mode", [["empires", "Empires", history.empires.length], ["sites", "Historic sites", history.sites.length]]],
-    ["Display", [["grid", "Hex grid lines", 1]]],
+    ["Display", [["territory", "City territories", 1], ["yields", "Yield pips (close zoom)", 1], ["units", "Animated trains, ships & planes", 1], ["weather", "Water shimmer & clouds", 1], ["grid", "Hex grid lines", 1]]],
   ];
   $("layers").innerHTML = groups.map(([g, items]) => `<h4>${g}</h4>` + items.map(([k, label]) => `<label><input type="checkbox" data-layer="${k}" ${app.layers[k] ? "checked" : ""}/> ${label}</label>`).join("")).join("");
   $("layers").addEventListener("change", (e) => { const i = e.target as HTMLInputElement; const k = i.dataset.layer as keyof Layers; if (k) { app.layers[k] = i.checked; emit("layers"); } });

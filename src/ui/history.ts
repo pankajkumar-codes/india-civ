@@ -33,12 +33,12 @@ export function initHistory() {
   }
   evp.innerHTML = `<h4>Chronicle</h4><div id="evList">${history.events.map((e, i) => `<div class="ev" data-i="${i}"><span class="y">${fmtYear(e.year)}</span> · <span class="t">${esc(e.title)}</span>${e.blurb ? `<div class="b">${esc(e.blurb)}</div>` : ""}</div>`).join("") || `<div class="ev near">No events catalogued.</div>`}</div><div id="empList"></div>`;
   const slider = $<HTMLInputElement>("tlSlider");
-  slider.addEventListener("input", () => { app.year = posToYear(+slider.value); stop(); emit("year"); });
+  slider.addEventListener("input", () => { app.yearTouched = true; app.year = posToYear(+slider.value); stop(); emit("year"); });
   $("tlBack").onclick = () => { app.year = Math.max(Y0, app.year - 25); emit("year"); };
   $("tlFwd").onclick = () => { app.year = Math.min(Y1, app.year + 25); emit("year"); };
   $("evList").addEventListener("click", (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>(".ev[data-i]"); if (!el) return;
-    const ev = history.events[+el.dataset.i!]; stop(); app.year = ev.year; emit("year");
+    const ev = history.events[+el.dataset.i!]; stop(); app.yearTouched = true; app.year = ev.year; emit("year");
     if (ev.lat !== undefined && ev.lon !== undefined) { const [x, y] = projectLonLat(ev.lon, ev.lat); flyTo(x, y, Math.max(app.s, 0.6)); }
   });
   $("empList").addEventListener("click", (e) => { const el = (e.target as HTMLElement).closest<HTMLElement>(".emp[data-id]"); if (el) select({ kind: "empire", id: el.dataset.id! }); });
@@ -54,7 +54,8 @@ export function initHistory() {
   };
   playBtn.onclick = () => {
     if (raf) { stop(); return; }
-    if (app.year >= Y1 - 1) app.year = Y0;
+    if (app.year >= Y1 - 1 || !app.yearTouched) app.year = Y0;
+    app.yearTouched = true;
     pos = yearToPos(app.year); lastT = performance.now(); app.playing = true; playBtn.textContent = "❚❚"; raf = requestAnimationFrame(step);
   };
 

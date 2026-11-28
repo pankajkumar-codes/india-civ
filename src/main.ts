@@ -2,8 +2,10 @@ import "./style.css";
 import { app, emit, on } from "./state";
 import { TerrainLayer } from "./render/terrain";
 import { drawScene, hitTest } from "./render/scene";
+import { drawFog } from "./render/fog";
+import { drawAnim, animActive, buildLanes } from "./render/anim";
 import { attachInput, stepCamera, homeView, zoomBy, screenToWorld, flyTo } from "./view";
-import { cellAt, inGrid, COLS, idx, MAP_X0, MAP_Y0, MAP_W, MAP_H } from "./core/world";
+import { cellAt, inGrid, COLS, idx } from "./core/world";
 import { initHud } from "./ui/hud";
 import { initPanel, select, showTooltip, hideTooltip } from "./ui/panel";
 import { initSearch } from "./ui/search";
@@ -11,76 +13,81 @@ import { initMinimap, drawMinimap } from "./ui/minimap";
 import { initHistory } from "./ui/history";
 import { initCompare } from "./ui/compare";
 import { initIntro } from "./ui/intro";
+import { initPedia } from "./ui/pedia";
+import { initRankings } from "./ui/rankings";
 import { readHash, writeHashSoon } from "./ui/hash";
 
 const cv = document.getElementById("map") as HTMLCanvasElement;
 const ctx = cv.getContext("2d", { alpha: false })!;
 export const terrainLayer = new TerrainLayer(app.lens);
-(window as unknown as { __app: typeof app; __terrain: TerrainLayer }).__app = app;
-(window as unknown as { __terrain: TerrainLayer }).__terrain = terrainLayer;
+const frameTimes: number[] = [];
+if (app.debug) Object.assign(window as unknown as Record<string, unknown>, { __app: app, __terrain: terrainLayer, __frames: frameTimes });
+
+// base = terrain + fog + history tint; re-rendered only when the camera/terrain changes
+const base = document.createElement("canvas");
+const bctx = base.getContext("2d", { alpha: false })!;
+let baseKey = "", prevKey = "", drawnKey = "", lastMoveT = 0, basePending = true;
 
 function resize() {
   app.dpr = Math.min(2, window.devicePixelRatio || 1);
   app.W = cv.clientWidth; app.H = cv.clientHeight;
-  cv.width = Math.round(app.W * app.dpr); cv.height = Math.round(app.H * app.dpr);
-  app.dirty = true;
+  cv.width = base.width = Math.round(app.W * app.dpr); cv.height = base.height = Math.round(app.H * app.dpr);
+  app.dirty = true; baseKey = ""; drawnKey = "";
 }
 window.addEventListener("resize", () => { resize(); emit("resize"); });
 resize();
 homeView();
 
-let vignette: HTMLCanvasElement | null = null;
-function getVignette() {
-  if (vignette && vignette.width === cv.width && vignette.height === cv.height) return vignette;
-  vignette = document.createElement("canvas"); vignette.width = cv.width; vignette.height = cv.height;
-  const g = vignette.getContext("2d")!; const w = cv.width, h = cv.height;
-  const gr = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.45, w / 2, h / 2, Math.hypot(w, h) * 0.6);
-  gr.addColorStop(0, "rgba(40,25,10,0)"); gr.addColorStop(1, "rgba(30,18,6,0.42)"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  return vignette;
+function renderBase(g: CanvasRenderingContext2D, moved: boolean) {
+  const W = g.canvas.width, H = g.canvas.height;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = "#22344f"; g.fillRect(0, 0, W, H);
+  basePending = terrainLayer.draw(g, app.cx, app.cy, app.s * app.dpr, W, H, moved ? 6 : 12);
+  drawFog(g, app.cx, app.cy, app.s * app.dpr, W, H);
+  if (app.mode === "history") { g.fillStyle = "rgba(120,85,40,0.22)"; g.fillRect(0, 0, W, H); }
 }
 
-function edgeFade() {
-  // soften the hard edge of the gridded area
-  const s = app.s * app.dpr, W = cv.width, H = cv.height;
-  const x0 = (MAP_X0 - app.cx) * s + W / 2, y0 = (MAP_Y0 - app.cy) * s + H / 2, x1 = x0 + MAP_W * s, y1 = y0 + MAP_H * s;
-  const f = Math.min(80 * app.dpr, 60 * s + 10), bg = "rgba(14,42,74,", sides: [number, number, number, number, number, number, number, number][] = [
-    [x0, 0, x0 + f, 0, x0 - 1, y0 - f, f + 1, y1 - y0 + 2 * f], [x1, 0, x1 - f, 0, x1 - f, y0 - f, f + 1, y1 - y0 + 2 * f],
-    [0, y0, 0, y0 + f, x0 - f, y0 - 1, x1 - x0 + 2 * f, f + 1], [0, y1, 0, y1 - f, x0 - f, y1 - f, x1 - x0 + 2 * f, f + 1]];
-  ctx.fillStyle = "#0e2a4a";
-  if (x0 > 0) ctx.fillRect(0, 0, x0, H); if (x1 < W) ctx.fillRect(x1, 0, W - x1, H);
-  if (y0 > 0) ctx.fillRect(0, 0, W, y0); if (y1 < H) ctx.fillRect(0, y1, W, H - y1);
-  for (const [ax, ay, bx, by, rx, ry, rw, rh] of sides) {
-    const g = ctx.createLinearGradient(ax, ay, bx, by); g.addColorStop(0, bg + "1)"); g.addColorStop(1, bg + "0)");
-    ctx.fillStyle = g; ctx.fillRect(rx, ry, rw, rh);
+// ---- loading screen while the first view's chunks warm up ----
+const loading = document.getElementById("loading")!;
+const loadStart = performance.now();
+let loaded = false;
+function updateLoading() {
+  if (loaded) return;
+  const st = terrainLayer.stats; const p = Math.max(0, Math.min(1, 1 - st.missing / Math.max(1, st.total)));
+  (loading.querySelector(".lbar i") as HTMLElement).style.width = Math.round(p * 100) + "%";
+  if ((!basePending && performance.now() - loadStart > 350) || performance.now() - loadStart > 6000) {
+    loaded = true; loading.classList.add("gone"); setTimeout(() => loading.remove(), 600);
+    setTimeout(() => { buildLanes(); app.dirty = true; }, 400);
   }
 }
 
-let last = performance.now();
-const frameTimes: number[] = [];
-(window as unknown as { __frames: number[] }).__frames = frameTimes;
+let last = performance.now(), lastAnim = 0;
 function frame(now: number) {
   const dt = Math.min(64, now - last); last = now;
   const moved = stepCamera(dt, now);
-  if (app.dirty || moved) {
-    app.dirty = false;
+  const key = `${app.cx}|${app.cy}|${app.s}|${base.width}|${base.height}|${app.mode}|${terrainLayer.version}|${terrainLayer.colors.lens}`;
+  const anim = animActive() && now - lastAnim > (moved ? 0 : 30);
+  if (key !== prevKey || moved) lastMoveT = now; prevKey = key;
+  if (key !== drawnKey || basePending || app.dirty || moved || anim) {
     const t0 = performance.now();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#123456"; ctx.fillStyle = "#0e2a4a"; ctx.fillRect(0, 0, cv.width, cv.height);
-    const more = terrainLayer.draw(ctx, app.cx, app.cy, app.s * app.dpr, cv.width, cv.height, moved ? 6 : 12);
-    if (more) app.dirty = true;
-    edgeFade();
+    // While the camera moves, paint terrain straight onto the screen (no extra full-screen copy).
+    // Once it has settled, cache terrain+fog in `base` so animation/hover frames only redraw the overlay.
+    const useBase = key === drawnKey && !basePending && now - lastMoveT > 150;
+    if (useBase) { if (baseKey !== key) { baseKey = key; renderBase(bctx, false); } ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(base, 0, 0); }
+    else renderBase(ctx, moved);
+    drawnKey = key;
+    app.dirty = false; if (anim) lastAnim = now;
     ctx.setTransform(app.dpr, 0, 0, app.dpr, 0, 0);
-    if (app.mode === "history") { ctx.fillStyle = "rgba(120,85,40,0.22)"; ctx.fillRect(0, 0, app.W, app.H); }
-    drawScene(ctx, now);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(getVignette(), 0, 0);
+    drawScene(ctx, now, () => drawAnim(ctx, now));
     drawMinimap();
     frameTimes.push(performance.now() - t0); if (frameTimes.length > 600) frameTimes.shift();
+    updateLoading();
   }
   requestAnimationFrame(frame);
 }
 
 attachInput(cv, (x, y) => {
+  hideHint();
   const sel = hitTest(x, y);
   if (sel) { hideTooltip(); select(sel); return; }
   const [wx, wy] = screenToWorld(x, y); const [c, r] = cellAt(wx, wy);
@@ -94,12 +101,26 @@ attachInput(cv, (x, y) => {
   if (hc !== app.hoverCell) { app.hoverCell = hc; app.dirty = true; }
 });
 
+// keep the lens bar just under the (wrapping) top bar on narrow screens
+const topbar = document.getElementById("topbar");
+if (topbar) new ResizeObserver(() => document.documentElement.style.setProperty("--tb-h", topbar.offsetHeight + "px")).observe(topbar);
+
+// onboarding hint row
+const hint = document.getElementById("hint")!;
+function hideHint() { hint.classList.add("gone"); }
+cv.addEventListener("pointerdown", () => setTimeout(hideHint, 1500), { once: true });
+cv.addEventListener("wheel", () => setTimeout(hideHint, 1500), { once: true });
+setTimeout(hideHint, 20000);
+on("mode", hideHint);
+
 on("lens", () => terrainLayer.setLens(app.lens));
 on("layers", () => {
-  const f = terrainLayer.flags;
-  if (f.rivers !== app.layers.rivers || f.grid !== app.layers.grid) terrainLayer.setFlags({ rivers: app.layers.rivers, grid: app.layers.grid });
+  app.dirty = true;
+  const f = terrainLayer.flags, L = app.layers;
+  if (f.rivers !== L.rivers || f.grid !== L.grid || f.territory !== L.territory) terrainLayer.setFlags({ rivers: L.rivers, grid: L.grid, territory: L.territory });
 });
 on("camera", writeHashSoon); on("lens", writeHashSoon); on("select", writeHashSoon); on("mode", writeHashSoon); on("year", writeHashSoon);
+document.addEventListener("visibilitychange", () => (app.dirty = true));
 
 initHud({ zoomIn: () => zoomBy(1.8), zoomOut: () => zoomBy(1 / 1.8), home: () => { const s0 = app.s; homeView(); const t = { x: app.cx, y: app.cy, s: app.s }; app.s = s0; flyTo(t.x, t.y, t.s); } });
 initPanel();
@@ -107,11 +128,17 @@ initSearch();
 initMinimap(terrainLayer);
 initHistory();
 initCompare();
+initPedia();
+initRankings();
 const hadHash = readHash();
 initIntro(!hadHash);
 window.addEventListener("keydown", (e) => {
   const tgt = e.target as HTMLElement;
-  if (e.key === "Escape") { select(null); hideTooltip(); (document.activeElement as HTMLElement)?.blur?.(); document.querySelectorAll<HTMLElement>(".modal").forEach((m) => (m.hidden = true)); }
+  if (e.key === "Escape") {
+    const open = Array.from(document.querySelectorAll<HTMLElement>(".modal")).filter((m) => !m.hidden);
+    if (open.length) open.forEach((m) => (m.hidden = true)); else { select(null); hideTooltip(); }
+    (document.activeElement as HTMLElement)?.blur?.();
+  }
   if (e.key === "/" && tgt.tagName !== "INPUT") { e.preventDefault(); (document.getElementById("search") as HTMLInputElement).focus(); }
 });
 requestAnimationFrame(frame);

@@ -1,7 +1,7 @@
 // Dev helper: measure frame times while panning (headless chromium, software raster).
 const { chromium } = require("playwright");
 const path = require("path");
-const url = "file://" + path.join(__dirname, "../dist/index.html");
+const url = "file://" + path.join(__dirname, "../dist/index.html") + "?debug";
 (async () => {
   const browser = await chromium.launch();
   for (const [label, hash] of [["india", "#x=0&y=-50&z=0.32"], ["mid", "#x=-400&y=-650&z=1.2"], ["close", "#x=-985&y=330&z=5"]]) {
@@ -15,7 +15,7 @@ const url = "file://" + path.join(__dirname, "../dist/index.html");
     const r = await page.evaluate(() => {
       const f = window.__frames.slice().sort((a, b) => a - b), q = (p) => f[Math.floor(p * (f.length - 1))];
       const raf = window.__raf.slice(2), slow = raf.filter((x) => x > 25).length;
-      return { n: f.length, p50: q(0.5).toFixed(1), p90: q(0.9).toFixed(1), p99: q(0.99).toFixed(1), max: f[f.length - 1].toFixed(1), rafFrames: raf.length, rafOver25ms: slow };
+      const rs = raf.slice().sort((a, b) => a - b); return { rafP50: rs[Math.floor(rs.length / 2)].toFixed(1), rafP90: rs[Math.floor(rs.length * 0.9)].toFixed(1), totalS: (raf.reduce((a, b) => a + b, 0) / 1000).toFixed(1), n: f.length, p50: q(0.5).toFixed(1), p90: q(0.9).toFixed(1), p99: q(0.99).toFixed(1), max: f[f.length - 1].toFixed(1), rafFrames: raf.length, rafOver25ms: slow };
     });
     console.log(label, JSON.stringify(r));
     await page.close();

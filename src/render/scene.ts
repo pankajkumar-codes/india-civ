@@ -2,9 +2,10 @@
 import { app, type Selection } from "../state";
 import { cities, wonders, resources, infra, routes, history, nature, stateById } from "../core/data";
 import { projectLonLat } from "../core/geo";
-import { COLS, cellAt, cellX, cellY, inGrid, idx, terrain, isWater, hexRing, HW, R, CORNER, stateGeo, hash2 } from "../core/world";
+import { COLS, ROWS, stateIdx, cellAt, cellX, cellY, inGrid, idx, terrain, isWater, hexRing, HW, R, CORNER, stateGeo, hash2 } from "../core/world";
 import { badge, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, star } from "./icons";
 import { lensById } from "./lens";
+import { hexYields } from "../core/territory";
 import type { City, Empire } from "../core/types";
 
 export const SERIF = 'Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif';
@@ -40,14 +41,55 @@ const parkGeo = nature.parks.map((p) => ({ p, xy: P(p.lon, p.lat) }));
 const peakGeo = nature.peaks.map((p) => ({ p, xy: P(p.lon, p.lat), pass: false })).concat(nature.passes.map((p) => ({ p, xy: P(p.lon, p.lat), pass: true })));
 const siteGeo = history.sites.map((s) => ({ s, xy: P(s.lon, s.lat) }));
 export const llOf = (a: [number, number]): [number, number] => (Math.abs(a[0]) > 45 ? [a[0], a[1]] : [a[1], a[0]]); // -> [lon,lat]
+function inPoly(x: number, y: number, pts: [number, number][]) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; }
+  return c;
+}
+function segDist(x: number, y: number, pts: [number, number][]) {
+  let best = 1e18;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [ax, ay] = pts[j], [bx, by] = pts[i], dx = bx - ax, dy = by - ay; const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    best = Math.min(best, (x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2);
+  }
+  return Math.sqrt(best);
+}
+/** polylabel-style pole of inaccessibility: coarse grid search + 2 refinement passes */
+export function poleOf(pts: [number, number][]): [number, number] {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  let best: [number, number] = [(x0 + x1) / 2, (y0 + y1) / 2], bd = -1, step = Math.max(x1 - x0, y1 - y0) / 24;
+  let cx0 = x0, cy0 = y0, cx1 = x1, cy1 = y1;
+  for (let pass = 0; pass < 3; pass++) {
+    for (let x = cx0; x <= cx1; x += step) for (let y = cy0; y <= cy1; y += step) {
+      if (!inPoly(x, y, pts)) continue; const d = segDist(x, y, pts); if (d > bd) { bd = d; best = [x, y]; }
+    }
+    cx0 = best[0] - step * 2; cx1 = best[0] + step * 2; cy0 = best[1] - step * 2; cy1 = best[1] + step * 2; step /= 5;
+  }
+  return best;
+}
 const empireGeo = history.empires.map((e) => {
   const pts = e.extent.map((q) => P(q[0], q[1]));
-  let ax = 0, ay = 0; for (const [x, y] of pts) { ax += x; ay += y; }
+  const [lx, ly] = poleOf(pts);
   const cap = e.capitalLatLon ? P(...llOf(e.capitalLatLon)) : null;
-  return { e, pts, lx: ax / pts.length, ly: ay / pts.length, cap };
+  return { e, pts, lx, ly, cap };
 });
-interface RouteGeo { kind: string; pts: [number, number][] }
-const routeGeo: RouteGeo[] = routes.map((rt) => ({ kind: rt.kind, pts: rt.cities.map((id) => cityGeoById.get(id)).filter((g): g is CityGeo => !!g).map((g) => [g.x, g.y] as [number, number]) })).filter((r) => r.pts.length > 1);
+export interface RouteGeo { id: string; name: string; kind: string; pts: [number, number][]; trunk: boolean; path: [number, number][]; cum: number[]; len: number }
+const BEND: Record<string, number> = { rail: 0.06, expressway: 0.03, air: 0.18 };
+function samplePath(pts: [number, number][], bend: number): [number, number][] {
+  const out: [number, number][] = [pts[0]];
+  for (let k = 1; k < pts.length; k++) {
+    const [ax, ay] = pts[k - 1], [bx, by] = pts[k], mx = (ax + bx) / 2, my = (ay + by) / 2, dx = bx - ax, dy = by - ay, sgn = k % 2 ? 1 : -1;
+    const qx = mx - dy * bend * sgn, qy = my + dx * bend * sgn; const n = Math.max(4, Math.ceil(Math.hypot(dx, dy) / 15));
+    for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; out.push([u * u * ax + 2 * u * t * qx + t * t * bx, u * u * ay + 2 * u * t * qy + t * t * by]); }
+  }
+  return out;
+}
+export const routeGeo: RouteGeo[] = routes.map((rt) => {
+  const pts = rt.cities.map((id) => cityGeoById.get(id)).filter((g): g is CityGeo => !!g).map((g) => [g.x, g.y] as [number, number]);
+  const path = pts.length > 1 ? samplePath(pts, BEND[rt.kind] ?? 0.05) : pts;
+  const cum = [0]; for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  return { id: rt.id, name: rt.name ?? "", kind: rt.kind, pts, trunk: rt.kind !== "rail" || pts.length >= 7, path, cum, len: cum[cum.length - 1] };
+}).filter((r) => r.pts.length > 1);
 
 // ---- city glyph cache ----
 const cityCache = new Map<string, HTMLCanvasElement>();
@@ -114,7 +156,7 @@ function curve(ctx: C, pts: [number, number][], tx: (x: number, y: number) => [n
   }
 }
 
-export function drawScene(ctx: C, t: number) {
+export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   hits.length = 0;
   const { s, W, H, cx, cy, layers: L } = app;
   const tx = (x: number, y: number): [number, number] => [(x - cx) * s + W / 2, (y - cy) * s + H / 2];
@@ -138,9 +180,11 @@ export function drawScene(ctx: C, t: number) {
   // ---- routes ----
   if (!hist) for (const r of routeGeo) {
     if (r.kind === "rail" && L.rail) {
-      curve(ctx, r.pts, tx, 0.06); ctx.strokeStyle = "rgba(40,28,20,0.85)"; ctx.lineWidth = Math.max(2.5, Math.min(5, hexPx * 0.12)); ctx.stroke();
+      if (!r.trunk && hexPx < 6) continue;
+      curve(ctx, r.pts, tx, 0.06); ctx.strokeStyle = "rgba(40,28,20,0.85)"; ctx.lineWidth = hexPx < 6 ? 2 : Math.max(2.5, Math.min(5, hexPx * 0.12)); ctx.stroke();
       ctx.setLineDash([Math.max(3, hexPx * 0.12), Math.max(3, hexPx * 0.1)]); ctx.strokeStyle = "rgba(235,225,200,0.9)"; ctx.lineWidth = Math.max(1, Math.min(2.5, hexPx * 0.05)); ctx.stroke(); ctx.setLineDash([]);
     } else if (r.kind === "expressway" && L.expressway) {
+      if (hexPx < 4 && r.pts.length < 4) continue;
       curve(ctx, r.pts, tx, 0.03); ctx.strokeStyle = "rgba(90,40,10,0.8)"; ctx.lineWidth = Math.max(3, Math.min(7, hexPx * 0.16)); ctx.stroke();
       ctx.strokeStyle = "#f08a24"; ctx.lineWidth = Math.max(1.6, Math.min(4.5, hexPx * 0.09)); ctx.stroke();
     } else if (r.kind === "air" && L.air) {
@@ -148,8 +192,22 @@ export function drawScene(ctx: C, t: number) {
     }
   }
 
+  afterRoutes?.();
+
+  // ---- per-hex yield pips (closest zoom) ----
+  if (L.yields && hexPx >= 56 && !hist) {
+    const [c0, r0] = cellAt(cx - W / 2 / s, cy - H / 2 / s), [c1, r1] = cellAt(cx + W / 2 / s, cy + H / 2 / s);
+    for (let r = Math.max(0, r0 - 1); r <= Math.min(ROWS - 1, r1 + 1); r++) for (let c = Math.max(0, c0 - 1); c <= Math.min(COLS - 1, c1 + 1); c++) {
+      const i = r * COLS + c; if (!stateIdx[i]) continue;
+      const y = hexYields(i); if (!y[0] && !y[1] && !y[2]) continue;
+      const sp = pipSprite(y[0], y[1], y[2], app.dpr); const [sx, sy] = tx(cellX(c, r), cellY(r));
+      ctx.drawImage(sp, sx - sp.width / app.dpr / 2, sy + R * s * 0.48 - sp.height / app.dpr / 2, sp.width / app.dpr, sp.height / app.dpr);
+    }
+  }
+
   // ---- districts ----
   const distLabels: [string, number, number][] = [];
+  const distBoxes: { x0: number; y0: number; x1: number; y1: number }[] = [];
   if (!hist && L.districts && hexPx >= 30) {
     const sz = Math.min(hexPx * 0.62, 70);
     for (const g of cityGeo) for (const d of g.districts) {
@@ -161,6 +219,7 @@ export function drawScene(ctx: C, t: number) {
       const b = badge(d.type, DISTRICT_COLOR[d.type] ?? "#777", sz * app.dpr, "hex");
       ctx.drawImage(b, sx - b.width / 2 / app.dpr, sy - b.height / 2 / app.dpr, b.width / app.dpr, b.height / app.dpr);
       if (hexPx > 90 && L.labels) distLabels.push([d.name, sx, sy + sz * 0.5 + 2]);
+      distBoxes.push({ x0: sx - sz / 2, y0: sy - sz / 2, x1: sx + sz / 2, y1: sy + sz / 2 });
       hits.push({ x: sx, y: sy, r: sz / 2, sel: { kind: "city", id: g.c.id }, pri: 2 });
     }
   }
@@ -200,23 +259,38 @@ export function drawScene(ctx: C, t: number) {
   }
   layoutBanners(1);
 
+  // reserve city glyphs so badges don't pile on top of them
+  if (L.cities && !hist) {
+    const showTier = hexPx < 4 ? 1 : hexPx < 7 ? 2 : hexPx < 14 ? 3 : 4;
+    for (const g of cityGeo) {
+      if (g.c.tier > showTier || !vis(g.x, g.y)) continue; const [sx, sy] = tx(g.x, g.y);
+      const rr = hexPx < 12 ? 6 : Math.min(150, hexPx) * [0, 1, 0.85, 0.7, 0.58][g.c.tier] * 0.38;
+      col.add({ x0: sx - rr, y0: sy - rr, x1: sx + rr, y1: sy + rr * 0.8 });
+    }
+  }
+  for (const b of distBoxes) col.add(b);
   for (const [nm, lx, ly] of distLabels) labelText(ctx, nm, lx, ly, Math.min(12.5, hexPx * 0.09), "#fff6dc", col, true);
 
   // ---- markers (badges) ----
-  const drawBadge = (name: string, color: string, x: number, y: number, size: number, sel: Selection, shape: "circle" | "hex" | "diamond" = "circle", pri = 1, alpha = 1) => {
-    const [sx, sy] = tx(x, y); const b = badge(name, color, size * app.dpr, shape);
+  const drawBadge = (name: string, color: string, x: number, y: number, size: number, sel: Selection, shape: "circle" | "hex" | "diamond" = "circle", pri = 1, alpha = 1, collide = false): [number, number] | null => {
+    const [sx, sy] = tx(x, y);
+    const isSel = !!sel && !!app.selection && app.selection.kind === sel.kind && app.selection.id === sel.id;
+    const bx = { x0: sx - size / 2, y0: sy - size / 2, x1: sx + size / 2, y1: sy + size / 2 };
+    if (collide && !isSel) { if (!col.test(bx)) return null; col.add(bx); } else if (pri >= 3) col.add(bx);
+    const b = badge(name, color, size * app.dpr, shape);
     if (alpha < 1) ctx.globalAlpha = alpha;
     ctx.drawImage(b, sx - b.width / 2 / app.dpr, sy - b.height / 2 / app.dpr, b.width / app.dpr, b.height / app.dpr);
     ctx.globalAlpha = 1;
     hits.push({ x: sx, y: sy, r: size / 2 + 2, sel, pri }); return [sx, sy];
   };
   if (!hist) {
-    if (L.resources && hexPx >= 13) { const sz = Math.min(26, 12 + hexPx * 0.12); for (const g of resGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.r.kind, RESOURCE_COLOR[g.r.kind] ?? "#777", g.p[0], g.p[1], sz, { kind: "resource", id: g.r.id }); }
-    if (L.infra && hexPx >= 18) { const sz = Math.min(24, 12 + hexPx * 0.1); for (const g of infraGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.f.kind, INFRA_COLOR[g.f.kind] ?? "#556", g.p[0] + R * 0.4, g.p[1] - R * 0.35, sz, { kind: "infra", id: g.f.id }, "diamond"); }
+    if (L.resources && hexPx >= 13) { const sz = Math.min(26, 12 + hexPx * 0.12); for (const g of resGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.r.kind, RESOURCE_COLOR[g.r.kind] ?? "#777", g.p[0], g.p[1], sz, { kind: "resource", id: g.r.id }, "circle", 1, 1, true); }
+    if (L.infra && hexPx >= 18) { const sz = Math.min(24, 12 + hexPx * 0.1); for (const g of infraGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.f.kind, INFRA_COLOR[g.f.kind] ?? "#556", g.p[0] + R * 0.4, g.p[1] - R * 0.35, sz, { kind: "infra", id: g.f.id }, "diamond", 1, 1, true); }
     if (L.nature) {
       const sz = Math.min(26, 10 + hexPx * 0.14);
       if (hexPx >= 6) for (const g of parkGeo) if (vis(g.xy[0], g.xy[1])) {
-        const [sx, sy] = drawBadge(g.p.kind, PARK_COLOR[g.p.kind] ?? "#2f7a3a", g.xy[0], g.xy[1], sz, { kind: "park", id: g.p.id });
+        const pos = drawBadge(g.p.kind, PARK_COLOR[g.p.kind] ?? "#2f7a3a", g.xy[0], g.xy[1], sz, { kind: "park", id: g.p.id }, "circle", 1, 1, true);
+        if (!pos) continue; const [sx, sy] = pos;
         if (hexPx >= 26 && L.labels) { const lb = labelText(ctx, g.p.name, sx, sy + sz / 2 + 2, 11, "#e8f5e0", col, true); if (lb) hits.push({ x: sx, y: sy + sz / 2 + 8, r: 10, sel: { kind: "park", id: g.p.id }, pri: 1 }); }
       }
     }
@@ -231,7 +305,7 @@ export function drawScene(ctx: C, t: number) {
   if (!hist && L.wonders && hexPx >= 4) {
     const sz = Math.min(34, 14 + hexPx * 0.2);
     for (const g of wonderGeo) if (vis(g.p[0], g.p[1])) {
-      const [sx, sy] = drawBadge(g.w.kind, "#6a2a5a", g.p[0], g.p[1], sz, { kind: "wonder", id: g.w.id }, "diamond", 3);
+      const [sx, sy] = drawBadge(g.w.kind, "#6a2a5a", g.p[0], g.p[1], sz, { kind: "wonder", id: g.w.id }, "diamond", 3)!;
       if (L.labels && hexPx >= 10) labelText(ctx, g.w.name, sx, sy + sz / 2 + 1, 11.5, "#ffe9a8", col, true, true);
     }
   }
@@ -240,7 +314,8 @@ export function drawScene(ctx: C, t: number) {
     const eraOf = new Map(history.eras.map((e) => [e.id, e]));
     for (const g of siteGeo) if (vis(g.xy[0], g.xy[1])) {
       const er = eraOf.get(g.s.era); const active = !er || (app.year >= er.start - 50 && app.year <= er.end + 50);
-      const [sx, sy] = drawBadge(g.s.kind, SITE_COLOR[g.s.kind] ?? "#7a5a3a", g.xy[0], g.xy[1], sz, { kind: "site", id: g.s.id }, "circle", 2, active ? 1 : 0.35);
+      const pos = drawBadge(g.s.kind, SITE_COLOR[g.s.kind] ?? "#7a5a3a", g.xy[0], g.xy[1], sz, { kind: "site", id: g.s.id }, "circle", 2, active ? 1 : 0.35, !active);
+      if (!pos) continue; const [sx, sy] = pos;
       if (active && L.labels && hexPx >= 7) labelText(ctx, g.s.name, sx, sy + sz / 2 + 1, 11, "#ffe9c8", col, true, true);
     }
     // events near the year: pulsing rings
@@ -264,16 +339,31 @@ export function drawScene(ctx: C, t: number) {
   }
 
   // ---- history labels ----
-  if (hist && L.empires) for (const g of empireGeo) {
-    const e = g.e; if (app.year < e.start || app.year > e.end) continue;
-    if (g.cap && vis(g.cap[0], g.cap[1])) drawBadge("capital", e.color || "#7a2f3a", g.cap[0], g.cap[1], 20, { kind: "empire", id: e.id }, "circle", 3);
-    if (vis(g.lx, g.ly, 300)) {
-      const [sx, sy] = tx(g.lx, g.ly);
-      ctx.font = `bold ${Math.max(13, Math.min(26, 18 * Math.sqrt(s / 0.3)))}px ${SERIF}`; ctx.textAlign = "center";
-      const nm = e.name.toUpperCase().split("").join(" ");
+  if (hist && L.empires) {
+    const act = empireGeo.filter((g) => app.year >= g.e.start && app.year <= g.e.end).sort((a, b) => b.pts.length - a.pts.length);
+    for (const g of act) if (g.cap && vis(g.cap[0], g.cap[1])) drawBadge("capital", g.e.color || "#7a2f3a", g.cap[0], g.cap[1], 20, { kind: "empire", id: g.e.id }, "circle", 3);
+    const bottomLimit = H - (W <= 640 ? 260 : 150), leftLimit = W > 900 ? 310 : 0;
+    // empire names are the primary layer in history mode: they collide only with each other (not small badges)
+    const placedBoxes: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    const free = (b: { x0: number; y0: number; x1: number; y1: number }) => placedBoxes.every((o) => b.x1 < o.x0 || b.x0 > o.x1 || b.y1 < o.y0 || b.y0 > o.y1);
+    for (const g of act) {
+      const e = g.e; if (!vis(g.lx, g.ly, 300)) continue;
+      const fsz = Math.max(12, Math.min(24, 17 * Math.sqrt(s / 0.3)));
+      ctx.font = `bold ${fsz}px ${SERIF}`;
+      const nm = e.name.toUpperCase().split("").join("\u2009"); const w = ctx.measureText(nm).width;
+      let [sx, sy] = tx(g.lx, g.ly);
+      sy = Math.min(sy, bottomLimit); sx = Math.max(sx, leftLimit + w / 2 + 6);
+      let placed = false;
+      for (const [dx, dy] of [[0, 0], [0, -34], [0, 34], [0, -68], [w * 0.4, 0], [-w * 0.4, 0], [0, 68]]) {
+        const bb = { x0: sx + dx - w / 2 - 4, y0: sy + dy - fsz, x1: sx + dx + w / 2 + 4, y1: sy + dy + 20 };
+        if (bb.y1 > bottomLimit + 20) continue;
+        if (free(bb)) { placedBoxes.push(bb); col.add(bb); sx += dx; sy += dy; placed = true; break; }
+      }
+      if (!placed) continue;
+      ctx.textAlign = "center";
       ctx.lineWidth = 4; ctx.strokeStyle = "rgba(20,10,5,0.7)"; ctx.strokeText(nm, sx, sy); ctx.fillStyle = "#fff4d6"; ctx.fillText(nm, sx, sy);
       ctx.font = `italic 12px ${SERIF}`; const yr = `${fmtYear(e.start)} – ${fmtYear(e.end)}`; ctx.lineWidth = 3; ctx.strokeText(yr, sx, sy + 16); ctx.fillStyle = "#f3d9a0"; ctx.fillText(yr, sx, sy + 16);
-      const w = ctx.measureText(nm).width; hits.push({ x: sx, y: sy - 6, r: 0, w: w / 2 + 4, h: 14, sel: { kind: "empire", id: e.id }, pri: 1 });
+      hits.push({ x: sx, y: sy - 6, r: 0, w: w / 2 + 4, h: 14, sel: { kind: "empire", id: e.id }, pri: 1 });
     }
   }
 
@@ -335,6 +425,19 @@ export function drawScene(ctx: C, t: number) {
     ctx.beginPath(); for (let k = 0; k < 6; k++) ctx.lineTo(sx + CORNER[k][0] * R * s, sy + CORNER[k][1] * R * s); ctx.closePath();
     ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.5; ctx.stroke();
   }
+}
+
+const pipCache = new Map<string, HTMLCanvasElement>();
+function pipSprite(f: number, p: number, g: number, dpr: number) {
+  const key = `${f}${p}${g}${dpr}`; let cv = pipCache.get(key); if (cv) return cv;
+  const n = f + p + g, r = 3.6, gap = 1.6, w = n * (2 * r + gap) + 6, h = 2 * r + 6;
+  cv = document.createElement("canvas"); cv.width = Math.ceil(w * dpr); cv.height = Math.ceil(h * dpr);
+  const x = cv.getContext("2d")!; x.scale(dpr, dpr);
+  x.fillStyle = "rgba(15,12,8,0.55)"; roundRect(x, 0, 0, w, h, h / 2); x.fill();
+  let px = 3 + r;
+  const dot = (col: string) => { x.beginPath(); x.arc(px, h / 2, r, 0, Math.PI * 2); x.fillStyle = col; x.fill(); x.strokeStyle = "rgba(0,0,0,0.5)"; x.lineWidth = 0.8; x.stroke(); px += 2 * r + gap; };
+  for (let k = 0; k < f; k++) dot("#7cc456"); for (let k = 0; k < p; k++) dot("#d08a4a"); for (let k = 0; k < g; k++) dot("#f2c94c");
+  pipCache.set(key, cv); return cv;
 }
 
 export function fmtYear(y: number) { return y < 0 ? `${-y} BCE` : y === 0 ? "1 CE" : `${y} CE`; }

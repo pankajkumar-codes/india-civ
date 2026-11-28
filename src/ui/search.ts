@@ -49,7 +49,7 @@ export function initSearch() {
   };
   const go = (r?: Item) => {
     if (!r) return; inp.value = ""; box.classList.remove("open"); inp.blur();
-    if (r.year !== undefined) { app.year = r.year; if (app.mode !== "history") { app.mode = "history"; emit("mode"); } emit("year"); }
+    if (r.year !== undefined) { app.yearTouched = true; app.year = r.year; if (app.mode !== "history") { app.mode = "history"; emit("mode"); } emit("year"); }
     else if (r.sel && (r.sel.kind === "site") && app.mode !== "history") { app.mode = "history"; emit("mode"); }
     else if (r.sel && r.sel.kind !== "site" && r.sel.kind !== "empire" && app.mode === "history") { app.mode = "map"; emit("mode"); }
     select(r.sel);

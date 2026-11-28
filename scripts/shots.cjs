@@ -25,6 +25,18 @@ const views = [
   { name: "18-state-culture", hash: "#x=-300&y=1000&z=0.6&lens=political&sel=state:KL", act: async (p) => { await p.click("[data-tab=culture]"); } },
   { name: "19-state-people", hash: "#x=-300&y=1000&z=0.6&lens=political&sel=state:KL", act: async (p) => { await p.click("[data-tab=people]"); } },
   { name: "20-hex-tooltip", hash: "#x=-380&y=-900&z=4", act: async (p) => { await p.mouse.click(900, 300); } },
+  { name: "21-pedia-states", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnPedia"); } },
+  { name: "22-pedia-wonders", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnPedia"); await p.click("[data-cat=wonders]"); await p.click("th[data-sort]:nth-of-type(3)"); } },
+  { name: "23-rankings-india", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnRank"); } },
+  { name: "24-rankings-cities", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnRank"); await p.click("#rankings [data-tab=cities]"); await p.click("[data-metric=gdp]"); } },
+  { name: "25-territory-mid", hash: "#x=-542&y=-731&z=2.2" },
+  { name: "26-yields-close", hash: "#x=-985&y=330&z=9", act: async (p) => { await p.click("#btnLayers"); await p.click("[data-layer=yields]"); await p.click("#btnLayers"); } },
+  { name: "27-fog-edge", hash: "#x=0&y=-50&z=0.2" },
+  { name: "28-loading", hash: "#x=0&y=-50&z=0.32", early: true },
+  { name: "29-units-air", hash: "#x=-300&y=-200&z=0.6", act: async (p) => { await p.click("#btnLayers"); await p.click("[data-layer=air]"); await p.click("#btnLayers"); } },
+  { name: "30-history-1000", hash: "#x=-200&y=-300&z=0.35&mode=history&year=1000" },
+  { name: "31-resource-panel", hash: "#x=-300&y=1000&z=0.6&sel=resource:spices-malabar-pepper" },
+  { name: "32-mobile-pedia", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnPedia"); } },
 ];
 (async () => {
   const browser = await chromium.launch();
@@ -36,7 +48,8 @@ const views = [
     page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(`${v.name}: ${m.text()}`); });
     page.on("pageerror", (e) => errors.push(`${v.name}: PAGEERROR ${e.message}`));
     await page.goto(url + v.hash);
-    if (!v.hash && !v.noclick) { await page.waitForTimeout(300); await page.click("#btnExplore"); }
+    if (v.early) { await page.waitForTimeout(60); await page.screenshot({ path: path.join(out, v.name + ".png") }); await page.close(); continue; }
+    if (!v.hash && !v.noclick) { await page.waitForTimeout(1200); await page.click("#btnExplore"); }
     await page.waitForTimeout(2500);
     if (v.act) { await v.act(page); await page.waitForTimeout(700); }
     await page.screenshot({ path: path.join(out, v.name + ".png") });

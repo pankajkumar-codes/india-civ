@@ -1,0 +1,81 @@
+// Rankings / Demographics: strategy-game style leaderboards + national summary.
+import { app, emit } from "../state";
+import { states, cities, wonders, history, culture, nature, infra, routes, resources, stateById } from "../core/data";
+import { worldStates } from "../core/world";
+import { $, esc, fmtBig, nationalTotals } from "./hud";
+import { select } from "./panel";
+
+type Tab = "cities" | "states" | "india";
+let tab: Tab = "india", metric = "";
+interface Metric { k: string; label: string; get: (r: never) => number | undefined; fmt: (v: number) => string; color: string; low?: boolean }
+const n0 = (v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 0 });
+const n1 = (v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 1 });
+type CityT = (typeof cities)[number]; type StateT = (typeof states)[number];
+const CM: Metric[] = [
+  { k: "pop", label: "Population", get: (c: CityT) => c.populationEst || c.population, fmt: fmtBig, color: "#c4553a" },
+  { k: "gdp", label: "Gold (GDP)", get: (c: CityT) => c.gdpUsdBn, fmt: (v: number) => "$" + n1(v) + " bn", color: "#d4a017" },
+  { k: "gold", label: "Gold yield", get: (c: CityT) => c.yields.gold, fmt: n0, color: "#d4a017" },
+  { k: "science", label: "Science", get: (c: CityT) => c.yields.science, fmt: n0, color: "#3d7fc4" },
+  { k: "culture", label: "Culture", get: (c: CityT) => c.yields.culture, fmt: n0, color: "#9b59b6" },
+  { k: "faith", label: "Faith", get: (c: CityT) => c.yields.faith, fmt: n0, color: "#b8a77a" },
+  { k: "production", label: "Production", get: (c: CityT) => c.yields.production, fmt: n0, color: "#b5653a" },
+  { k: "food", label: "Food", get: (c: CityT) => c.yields.food, fmt: n0, color: "#6aa84f" },
+] as unknown as Metric[];
+const SM: Metric[] = [
+  { k: "gsdp", label: "GSDP", get: (s: StateT) => s.gsdpUsdBn, fmt: (v: number) => "$" + n1(v) + " bn", color: "#d4a017" },
+  { k: "pc", label: "Per capita", get: (s: StateT) => s.perCapitaUsd, fmt: (v: number) => "$" + n0(v), color: "#e2b847" },
+  { k: "lit", label: "Literacy", get: (s: StateT) => s.literacy, fmt: (v: number) => n1(v) + "%", color: "#6fb28a" },
+  { k: "sex", label: "Sex ratio", get: (s: StateT) => s.sexRatio, fmt: n0, color: "#d07a9c" },
+  { k: "rain", label: "Rainfall", get: (s: StateT) => s.rainfallMm, fmt: (v: number) => n0(v) + " mm", color: "#2c7fa8" },
+  { k: "pop", label: "Population", get: (s: StateT) => s.populationEst2024 || s.population, fmt: fmtBig, color: "#c4553a" },
+  { k: "area", label: "Area", get: (s: StateT) => s.areaKm2, fmt: (v: number) => n0(v) + " km²", color: "#8a6a3a" },
+  { k: "urban", label: "Urban %", get: (s: StateT) => s.urbanPct, fmt: (v: number) => n1(v) + "%", color: "#5a6fc4" },
+] as unknown as Metric[];
+
+function national() {
+  const t = nationalTotals();
+  const litW = states.reduce((a, s) => a + (s.literacy || 0) * (s.population || 0), 0) / Math.max(1, states.reduce((a, s) => a + (s.literacy ? s.population || 0 : 0), 0));
+  const area = states.reduce((a, s) => a + (s.areaKm2 || 0), 0);
+  const cnt = (k: string) => nature.parks.filter((p) => p.kind === k).length;
+  const ik = (k: string) => infra.filter((f) => f.kind === k).length;
+  const hp = [...nature.peaks].sort((a, b) => b.elevationM - a.elevationM)[0];
+  const card = (label: string, val: string, sub = "") => `<div class="ncard"><b>${val}</b><span>${esc(label)}</span>${sub ? `<i>${esc(sub)}</i>` : ""}</div>`;
+  return `<div class="ngrid">
+    ${card("Population", fmtBig(t.pop), "sum of states")}${card("GDP (gold)", "$" + fmtBig(t.gdp), "sum of GSDP, nominal")}
+    ${card("Per capita", "$" + n0(t.gdp / t.pop))}${card("Literacy (2011)", litW ? n1(litW) + "%" : "—", "population-weighted")}
+    ${card("Area", area ? n0(area) + " km²" : "—")}${card("States & UTs", String(worldStates.length || states.length))}
+    ${card("Cities on map", String(cities.length))}${card("Wonders", String(wonders.length))}
+    ${card("Languages listed", String(culture.languages.length))}${card("UNESCO intangible", String(culture.unescoIntangible.length))}
+    ${card("Tiger reserves", String(cnt("tiger-reserve")))}${card("National parks", String(cnt("national-park")))}
+    ${card("Ramsar wetlands", String(cnt("ramsar")))}${card("Biosphere reserves", String(cnt("biosphere")))}
+    ${card("Highest peak", hp ? n0(hp.elevationM) + " m" : "—", hp?.name ?? "")}${card("Seaports", String(ik("port")))}
+    ${card("Airports", String(ik("airport")))}${card("IITs · IIMs", `${ik("iit")} · ${ik("iim")}`)}
+    ${card("Nuclear stations", String(ik("power-nuclear")))}${card("Rail trunk routes", String(routes.filter((r) => r.kind === "rail").length))}
+    ${card("Resource sites", String(resources.length))}${card("Empires in history", String(history.empires.length))}
+  </div>`;
+}
+function board() {
+  const ms = tab === "cities" ? CM : SM; const m = ms.find((x) => x.k === metric) ?? ms[0]; metric = m.k;
+  const rows = (tab === "cities" ? cities : states) as unknown as { id: string; name: string; state?: string }[];
+  const vals = rows.map((r) => ({ r, v: (m.get as (x: unknown) => number | undefined)(r) })).filter((x) => x.v !== undefined && x.v > 0).sort((a, b) => b.v! - a.v!);
+  const top = tab === "cities" ? vals.slice(0, 30) : vals; const mx = top[0]?.v ?? 1;
+  return `<div class="metrics" role="tablist">${ms.map((x) => `<button class="mbtn ${x.k === m.k ? "on" : ""}" data-metric="${x.k}" role="tab" aria-selected="${x.k === m.k}">${esc(x.label)}</button>`).join("")}</div>
+    <ol class="board">${top.map((x, i) => `<li data-id="${esc(x.r.id)}" tabindex="0"><span class="rk ${i < 3 ? "m" + i : ""}">${i + 1}</span><span class="nm">${esc(x.r.name)}${tab === "cities" ? `<small>${esc(stateById.get(x.r.state ?? "")?.name ?? "")}</small>` : ""}</span><span class="bt"><i style="width:${(x.v! / mx) * 100}%;background:${m.color}"></i></span><span class="vl">${m.fmt(x.v!)}</span></li>`).join("") || "<li class='muted'>No data</li>"}</ol>`;
+}
+function render() {
+  $("rankBody").innerHTML = tab === "india" ? national() : board();
+  $("rankings").querySelectorAll<HTMLElement>("[data-tab]").forEach((b) => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-selected", String(b.dataset.tab === tab)); });
+}
+export function initRankings() {
+  const m = $("rankings");
+  m.innerHTML = `<div class="mbox wide" role="dialog" aria-modal="true" aria-label="Demographics and rankings"><div class="mh">Demographics <span class="mode-sw" role="tablist"><button data-tab="india" role="tab">India</button><button data-tab="states" role="tab">States</button><button data-tab="cities" role="tab">Cities</button></span><button class="btn round x" aria-label="Close">✕</button></div><div class="mb" id="rankBody"></div></div>`;
+  m.addEventListener("click", (e) => {
+    const t = e.target as HTMLElement;
+    if (t === m || t.closest(".x")) { m.hidden = true; return; }
+    const tb = t.closest<HTMLElement>("[data-tab]"); if (tb) { tab = tb.dataset.tab as Tab; metric = ""; render(); return; }
+    const mb = t.closest<HTMLElement>("[data-metric]"); if (mb) { metric = mb.dataset.metric!; render(); return; }
+    const li = t.closest<HTMLElement>("li[data-id]"); if (li) { m.hidden = true; if (app.mode !== "map") { app.mode = "map"; emit("mode"); } select({ kind: tab === "cities" ? "city" : "state", id: li.dataset.id! }); }
+  });
+  m.addEventListener("keydown", (e) => { if (e.key === "Enter") (e.target as HTMLElement).click(); });
+  $("btnRank").onclick = () => { m.hidden = false; render(); };
+}

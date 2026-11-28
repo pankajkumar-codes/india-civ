@@ -56,6 +56,10 @@ export function glyph(ctx: C, name: string, fg: string) {
     case "power-hydro": case "dam": P(); ctx.moveTo(-0.7, -0.5); ctx.lineTo(-0.3, 0.6); ctx.lineTo(0.3, 0.6); ctx.lineTo(0.7, -0.5); ctx.lineTo(0.45, -0.5); ctx.lineTo(0.15, 0.3); ctx.lineTo(-0.15, 0.3); ctx.lineTo(-0.45, -0.5); ctx.closePath(); ctx.fill(); P(); for (const x of [-0.1, 0.1]) { ctx.moveTo(x, -0.5); ctx.quadraticCurveTo(x + 0.05, -0.2, x, 0.1); } ctx.lineWidth = 0.09; ctx.stroke(); break;
     case "power-solar": P(); ctx.moveTo(-0.65, 0.45); ctx.lineTo(-0.35, -0.3); ctx.lineTo(0.65, -0.3); ctx.lineTo(0.35, 0.45); ctx.closePath(); ctx.stroke(); P(); ctx.moveTo(-0.5, 0.08); ctx.lineTo(0.5, 0.08); ctx.moveTo(0.15, -0.3); ctx.lineTo(-0.15, 0.45); ctx.lineWidth = 0.08; ctx.stroke(); P(); ctx.arc(0.45, -0.62, 0.15, 0, TAU); ctx.fill(); break;
     case "power-wind": P(); ctx.moveTo(0, -0.15); ctx.lineTo(-0.06, 0.75); ctx.lineTo(0.06, 0.75); ctx.closePath(); ctx.fill(); for (const a of [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6]) { P(); ctx.ellipse(Math.cos(a) * 0.33, -0.15 + Math.sin(a) * 0.33, 0.33, 0.08, a, 0, TAU); ctx.fill(); } break;
+    case "saffron": for (const a of [-0.5, 0, 0.5]) { ctx.save(); ctx.rotate(a); P(); ctx.moveTo(0, 0.55); ctx.quadraticCurveTo(0.12, -0.1, 0, -0.7); ctx.lineWidth = 0.12; ctx.stroke(); P(); ctx.arc(0, -0.7, 0.1, 0, TAU); ctx.fill(); ctx.restore(); } break;
+    case "apples": case "mangoes": P(); if (name === "apples") { ctx.arc(-0.2, 0.15, 0.42, 0, TAU); ctx.arc(0.2, 0.15, 0.42, 0, TAU); } else ctx.ellipse(0, 0.12, 0.45, 0.6, -0.5, 0, TAU); ctx.fill(); P(); ctx.moveTo(0, -0.25); ctx.quadraticCurveTo(0.05, -0.55, 0.15, -0.7); ctx.stroke(); P(); ctx.ellipse(0.32, -0.55, 0.22, 0.1, -0.4, 0, TAU); ctx.fill(); break;
+    case "salt": P(); ctx.moveTo(-0.7, 0.55); ctx.lineTo(0, -0.55); ctx.lineTo(0.7, 0.55); ctx.closePath(); ctx.fill(); break;
+    case "silk": P(); ctx.ellipse(0, 0, 0.62, 0.42, 0, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = "destination-out"; P(); for (const y of [-0.15, 0.05, 0.25]) { ctx.moveTo(-0.5, y); ctx.quadraticCurveTo(0, y - 0.18, 0.5, y); } ctx.lineWidth = 0.07; ctx.stroke(); ctx.globalCompositeOperation = "source-over"; break;
     // ---- wonders ----
     case "monument": P(); ctx.arc(0, -0.15, 0.36, Math.PI, TAU); ctx.fill(); P(); ctx.rect(-0.5, -0.15, 1.0, 0.75); ctx.fill(); P(); ctx.moveTo(0, -0.51); ctx.lineTo(0, -0.75); ctx.stroke(); for (const x of [-0.72, 0.72]) { P(); ctx.rect(x - 0.06, -0.5, 0.12, 1.1); ctx.fill(); } break;
     case "temple": P(); ctx.moveTo(-0.55, 0.65); ctx.lineTo(-0.35, -0.05); ctx.quadraticCurveTo(-0.15, -0.65, 0, -0.8); ctx.quadraticCurveTo(0.15, -0.65, 0.35, -0.05); ctx.lineTo(0.55, 0.65); ctx.closePath(); ctx.fill(); break;
@@ -91,6 +95,7 @@ export const RESOURCE_COLOR: Record<string, string> = {
   coal: "#3a3a3a", iron: "#8a4b3a", oil: "#222831", gas: "#4a6fa5", tea: "#3f8f3a", coffee: "#6b4226", spices: "#b8322a", cotton: "#7c8fa8",
   rice: "#8aa13a", wheat: "#c79a2a", sugarcane: "#5a9a3a", bauxite: "#b5523a", diamonds: "#3a9ec0", gold: "#c9a227", fish: "#2e7fb0",
   rubber: "#4a6a3a", jute: "#9a8040", uranium: "#4c9a2a", marble: "#8a8a9a",
+  saffron: "#c2410c", apples: "#b91c1c", mangoes: "#d97706", salt: "#64748b", silk: "#9d4edd",
 };
 export const INFRA_COLOR: Record<string, string> = {
   port: "#2b6c9e", airport: "#4a6d8c", "power-coal": "#4a4a4a", "power-hydro": "#2a7fb0", "power-nuclear": "#6a9a2a", "power-solar": "#d49a17",

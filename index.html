@@ -10,30 +10,37 @@
 <body>
 <div id="app">
   <canvas id="map" aria-label="Hex map of India"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
   <header id="topbar">
     <div class="brand" title="India Civ"><span class="emblem"></span><span class="brand-name">India&nbsp;Civ</span></div>
     <div class="stats" id="stats"></div>
     <div class="search">
-      <input id="search" type="search" placeholder="Search cities, states, wonders…  ( / )" autocomplete="off" spellcheck="false" />
+      <input id="search" type="search" aria-label="Search cities, states, wonders and more" placeholder="Search cities, states, wonders…  ( / )" autocomplete="off" spellcheck="false" />
       <div id="results" role="listbox"></div>
     </div>
     <div class="top-actions">
-      <button id="btnCompare" class="btn" title="Compare two states or cities">Compare</button>
-      <button id="btnAbout" class="btn round" title="About &amp; credits">?</button>
+      <button id="btnPedia" class="btn" title="Civilopedia: browse every state, city, wonder, empire and more" aria-label="Open Civilopedia">📜&#xFE0E;<span class="tl"> Civilopedia</span></button>
+      <button id="btnRank" class="btn" title="Demographics: rankings of cities and states, national totals" aria-label="Open demographics and rankings">🏆&#xFE0E;<span class="tl"> Rankings</span></button>
+      <button id="btnCompare" class="btn" title="Compare two states or cities" aria-label="Compare two states or cities">⚖&#xFE0E;<span class="tl"> Compare</span></button>
+      <button id="btnAbout" class="btn round" title="About &amp; credits" aria-label="About and credits">?</button>
     </div>
   </header>
-  <nav id="lensbar"></nav>
-  <div id="layersWrap"><button id="btnLayers" class="btn">Layers ▾</button><div id="layers" hidden></div></div>
+  <nav id="lensbar" aria-label="Mode and lens"></nav>
+  <div id="layersWrap"><button id="btnLayers" class="btn" aria-haspopup="true" aria-controls="layers" title="Show or hide map layers">Layers ▾</button><div id="layers" hidden role="group" aria-label="Map layers"></div></div>
   <div id="legend"></div>
-  <div id="zoomctl"><button class="btn round" id="zin" title="Zoom in (+)">+</button><button class="btn round" id="zout" title="Zoom out (-)">−</button><button class="btn round" id="zhome" title="Whole India">⌂</button></div>
-  <div id="minimapWrap"><canvas id="minimap"></canvas></div>
-  <aside id="panel" hidden></aside>
+  <div id="zoomctl"><button class="btn round" id="zin" title="Zoom in (+)" aria-label="Zoom in">+</button><button class="btn round" id="zout" title="Zoom out (-)" aria-label="Zoom out">−</button><button class="btn round" id="zhome" title="Whole India" aria-label="Show all of India">⌂</button></div>
+  <div id="minimapWrap" title="Minimap: click or drag to move the view"><canvas id="minimap" aria-label="Minimap"></canvas></div>
+  <aside id="panel" hidden aria-live="polite"></aside>
   <div id="tooltip" hidden></div>
   <div id="timeline" hidden></div>
   <div id="events" hidden></div>
   <div id="compare" class="modal" hidden></div>
   <div id="about" class="modal" hidden></div>
+  <div id="pedia" class="modal" hidden></div>
+  <div id="rankings" class="modal" hidden></div>
+  <div id="hint" role="note"><span>🖐&#xFE0E; Drag to pan</span><span>⇳ Scroll or pinch to zoom</span><span>◉ Click a city, state or hex</span><span>⌕ Press / to search</span></div>
   <div id="intro"></div>
+  <div id="loading" role="status" aria-live="polite"><div class="lcard"><div class="lhex"></div><div class="ltxt">Surveying the subcontinent…</div><div class="lbar"><i></i></div></div></div>
 </div>
 <script type="module" src="/src/main.ts"></script>
 </body>

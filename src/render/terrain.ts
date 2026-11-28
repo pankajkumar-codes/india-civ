@@ -5,10 +5,12 @@ import {
   cellAt, cellX, cellY, inGrid, neighbor, CORNER, hash2, isWater,
 } from "../core/world";
 import { TERRAIN_RGB, hypso, mix, rgb, type RGB } from "./palette";
-import { lensById } from "./lens";
+import { lensById, politicalColor } from "./lens";
+import { owner } from "../core/territory";
+import { cities } from "../core/data";
 import { drawGlyph } from "./glyphs";
 
-export interface LayerFlags { rivers: boolean; grid: boolean; }
+export interface LayerFlags { rivers: boolean; grid: boolean; territory: boolean; }
 
 // --- relief shading (precomputed once): light from the north-west ---
 const relief = new Float32Array(N);
@@ -202,6 +204,29 @@ export function renderRegion(ctx: CanvasRenderingContext2D, colors: CellColors, 
       ctx.setLineDash([]);
     }
   }
+  // city territories: glowing inner border in the owning state's colour
+  if (flags.territory && hexPx >= 9 && !pol) {
+    const paths = new Map<number, Path2D>(); const fills = new Map<number, Path2D>();
+    const ins = 0.86;
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const i = r * COLS + c, o = owner[i]; if (!o) continue;
+      const k = stateIdx[i]; const cx = cellX(c, r), cy = cellY(r);
+      let f = fills.get(k); if (!f) { f = new Path2D(); fills.set(k, f); }
+      f.moveTo(cx + CORNER[0][0] * R, cy + CORNER[0][1] * R); for (let e = 1; e < 6; e++) f.lineTo(cx + CORNER[e][0] * R, cy + CORNER[e][1] * R); f.closePath();
+      for (let e = 0; e < 6; e++) {
+        const [nc, nr] = neighbor(c, r, e); const on = inGrid(nc, nr) ? owner[nr * COLS + nc] : 0; if (on === o) continue;
+        let p = paths.get(k); if (!p) { p = new Path2D(); paths.set(k, p); }
+        p.moveTo(cx + CORNER[e][0] * R * ins, cy + CORNER[e][1] * R * ins); p.lineTo(cx + CORNER[(e + 1) % 6][0] * R * ins, cy + CORNER[(e + 1) % 6][1] * R * ins);
+      }
+    }
+    for (const [k, f] of fills) { ctx.fillStyle = rgb(politicalColor(k), 0.1); ctx.fill(f); }
+    for (const [k, p] of paths) {
+      const col = politicalColor(k);
+      ctx.strokeStyle = rgb(col, 0.35); ctx.lineWidth = Math.max(3 * lw, R * 0.24); ctx.stroke(p);
+      ctx.strokeStyle = rgb(mix(col, [255, 255, 255], 0.35), 0.95); ctx.lineWidth = Math.max(1.2 * lw, R * 0.07); ctx.stroke(p);
+    }
+  }
+  void cities;
   const iw = Math.max(2.2 * lw, Math.min(7 * lw, R * 0.32));
   ctx.strokeStyle = "rgba(40,15,10,0.6)"; ctx.lineWidth = iw; ctx.stroke(ib);
   ctx.strokeStyle = "#e0a63e"; ctx.lineWidth = iw * 0.45; ctx.stroke(ib);
@@ -216,17 +241,19 @@ interface Chunk { canvas: HTMLCanvasElement; used: number }
 
 export class TerrainLayer {
   colors: CellColors;
-  flags: LayerFlags = { rivers: true, grid: false };
+  flags: LayerFlags = { rivers: true, grid: false, territory: true };
   cache = new Map<string, Chunk>();
   overview!: HTMLCanvasElement; ovScale = 1;
   pending = false;
   frame = 0;
   maxChunks = 420;
   avgBuild = new Map<number, number>();
+  stats = { total: 1, missing: 1 };
+  version = 0;
   constructor(lens: LensId) { this.colors = new CellColors(lens); this.buildOverview(); }
   setLens(lens: LensId) { if (lens === this.colors.lens) return; this.colors = new CellColors(lens); this.reset(); }
   setFlags(f: Partial<LayerFlags>) { Object.assign(this.flags, f); this.reset(); }
-  reset() { this.cache.clear(); this.buildOverview(); }
+  reset() { this.cache.clear(); this.buildOverview(); this.version++; }
   buildOverview() {
     const sc = 1024 / Math.max(MAP_W, MAP_H); this.ovScale = sc;
     const cv = document.createElement("canvas"); cv.width = Math.ceil(MAP_W * sc); cv.height = Math.ceil(MAP_H * sc);
@@ -287,6 +314,7 @@ export class TerrainLayer {
       ctx.drawImage(cv, dx, dy, dw, dh);
     }
     this.evict();
+    this.stats = { total: (i1 - i0 + 1) * (j1 - j0 + 1), missing: missing.length - built };
     return built < missing.length;
   }
   private evict() {

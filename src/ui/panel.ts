@@ -8,6 +8,7 @@ import { lensById, languageColor } from "../render/lens";
 import { badgeURL, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR } from "../render/icons";
 import { cityGeoById, fmtYear, llOf } from "../render/scene";
 import { flyTo } from "../view";
+import { RESOURCE_INFO, INFRA_INFO, INFRA_LABEL } from "../core/lore";
 import { $, esc, fmtBig } from "./hud";
 import { openCompare } from "./compare";
 
@@ -18,6 +19,12 @@ const n1 = (v: number | undefined) => (v === undefined || !isFinite(v) || v === 
 const dist = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const stateOfLL = (lon: number, lat: number) => { const [x, y] = projectLonLat(lon, lat); const [c, r] = cellAt(x, y); return inGrid(c, r) ? stateIdOf(stateIdx[idx(c, r)]) : ""; };
 let stateTab = "economy";
+export function setStateTab(t: string) { stateTab = t; }
+function nearestCity(lon: number, lat: number) {
+  const p = projectLonLat(lon, lat); let best: { c: (typeof cities)[number]; d: number } | null = null;
+  for (const c of cities) { const d = dist(p, projectLonLat(c.lon, c.lat)); if (!best || d < best.d) best = { c, d }; }
+  return best;
+}
 
 export function initPanel() {
   panel().addEventListener("click", (e) => {
@@ -26,7 +33,7 @@ export function initPanel() {
     const lk = t.closest<HTMLElement>("[data-sel]"); if (lk) { const [k, ...rest] = lk.dataset.sel!.split(":"); select({ kind: k, id: rest.join(":") } as Selection); return; }
     const tab = t.closest<HTMLElement>("[data-tab]"); if (tab) { stateTab = tab.dataset.tab!; render(); return; }
     const cmp = t.closest<HTMLElement>("[data-compare]"); if (cmp) { const [k, id] = cmp.dataset.compare!.split(":"); openCompare(k as "state" | "city", id); return; }
-    const yr = t.closest<HTMLElement>("[data-year]"); if (yr) { app.year = parseInt(yr.dataset.year!, 10); if (app.mode !== "history") { app.mode = "history"; emit("mode"); } emit("year"); }
+    const yr = t.closest<HTMLElement>("[data-year]"); if (yr) { app.yearTouched = true; app.year = parseInt(yr.dataset.year!, 10); if (app.mode !== "history") { app.mode = "history"; emit("mode"); } emit("year"); }
   });
 }
 
@@ -177,12 +184,20 @@ function miscPanel(sel: NonNullable<Selection>) {
   }
   if (sel.kind === "infra") {
     const f = infra.find((x) => x.id === sel.id); if (!f) return "";
-    return header(f.name, cap(f.kind), stateNameLL(f.lon, f.lat), badgeURL(f.kind, INFRA_COLOR[f.kind] ?? "#556", 26, "diamond")) + `<div class="pb">${kv([["Capacity", f.capacity ? esc(f.capacity) : "—"], ["Coordinates", `${f.lat.toFixed(2)}°N, ${f.lon.toFixed(2)}°E`]])}</div>`;
+    const nc = nearestCity(f.lon, f.lat);
+    return header(f.name, INFRA_LABEL[f.kind] ?? cap(f.kind), stateNameLL(f.lon, f.lat), badgeURL(f.kind, INFRA_COLOR[f.kind] ?? "#556", 26, "diamond")) +
+      `<div class="pb"><p class="blurb">${esc(INFRA_INFO[f.kind] ?? "")}</p>${kv([["Type", esc(INFRA_LABEL[f.kind] ?? cap(f.kind))], ["Capacity", f.capacity ? esc(f.capacity) : "—"], ["State", stateNameLL(f.lon, f.lat) || "—"], ["Nearest city", nc ? `<a data-sel="city:${esc(nc.c.id)}" style="cursor:pointer;color:#6a3a10">${esc(nc.c.name)}</a> (${Math.round(nc.d)} km)` : "—"], ["Coordinates", `${f.lat.toFixed(2)}°N, ${f.lon.toFixed(2)}°E`]])}
+      <h3>Other ${esc(INFRA_LABEL[f.kind] ?? f.kind)}s</h3><ul class="list">${infra.filter((x) => x.kind === f.kind && x.id !== f.id).slice(0, 12).map((x) => `<li class="link" data-sel="infra:${esc(x.id)}">${esc(x.name)}<span class="r">${stateNameLL(x.lon, x.lat)}</span></li>`).join("") || "<li class='muted'>—</li>"}</ul></div>`;
   }
   if (sel.kind === "resource") {
     const r = resources.find((x) => x.id === sel.id); if (!r) return "";
-    return header(r.label || cap(r.kind), "Strategic resource", stateNameLL(r.lon, r.lat), badgeURL(r.kind, RESOURCE_COLOR[r.kind] ?? "#777", 26)) +
-      `<div class="pb">${kv([["Resource", cap(r.kind)], ["Coordinates", `${r.lat.toFixed(2)}°N, ${r.lon.toFixed(2)}°E`]])}<h3>Other ${cap(r.kind)} deposits</h3><ul class="list">${resources.filter((x) => x.kind === r.kind && x.id !== r.id).slice(0, 10).map((x) => `<li class="link" data-sel="resource:${esc(x.id)}">${esc(x.label || stateNameLL(x.lon, x.lat))}</li>`).join("") || "<li class='muted'>—</li>"}</ul></div>`;
+    const info = RESOURCE_INFO[r.kind]; const nc = nearestCity(r.lon, r.lat);
+    const same = resources.filter((x) => x.kind === r.kind);
+    const byState = new Map<string, number>(); for (const x of same) { const st = stateNameLL(x.lon, x.lat) || "—"; byState.set(st, (byState.get(st) ?? 0) + 1); }
+    return header(r.label ? `${info?.name ?? cap(r.kind)} · ${r.label}` : info?.name ?? cap(r.kind), `${info?.cat ?? "Bonus"} resource`, stateNameLL(r.lon, r.lat), badgeURL(r.kind, RESOURCE_COLOR[r.kind] ?? "#777", 26)) +
+      `<div class="pb">${info ? `<p class="blurb">${esc(info.desc)}</p>` : ""}${kv([["Resource", esc(info?.name ?? cap(r.kind))], ["Producing region", r.label ? esc(r.label) : "—"], ["State", stateNameLL(r.lon, r.lat) || "—"], ["Nearest city", nc ? `<a data-sel="city:${esc(nc.c.id)}" style="cursor:pointer;color:#6a3a10">${esc(nc.c.name)}</a> (${Math.round(nc.d)} km)` : "—"], ["Coordinates", `${r.lat.toFixed(2)}°N, ${r.lon.toFixed(2)}°E`]])}
+      <h3>Where else (${same.length} deposits on map)</h3><div class="chips">${[...byState].sort((a, b) => b[1] - a[1]).map(([st, n]) => `<span class="chip">${st} ×${n}</span>`).join("")}</div>
+      <ul class="list" style="margin-top:6px">${same.filter((x) => x.id !== r.id).slice(0, 12).map((x) => `<li class="link" data-sel="resource:${esc(x.id)}">${esc(x.label || cap(x.kind))}<span class="r">${stateNameLL(x.lon, x.lat)}</span></li>`).join("") || "<li class='muted'>—</li>"}</ul></div>`;
   }
   if (sel.kind === "empire") {
     const e = history.empires.find((x) => x.id === sel.id); if (!e) return "";

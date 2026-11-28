@@ -6,6 +6,7 @@ export interface Layers {
   cities: boolean; districts: boolean; wonders: boolean; resources: boolean; infra: boolean;
   rail: boolean; expressway: boolean; air: boolean; rivers: boolean; grid: boolean;
   nature: boolean; peaks: boolean; sites: boolean; empires: boolean; labels: boolean;
+  territory: boolean; yields: boolean; units: boolean; weather: boolean;
 }
 export type Selection =
   | { kind: "city"; id: string } | { kind: "state"; id: string } | { kind: "wonder"; id: string }
@@ -22,7 +23,11 @@ export const app = {
   layers: {
     cities: true, districts: true, wonders: true, resources: true, infra: true, rail: true, expressway: true, air: false,
     rivers: true, grid: false, nature: true, peaks: true, sites: true, empires: true, labels: true,
+    territory: true, yields: false, units: true, weather: true,
   } as Layers,
+  yearTouched: false,
+  reducedMotion: typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
+  debug: /[?&]debug\b/.test(location.search),
   selection: null as Selection,
   hoverCell: -1,
   dirty: true,

@@ -25,8 +25,8 @@ export function readHash(): boolean {
     if (isFinite(x) && isFinite(y)) { app.cx = x; app.cy = y; }
     if (isFinite(z) && z > 0) app.s = z;
     const lens = p.get("lens") as LensId | null; if (lens && LENSES.some((l) => l.id === lens)) { app.lens = lens; emit("lens"); }
-    const mode = p.get("mode"); if (mode === "history") { app.mode = "history"; const yr = parseInt(p.get("year") ?? "", 10); if (isFinite(yr)) app.year = yr; emit("mode"); emit("year"); }
-    const sel = p.get("sel"); if (sel && sel.includes(":")) { const i = sel.indexOf(":"); select({ kind: sel.slice(0, i), id: sel.slice(i + 1) } as Selection, false); }
+    const mode = p.get("mode"); if (mode === "history") { app.mode = "history"; const yr = parseInt(p.get("year") ?? "", 10); if (isFinite(yr)) { app.year = yr; app.yearTouched = true; } emit("mode"); emit("year"); }
+    const sel = p.get("sel"); if (sel && sel.includes(":")) { const i = sel.indexOf(":"); select({ kind: sel.slice(0, i), id: sel.slice(i + 1) } as Selection, true); }
     emit("camera");
   } finally { applying = false; }
   return true;
