@@ -1,0 +1,123 @@
+# India Civ
+
+An original, Civilization-style strategy map of India that you explore rather than play. The whole country is drawn as a hex grid: terrain from the Himalaya to Kanyakumari, cities with yields, GDP shown as gold, industries as districts, wonders, resources, parks and peaks, lenses for people and prosperity, and a history mode where empires rise and fall across 4,600 years.
+
+It was inspired by Andrej Karpathy's "USA civ" map. Everything here is written from scratch. The code, the procedurally drawn art, the icons and the text are all original, and no game assets, fonts, icons or text from any commercial game are used.
+
+![Whole-India terrain view](docs/screens/01-india-terrain.png)
+
+| | |
+| --- | --- |
+| ![Close zoom on Mumbai with districts and the city panel](docs/screens/03-close-mumbai.png) | ![History mode, 250 BCE: the Maurya Empire](docs/screens/07-history.png) |
+| ![Political lens with the Maharashtra state panel](docs/screens/08-state-panel.png) | ![Demographics / rankings](docs/screens/23-rankings-india.png) |
+| ![Language lens](docs/screens/14-language.png) | ![Civilopedia](docs/screens/21-pedia-states.png) |
+
+The phone layout is in [`docs/screens/17-mobile-india.png`](docs/screens/17-mobile-india.png) and [`11-mobile-city.png`](docs/screens/11-mobile-city.png). All screenshots are in [`docs/screens/`](docs/screens/).
+
+## Features
+
+- **Hex map of India.** About 8 km hexes, built from real elevation, coastline, rivers and state boundaries. The terrain classes are grassland, plains, farmland, desert, salt flat, forest, jungle, mangrove, hills, mountains, snow and cold desert. Hill shading, rivers and borders are drawn on top. Beyond the edge of the grid, soft parchment-white clouds mark the "unexplored" area, as at the edge of a strategy-game map.
+- **Smooth camera.** You can drag, fling, use the mouse wheel or trackpad, pinch, double-click, or pan with the arrow keys / WASD and zoom with +/−. The view flies between selections, and a minimap supports click and drag.
+- **Level of detail.** Zoomed out, you see the metros and a few far-zoom extras: water shimmer and light high-altitude cloud wisps. Zoomed in, you see every city, its districts, resources, infrastructure, parks, peaks with heights, and per-hex yield pips.
+- **Cities.** 237 cities with tiered city glyphs, population banners, capitals, six yields (food, production, gold, science, culture and faith) and named districts such as ports, tech parks and film studios.
+- **Lenses.** Terrain, political, population, GDP, literacy, rainfall, language and elevation, each with its own legend.
+- **Layers.** Cities, districts, wonders, resources, infrastructure, labels, railways, expressways, air routes, rivers, parks & reserves, peaks & passes, city territories, yield pips, animated trains / ships / planes, weather, and the hex grid.
+- **Panels.** Panels open for a city, a state (Economy, People and Culture tabs), a wonder, a historic site, a park, a peak or pass, a resource, an infrastructure item and an empire. On phones the panel becomes a bottom sheet.
+- **History mode.** A timeline from 2600 BCE to the present with play, ±25-year steps and dragging. It shows empire extents and capitals, historic sites that fade in and out with their era, a chronicle of events you can click to fly there, and the list of realms that exist in the selected year. Cloud wisps are turned off in this mode.
+- **Search.** Press <kbd>/</kbd> to search cities, states, wonders, empires, historic sites, parks, peaks, passes, infrastructure and languages. Picking a language turns on the Language lens and opens the state where that language has its largest share.
+- **Civilopedia.** Every dataset in sortable, filterable tables. A "Show on map" button, or a click on the row, opens the item on the map.
+- **Demographics.** National summary cards plus leaderboards of states and cities by GSDP, per-capita income, literacy, population, yields and more.
+- **Compare.** Any two states or cities side by side.
+- **Shareable links.** The URL hash stores the camera, lens, mode, year and selection, for example `#x=-985&y=330&z=6&sel=city:mumbai` or `#mode=history&year=1650`.
+- **Responsive HUD.** At narrow widths the lower-priority top-bar chips hide themselves instead of being clipped. The layout works on desktop, tablet and phone.
+- **One offline file.** The whole app, with all data inlined, builds to a single `dist/index.html` (under 2 MB, about 550 kB gzipped) that runs from `file://` with no network.
+
+## Run it
+
+Requirements: Node 18 or later.
+
+```sh
+npm i
+npm run dev        # Vite dev server with hot reload
+npm run build      # type-check (tsc, strict) + build -> dist/index.html (single self-contained file)
+npm run preview    # serve the built file
+```
+
+You can also open `dist/index.html` directly in a browser. Add `?debug` to the URL to expose the debug globals that the helper scripts use (`window.__app`, `__frames`).
+
+Dev helpers (they need Playwright):
+
+```sh
+node scripts/shots.cjs [outdir] [name-filter…]   # regenerate docs/screens/*.png from dist/index.html
+node scripts/perf.cjs                            # pan frame-time benchmark at three zoom levels
+```
+
+## Data pipeline
+
+The map grid and the curated datasets are built ahead of time and committed in `data/`. The app imports them at build time, so a normal build does not need to rebuild them.
+
+```sh
+# 1. Geography: hex grid, terrain, elevation, rivers, borders -> data/world.json
+pip install numpy shapely pillow pyshp            # shapely >= 2.1
+python3 pipeline/build_world.py                   # downloads inputs into pipeline/cache/ on first run (~80 MB)
+python3 pipeline/preview.py                       # optional QA render -> pipeline/cache/preview.png
+
+# 2. Curated datasets (states, cities, history, culture, nature, ...) are generated by the scripts in data/gen/
+python3 data/gen/gen_states.py
+python3 data/gen/gen_cities.py
+python3 data/gen/gen_misc.py
+(cd data/gen && python3 build_history.py && python3 c2_build.py && python3 n_build.py)
+
+# 3. Validate against the TypeScript data contract (src/core/types.ts)
+python3 data/validate.py
+python3 data/validate_history.py
+```
+
+For the projection, grid and terrain rules, see [`pipeline/README.md`](pipeline/README.md). For per-field sourcing, see [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md), and for the fact-check log, see [`docs/FACTCHECK.md`](docs/FACTCHECK.md).
+
+## Data sources and licenses
+
+| Data | Source | License / terms |
+| --- | --- | --- |
+| State and UT boundaries | DataMeet India community, `datameet/maps` | **CC BY 4.0**. "India state boundaries by DataMeet India community (CC BY 4.0)" |
+| Coastline, rivers, lakes, neighbouring countries | Natural Earth 1:10m | Public domain |
+| Elevation and bathymetry | AWS Terrain Tiles (Mapzen terrarium) | Free to use, with attribution to the underlying sources: SRTM (NASA), GMTED2010 (USGS), ETOPO1 (NOAA) and others ([list](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)) |
+| Population, literacy, sex ratio, urbanisation, languages, religion | Census of India 2011 (Office of the Registrar General & Census Commissioner) | Government of India open data |
+| GSDP and per-capita income | MoSPI state GSDP releases, RBI Handbook of Statistics on Indian States, state economic surveys | Government of India open data |
+| Normal rainfall | India Meteorological Department (IMD) | Government of India open data |
+| Wonders and intangible heritage | UNESCO World Heritage Centre and ICH lists, Archaeological Survey of India | Facts only; all blurbs are original |
+| Tiger reserves, parks, biosphere reserves, wetlands | NTCA, WII / ENVIS, MoEFCC, Ramsar Sites Information Service | Facts only |
+| Peaks and passes | Survey of India and standard references | Facts only |
+| Infrastructure and routes | Ministry of Ports, AAI, CEA, CWC, ISRO, Ministry of Education, PPAC, Indian Railways, NHAI / MoRTH, DGCA | Facts only |
+| History | Standard survey histories (Thapar, Singh, Chandra and others), with NCERT cross-checks. Empire extents loosely follow Schwartzberg's *Historical Atlas of South Asia* | Facts only; all text and outlines are original |
+
+**Credit lines:** India state boundaries by DataMeet India community (CC BY 4.0). Natural Earth (public domain). Terrain: AWS Terrain Tiles, with SRTM (NASA), GMTED2010 (USGS) and ETOPO1 (NOAA). Statistics: Census of India 2011, MoSPI, RBI and IMD. Heritage and nature: UNESCO, ASI, NTCA, MoEFCC and Ramsar.
+
+## Disclaimer
+
+- All figures are approximate. They are rounded and simplified for a game-style view, and some are estimates (for example the 2024 population projections, metro GDP and the yields, which are a game abstraction). Do not use them for research or official purposes.
+- India's area is shown as the official **3,287,263 km²**. The per-state areas in the data cover the area India administers and add up to about 3.17 million km².
+- The map follows **India's official boundary depiction**. Jammu & Kashmir and Ladakh include PoK, Gilgit-Baltistan and Aksai Chin, and Arunachal Pradesh is shown in full. Boundaries are simplified to an 8 km hex grid, so this is not a survey-grade map.
+- Empire extents are rough sketches of each polity at its peak, not authoritative historical borders.
+
+## Project structure
+
+```
+index.html            app shell (HUD, panels, modals)
+src/
+  main.ts             boot, render loop (cached terrain base + per-frame overlay), input wiring
+  state.ts            global app state + tiny event bus
+  view.ts             camera: pan / zoom / inertia / fly-to, pointer, touch and keyboard input
+  core/               data loading, hex grid & projection, territories, lore text, data contract (types.ts)
+  render/             terrain chunks, lenses, fog/clouds, scene overlay (cities, labels, markers), animation, icons
+  ui/                 HUD, panel, search, minimap, history timeline, compare, Civilopedia, rankings, intro, URL hash
+  style.css
+data/                 curated datasets (*.json), generators (gen/), validators (validate*.py)
+pipeline/             geography pipeline -> data/world.json (see pipeline/README.md)
+scripts/              screenshot + perf helpers (Playwright), stub-data generators
+docs/                 DATA_SOURCES.md, FACTCHECK.md, screens/
+```
+
+## License
+
+Code: MIT, see [LICENSE](LICENSE). Data keeps its source licenses (see above). In particular, the boundary data is CC BY 4.0 and needs the DataMeet attribution.

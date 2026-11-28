@@ -2,7 +2,7 @@
 import { app, emit, type Selection, type Layers } from "../state";
 import { states, cities, wonders, resources, infra, routes, history, culture, nature, stateById, cityById } from "../core/data";
 import { projectLonLat } from "../core/geo";
-import { cellAt, inGrid, idx, stateIdx, stateIdOf, worldStates } from "../core/world";
+import { stateIdAtLL, worldStates } from "../core/world";
 import { RESOURCE_INFO, INFRA_LABEL } from "../core/lore";
 import { fmtYear, llOf } from "../render/scene";
 import { badgeURL, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR } from "../render/icons";
@@ -18,7 +18,7 @@ interface Cat { id: string; label: string; icon: string; rows: () => Row[]; cols
 const n0 = (v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 0 });
 const n1 = (v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 1 });
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, " ");
-const stOf = (lon: number, lat: number) => { const [x, y] = projectLonLat(lon, lat); const [c, r] = cellAt(x, y); const id = inGrid(c, r) ? stateIdOf(stateIdx[idx(c, r)]) : ""; return stateById.get(id)?.name ?? worldStates.find((w) => w.id === id)?.name ?? ""; };
+const stOf = (lon: number, lat: number) => { const id = stateIdAtLL(lon, lat); return stateById.get(id)?.name ?? worldStates.find((w) => w.id === id)?.name ?? ""; };
 const ll = (r: Row) => r as unknown as { lon: number; lat: number };
 
 function close() { $("pedia").hidden = true; }
@@ -62,7 +62,7 @@ const CATS: Cat[] = [
     show: (r) => go({ kind: "empire", id: String(r.id) }, "history", Math.round((Number(r.start) + Number(r.end)) / 2)) },
   { id: "eras", label: "Eras", icon: badgeURL("column", "#8a5a3a", 20), rows: () => history.eras as unknown as Row[], name: (r) => String(r.name),
     cols: [{ k: "name", label: "Era", get: (r) => String(r.name) }, { k: "start", label: "From", get: (r) => Number(r.start), num: true, fmt: fmtYear }, { k: "end", label: "To", get: (r) => Number(r.end), num: true, fmt: fmtYear }, { k: "blurb", label: "About", get: (r) => String(r.blurb ?? ""), wide: true }],
-    show: (r) => { close(); toMap("history"); app.year = Math.round((Number(r.start) + Number(r.end)) / 2); app.yearTouched = true; emit("year"); flyTo((INDIA_BOX.x0 + INDIA_BOX.x1) / 2, (INDIA_BOX.y0 + INDIA_BOX.y1) / 2, fitScale()); } },
+    show: (r) => { close(); select(null); toMap("history"); app.year = Math.round((Number(r.start) + Number(r.end)) / 2); app.yearTouched = true; emit("year"); flyTo((INDIA_BOX.x0 + INDIA_BOX.x1) / 2, (INDIA_BOX.y0 + INDIA_BOX.y1) / 2, fitScale()); } },
   { id: "sites", label: "Historic sites", icon: badgeURL("fort", "#8a6a4a", 20), rows: () => history.sites as unknown as Row[], name: (r) => String(r.name),
     iconOf: (r) => badgeURL(String(r.kind), SITE_COLOR[String(r.kind)] ?? "#7a5a3a", 20),
     cols: [{ k: "name", label: "Name", get: (r) => String(r.name) }, { k: "kind", label: "Kind", get: (r) => cap(String(r.kind)) }, { k: "period", label: "Period", get: (r) => String(r.period ?? "") },
@@ -70,15 +70,20 @@ const CATS: Cat[] = [
     show: (r) => { const er = history.eras.find((e) => e.id === r.era); go({ kind: "site", id: String(r.id) }, "history", er ? Math.round((er.start + er.end) / 2) : undefined); } },
   { id: "events", label: "Events", icon: badgeURL("freedom", "#2f8a4a", 20), rows: () => history.events as unknown as Row[], name: (r) => String(r.title),
     cols: [{ k: "year", label: "Year", get: (r) => Number(r.year), num: true, fmt: fmtYear }, { k: "title", label: "Event", get: (r) => String(r.title) }, { k: "blurb", label: "About", get: (r) => String(r.blurb ?? ""), wide: true }],
-    show: (r) => { close(); toMap("history"); app.year = Number(r.year); app.yearTouched = true; emit("year"); if (typeof r.lon === "number" && typeof r.lat === "number") flyLL(r.lon, r.lat, Math.max(app.s, 0.6)); } },
+    show: (r) => { close(); select(null); toMap("history"); app.year = Number(r.year); app.yearTouched = true; emit("year"); if (typeof r.lon === "number" && typeof r.lat === "number") flyLL(r.lon, r.lat, Math.max(app.s, 0.6)); } },
   { id: "languages", label: "Languages", icon: badgeURL("tech", "#8e44ad", 20), rows: () => culture.languages as unknown as Row[], name: (r) => String(r.name),
     iconOf: (r) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><rect x='3' y='3' width='14' height='14' rx='3' fill='${languageColor(String(r.name))}' stroke='#3a2a10'/></svg>`)}`,
     cols: [{ k: "name", label: "Language", get: (r) => String(r.name) }, { k: "family", label: "Family", get: (r) => String(r.family ?? "") }, { k: "script", label: "Script", get: (r) => String(r.script ?? "") },
       { k: "sp", label: "Speakers (mn)", get: (r) => Number(r.speakersMn), num: true, fmt: n1 }],
-    show: () => { close(); toMap("map"); app.lens = "language"; emit("lens"); flyTo((INDIA_BOX.x0 + INDIA_BOX.x1) / 2, (INDIA_BOX.y0 + INDIA_BOX.y1) / 2, fitScale()); } },
+    show: (r) => {
+      close(); toMap("map"); app.lens = "language"; emit("lens");
+      // open the state where this language has its largest share (People tab), else show all of India
+      let best = "", bp = 0; for (const st of culture.states) for (const x of st.languagesSpoken ?? []) if (x.name === r.name && x.pct > bp) { bp = x.pct; best = st.state; }
+      if (best) { setStateTab("people"); select({ kind: "state", id: best }); } else { select(null); flyTo((INDIA_BOX.x0 + INDIA_BOX.x1) / 2, (INDIA_BOX.y0 + INDIA_BOX.y1) / 2, fitScale()); }
+    } },
   { id: "unesco", label: "UNESCO Intangible Heritage", icon: badgeURL("lotus", "#d9822b", 20), rows: () => culture.unescoIntangible as unknown as Row[], name: (r) => String(r.name),
     cols: [{ k: "name", label: "Element", get: (r) => String(r.name) }, { k: "year", label: "Inscribed", get: (r) => Number(r.year), num: true, fmt: String }, { k: "st", label: "State", get: (r) => (r.state ? stateById.get(String(r.state))?.name ?? String(r.state) : "Pan-India") }],
-    show: (r) => { if (r.state) { setStateTab("culture"); go({ kind: "state", id: String(r.state) }); } else { close(); } } },
+    show: (r) => { if (r.state) { setStateTab("culture"); go({ kind: "state", id: String(r.state) }); } else { close(); select(null); toMap("map"); flyTo((INDIA_BOX.x0 + INDIA_BOX.x1) / 2, (INDIA_BOX.y0 + INDIA_BOX.y1) / 2, fitScale()); } } },
   { id: "parks", label: "Parks & Reserves", icon: badgeURL("tiger-reserve", "#d07a1a", 20), rows: () => nature.parks as unknown as Row[], name: (r) => String(r.name),
     iconOf: (r) => badgeURL(String(r.kind), PARK_COLOR[String(r.kind)] ?? "#2f7a3a", 20),
     cols: [{ k: "name", label: "Name", get: (r) => String(r.name) }, { k: "kind", label: "Kind", get: (r) => cap(String(r.kind)) }, { k: "area", label: "Area km²", get: (r) => r.areaKm2 as number | undefined, num: true, fmt: n0 },
@@ -102,7 +107,7 @@ const CATS: Cat[] = [
     cols: [{ k: "name", label: "Route", get: (r) => String(r.name) }, { k: "kind", label: "Kind", get: (r) => cap(String(r.kind)) }, { k: "n", label: "Stops", get: (r) => (r.cities as string[]).length, num: true, fmt: n0 },
       { k: "via", label: "Via", get: (r) => (r.cities as string[]).map((c) => cityById.get(c)?.name ?? c).join(" → "), wide: true }],
     show: (r) => {
-      close(); toMap("map"); layerOn(r.kind === "air" ? "air" : r.kind === "rail" ? "rail" : "expressway");
+      close(); select(null); toMap("map"); layerOn(r.kind === "air" ? "air" : r.kind === "rail" ? "rail" : "expressway");
       const pts = (r.cities as string[]).map((c) => cityById.get(c)).filter(Boolean).map((c) => projectLonLat(c!.lon, c!.lat));
       if (!pts.length) return; const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
       const w = Math.max(...xs) - Math.min(...xs) + 120, h = Math.max(...ys) - Math.min(...ys) + 120;
@@ -122,11 +127,11 @@ function render() {
   const fmt = (c: Col, v: unknown) => (v === undefined || v === "" || (c.num && !(Number(v) || v === 0)) ? "—" : c.num && c.fmt ? c.fmt(Number(v)) : String(v));
   $("pediaHead").innerHTML = `<h2>${esc(cur.label)}</h2><span class="muted">${rows.length} of ${cur.rows().length}</span>`;
   $("pediaBody").innerHTML = `<table class="ptable"><thead><tr><th></th>${cur.cols.map((c) => `<th class="${c.num ? "num" : ""}" data-sort="${c.k}" tabindex="0" aria-sort="${sortK === c.k ? (sortDir > 0 ? "ascending" : "descending") : "none"}">${esc(c.label)}${sortK === c.k ? (sortDir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}<th></th></tr></thead><tbody>${
-    rows.slice(0, 600).map((r, i) => `<tr><td class="ic">${cur.iconOf ? `<img src="${cur.iconOf(r)}" width="20" height="20" alt="">` : ""}</td>${cur.cols.map((c) => { const v = fmt(c, c.get(r)); return `<td class="${c.num ? "num" : ""}${c.wide ? " wide" : ""}" title="${c.wide ? esc(v) : ""}">${esc(v)}</td>`; }).join("")}<td>${cur.show ? `<button class="pbtn sm" data-i="${i}" aria-label="Show ${esc(cur.name(r))} on map">Show on map</button>` : ""}</td></tr>`).join("")
+    rows.slice(0, 600).map((r, i) => `<tr data-i="${i}" class="${cur.show ? "rowlink" : ""}"><td class="ic">${cur.iconOf ? `<img src="${cur.iconOf(r)}" width="20" height="20" alt="">` : ""}</td>${cur.cols.map((c) => { const v = fmt(c, c.get(r)); return `<td class="${c.num ? "num" : ""}${c.wide ? " wide" : ""}" title="${c.wide ? esc(v) : ""}">${esc(v)}</td>`; }).join("")}<td>${cur.show ? `<button class="pbtn sm" data-i="${i}" aria-label="Show ${esc(cur.name(r))} on map">Show on map</button>` : ""}</td></tr>`).join("")
   }</tbody></table>`;
   ($("pediaBody") as HTMLElement & { _rows?: Row[] })._rows = rows;
 }
-export function openPedia(cat?: string) { if (cat) cur = CATS.find((c) => c.id === cat) ?? cur; $("pedia").hidden = false; render(); ($("pediaSearch") as HTMLInputElement).focus(); }
+export function openPedia(cat?: string) { if (cat) cur = CATS.find((c) => c.id === cat) ?? cur; $("pedia").hidden = false; render(); if (!matchMedia("(hover: none)").matches) ($("pediaSearch") as HTMLInputElement).focus(); }
 export function initPedia() {
   const m = $("pedia");
   m.innerHTML = `<div class="pedia-box" role="dialog" aria-modal="true" aria-label="Civilopedia"><div class="mh"><span class="pedia-title">Civilopedia</span><input id="pediaSearch" type="search" placeholder="Filter entries…" aria-label="Filter entries"><button class="btn round x" aria-label="Close Civilopedia">✕</button></div>
@@ -136,7 +141,8 @@ export function initPedia() {
     if (t === m || t.closest(".x")) { close(); return; }
     const c = t.closest<HTMLElement>("[data-cat]"); if (c) { cur = CATS.find((x) => x.id === c.dataset.cat) ?? cur; sortK = ""; render(); $("pediaBody").scrollTop = 0; return; }
     const th = t.closest<HTMLElement>("[data-sort]"); if (th) { const k = th.dataset.sort!; if (sortK === k) sortDir = -sortDir; else { sortK = k; sortDir = cur.cols.find((x) => x.k === k)?.num ? -1 : 1; } render(); return; }
-    const b = t.closest<HTMLElement>("button[data-i]"); if (b) { const rows = ($("pediaBody") as HTMLElement & { _rows?: Row[] })._rows ?? []; const r = rows[+b.dataset.i!]; if (r && cur.show) cur.show(r); }
+    // the whole row (not just the button) opens the entry, which matters on phones where the button scrolls off-screen
+    const b = t.closest<HTMLElement>("button[data-i]") ?? t.closest<HTMLElement>("tr[data-i]"); if (b) { const rows = ($("pediaBody") as HTMLElement & { _rows?: Row[] })._rows ?? []; const r = rows[+b.dataset.i!]; if (r && cur.show) cur.show(r); }
   });
   m.addEventListener("keydown", (e) => { const th = (e.target as HTMLElement).closest<HTMLElement>("[data-sort]"); if (th && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); th.click(); } });
   $("pediaSearch").addEventListener("input", (e) => { q = (e.target as HTMLInputElement).value; render(); });

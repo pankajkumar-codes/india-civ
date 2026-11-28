@@ -1,8 +1,8 @@
 // Minimap: overview bitmap + viewport rectangle; click/drag to move camera.
-import { app, on } from "../state";
+import { app, on, emit } from "../state";
 import { MAP_X0, MAP_Y0, MAP_W, MAP_H } from "../core/world";
 import type { TerrainLayer } from "../render/terrain";
-import { INDIA_BOX } from "../view";
+import { INDIA_BOX, stopMotion } from "../view";
 import { $ } from "./hud";
 
 let layer: TerrainLayer; let cv: HTMLCanvasElement; let ctx: CanvasRenderingContext2D;
@@ -19,10 +19,10 @@ export function initMinimap(l: TerrainLayer) {
   layer = l; cv = $<HTMLCanvasElement>("minimap"); ctx = cv.getContext("2d")!;
   layout(); on("resize", layout);
   let drag = false;
-  const move = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); app.cx = ox + (e.clientX - r.left) / k; app.cy = oy + (e.clientY - r.top) / k; app.dirty = true; };
+  const move = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); app.cx = ox + (e.clientX - r.left) / k; app.cy = oy + (e.clientY - r.top) / k; stopMotion(); emit("camera"); };
   cv.addEventListener("pointerdown", (e) => { drag = true; cv.setPointerCapture(e.pointerId); move(e); });
   cv.addEventListener("pointermove", (e) => { if (drag) move(e); });
-  cv.addEventListener("pointerup", () => (drag = false));
+  cv.addEventListener("pointerup", () => (drag = false)); cv.addEventListener("pointercancel", () => (drag = false));
 }
 export function drawMinimap() {
   if (!cv || cv.offsetParent === null) return;

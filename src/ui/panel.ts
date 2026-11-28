@@ -2,7 +2,7 @@
 import { app, emit, type Selection } from "../state";
 import { cities, wonders, resources, infra, history, nature, culture, stateById, cityById, cultureByState } from "../core/data";
 import { projectLonLat } from "../core/geo";
-import { terrain, elevation, stateIdx, riverCls, stateIdOf, stateNameOf, stateGeo, COLS, cellAt, inGrid, idx, cellX, cellY } from "../core/world";
+import { terrain, elevation, stateIdx, riverCls, stateIdOf, stateNameOf, stateGeo, COLS, cellAt, inGrid, idx, cellX, cellY, stateIdAtLL } from "../core/world";
 import { TERRAIN_NAME } from "../render/palette";
 import { lensById, languageColor } from "../render/lens";
 import { badgeURL, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR } from "../render/icons";
@@ -17,7 +17,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, 
 const n0 = (v: number | undefined) => (v === undefined || !isFinite(v) ? "—" : v.toLocaleString("en-IN", { maximumFractionDigits: 0 }));
 const n1 = (v: number | undefined) => (v === undefined || !isFinite(v) || v === 0 ? "—" : v.toLocaleString("en-IN", { maximumFractionDigits: 1 }));
 const dist = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-const stateOfLL = (lon: number, lat: number) => { const [x, y] = projectLonLat(lon, lat); const [c, r] = cellAt(x, y); return inGrid(c, r) ? stateIdOf(stateIdx[idx(c, r)]) : ""; };
+const stateOfLL = stateIdAtLL;
 let stateTab = "economy";
 export function setStateTab(t: string) { stateTab = t; }
 function nearestCity(lon: number, lat: number) {
@@ -44,9 +44,18 @@ export function select(sel: Selection, fly = true) {
     const p = selPos(sel);
     if (p) {
       const wide = app.W > 640; const offX = wide && app.W > 900 ? 185 : 0, offY = wide ? 0 : app.H * 0.22;
-      const s = sel.kind === "state" ? undefined : sel.kind === "empire" ? Math.min(app.s, 0.35) : Math.max(app.s, 1.6);
-      const ss = s ?? Math.max(0.3, app.s);
-      flyTo(p[0] + offX / ss, p[1] + offY / ss, ss);
+      let ss = sel.kind === "empire" ? Math.min(app.s, 0.35) : Math.max(app.s, 1.6);
+      let tx = p[0], ty = p[1];
+      if (sel.kind === "state") {
+        // fit the whole state into the part of the screen not covered by the panel / bottom sheet
+        const g = stateGeo.find((x) => x.id === sel.id);
+        if (g) {
+          const bw = g.x1 - g.x0 + 60, bh = g.y1 - g.y0 + 60;
+          const aw = app.W - (wide && app.W > 900 ? 420 : 40), ah = wide ? app.H - 150 : app.H * 0.42 - 110;
+          ss = Math.max(0.12, Math.min(2.2, aw / bw, ah / bh)); tx = (g.x0 + g.x1) / 2; ty = (g.y0 + g.y1) / 2;
+        } else ss = Math.max(0.3, app.s);
+      }
+      flyTo(tx + offX / ss, ty + offY / ss, ss);
     }
   }
   render();
@@ -84,7 +93,7 @@ function nearby(p: [number, number], km: number, exclude?: string) {
   items.sort((a, b) => a.d - b.d);
   return items.slice(0, 10).map((i) => i.html).join("");
 }
-const YIELD = [["food", "#6aa84f", "F"], ["production", "#b5653a", "P"], ["gold", "#d4a017", "G"], ["science", "#3d7fc4", "S"], ["culture", "#9b59b6", "C"], ["faith", "#e8e0c8", "✦"]] as const;
+const YIELD = [["food", "#6aa84f", "F", "Food"], ["production", "#b5653a", "P", "Prod"], ["gold", "#d4a017", "G", "Gold"], ["science", "#3d7fc4", "S", "Sci"], ["culture", "#9b59b6", "C", "Cult"], ["faith", "#e8e0c8", "✦", "Faith"]] as const;
 
 function render() {
   const sel = app.selection; const el = panel(); if (!sel) { el.hidden = true; return; }
@@ -92,7 +101,7 @@ function render() {
   if (sel.kind === "city") html = cityPanel(sel.id);
   else if (sel.kind === "state") html = statePanel(sel.id);
   else html = miscPanel(sel);
-  if (!html) { el.hidden = true; return; }
+  if (!html) { el.hidden = true; app.selection = null; return; } // unknown id (e.g. stale link): drop it
   el.innerHTML = html; el.hidden = false;
 }
 
@@ -101,7 +110,7 @@ function cityPanel(id: string) {
   const st = stateById.get(c.state);
   const star = c.capital === "national" ? "★ National capital · " : c.capital === "state" ? "☆ State capital · " : "";
   let h = header(c.name, c.title, `${star}<a data-sel="state:${esc(c.state)}" style="color:#e8c36a;cursor:pointer">${esc(st?.name ?? c.state)}</a> · Tier ${c.tier}`);
-  h += `<div class="pb"><div class="yields">${YIELD.map(([k, col, sym]) => `<div class="yield" title="${cap(k)}"><div class="yi" style="background:${col};${k === "faith" ? "color:#6a4a22" : ""}">${sym}</div><b>${c.yields[k] ?? 0}</b><span>${k.slice(0, 4)}</span></div>`).join("")}</div>`;
+  h += `<div class="pb"><div class="yields">${YIELD.map(([k, col, sym, short]) => `<div class="yield" title="${cap(k)}"><div class="yi" style="background:${col};${k === "faith" ? "color:#6a4a22" : ""}">${sym}</div><b>${c.yields[k] ?? 0}</b><span>${short}</span></div>`).join("")}</div>`;
   h += `<h3>Vital statistics</h3>` + kv([
     ["Population (2011 UA)", n0(c.population)], ["Population (recent est.)", c.populationEst ? n0(c.populationEst) : "—"],
     ["Metro GDP (gold)", c.gdpUsdBn ? `$${n1(c.gdpUsdBn)} bn` : "—"], ["Coordinates", `${c.lat.toFixed(2)}°N, ${c.lon.toFixed(2)}°E`],

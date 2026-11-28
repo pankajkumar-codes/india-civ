@@ -36,6 +36,7 @@ function national() {
   const t = nationalTotals();
   const litW = states.reduce((a, s) => a + (s.literacy || 0) * (s.population || 0), 0) / Math.max(1, states.reduce((a, s) => a + (s.literacy ? s.population || 0 : 0), 0));
   const area = states.reduce((a, s) => a + (s.areaKm2 || 0), 0);
+  const OFFICIAL_AREA = 3287263; // km², Survey of India / Census figure for the whole of India (incl. areas not administered)
   const cnt = (k: string) => nature.parks.filter((p) => p.kind === k).length;
   const ik = (k: string) => infra.filter((f) => f.kind === k).length;
   const hp = [...nature.peaks].sort((a, b) => b.elevationM - a.elevationM)[0];
@@ -43,7 +44,7 @@ function national() {
   return `<div class="ngrid">
     ${card("Population", fmtBig(t.pop), "sum of states")}${card("GDP (gold)", "$" + fmtBig(t.gdp), "sum of GSDP, nominal")}
     ${card("Per capita", "$" + n0(t.gdp / t.pop))}${card("Literacy (2011)", litW ? n1(litW) + "%" : "—", "population-weighted")}
-    ${card("Area", area ? n0(area) + " km²" : "—")}${card("States & UTs", String(worldStates.length || states.length))}
+    ${card("Area", (OFFICIAL_AREA / 1e6).toFixed(2) + "M km²", area ? `official · states sum ${(area / 1e6).toFixed(2)}M` : "official total")}${card("States & UTs", String(worldStates.length || states.length))}
     ${card("Cities on map", String(cities.length))}${card("Wonders", String(wonders.length))}
     ${card("Languages listed", String(culture.languages.length))}${card("UNESCO intangible", String(culture.unescoIntangible.length))}
     ${card("Tiger reserves", String(cnt("tiger-reserve")))}${card("National parks", String(cnt("national-park")))}

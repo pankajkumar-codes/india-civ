@@ -1,0 +1,40 @@
+MIT License
+
+Copyright (c) 2026 India Civ contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Data notice
+
+The MIT license above covers the source code and the original artwork and text
+of this project. Third-party data bundled in data/ (and inlined into the built
+dist/index.html) keeps its original license:
+
+- India state boundaries by DataMeet India community, CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Attribution required.
+- Natural Earth vector data: public domain.
+- Elevation/bathymetry derived from AWS Terrain Tiles; attribution to SRTM (NASA),
+  GMTED2010 (USGS), ETOPO1 (NOAA) and the other sources listed at
+  https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Statistics from Census of India, MoSPI, RBI, IMD and other Government of India
+  publications; facts from UNESCO, ASI, NTCA, MoEFCC, Ramsar and others, used as
+  facts with original wording.
+
+See README.md and docs/DATA_SOURCES.md for details.

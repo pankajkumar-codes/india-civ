@@ -1,4 +1,4 @@
-// "Unexplored" fog of clouds beyond the gridded map area, blended in with soft gradients (no visible rectangle).
+// "Unexplored" fog of soft parchment-white clouds beyond the gridded map area, blended in with soft gradients (no visible rectangle).
 import { MAP_X0, MAP_Y0, MAP_W, MAP_H } from "../core/world";
 
 let tile: HTMLCanvasElement | null = null;
@@ -17,8 +17,8 @@ function cloudTile(): HTMLCanvasElement {
     let v = 0, amp = 0.55, f = 4;
     for (let o = 0; o < 4; o++) { v += amp * noise((x / S) * f, (y / S) * f, f); amp *= 0.5; f *= 2; }
     const o = (y * S + x) * 4; const l = Math.max(0, Math.min(1, (v - 0.25) * 1.6));
-    // deep blue-grey sea of clouds with pale billows
-    img.data[o] = 34 + l * 150; img.data[o + 1] = 52 + l * 140; img.data[o + 2] = 80 + l * 120; img.data[o + 3] = 255;
+    // soft parchment-white sea of clouds (strategy-map "unexplored" edge): warm cream troughs, near-white billows
+    img.data[o] = 214 + l * 38; img.data[o + 1] = 204 + l * 44; img.data[o + 2] = 182 + l * 56; img.data[o + 3] = 255;
   }
   g.putImageData(img, 0, 0); return (tile = cv);
 }

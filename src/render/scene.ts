@@ -342,7 +342,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   if (hist && L.empires) {
     const act = empireGeo.filter((g) => app.year >= g.e.start && app.year <= g.e.end).sort((a, b) => b.pts.length - a.pts.length);
     for (const g of act) if (g.cap && vis(g.cap[0], g.cap[1])) drawBadge("capital", g.e.color || "#7a2f3a", g.cap[0], g.cap[1], 20, { kind: "empire", id: g.e.id }, "circle", 3);
-    const bottomLimit = H - (W <= 640 ? 260 : 150), leftLimit = W > 900 ? 310 : 0;
+    const bottomLimit = H - (W <= 640 ? 260 : 150), leftLimit = W > 900 ? 310 : 0, topLimit = W <= 640 ? 150 : 104; // keep clear of the HUD
     // empire names are the primary layer in history mode: they collide only with each other (not small badges)
     const placedBoxes: { x0: number; y0: number; x1: number; y1: number }[] = [];
     const free = (b: { x0: number; y0: number; x1: number; y1: number }) => placedBoxes.every((o) => b.x1 < o.x0 || b.x0 > o.x1 || b.y1 < o.y0 || b.y0 > o.y1);
@@ -352,11 +352,11 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
       ctx.font = `bold ${fsz}px ${SERIF}`;
       const nm = e.name.toUpperCase().split("").join("\u2009"); const w = ctx.measureText(nm).width;
       let [sx, sy] = tx(g.lx, g.ly);
-      sy = Math.min(sy, bottomLimit); sx = Math.max(sx, leftLimit + w / 2 + 6);
+      sy = Math.max(topLimit + fsz, Math.min(sy, bottomLimit)); sx = Math.max(sx, leftLimit + w / 2 + 6);
       let placed = false;
       for (const [dx, dy] of [[0, 0], [0, -34], [0, 34], [0, -68], [w * 0.4, 0], [-w * 0.4, 0], [0, 68]]) {
         const bb = { x0: sx + dx - w / 2 - 4, y0: sy + dy - fsz, x1: sx + dx + w / 2 + 4, y1: sy + dy + 20 };
-        if (bb.y1 > bottomLimit + 20) continue;
+        if (bb.y1 > bottomLimit + 20 || bb.y0 < topLimit) continue;
         if (free(bb)) { placedBoxes.push(bb); col.add(bb); sx += dx; sy += dy; placed = true; break; }
       }
       if (!placed) continue;
@@ -409,6 +409,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
     else if (sel.kind === "park") p = parkGeo.find((g) => g.p.id === sel.id)?.xy ?? null;
     else if (sel.kind === "infra") p = infraGeo.find((g) => g.f.id === sel.id)?.p ?? null;
     else if (sel.kind === "peak") p = peakGeo.find((g) => g.p.name === sel.id)?.xy ?? null;
+    else if (sel.kind === "resource") p = resGeo.find((g) => g.r.id === sel.id)?.p ?? null;
     if (p) {
       const [c, r] = cellAt(p[0], p[1]); const [sx, sy] = tx(cellX(c, r), cellY(r));
       const pulse = 1 + 0.06 * Math.sin(t / 250);

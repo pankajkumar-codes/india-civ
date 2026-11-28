@@ -1,12 +1,14 @@
 // Fuzzy prefix search across cities, states, wonders, sites, parks, peaks, empires.
 import { app, emit, type Selection } from "../state";
-import { cities, states, wonders, history, nature, stateById } from "../core/data";
+import { cities, states, wonders, history, nature, culture, infra, stateById } from "../core/data";
+import { INFRA_LABEL } from "../core/lore";
+import { flyTo, fitScale, INDIA_BOX } from "../view";
 import { worldStates } from "../core/world";
-import { badgeURL, PARK_COLOR, SITE_COLOR } from "../render/icons";
+import { badgeURL, PARK_COLOR, SITE_COLOR, INFRA_COLOR } from "../render/icons";
 import { $, esc, fmtBig } from "./hud";
-import { select } from "./panel";
+import { select, setStateTab } from "./panel";
 
-interface Item { name: string; sub: string; icon: string; sel: Selection; rank: number; year?: number; norm: string }
+interface Item { name: string; sub: string; icon: string; sel: Selection; rank: number; year?: number; norm: string; act?: () => void }
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
 let items: Item[] = [];
 function build() {
@@ -18,10 +20,22 @@ function build() {
   for (const s of states) { seen.add(s.id); add({ name: s.name, sub: s.type === "ut" ? "Union territory" : "State", icon: stateIcon, sel: { kind: "state", id: s.id }, rank: 4.5 }); }
   for (const w of worldStates) if (!seen.has(w.id)) add({ name: w.name, sub: "State / UT", icon: stateIcon, sel: { kind: "state", id: w.id }, rank: 4 });
   for (const w of wonders) add({ name: w.name, sub: `Wonder · ${w.kind}`, icon: ic(w.kind, "#6a2a5a", "diamond"), sel: { kind: "wonder", id: w.id }, rank: 3.5 });
-  for (const s of history.sites) add({ name: s.name, sub: `Historic site · ${s.period}`, icon: ic(s.kind, SITE_COLOR[s.kind] ?? "#7a5a3a"), sel: { kind: "site", id: s.id }, rank: 2 });
+  for (const s of history.sites) { const er = history.eras.find((e) => e.id === s.era); add({ name: s.name, sub: `Historic site · ${s.period}`, icon: ic(s.kind, SITE_COLOR[s.kind] ?? "#7a5a3a"), sel: { kind: "site", id: s.id }, rank: 2, year: er ? Math.round((er.start + er.end) / 2) : undefined }); }
   for (const e of history.empires) add({ name: e.name, sub: `Empire · ${e.start < 0 ? -e.start + " BCE" : e.start}–${e.end < 0 ? -e.end + " BCE" : e.end}`, icon: ic("capital", e.color || "#7a2f3a"), sel: { kind: "empire", id: e.id }, rank: 2.5, year: Math.round((e.start + e.end) / 2) });
   for (const p of nature.parks) add({ name: p.name, sub: p.kind.replace(/-/g, " "), icon: ic(p.kind, PARK_COLOR[p.kind] ?? "#2f7a3a"), sel: { kind: "park", id: p.id }, rank: 2 });
   for (const p of nature.peaks) add({ name: p.name, sub: `Peak · ${p.elevationM.toLocaleString()} m`, icon: ic("peak", "#6e6153"), sel: { kind: "peak", id: p.name }, rank: 1.5 });
+  for (const f of infra) add({ name: f.name, sub: INFRA_LABEL[f.kind] ?? f.kind, icon: ic(f.kind, INFRA_COLOR[f.kind] ?? "#556", "diamond"), sel: { kind: "infra", id: f.id }, rank: 1 });
+  for (const l of culture.languages) {
+    // a language opens the Language lens and the state where it has the largest share of speakers
+    let best = "", bp = 0; for (const st of culture.states) for (const x of st.languagesSpoken ?? []) if (x.name === l.name && x.pct > bp) { bp = x.pct; best = st.state; }
+    const lang = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><rect x='3' y='3' width='16' height='16' rx='3' fill='${l.color || "#8e44ad"}' stroke='#3a2a10'/></svg>`)}`;
+    add({ name: l.name, sub: `Language · ${l.family} · ${l.speakersMn} mn`, icon: lang, sel: null, rank: 3, act: () => {
+      if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
+      app.lens = "language"; emit("lens");
+      if (best) { setStateTab("people"); select({ kind: "state", id: best }); }
+      else { select(null); flyTo((INDIA_BOX.x0 + INDIA_BOX.x1) / 2, (INDIA_BOX.y0 + INDIA_BOX.y1) / 2, fitScale()); }
+    } });
+  }
   for (const p of nature.passes) add({ name: p.name, sub: `Pass · ${p.elevationM.toLocaleString()} m`, icon: ic("pass", "#8a7258"), sel: { kind: "peak", id: p.name }, rank: 1.2 });
 }
 function score(it: Item, q: string): number {
@@ -31,13 +45,20 @@ function score(it: Item, q: string): number {
   if (n.split(" ").some((w) => w.startsWith(q))) return 60 + it.rank;
   if (n.includes(q)) return 40 + it.rank;
   // subsequence fuzzy
-  let j = 0; for (let i = 0; i < n.length && j < q.length; i++) if (n[i] === q[j]) j++;
-  if (j === q.length && q.length >= 3) return 10 + it.rank - (n.length - q.length) * 0.05;
+  // compact subsequence fuzzy (typos / missing letters): must start a word and stay within a short span
+  if (q.length < 3) return -1;
+  for (let st = n.indexOf(q[0]); st >= 0; st = n.indexOf(q[0], st + 1)) {
+    if (st > 0 && n[st - 1] !== " ") continue;
+    let j = 1, i = st + 1; for (; i < n.length && j < q.length; i++) if (n[i] === q[j]) j++;
+    if (j === q.length && i - st <= q.length + 3) return 10 + it.rank - (i - st - q.length) * 0.5;
+  }
   return -1;
 }
 export function initSearch() {
   build();
   const inp = $<HTMLInputElement>("search"), box = $("results");
+  const ph = () => { inp.placeholder = app.W <= 640 ? "Search India…" : app.W < 1400 ? "Search cities, states…  ( / )" : "Search cities, states, wonders…  ( / )"; };
+  ph(); window.addEventListener("resize", ph);
   let res: Item[] = [], active = 0;
   const show = () => {
     const q = norm(inp.value).trim();
@@ -49,8 +70,8 @@ export function initSearch() {
   };
   const go = (r?: Item) => {
     if (!r) return; inp.value = ""; box.classList.remove("open"); inp.blur();
+    if (r.act) { r.act(); return; }
     if (r.year !== undefined) { app.yearTouched = true; app.year = r.year; if (app.mode !== "history") { app.mode = "history"; emit("mode"); } emit("year"); }
-    else if (r.sel && (r.sel.kind === "site") && app.mode !== "history") { app.mode = "history"; emit("mode"); }
     else if (r.sel && r.sel.kind !== "site" && r.sel.kind !== "empire" && app.mode === "history") { app.mode = "map"; emit("mode"); }
     select(r.sel);
   };

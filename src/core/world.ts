@@ -63,6 +63,15 @@ export function hash2(a: number, b: number): number {
 export function cellOfLonLat(lon: number, lat: number): [number, number] {
   const [x, y] = projectLonLat(lon, lat); return cellAt(x, y);
 }
+/** state id at a lon/lat; points just offshore (ports, offshore fields, coastal sites) take the nearest state within ~12 hexes */
+const stateLLCache = new Map<string, string>();
+export function stateIdAtLL(lon: number, lat: number): string {
+  const key = lon.toFixed(3) + "," + lat.toFixed(3); const hit = stateLLCache.get(key); if (hit !== undefined) return hit;
+  const [c, r] = cellOfLonLat(lon, lat); let k = inGrid(c, r) ? stateIdx[idx(c, r)] : 0;
+  const wet = inGrid(c, r) && isWater(terrain[idx(c, r)]); // only offshore points borrow a state (not sites in neighbouring countries)
+  for (let rad = 1; !k && rad <= (wet ? 12 : 1); rad++) for (const [cc, rr] of hexRing(c, r, rad)) if (inGrid(cc, rr) && stateIdx[idx(cc, rr)]) { k = stateIdx[idx(cc, rr)]; break; }
+  const id = k ? worldStates[k - 1]?.id ?? "" : ""; stateLLCache.set(key, id); return id;
+}
 export function hexRing(c: number, r: number, radius: number): [number, number][] {
   // walk ring using cube coords
   const out: [number, number][] = [];
@@ -74,12 +83,15 @@ export function hexRing(c: number, r: number, radius: number): [number, number][
 }
 
 // --- derived per-state stats from grid ---
-export interface StateGeo { k: number; id: string; name: string; cx: number; cy: number; cells: number; }
+export interface StateGeo { k: number; id: string; name: string; cx: number; cy: number; cells: number; x0: number; y0: number; x1: number; y1: number }
 export const stateGeo: StateGeo[] = [];
 {
-  const sx = new Float64Array(worldStates.length + 1), sy = new Float64Array(worldStates.length + 1), sn = new Uint32Array(worldStates.length + 1);
+  const n1 = worldStates.length + 1;
+  const sx = new Float64Array(n1), sy = new Float64Array(n1), sn = new Uint32Array(n1);
+  const bx0 = new Float64Array(n1).fill(1e9), by0 = new Float64Array(n1).fill(1e9), bx1 = new Float64Array(n1).fill(-1e9), by1 = new Float64Array(n1).fill(-1e9);
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const k = stateIdx[r * COLS + c]; if (!k) continue; sx[k] += cellX(c, r); sy[k] += cellY(r); sn[k]++;
+    const k = stateIdx[r * COLS + c]; if (!k) continue; const x = cellX(c, r), y = cellY(r); sx[k] += x; sy[k] += y; sn[k]++;
+    if (x < bx0[k]) bx0[k] = x; if (x > bx1[k]) bx1[k] = x; if (y < by0[k]) by0[k] = y; if (y > by1[k]) by1[k] = y;
   }
   for (let k = 1; k <= worldStates.length; k++) if (sn[k]) {
     // pull centroid onto a cell of the state (for concave shapes)
@@ -91,6 +103,6 @@ export const stateGeo: StateGeo[] = [];
         const d = (cellX(c, r) - tx) ** 2 + (cellY(r) - ty) ** 2; if (d < best) { best = d; cx = cellX(c, r); cy = cellY(r); }
       }
     }
-    stateGeo.push({ k, id: worldStates[k - 1].id, name: stateNameOf(k), cx, cy, cells: sn[k] });
+    stateGeo.push({ k, id: worldStates[k - 1].id, name: stateNameOf(k), cx, cy, cells: sn[k], x0: bx0[k], y0: by0[k], x1: bx1[k], y1: by1[k] });
   }
 }

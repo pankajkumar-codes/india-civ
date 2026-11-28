@@ -26,6 +26,15 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
     stat("radial-gradient(#d9e8c8,#5b9a54)", "States", String(worldStates.length || states.length), "States & union territories on the map", true) +
     stat("radial-gradient(#f2ead8,#8a6a3a)", "Cities", String(cities.length), "Cities on the map", true) +
     stat("radial-gradient(#e0c0f0,#6a2a5a)", "Wonders", String(wonders.length), "Wonders on the map", true);
+  // Responsive top bar: hide the lowest-priority chips (right-most first) until the rest fit without clipping.
+  const statsEl = $("stats");
+  const fitStats = () => {
+    const chips = Array.from(statsEl.children) as HTMLElement[];
+    chips.forEach((c) => (c.style.display = ""));
+    for (let k = chips.length - 1; k >= 1 && statsEl.scrollWidth > statsEl.clientWidth + 1; k--) chips[k].style.display = "none";
+  };
+  if (typeof ResizeObserver === "function") new ResizeObserver(fitStats).observe(statsEl);
+  window.addEventListener("resize", fitStats); requestAnimationFrame(fitStats);
   on("year", () => { const el = document.getElementById("turnYear"); if (el) el.textContent = app.mode === "history" ? (app.year < 0 ? `${-app.year} BCE` : `${app.year} CE`) : "2024 CE"; });
   on("mode", () => emit("year"));
 

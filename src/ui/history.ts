@@ -19,14 +19,15 @@ export function initHistory() {
   tl.innerHTML = `<div class="tl-top"><button class="btn round" id="tlPlay" title="Play through time">▶</button><div class="tl-year" id="tlYear"></div><div class="tl-era" id="tlEra"></div>
     <button class="btn" id="tlBack" title="Back 25 years">−25</button><button class="btn" id="tlFwd" title="Forward 25 years">+25</button></div>
     <div class="tl-track"><div class="tl-eras">${eraBands()}</div><input type="range" id="tlSlider" min="0" max="1000" step="1" aria-label="Year"/>
-    <div class="tl-ticks">${[-2500, -1500, -500, 0, 500, 1000, 1500, 1800, 2000].map((y) => `<span style="left:${yearToPos(y) / 10}%">${y < 0 ? -y + " BCE" : y}</span>`).join("")}</div></div>`;
+    <div class="tl-ticks">${[-2500, -1500, -500, 0, 500, 1000, 1500, 1800, 2000].map((y) => `<span class="${[-1500, -500, 500, 1800].includes(y) ? "mn" : ""}" style="left:${yearToPos(y) / 10}%">${y < 0 ? -y + " BCE" : y}</span>`).join("")}</div></div>`;
   function eraBands() {
     if (!eras.length) return `<div style="flex:1;background:#5a4a3a">No era data</div>`;
     let h = "", cur = 0;
     eras.forEach((e, i) => {
       const a = Math.max(cur, yearToPos(Math.max(Y0, e.start))), b = yearToPos(Math.min(Y1, e.end)); if (b <= a) return;
       if (a > cur) h += `<div style="width:${(a - cur) / 10}%;background:#333"></div>`;
-      h += `<div style="width:${(b - a) / 10}%;background:${ERA_COLORS[i % ERA_COLORS.length]}" title="${esc(e.name)}">${esc(e.name)}</div>`; cur = b;
+      // only label bands wide enough to hold their name; the rest keep a tooltip (no overlapping text)
+      h += `<div style="width:${(b - a) / 10}%;background:${ERA_COLORS[i % ERA_COLORS.length]}" title="${esc(e.name)}" data-name="${esc(e.name)}">${esc(e.name)}</div>`; cur = b;
     });
     if (cur < 1000) h += `<div style="flex:1;background:#333"></div>`;
     return h;
@@ -34,8 +35,8 @@ export function initHistory() {
   evp.innerHTML = `<h4>Chronicle</h4><div id="evList">${history.events.map((e, i) => `<div class="ev" data-i="${i}"><span class="y">${fmtYear(e.year)}</span> · <span class="t">${esc(e.title)}</span>${e.blurb ? `<div class="b">${esc(e.blurb)}</div>` : ""}</div>`).join("") || `<div class="ev near">No events catalogued.</div>`}</div><div id="empList"></div>`;
   const slider = $<HTMLInputElement>("tlSlider");
   slider.addEventListener("input", () => { app.yearTouched = true; app.year = posToYear(+slider.value); stop(); emit("year"); });
-  $("tlBack").onclick = () => { app.year = Math.max(Y0, app.year - 25); emit("year"); };
-  $("tlFwd").onclick = () => { app.year = Math.min(Y1, app.year + 25); emit("year"); };
+  $("tlBack").onclick = () => { stop(); app.yearTouched = true; app.year = Math.max(Y0, app.year - 25); emit("year"); };
+  $("tlFwd").onclick = () => { stop(); app.yearTouched = true; app.year = Math.min(Y1, app.year + 25); emit("year"); };
   $("evList").addEventListener("click", (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>(".ev[data-i]"); if (!el) return;
     const ev = history.events[+el.dataset.i!]; stop(); app.yearTouched = true; app.year = ev.year; emit("year");
@@ -80,7 +81,10 @@ export function initHistory() {
     $("empList").innerHTML = `<div style="color:#e8c36a;font-family:Georgia,serif;margin-bottom:3px">Realms in ${fmtYear(y)}</div>` + (act.length ? act.map((e) => `<div class="emp" data-id="${esc(e.id)}"><i style="background:${e.color}"></i>${esc(e.name)}</div>`).join("") : `<div class="muted" style="color:#9a927e">No mapped realm.</div>`);
   };
   on("year", update);
-  const modeSync = () => { const h = app.mode === "history"; tl.hidden = !h; evp.hidden = !h; if (!h) stop(); else { lastNear = -1; requestAnimationFrame(update); } $("legend").hidden = h; };
+  // era names only where the band is wide enough to show them whole (tooltips keep the rest)
+  const fitEras = () => tl.querySelectorAll<HTMLElement>(".tl-eras [data-name]").forEach((d) => { d.textContent = d.dataset.name!; if (d.scrollWidth > d.clientWidth + 1) d.textContent = ""; });
+  window.addEventListener("resize", () => { if (!tl.hidden) fitEras(); });
+  const modeSync = () => { const h = app.mode === "history"; tl.hidden = !h; evp.hidden = !h; document.getElementById("app")?.classList.toggle("hist", h); if (!h) stop(); else { lastNear = -1; requestAnimationFrame(() => { update(); fitEras(); }); } $("legend").hidden = h; };
   on("mode", modeSync);
   modeSync();
 }

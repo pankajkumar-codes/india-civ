@@ -68,7 +68,7 @@ function getCloud() {
   const cv = document.createElement("canvas"); cv.width = 256; cv.height = 160; const g = cv.getContext("2d")!;
   for (let k = 0; k < 9; k++) {
     const x = 50 + hash2(k, 1) * 156, y = 50 + hash2(k, 2) * 60, r = 30 + hash2(k, 3) * 40;
-    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(20,20,35,0.5)"); gr.addColorStop(1, "rgba(20,20,35,0)");
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(255,253,246,0.55)"); gr.addColorStop(0.6, "rgba(255,253,246,0.22)"); gr.addColorStop(1, "rgba(255,253,246,0)");
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
   }
   return (cloudSprite = cv);
@@ -77,7 +77,7 @@ void ROWS; void isWater;
 
 export function animActive() {
   if (app.reducedMotion || document.hidden) return false;
-  return (app.layers.units && app.mode === "map") || (app.layers.weather && HW * app.s < 10);
+  return app.mode === "map" && (app.layers.units || (app.layers.weather && HW * app.s < 10));
 }
 
 function train(ctx: C, x: number, y: number, a: number, sz: number) {
@@ -116,7 +116,7 @@ export function drawAnim(ctx: C, now: number) {
   const t = app.reducedMotion ? 0 : now / 1000;
   const hexPx = HW * s;
   // weather (far zoom)
-  if (L.weather && hexPx < 10 && !app.reducedMotion) {
+  if (L.weather && hexPx < 10 && !app.reducedMotion && app.mode === "map") {
     ctx.save();
     ctx.strokeStyle = "rgba(220,240,255,0.55)"; ctx.lineWidth = 1;
     ctx.beginPath();
@@ -128,7 +128,8 @@ export function drawAnim(ctx: C, now: number) {
     }
     ctx.stroke();
     const cl = getCloud(); const fade = Math.min(1, (10 - hexPx) / 4);
-    ctx.globalAlpha = 0.5 * fade;
+    // light, high-altitude cloud wisps (not dark shadows): low opacity so the land stays readable
+    ctx.globalAlpha = 0.16 * fade;
     for (let k = 0; k < 14; k++) {
       const wx = MAP_X0 + ((hash2(k, 11) * MAP_W + t * 14 * (0.7 + hash2(k, 12) * 0.6)) % (MAP_W + 600)) - 300;
       const wy = MAP_Y0 + hash2(k, 13) * MAP_H + Math.sin(t * 0.05 + k) * 30;

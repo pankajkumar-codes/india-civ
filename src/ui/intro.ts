@@ -6,14 +6,15 @@ export const CREDITS = {
   inspiration: "Inspired by Andrej Karpathy's \"USA civ\" map. Original implementation: all code and art here are procedurally drawn; no game assets, fonts, icons or text are used.",
   sources: [
     "Natural Earth (public domain) — country outlines and coastlines",
-    "DataMeet community maps (CC BY 4.0) — Indian state/district boundaries",
+    "India state boundaries by DataMeet India community (CC BY 4.0)",
     "Census of India 2011 — population, literacy, sex ratio, urbanisation",
     "MoSPI / RBI Handbook of Statistics on Indian States — GSDP and per-capita income (latest available years)",
     "India Meteorological Department — normal annual rainfall by state",
-    "Elevation: SRTM / ETOPO-derived terrain (where provided by the pipeline)",
+    "Elevation & bathymetry: AWS Terrain Tiles (Mapzen terrarium) — SRTM (NASA), GMTED2010 (USGS), ETOPO1 (NOAA) and others",
+    "UNESCO, NTCA, MoEFCC, Ramsar, Survey of India — heritage, reserves, wetlands and peaks",
     "Wikipedia and official sources for cities, wonders, parks, peaks and historical summaries (paraphrased)",
   ],
-  disclaimer: "All figures are approximate and simplified for a game-style view; empire extents are rough sketches. Borders are depicted for illustration only and are not authoritative.",
+  disclaimer: "All figures are approximate and simplified for a game-style view; empire extents are rough sketches. Boundaries follow India's official depiction (J&K and Ladakh including PoK, Gilgit-Baltistan and Aksai Chin; Arunachal Pradesh in full), simplified to a hex grid — not a survey-grade map. Code is MIT-licensed; data keeps its source licenses.",
 };
 
 export function initIntro(show: boolean) {
