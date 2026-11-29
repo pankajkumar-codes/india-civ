@@ -25,6 +25,8 @@ export interface View3DOptions {
   onExit?(): void;
   /** world km (same plane as the 2D map); zoom = 2D css px per km (app.s) */
   initialFocus?: { x: number; y: number; zoom?: number };
+  /** a city selected in 2D: opening 3D dives into it */
+  focusCity?: string;
   /** start time of day, 0 dawn .. 1 noon .. 2 dusk .. 3 night (default 0.75) */
   timeOfDay?: number;
 }
@@ -383,7 +385,8 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     tapAt(e.clientX, e.clientY);
   };
   // phones / tablets: map-style touch gestures (touch.ts) replace MapControls' touch handling
-  const TT = attachTouch(renderer.domElement, camera, controls, { onStart: () => { anim = null; }, onTap: (x, y) => tapAt(x, y) });
+  let userMoved = false; controls.addEventListener("start", () => { userMoved = true; });
+  const TT = attachTouch(renderer.domElement, camera, controls, { onStart: () => { anim = null; userMoved = true; }, onTap: (x, y) => tapAt(x, y) });
   const onWheel = () => { anim = null; };
   renderer.domElement.addEventListener("pointerdown", onDown);
   renderer.domElement.addEventListener("pointerup", onUp);
@@ -451,21 +454,29 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   };
   const CLOSE = { dist: 3.2, polar: 1.02 };
   const zh = document.createElement("div"); zh.className = "v3d-zoomhint"; zh.hidden = true;
-  zh.innerHTML = `<span>Buildings, monuments and trees are life-size. Zoom in to a city to see them in 3D.</span><button type="button" class="v3d-btn v3d-zgo"></button>`;
+  zh.innerHTML = `<span>Buildings, monuments and trees are life-size: scroll or pinch into any city to see them.</span><button type="button" class="v3d-btn v3d-zgo"></button><button type="button" class="v3d-zx" aria-label="Hide this tip">×</button>`;
   root.appendChild(zh);
-  const zgo = zh.querySelector("button")!;
-  let zCity: (typeof P.cityPts)[number] | null = null, zT = 0;
+  const zgo = zh.querySelector<HTMLButtonElement>(".v3d-zgo")!;
+  zh.querySelector(".v3d-zx")!.addEventListener("click", () => { zDone = true; zh.hidden = true; });
+  let zCity: (typeof P.cityPts)[number] | null = null, zT = 0, zDone = false;
   zgo.addEventListener("click", () => { if (zCity) { anim = null; flyTo(zCity.x, zCity.z, CLOSE.dist, CLOSE.polar); } });
   function updateHint(now: number, dist: number) {
     if (now - zT < 400) return; zT = now;
-    const show = dist > 18 && !anim;
+    // only at the whole-India view, and never again once the user has zoomed in (zooming into any city shows it anyway)
+    if (dist < 1400) zDone = true;
+    const show = !zDone && dist >= 1400 && !anim;
     if (show) { const c = nearestCity(controls.target.x, controls.target.z); if (c && c !== zCity) { zCity = c; zgo.textContent = `Show ${c.city.name} in 3D`; } }
     if (zh.hidden === show) zh.hidden = !show;
   }
   // opened from a regional / city zoom: dive straight into the nearest city at street-block scale
   if (opts.initialFocus) {
     const d0 = camera.position.distanceTo(controls.target);
-    if (d0 > 12 && d0 < 1600) { const c = nearestCity(controls.target.x, controls.target.z); if (c) setTimeout(() => { if (!anim) flyTo(c.x, c.z, CLOSE.dist, CLOSE.polar); }, 300); }
+    // opened while zoomed into a city in 2D: tilt down into that city's streets; otherwise keep the user's view as it is
+    if (d0 > 6 && d0 < 700) {
+      let c: (typeof P.cityPts)[number] | null = (opts.focusCity && P.cityPts.find((p) => p.city.id === opts.focusCity)) || null, bd = c ? 0 : Math.max(12, d0 * 0.2);
+      for (const p of P.cityPts) { const dd = Math.hypot(p.x - controls.target.x, p.z - controls.target.z); if (dd < bd) { bd = dd; c = p; } }
+      if (c) { const cc = c; setTimeout(() => { if (!userMoved) { anim = null; flyTo(cc.x, cc.z, CLOSE.dist, CLOSE.polar); } }, 350); }
+    }
   }
   // keep keyboard/pointer events in the panel from reaching the map
   panel.addEventListener("pointerdown", (e) => e.stopPropagation());

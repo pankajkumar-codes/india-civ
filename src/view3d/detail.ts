@@ -307,7 +307,10 @@ export function buildDetail(U: SharedUniforms, feet: CityFoot[], clears: ClearC[
     const now = performance.now();
     if (dirty && (pending === 0 || now - lastAsm > 250)) { assemble(fx, fz, camH); lastAsm = now; dirty = pending > 0; camH0 = camH; cx0 = fx; cz0 = fz; }
     // blocks give way to the per-plot buildings where those are generated (only once the ring is complete)
-    if (pending === 0) holeU.value.set(fx, fz, Math.max(0, Rd - 0.35));
+    // blocks give way only where the per-plot buildings are already generated: the largest complete disc around the focus
+    let rDone = Rd;
+    for (const t of need) { if (cache.has(tkey(t.tx, t.tz))) continue; const r = Math.hypot((t.tx + 0.5) * TILE - fx, (t.tz + 0.5) * TILE - fz) - TILE * 0.75; if (r < rDone) rDone = r; }
+    holeU.value.set(fx, fz, Math.max(0, rDone - 0.35));
     void camH0; void cx0; void cz0;
   }
   return {

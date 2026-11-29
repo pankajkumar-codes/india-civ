@@ -39,6 +39,7 @@ export async function enter3D() {
     const box = $("view3d"); box.hidden = false;
     handle = mod.mount3D(box, {
       initialFocus: { x: app.cx, y: app.cy, zoom: app.s },
+      focusCity: app.selection?.kind === "city" ? app.selection.id : undefined,
       onSelectCity: (id) => selectFn?.({ kind: "city", id }),
       onSelectHex: (c, r) => { const i = idx(c, r); const d = districtIdOf(districtIdx[i]); if (d) selectFn?.({ kind: "district", id: d }); },
       onExit: () => exit3D(),
