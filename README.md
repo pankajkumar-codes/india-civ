@@ -58,8 +58,9 @@ You can also open `dist/index.html` directly in a browser. Add `?debug` to the U
 Dev helpers (they need Playwright):
 
 ```sh
-node scripts/shots.cjs [outdir] [name-filter…]   # regenerate docs/screens/*.png from dist/index.html
-node scripts/perf.cjs                            # pan frame-time benchmark at three zoom levels
+node scripts/shots.cjs [outdir] [name-filter…]           # regenerate docs/screens/*.png from dist/index.html
+node scripts/shots-devices.cjs [outdir] [name-filter…]   # data layers, phone/tablet views and advisor dashboards
+node scripts/perf.cjs                                    # pan frame-time benchmark at three zoom levels
 ```
 
 ## Data pipeline
