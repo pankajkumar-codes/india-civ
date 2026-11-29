@@ -523,5 +523,12 @@
   "vintage": "NFHS-5, 2019-21 (NFHS-6 and TRAI state-level internet subscriptions were not machine-fetchable for this build)",
   "url": "https://github.com/pratapvardhan/NFHS-5",
   "license": "CC BY 4.0 (compilation); NFHS: Government of India"
+ },
+ {
+  "dataset": "Election history: Lok Sabha 1951-2024 and state assemblies (elhist.json)",
+  "source": "Election Commission of India statistical reports (eci.gov.in), constituency-wise results compiled as CSV by sameerumralkar/india-lok-sabha-results (GitHub, MIT); checked here: votes add up in every constituency, 2024 winners match elections.json",
+  "vintage": "18 Lok Sabha elections 1951-2024; 421 assembly elections 1951-2026; no results where ECI's report is a scanned document (Arunachal Pradesh 2014, Bihar 2005, Gujarat 2007, Gujarat 2012, Haryana 2005, Himachal Pradesh 2007, Jharkhand 2005)",
+  "url": "https://github.com/sameerumralkar/india-lok-sabha-results/tree/b757b70c199fcdc8b79aef36585600688421dd1d",
+  "license": "ECI public results (Government of India); compilation MIT"
  }
 ]

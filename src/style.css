@@ -60,6 +60,11 @@ button { font: inherit; color: inherit; }
 #legend .ramp { height: 10px; border-radius: 3px; border: 1px solid rgba(0,0,0,.4); position: relative; }
 #legend .ramp.lfilt { height: 16px; cursor: ew-resize; touch-action: none; }
 #legend .ramp.lfilt:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#legend .lyears { display: flex; align-items: center; gap: 6px; margin: 2px 0 8px; }
+#legend .lyears input { flex: 1; min-width: 0; accent-color: var(--gold); touch-action: pan-y; }
+#legend .ly-val { font-size: 15px; color: var(--gold); min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
+#legend .ly-step { background: none; border: 1px solid rgba(255,255,255,.25); color: inherit; border-radius: 4px; width: 26px; height: 24px; cursor: pointer; font-size: 11px; padding: 0; }
+#legend .ly-step:disabled { opacity: .35; cursor: default; }
 #legend .lsel { position: absolute; top: -3px; bottom: -3px; border: 2px solid #fff; border-radius: 4px; box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 6px rgba(255,255,255,.5); pointer-events: none; }
 #legend .lfr { margin-top: 3px; color: #f3e4b8; font-size: 11.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 #legend .lfr .lhint { color: #9f9682; font-style: italic; }
@@ -784,3 +789,9 @@ html.touch #layers .linfo { width: 30px; height: 30px; font-size: 14px; }
 #statTip .tv { float: right; font-family: var(--serif); font-weight: 700; font-size: 15px; color: #2a1d10; margin-left: 8px; }
 #statTip p { margin: 4px 0 0; }
 #statTip small { display: block; margin-top: 6px; color: #6b5a42; font-size: 11.5px; font-style: italic; }
+.ehist { margin: 10px 0 4px; }
+.ehist > summary { cursor: pointer; list-style: revert; }
+.ehist h4 { margin: 10px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; opacity: .75; }
+.eht td:first-child { white-space: nowrap; }
+.eht td:last-child { white-space: normal; font-weight: 500; }
+.eht td:first-child .muted { font-size: 11px; }

@@ -26,7 +26,7 @@ export function initMinimap(l: TerrainLayer) {
 }
 export function drawMinimap() {
   if (!cv || cv.offsetParent === null) return;
-  const key = `${app.cx.toFixed(1)}|${app.cy.toFixed(1)}|${app.s.toFixed(4)}|${layer.overview.width}|${app.lens}`;
+  const key = `${app.cx.toFixed(1)}|${app.cy.toFixed(1)}|${app.s.toFixed(4)}|${layer.overview.width}|${app.lens}|${layer.version}`;
   if (key === lastKey) return; lastKey = key;
   const d = app.dpr; ctx.setTransform(d, 0, 0, d, 0, 0);
   ctx.fillStyle = "#0e2a4a"; ctx.fillRect(0, 0, mw, mh);

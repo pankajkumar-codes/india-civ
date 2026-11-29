@@ -4,13 +4,13 @@
 import type {
   WorldFile, StateInfo, City, Wonder, Resource, Infra, Route, HistoryFile, CultureFile, NatureFile,
   DistrictInfo, SourceInfo, RailNet, Indicator, Breakdown, MilitarySite, HazardZone, HazardEvent, FreightFlow, Traffic,
-  ElectionsFile, MonsoonFile, LayersFile,
+  ElectionsFile, ElhistFile, MonsoonFile, LayersFile,
 } from "./types";
 import { inlineRaw } from "@databoot";
 
 /** data/<name>.json files the app reads (world.stub.json and generated folders are excluded) */
 export const DATA_FILES = ["world", "states", "cities", "wonders", "resources", "infra", "routes", "history", "culture", "nature",
-  "districts", "sources", "indicators", "military", "hazards", "commerce", "railnet", "elections", "monsoon", "layers"] as const;
+  "districts", "sources", "indicators", "military", "hazards", "commerce", "railnet", "elections", "elhist", "monsoon", "layers"] as const;
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : d);
@@ -35,6 +35,7 @@ export let military: MilitarySite[] = [];
 export let hazards: { zones: HazardZone[]; events: HazardEvent[] } = { zones: [], events: [] };
 export let commerce: { freight: FreightFlow[]; traffic: Traffic[] } = { freight: [], traffic: [] };
 export let elections: ElectionsFile | null = null;
+export let elhist: ElhistFile | null = null;
 export let monsoon: MonsoonFile["data"] | null = null;
 export let layers: LayersFile = {};
 export let stateById = new Map<string, StateInfo>();
@@ -88,6 +89,8 @@ export function initData(files: Record<string, unknown>) {
   commerce = { freight: arr(cm.freight), traffic: arr<Traffic>(cm.traffic).filter(okLL) };
   const el = get<ElectionsFile>("elections");
   elections = el && Array.isArray(el.pcs) && Array.isArray(el.parties) && Array.isArray(el.cells) ? { ...el, approx: arr(el.approx), noPolygon: arr(el.noPolygon) } : null;
+  const eh = get<ElhistFile>("elhist");
+  elhist = eh && Array.isArray(eh.parties) && Array.isArray(eh.ls) && eh.units && eh.ae ? { ...eh, pcs: eh.pcs || {}, noData: arr(eh.noData) } : null;
   const mo = get<MonsoonFile>("monsoon");
   monsoon = mo && mo.data && typeof mo.data.d === "object" ? { ...mo.data, s: mo.data.s || {} } : null;
   const ly = get<LayersFile>("layers");

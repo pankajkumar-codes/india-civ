@@ -216,6 +216,10 @@ export function renderLegend() {
   }
   const l = lensById(app.lens); const L = l.legend();
   let h = `<h5>${esc(L.title)}<button class="lmore" data-more title="Show more / less" aria-label="Toggle legend details">⋯</button></h5>`;
+  if (L.years && L.years.list.length > 1) {
+    const Y = L.years, i = Math.max(0, Y.list.indexOf(Y.value));
+    h += `<div class="lyears"><button type="button" class="ly-step" data-d="-1" aria-label="Earlier election"${i === 0 ? " disabled" : ""}>◀</button><input id="elYear" type="range" min="0" max="${Y.list.length - 1}" step="1" value="${i}" aria-label="${esc(Y.label)}" aria-valuetext="${Y.value}"><b class="ly-val">${Y.value}</b><button type="button" class="ly-step" data-d="1" aria-label="Later election"${i === Y.list.length - 1 ? " disabled" : ""}>▶</button></div>`;
+  }
   const filterable = L.kind === "ramp" && !!L.stops && !!l.cellT && !!L.at;
   if (L.kind === "ramp" && L.stops) {
     const r = app.legendRange;
@@ -229,6 +233,25 @@ export function renderLegend() {
   h += srcCap(L.source, L.approx);
   el.innerHTML = h;
   if (filterable) wireLegendFilter(el, L.at!);
+  if (L.years) wireYears(el, L.years.list);
+}
+
+// election year picker: dragging recolours as you go (throttled); the legend re-renders when the drag ends
+function wireYears(el: HTMLElement, list: number[]) {
+  const inp = el.querySelector<HTMLInputElement>("#elYear"); if (!inp) return;
+  const lab = el.querySelector<HTMLElement>(".ly-val")!;
+  let raf = 0;
+  const set = (y: number, final: boolean) => {
+    lab.textContent = String(y); inp.setAttribute("aria-valuetext", String(y));
+    if (app.elYear !== y) { app.elYear = y; if (!raf) raf = requestAnimationFrame(() => { raf = 0; emit("elYear"); }); }
+    if (final) setTimeout(() => { renderLegend(); el.querySelector<HTMLElement>("#elYear")?.focus({ preventScroll: true }); }, 0);
+  };
+  for (const ev of ["pointerdown", "click", "wheel", "touchstart"]) inp.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+  inp.addEventListener("input", () => set(list[+inp.value], false));
+  inp.addEventListener("change", () => set(list[+inp.value], true));
+  el.querySelectorAll<HTMLButtonElement>(".ly-step").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation(); const i = Math.max(0, Math.min(list.length - 1, +inp.value + Number(b.dataset.d))); inp.value = String(i); set(list[i], true);
+  }));
 }
 
 // legend range filter (usaciv-style): drag across the ramp to keep only places in that range; hover previews a band

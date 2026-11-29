@@ -63,6 +63,17 @@ try {
     await panel.waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
     const text = (await panel.isVisible()) ? await panel.innerText() : "";
     check(/Mumbai/i.test(text), `${vp.name}: search "Mumbai" opens the city panel`);
+    if (!vp.isMobile) {
+      // election history: a shared link opens the year, and the legend's next button steps to the following election
+      await page.goto("about:blank"); await page.goto(url + "#lens=elhist:ls&ey=1977", { waitUntil: "load" });
+      const legend = page.locator("#legend");
+      await page.waitForFunction(() => /Lok Sabha 1977/.test(document.getElementById("legend")?.innerText ?? ""), null, { timeout: 30_000 }).catch(() => {});
+      const t77 = await legend.innerText().catch(() => "");
+      check(/Lok Sabha 1977/.test(t77), `${vp.name}: election link opens "Lok Sabha 1977" (${t77.split("\n")[0]})`);
+      await page.click("#legend .ly-step[data-d='1']").catch(() => {});
+      await page.waitForFunction(() => /1980/.test(document.querySelector("#legend .ly-val")?.textContent ?? ""), null, { timeout: 5_000 }).catch(() => {});
+      check(/Lok Sabha 1980/.test(await legend.innerText()), `${vp.name}: year picker steps to the 1980 election`);
+    }
     await ctx.close();
   }
 } catch (e) {

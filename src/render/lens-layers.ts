@@ -3,6 +3,8 @@
 import { sourceFor } from "../core/data";
 import { stateIdx, districtIdx, worldDistricts, worldStates } from "../core/world";
 import { pcIdx, pcs, parties, seatsBy, monsoonAt, monsoonInfo, monsoonState, pm25At, pm25Info, cropsAt, cropsInfo, motherTongueAt, mtLangs, digitalState } from "../core/layers";
+import { ehParties, ehInfo, lsAt, lsYears, aeYears, snapYear, lsState, aeAsOf, pcResult } from "../core/elhist";
+import { app } from "../state";
 import { ramp, hexToRgb, mix, type RGB } from "./palette";
 import type { LensDef, Legend } from "./lens";
 
@@ -84,6 +86,80 @@ function stateNum(o: { id: string; name: string; short: string; group: LensDef["
   };
 }
 
+// ---- election history (every Lok Sabha and state assembly since 1951) ----
+const ehColor = (k: number) => hexToRgb(ehParties[k]?.color ?? OTHERS);
+const ehCode = (k: number) => ehParties[k]?.code ?? "?";
+const pct = (v: number | null) => (v === null ? "" : ` ${fmtN(v, 1)}%`);
+const rowsText = (rows: [number, number, number | null][], seats: number | null, max = 4) => {
+  const won = rows.filter((r) => r[1] > 0);
+  const s = won.slice(0, max).map((r) => `${ehCode(r[0])} ${r[1]}`).join(", ");
+  return (s || "no seats recorded") + (won.length > max ? ", others" : "") + (seats ? ` (of ${seats})` : "");
+};
+const STATE_TINT: RGB = [240, 236, 226];
+function electionHistoryLenses(src?: string): LensDef[] {
+  const out: LensDef[] = [];
+  const cur = () => lsAt(app.elYear)!;
+  const lsCell = (i: number): { color: RGB; text: string } | null => {
+    const k = stateIdx[i]; if (!k) return null;
+    const e = cur(), st = sid(k), pc = pcIdx[i];
+    if (e.y === 2024 && pc >= 0 && pcs[pc]) { const p = pcs[pc]; return { color: partyColor(p.party), text: `${e.y} · ` + pcLabel(i) }; }
+    const r = pc >= 0 ? pcResult(e.y, pc) : null;
+    if (r && pcs[pc]) return { color: ehColor(r[0]), text: `${e.y} · ${pcs[pc].name}: ${r[1]} (${ehCode(r[0])})${pct(r[2])}${r[3] !== null ? ` · margin ${fmtN(r[3], 1)} pts` : ""}` };
+    const u = lsState(st, e); if (!u || !u.rows.length) return null;
+    const top = u.rows[0];
+    const seatLevel = e.y >= 2009;
+    return { color: seatLevel ? mix(ehColor(top[0]), STATE_TINT, 0.3) : ehColor(top[0]), text: `${e.y} · ${u.unit}${u.unit === worldStates[k - 1]?.name ? "" : " (state as it was then)"}: ${rowsText(u.rows, u.seats)}${seatLevel ? " · state total (constituencies redrawn since)" : ""}` };
+  };
+  out.push({
+    id: "elhist:ls", name: "Lok Sabha 1951–2024: winning party", short: "Lok Sabha by year", group: "Elections", level: "district", source: src,
+    desc: "Every general election since 1951. 2009–2024: the party that won each constituency (today's outlines, 2008 delimitation). 1951–2004: the party with the most seats in each state as it was then.",
+    stops: ehParties.slice(0, 5).map((p) => p.color),
+    cellColor: (i) => { if (!stateIdx[i]) return undefined; return lsCell(i)?.color ?? null; },
+    cellValue: (i) => lsCell(i)?.text ?? "no result",
+    legend: () => {
+      const e = cur();
+      const won = e.nat.filter((r) => r[1] > 0);
+      const rest = won.slice(12).reduce((a, r) => a + r[1], 0);
+      return {
+        title: `Lok Sabha ${e.y}: winning party`, kind: "cats", source: src, hatch: true, hatchLabel: "no result for this area in this election",
+        years: { list: lsYears, value: e.y, label: "Lok Sabha election" },
+        cats: [...won.slice(0, 12).map((r) => ({ color: ehParties[r[0]]?.color ?? OTHERS, label: `${ehCode(r[0])} ${r[1]}` })), ...(rest ? [{ color: OTHERS, label: `Others ${rest}` }] : [])],
+        note: `${ordinal(e.n)} Lok Sabha, ${e.seats} seats${e.turnout !== null ? `, turnout ${fmtN(e.turnout, 1)}%` : ""}. ` + (e.y >= 2009
+          ? "Each constituency coloured by its winner; Assam and J&K (redrawn 2022-23) show the state's largest party, paler."
+          : "Constituency maps from before 2008 are not available, so each state as it was then shows its largest party (most seats)."),
+      };
+    },
+  });
+  const aeCur = () => snapYear(aeYears, app.elYear);
+  const aeOf = (k: number) => aeAsOf(sid(k), aeCur());
+  out.push({
+    id: "elhist:ae", name: "State assemblies 1951–2026: largest party", short: "Assemblies by year", group: "Elections", level: "state", source: src,
+    desc: "Largest party (most seats) in each state's most recent assembly election held by the chosen year, from the first elections in 1951-52. Former states are drawn on the states they became.",
+    stops: ehParties.slice(0, 5).map((p) => p.color),
+    stateColor: (k) => { const a = aeOf(k); const top = a?.e[3][0]; return top && top[1] > 0 ? ehColor(top[0]) : NODATA; },
+    value: (k) => {
+      const a = aeOf(k); if (!a) return "no assembly by then";
+      const [y, seats, to, rows, note] = a.e;
+      if (!rows.length) return `${a.unit} ${y}: ${note || "no results"}`;
+      return `${a.unit} ${y}: ${rowsText(rows, seats)}${to !== null ? ` · turnout ${fmtN(to, 1)}%` : ""}${note ? ` · ${note}` : ""}`;
+    },
+    label: (k) => { const a = aeOf(k); const top = a?.e[3][0]; return a && top ? `${ehCode(top[0])} ${top[1]}/${a.e[1]} · ${a.e[0]}` : ""; },
+    legend: () => {
+      const y = aeCur(), n = new Map<number, number>();
+      for (let k = 1; k <= worldStates.length; k++) { const top = aeOf(k)?.e[3][0]; if (top && top[1] > 0) n.set(top[0], (n.get(top[0]) ?? 0) + 1); }
+      const cats = [...n].sort((a, b) => b[1] - a[1]);
+      return {
+        title: `State assemblies as of ${y}: largest party`, kind: "cats", source: src,
+        years: { list: aeYears, value: y, label: "As of year" },
+        cats: cats.slice(0, 14).map(([p, c]) => ({ color: ehParties[p]?.color ?? OTHERS, label: `${ehCode(p)} ${c} state${c > 1 ? "s" : ""}` })),
+        note: "Each state's latest assembly election held on or before this year. Largest party = most seats, not necessarily the party that formed the government. Grey = no elected assembly then, or ECI's report is a scanned document" + (ehInfo?.noData.length ? ` (${ehInfo.noData.join(", ")})` : "") + ".",
+      };
+    },
+  });
+  return out;
+}
+const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+
 export function layerLenses(): LensDef[] {
   const L: LensDef[] = [];
   const SRC = {
@@ -118,6 +194,7 @@ export function layerLenses(): LensDef[] {
       legend: () => ({ ...partyLegend("Largest party by state (2024)", SRC.ls), hatch: false, note: "Colour = party with most seats in the state; hover a state for its full seat count." }),
     });
   }
+  if (ehInfo && lsYears.length) L.push(...electionHistoryLenses(srcOf("Election history")));
   if (monsoonInfo) {
     const name = `Monsoon ${monsoonInfo.season}: rainfall vs normal`;
     const note = `IMD season to date ${monsoonInfo.start} to ${monsoonInfo.end}; categories are IMD's (departure from the long-period average). Districts formed recently show their parent district's figure.`;

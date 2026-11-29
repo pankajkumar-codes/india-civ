@@ -24,7 +24,8 @@ def run(err, warn):
     n_india = sum(1 for b in base64.b64decode(world["state"]) if b)
     srcs = {s["dataset"] for s in load("sources.json")}
     for ds in ["Lok Sabha 2024 results (elections.json)", "Monsoon rainfall departure (monsoon.json)", "Air quality: PM2.5 annual mean (layers.json pm25)",
-               "Crop production by district (layers.json crops)", "Mother tongue by district (layers.json motherTongue)", "Digital inclusion by state (layers.json digital)"]:
+               "Crop production by district (layers.json crops)", "Mother tongue by district (layers.json motherTongue)", "Digital inclusion by state (layers.json digital)",
+               "Election history: Lok Sabha 1951-2024 and state assemblies (elhist.json)"]:
         if ds not in srcs:
             err(f"sources.json: no entry '{ds}'")
 
@@ -51,6 +52,45 @@ def run(err, warn):
             err(f"elections: run lengths cover {tot} hexes, world.json has {n_india} India hexes")
         if any(not (0 <= v <= len(pcs)) for v in cells[0::2]):
             err("elections: cell value out of range")
+
+    h = load("elhist.json")
+    if h:
+        P, U = h.get("parties", []), h.get("units", {})
+        bad_p = lambda rows: any(not (0 <= r[0] < len(P)) or r[1] < 0 or (r[2] is not None and not (0 <= r[2] <= 100)) for r in rows)
+        for u, rng in U.items():
+            for st, a, b in rng:
+                if st not in states or a > b:
+                    err(f"elhist: unit {u} maps to bad state/years {st} {a}-{b}")
+        n_pcs = len((e or {}).get("pcs", []))
+        ls = h.get("ls", [])
+        if len(ls) < 18 or ls[0]["y"] != 1951:
+            err(f"elhist: {len(ls)} Lok Sabha elections from {ls[0]['y'] if ls else '?'}, expected 18+ from 1951")
+        for le in ls:
+            won = sum(r[1] for r in le["nat"])
+            if won > le["seats"]:
+                err(f"elhist: Lok Sabha {le['y']} parties win {won} of {le['seats']} seats")
+            for u, rows in le["u"].items():
+                if u not in U:
+                    err(f"elhist: Lok Sabha {le['y']} unit {u} has no map units")
+                if bad_p(rows):
+                    err(f"elhist: Lok Sabha {le['y']} {u}: bad party row")
+        for y, arr in h.get("pcs", {}).items():
+            if n_pcs and len(arr) != n_pcs:
+                err(f"elhist: pcs[{y}] has {len(arr)} entries, elections.json {n_pcs}")
+            if sum(1 for x in arr if x) < 480:
+                err(f"elhist: pcs[{y}] only {sum(1 for x in arr if x)} seats matched to outlines")
+        n = 0
+        for u, lst in h.get("ae", {}).items():
+            if u not in U:
+                err(f"elhist: assembly unit {u} has no map units")
+            for y, seats, to, rows, note in lst:
+                n += 1
+                if bad_p(rows) or (seats and sum(r[1] for r in rows) > seats) or (to is not None and not (0 < to <= 100)):
+                    err(f"elhist: assembly {u} {y} inconsistent")
+                if not rows and not note:
+                    err(f"elhist: assembly {u} {y} has no results and no note")
+        if n < 400:
+            err(f"elhist: only {n} assembly elections")
 
     m = load("monsoon.json")
     if m:
