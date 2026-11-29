@@ -11,6 +11,8 @@ python3 pipeline/build_world.py             # downloads inputs into pipeline/cac
 python3 pipeline/build_districts.py         # (re)apply only the district layer to an existing data/world.json
 python3 data/gen/build_districts_data.py    # data/districts.json (needs the district layer's cache output)
 python3 data/validate_districts.py          # checks districts.json, sources.json and the world.json district layer
+python3 pipeline/build_rail.py                # data/railnet.json (full rail network) + real track paths for named rail routes
+python3 pipeline/build_routes.py              # expressways (traced alignments, status) + domestic air routes into data/routes.json
 python3 pipeline/preview.py [px_per_km] [lon0 lat0 lon1 lat1]   # QA render -> pipeline/cache/preview.png
 ```
 

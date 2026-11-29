@@ -1,6 +1,6 @@
 // Rankings / Demographics: strategy-game style leaderboards + national summary.
 import { app, emit } from "../state";
-import { states, cities, wonders, history, culture, nature, infra, routes, resources, stateById, districts, military, hazards } from "../core/data";
+import { states, cities, wonders, history, culture, nature, infra, routes, railnet, resources, stateById, districts, military, hazards } from "../core/data";
 import { worldStates } from "../core/world";
 import { $, esc, fmtBig, nationalTotals, srcCap, srcOf } from "./hud";
 import { select } from "./panel";
@@ -65,7 +65,7 @@ function national() {
     ${card("Ramsar wetlands", String(cnt("ramsar")))}${card("Biosphere reserves", String(cnt("biosphere")))}
     ${card("Highest peak", hp ? n0(hp.elevationM) + " m" : "—", hp?.name ?? "")}${card("Seaports", String(ik("port")))}
     ${card("Airports", String(ik("airport")))}${card("IITs · IIMs", `${ik("iit")} · ${ik("iim")}`)}
-    ${card("Nuclear stations", String(ik("power-nuclear")))}${card("Rail trunk routes", String(routes.filter((r) => r.kind === "rail").length))}
+    ${card("Nuclear stations", String(ik("power-nuclear")))}${card("Rail network shown", railnet.km ? Math.round(railnet.km / 1000) + "k km" : String(routes.filter((r) => r.kind === "rail").length))}${card("Domestic air routes", String(routes.filter((r) => r.kind === "air").length))}
     ${card("Resource sites", String(resources.length))}${card("Empires in history", String(history.empires.length))}
     ${card("Districts", String(districts.length), "incl. post-2011")}${card("Defence sites", String(military.length), "publicly listed")}
     ${card("Food (agri GVA)", "$" + fmtBig(t.agri), "approx.")}${card("Production (industry GVA)", "$" + fmtBig(t.ind), "approx.")}

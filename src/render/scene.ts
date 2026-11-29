@@ -1,6 +1,6 @@
 // Per-frame vector overlays: routes, cities, districts, markers, history, labels, selection.
 import { app, type Selection } from "../state";
-import { cities, wonders, resources, infra, routes, history, nature, stateById, military, hazards, districtById } from "../core/data";
+import { cities, wonders, resources, infra, routes, railnet, history, nature, stateById, military, hazards, districtById } from "../core/data";
 import { projectLonLat } from "../core/geo";
 import { COLS, ROWS, stateIdx, cellAt, cellX, cellY, inGrid, idx, terrain, isWater, hexRing, HW, R, CORNER, stateGeo, hash2, neighbor, districtIdx, districtGeo, districtGeoById, pointDistricts, worldStates } from "../core/world";
 import { badge, wonderLook, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, MIL_COLOR, star } from "./icons";
@@ -74,7 +74,7 @@ const empireGeo = history.empires.map((e) => {
   const cap = e.capitalLatLon ? P(...llOf(e.capitalLatLon)) : null;
   return { e, pts, lx, ly, cap };
 });
-export interface RouteGeo { id: string; name: string; kind: string; pts: [number, number][]; trunk: boolean; path: [number, number][]; cum: number[]; len: number }
+export interface RouteGeo { id: string; name: string; kind: string; pts: [number, number][]; trunk: boolean; path: [number, number][]; cum: number[]; len: number; t: number; status: string; real: boolean }
 const BEND: Record<string, number> = { rail: 0.06, expressway: 0.03, air: 0.18 };
 function samplePath(pts: [number, number][], bend: number): [number, number][] {
   const out: [number, number][] = [pts[0]];
@@ -86,11 +86,29 @@ function samplePath(pts: [number, number][], bend: number): [number, number][] {
   return out;
 }
 export const routeGeo: RouteGeo[] = routes.map((rt) => {
-  const pts = rt.cities.map((id) => cityGeoById.get(id)).filter((g): g is CityGeo => !!g).map((g) => [g.x, g.y] as [number, number]);
-  const path = pts.length > 1 ? samplePath(pts, BEND[rt.kind] ?? 0.05) : pts;
+  const real = Array.isArray(rt.path) && rt.path.length > 1;
+  const pts = real ? rt.path!.map(([lon, lat]) => projectLonLat(lon, lat) as [number, number])
+    : rt.cities.map((id) => cityGeoById.get(id)).filter((g): g is CityGeo => !!g).map((g) => [g.x, g.y] as [number, number]);
+  // real alignments are drawn as traced; air routes (2 airports) get a gentle great-circle-like arc
+  const path = pts.length > 1 ? (real && rt.kind !== "air" ? pts : samplePath(pts, BEND[rt.kind] ?? 0.05)) : pts;
   const cum = [0]; for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
-  return { id: rt.id, name: rt.name ?? "", kind: rt.kind, pts, trunk: rt.kind !== "rail" || pts.length >= 7, path, cum, len: cum[cum.length - 1] };
+  return { id: rt.id, name: rt.name ?? "", kind: rt.kind, pts, trunk: real || rt.kind !== "rail" || pts.length >= 7, path, cum, len: cum[cum.length - 1], t: rt.t ?? 1, status: rt.status ?? "open", real };
 }).filter((r) => r.pts.length > 1);
+
+// ---- rail network (data/railnet.json), one cached world-space Path2D per traffic class ----
+let _rail: Path2D[] | null = null;
+function railPaths(): Path2D[] {
+  if (_rail) return _rail;
+  _rail = [0, 1, 2, 3].map(() => new Path2D());
+  for (const l of railnet.lines) {
+    const k = l.t >= 60 ? 3 : l.t >= 20 ? 2 : l.t >= 6 ? 1 : 0, p = _rail[k];
+    for (let i = 0; i < l.p.length; i += 2) { const [x, y] = projectLonLat(l.p[i], l.p[i + 1]); i ? p.lineTo(x, y) : p.moveTo(x, y); }
+  }
+  return _rail;
+}
+const polyline = (ctx: C, pts: [number, number][], tx: (x: number, y: number) => [number, number]) => {
+  ctx.beginPath(); pts.forEach(([x, y], k) => { const [a, b] = tx(x, y); k ? ctx.lineTo(a, b) : ctx.moveTo(a, b); });
+};
 
 // ---- city glyph cache ----
 const cityCache = new Map<string, HTMLCanvasElement>();
@@ -227,17 +245,39 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   }
 
   // ---- routes ----
+  if (!hist && L.rail && railnet.lines.length) {
+    // full passenger network: trunk lines always, secondary and branch lines appear as you zoom in
+    const minK = hexPx < 3 ? 2 : hexPx < 7 ? 1 : 0, rp = railPaths();
+    inWorld(() => {
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      for (let k = minK; k <= 3; k++) {
+        const w = (hexPx < 6 ? [0.9, 1.2, 1.6, 2.2] : [1.6, 2.2, 3, 4])[k] * Math.min(1.6, Math.max(1, hexPx / 14));
+        ctx.strokeStyle = k >= 2 ? "rgba(40,28,20,0.88)" : "rgba(55,40,30,0.7)"; ctx.lineWidth = w / s; ctx.stroke(rp[k]);
+        if (hexPx >= 6 && k >= 1) { ctx.setLineDash([Math.max(3, hexPx * 0.12) / s, Math.max(3, hexPx * 0.1) / s]); ctx.strokeStyle = "rgba(235,225,200,0.9)"; ctx.lineWidth = (w * 0.42) / s; ctx.stroke(rp[k]); ctx.setLineDash([]); }
+      }
+    });
+  }
+  if (!hist && L.air) {
+    ctx.lineCap = "round";
+    for (const r of routeGeo) {
+      if (r.kind !== "air") continue;
+      const busy = r.t >= 4; if (hexPx < 3 && r.t < 2) continue;
+      polyline(ctx, r.path, tx); ctx.setLineDash(busy ? [2, 5] : [1.5, 5]);
+      ctx.strokeStyle = busy ? "rgba(230,245,255,0.85)" : "rgba(220,238,255,0.5)"; ctx.lineWidth = busy ? 2 : 1.2; ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
   if (!hist) for (const r of routeGeo) {
-    if (r.kind === "rail" && L.rail) {
+    if (r.kind === "rail" && L.rail && !railnet.lines.length) {
       if (!r.trunk && hexPx < 6) continue;
       curve(ctx, r.pts, tx, 0.06); ctx.strokeStyle = "rgba(40,28,20,0.85)"; ctx.lineWidth = hexPx < 6 ? 2 : Math.max(2.5, Math.min(5, hexPx * 0.12)); ctx.stroke();
       ctx.setLineDash([Math.max(3, hexPx * 0.12), Math.max(3, hexPx * 0.1)]); ctx.strokeStyle = "rgba(235,225,200,0.9)"; ctx.lineWidth = Math.max(1, Math.min(2.5, hexPx * 0.05)); ctx.stroke(); ctx.setLineDash([]);
     } else if (r.kind === "expressway" && L.expressway) {
-      if (hexPx < 4 && r.pts.length < 4) continue;
-      curve(ctx, r.pts, tx, 0.03); ctx.strokeStyle = "rgba(90,40,10,0.8)"; ctx.lineWidth = Math.max(3, Math.min(7, hexPx * 0.16)); ctx.stroke();
-      ctx.strokeStyle = "#f08a24"; ctx.lineWidth = Math.max(1.6, Math.min(4.5, hexPx * 0.09)); ctx.stroke();
-    } else if (r.kind === "air" && L.air) {
-      curve(ctx, r.pts, tx, 0.18); ctx.setLineDash([2, 5]); ctx.lineCap = "round"; ctx.strokeStyle = "rgba(230,245,255,0.85)"; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+      const building = /construction/.test(r.status), opening = /opening/.test(r.status);
+      if (r.real) polyline(ctx, r.path, tx); else curve(ctx, r.pts, tx, 0.03);
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      ctx.globalAlpha = building ? 0.75 : 1;
+      ctx.strokeStyle = "rgba(90,40,10,0.8)"; ctx.lineWidth = Math.max(3, Math.min(7, hexPx * 0.16)); if (building) ctx.setLineDash([7, 5]); ctx.stroke();
+      ctx.strokeStyle = building ? "#f4c088" : opening ? "#f5a84a" : "#f08a24"; ctx.lineWidth = Math.max(1.6, Math.min(4.5, hexPx * 0.09)); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     }
   }
 

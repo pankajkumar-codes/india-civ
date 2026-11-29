@@ -176,9 +176,23 @@
   "vintage": "Approximate, 2023-2025 figures; project statuses as of 2025"
  },
  {
-  "dataset": "Routes (routes.json)",
-  "source": "Indian Railways zonal maps, NHAI/MoRTH and state expressway authorities, DGCA traffic data",
-  "vintage": "Approximate, as of 2025"
+  "dataset": "Rail network (railnet.json) and named rail routes",
+  "source": "DataMeet Indian Railways dataset (8,990 stations, 5,208 trains) built into a station-to-station network by pipeline/build_rail.py; lines opened since added by hand (USBRL Katra-Banihal, Bairabi-Sairang, Jiribam-Khongsang, Bogibeel, new Pamban bridge)",
+  "vintage": "Timetable snapshot c. 2015-16 plus openings to 2025; about 64,000 route-km shown vs about 69,000 km official",
+  "url": "https://github.com/datameet/railways",
+  "license": "CC0"
+ },
+ {
+  "dataset": "Expressways (routes.json)",
+  "source": "NHAI / MoRTH and state expressway authorities (UPEIDA, MSRDC); alignments traced through towns and interchanges",
+  "vintage": "Status as of late 2025 (open / partly open / under construction); alignment approximate to a few km"
+ },
+ {
+  "dataset": "Domestic air routes (routes.json)",
+  "source": "OpenFlights route database (domestic pairs between Indian airports) plus routes and airports started since, from airline schedules",
+  "vintage": "OpenFlights snapshot June 2014 + additions approx. 2025",
+  "url": "https://openflights.org/data",
+  "license": "ODbL 1.0 (OpenFlights)"
  },
  {
   "dataset": "History, culture and flavour text (history.json, culture.json, mottos, blurbs)",

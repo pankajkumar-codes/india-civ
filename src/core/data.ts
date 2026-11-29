@@ -3,13 +3,13 @@
 // so every module can read these live bindings at import time.
 import type {
   WorldFile, StateInfo, City, Wonder, Resource, Infra, Route, HistoryFile, CultureFile, NatureFile,
-  DistrictInfo, SourceInfo, Indicator, Breakdown, MilitarySite, HazardZone, HazardEvent, FreightFlow, Traffic,
+  DistrictInfo, SourceInfo, RailNet, Indicator, Breakdown, MilitarySite, HazardZone, HazardEvent, FreightFlow, Traffic,
 } from "./types";
 import { inlineRaw } from "@databoot";
 
 /** data/<name>.json files the app reads (world.stub.json and generated folders are excluded) */
 export const DATA_FILES = ["world", "states", "cities", "wonders", "resources", "infra", "routes", "history", "culture", "nature",
-  "districts", "sources", "indicators", "military", "hazards", "commerce"] as const;
+  "districts", "sources", "indicators", "military", "hazards", "commerce", "railnet"] as const;
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : d);
@@ -22,6 +22,7 @@ export let wonders: Wonder[] = [];
 export let resources: Resource[] = [];
 export let infra: Infra[] = [];
 export let routes: Route[] = [];
+export let railnet: RailNet = { source: "", license: "", km: 0, stations: 0, lines: [] };
 export let history: HistoryFile = { eras: [], empires: [], sites: [], events: [] };
 export let culture: CultureFile = { states: [], languages: [], unescoIntangible: [] };
 export let nature: NatureFile = { parks: [], peaks: [], passes: [] };
@@ -57,7 +58,9 @@ export function initData(files: Record<string, unknown>) {
   wonders = arr<Wonder>(get("wonders")).filter(okLL);
   resources = arr<Resource>(get("resources")).filter(okLL);
   infra = arr<Infra>(get("infra")).filter(okLL);
-  routes = arr<Route>(get("routes")).filter((r) => Array.isArray(r.cities));
+  routes = arr<Route>(get("routes")).filter((r) => Array.isArray(r.cities) && (r.cities.length > 1 || (Array.isArray(r.path) && r.path.length > 1)));
+  const rn = get<Partial<RailNet>>("railnet");
+  if (rn && Array.isArray(rn.lines)) railnet = { source: String(rn.source ?? ""), license: String(rn.license ?? ""), km: num(rn.km), stations: num(rn.stations), lines: rn.lines.filter((l) => Array.isArray(l?.p) && l.p.length >= 4) };
   const h = (get<Partial<HistoryFile>>("history") || {}) as Partial<HistoryFile>;
   history = {
     eras: arr<HistoryFile["eras"][number]>(h.eras).sort((a, b) => a.start - b.start),

@@ -158,7 +158,7 @@ export function drawAnim(ctx: C, now: number) {
   if (L.air) {
     const sz = Math.max(10, Math.min(26, hexPx * 0.35));
     for (const r of routeGeo as RouteGeo[]) {
-      if (r.kind !== "air") continue; const cyc = r.len * 2;
+      if (r.kind !== "air" || r.t < 4) continue; const cyc = r.len * 2;
       let d = (t * 120 + hash2(r.len | 0, 1) * cyc) % cyc; let back = false; if (d > r.len) { d = cyc - d; back = true; }
       const [x, y, a] = at(r, d); if (!vis(x, y)) continue; const [sx, sy] = tx(x, y);
       plane(ctx, sx, sy, back ? a + Math.PI : a, sz);

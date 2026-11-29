@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Terrain, type City } from "../core/types";
+import { railnet, routes } from "../core/data";
 import { COLS, ROWS, R, neighbor, inGrid, terrain, elevation, cellX, cellY, hash2, rivers, borders } from "../core/world";
 import { projectLonLat } from "../core/geo";
 import { hUnit, isLand, cellIndexAt, hMaxAround, LAND_BASE, surfaceH } from "./terrain";
@@ -44,7 +45,7 @@ const lin = (hex: string): [number, number, number] => { const c = new THREE.Col
 export interface Props {
   group: THREE.Group;
   treesNear: THREE.Object3D; treesFar: THREE.Object3D; cities: THREE.Group;
-  borders: THREE.Group; rivers: THREE.Object3D; cityGlow: THREE.Mesh;
+  borders: THREE.Group; rivers: THREE.Object3D; transport: THREE.Group; cityGlow: THREE.Mesh;
   cityPts: { city: City; x: number; z: number; i: number; top: number }[];
 }
 /** footprint circle of a landmark / map object that city buildings, trees and fields keep clear of */
@@ -204,6 +205,22 @@ export function buildProps(U: SharedUniforms, cities: City[], clear: Clear[], sh
   const riverMesh = new THREE.Mesh(riverGroup, rMat); riverMesh.frustumCulled = false; riverMesh.receiveShadow = true;
   group.add(riverMesh);
 
+  // ---- transport: the real rail network (data/railnet.json) and expressways, draped on the terrain
+  const transport = new THREE.Group(); transport.name = "transport";
+  const railLines = railnet.lines.filter((l) => l.t >= 6).map((l) => {
+    const pts: [number, number][] = []; for (let i = 0; i < l.p.length; i += 2) pts.push(projectLonLat(l.p[i], l.p[i + 1]) as [number, number]);
+    return { pts, w: l.t >= 60 ? 0.42 : l.t >= 20 ? 0.34 : 0.26, lift: 0.28 };
+  });
+  const branch = railnet.lines.filter((l) => l.t < 6).map((l) => {
+    const pts: [number, number][] = []; for (let i = 0; i < l.p.length; i += 2) pts.push(projectLonLat(l.p[i], l.p[i + 1]) as [number, number]);
+    return { pts, w: 0.2, lift: 0.28 };
+  });
+  const flatMat = (color: string, key: string, order: number) => patch(new THREE.MeshBasicMaterial({ color, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), U, { key, side: true });
+  if (railLines.length) { const m = new THREE.Mesh(ribbons([...railLines, ...branch], 3), flatMat("#3a2a22", "rail", 3)); m.frustumCulled = false; m.renderOrder = 3; m.name = "rail"; transport.add(m); }
+  const xw = routes.filter((r) => r.kind === "expressway" && r.path && r.path.length > 1).map((r) => ({ pts: r.path!.map(([lo, la]) => projectLonLat(lo, la) as [number, number]), w: /construction/.test(r.status ?? "") ? 0.3 : 0.5, lift: 0.32 }));
+  if (xw.length) { const m = new THREE.Mesh(ribbons(xw, 2.5), flatMat("#f08a24", "xway", 4)); m.frustumCulled = false; m.renderOrder = 4; m.name = "expressways"; transport.add(m); }
+  group.add(transport);
+
   // ---- borders: state (pale glowing) + international (gold, with halo)
   const bordersGroup = new THREE.Group();
   const st = borders.filter((b) => b.kind === "state"), intl = borders.filter((b) => b.kind === "international");
@@ -216,7 +233,7 @@ export function buildProps(U: SharedUniforms, cities: City[], clear: Clear[], sh
   bordersGroup.add(mkLine(intl, 0.85, 0.4, lineMat("#ffd166", 0.95, "bintl"), 6));
   group.add(bordersGroup);
 
-  return { group, treesNear, treesFar, cities: cityGroup, borders: bordersGroup, rivers: riverMesh, cityGlow, cityPts };
+  return { group, treesNear, treesFar, cities: cityGroup, borders: bordersGroup, rivers: riverMesh, transport, cityGlow, cityPts };
 }
 
 /** polylines -> ribbon geometry with aSide (perpendicular * halfwidth) and aH draped on hex tops */

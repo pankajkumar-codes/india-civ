@@ -359,6 +359,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
       <label><input type="checkbox" data-t="labels" checked> Labels</label>
       <label><input type="checkbox" data-t="borders" checked> Borders</label>
       <label><input type="checkbox" data-t="rivers" checked> Rivers</label>
+      <label><input type="checkbox" data-t="transport" checked> Rail &amp; roads</label>
       <label><input type="checkbox" data-t="shadows" ${shadowsOn ? "checked" : ""}> Shadows</label>
       <label><input type="checkbox" data-t="hexgrid"> Hex grid</label>
     </div>
@@ -381,6 +382,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
       case "labels": showLabels = on; break;
       case "borders": P.borders.visible = on; break;
       case "rivers": P.rivers.visible = on; break;
+      case "transport": P.transport.visible = on; break;
       case "shadows": shadowsOn = on; sun.castShadow = on; T.setShadows(on); break;
       case "hexgrid": T.setHexGrid(on); break; // [relief]
     }
