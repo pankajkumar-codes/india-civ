@@ -14,9 +14,11 @@ import { rAt, type CityFoot, type Seg } from "./props";
 export interface ClearC { x: number; z: number; r: number }
 export interface Detail {
   group: THREE.Group; buildings: THREE.InstancedMesh; trees: THREE.Group;
+  /** city blocks at true size for every city, seen from mid / far zoom (the per-plot buildings replace them up close) */
+  mass: THREE.InstancedMesh;
   update(target: THREE.Vector3, cam: THREE.Vector3, dist: number, showCities: boolean, showTrees: boolean): void;
   setShadows(on: boolean): void;
-  stats(): { buildings: number; trees: number; tiles: number; pending: number };
+  stats(): { buildings: number; trees: number; tiles: number; pending: number; blocks: number };
   /** finish generating everything in range now (screenshots / tests) */
   flush(): void;
 }
@@ -179,6 +181,56 @@ export function buildDetail(U: SharedUniforms, feet: CityFoot[], clears: ClearC[
   const trees = new THREE.Group(); trees.add(treeC, treeR);
   group.add(buildings, trees);
 
+  // ---- city massing: one true-size block per street block over every city's urban area, built once.
+  // Same density / height rules as the per-plot buildings (average storeys of the block), so the transition is seamless.
+  const MB: number[] = [];
+  const CAP_M = opts.mobile ? 45_000 : 120_000;
+  {
+    let total = 0; for (const f of feet) total += Math.PI * (f.r0 * 1.15) ** 2;
+    // block pitch: ~170 m in cities, coarser if the whole country would exceed the cap
+    const M0 = Math.max(0.17, Math.sqrt(total / (CAP_M * 0.55)));
+    for (const f of feet) {
+      const M = f.city.tier === 1 ? M0 : M0 * 1.15, c = Math.cos(f.rot), s = Math.sin(f.rot), P = pal.get(f)!;
+      const n = Math.ceil((f.r0 * 1.2) / M);
+      for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+        if (MB.length / 10 >= CAP_M) break;
+        const lx = (i + 0.5) * M, lz = (j + 0.5) * M;
+        const x = f.x + lx * c - lz * s, z = f.z + lx * s + lz * c;
+        const d = Math.hypot(x - f.x, z - f.z), ur = d / rAt(f, Math.atan2(z - f.z, x - f.x));
+        if (ur > 1.12) continue;
+        const rho = ur < 1 ? 0.15 + 0.85 * Math.pow(1 - Math.pow(ur, 3), 0.6) : 0.15 * (1 - (ur - 1) / 0.3);
+        const h1 = hash2(i * 7 + f.seed, j * 13 + 5), h2 = hash2(i * 29 + 3, j * 19 + f.seed);
+        if (h1 > 0.25 + rho * 0.8) continue; // parks, open land, compounds
+        if (sampleLake(x, z) > 0.4) continue;
+        const hh = surfaceH(x, z); if (hh < 0) continue;
+        const fw = M * (0.55 + 0.25 * rho), fd = M * (0.55 + 0.25 * rho * (0.7 + 0.6 * h2));
+        if (blocked(x, z, Math.max(fw, fd) * 0.5)) continue;
+        // average storeys over the block: 1.5-4 normally, towers in the business district of big metros
+        let st = (1.5 + 1.9 * rho) * f.hk;
+        const cbdR = 0.07 + 0.07 * f.cbd, cd = Math.hypot(x - f.x - f.r0 * 0.12 * Math.cos(f.rot), z - f.z - f.r0 * 0.12 * Math.sin(f.rot)) / f.r0;
+        if (f.cbd > 0 && cd < cbdR) st = Math.max(st, 4 + 22 * f.cbd * Math.min(1, f.hk) * Math.pow(1 - cd / cbdR, 1.2) * (0.6 + 0.8 * h2));
+        else if (f.cbd > 0 && ur > 0.2 && ur < 0.8 && h2 < 0.06) st += 4 + h1 * 6;
+        const h = st * 0.0032 + 0.0012;
+        const col = P[Math.floor(h2 * 997) % P.length];
+        MB.push(x, z, fw, fd, h, f.rot, col[0], col[1], col[2], hh);
+      }
+    }
+  }
+  const NM = Math.floor(MB.length / 10);
+  const holeU = { value: new THREE.Vector3(0, 0, 0) };
+  const mMat = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0.02, vertexColors: true }), U, { key: "mass", windows: true, hole: holeU });
+  const massG = boxG.clone();
+  const mass = mkInst(massG, mMat, Math.max(1, NM), "mass", true); mass.name = "cityBlocks"; mass.castShadow = false;
+  {
+    const gA = massG.getAttribute("aGlow").array as Float32Array;
+    for (let k = 0; k < NM; k++) { const o = k * 10; writeInst(mass, k, MB[o], LAND_BASE - 0.006, MB[o + 1], MB[o + 2], MB[o + 4] + 0.006, MB[o + 3], MB[o + 5], MB[o + 6], MB[o + 7], MB[o + 8], MB[o + 9]); gA[k] = 0; }
+    mass.count = NM; mass.instanceMatrix.needsUpdate = true; mass.instanceColor!.needsUpdate = true;
+    (massG.getAttribute("aH") as THREE.InstancedBufferAttribute).needsUpdate = true;
+    (massG.getAttribute("aGlow") as THREE.InstancedBufferAttribute).needsUpdate = true;
+    mass.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  }
+  group.add(mass);
+
   // ---- per-frame
   const cache = new Map<number, TileData>(); const order: number[] = [];
   const tkey = (tx: number, tz: number) => tx * 1000003 + tz;
@@ -227,7 +279,8 @@ export function buildDetail(U: SharedUniforms, feet: CityFoot[], clears: ClearC[
   let lastAsm = 0, camH0 = 0, cx0 = 0, cz0 = 0;
   function update(target: THREE.Vector3, cam: THREE.Vector3, dist: number, showCities: boolean, showTrees: boolean) {
     buildings.visible = showCities && dist < 30; trees.visible = showTrees && dist < 30;
-    if (dist >= 30) return;
+    mass.visible = showCities && dist < 900;
+    if (dist >= 30) { holeU.value.z = 0; return; }
     const camH = Math.max(0, cam.y - target.y);
     const Rd = THREE.MathUtils.clamp(dist * 1.5 + 0.8, 1.2, RMAX);
     // focus between the target and the point under the camera (the near part of the view is the most detailed)
@@ -253,12 +306,14 @@ export function buildDetail(U: SharedUniforms, feet: CityFoot[], clears: ClearC[
     while (order.length > 2500) cache.delete(order.shift()!);
     const now = performance.now();
     if (dirty && (pending === 0 || now - lastAsm > 250)) { assemble(fx, fz, camH); lastAsm = now; dirty = pending > 0; camH0 = camH; cx0 = fx; cz0 = fz; }
+    // blocks give way to the per-plot buildings where those are generated (only once the ring is complete)
+    if (pending === 0) holeU.value.set(fx, fz, Math.max(0, Rd - 0.35));
     void camH0; void cx0; void cz0;
   }
   return {
-    group, buildings, trees, update,
+    group, buildings, trees, mass, update,
     setShadows: (on) => { buildings.castShadow = on; treeC.castShadow = on; treeR.castShadow = on; },
-    stats: () => ({ buildings: nB, trees: nT, tiles: cache.size, pending }),
+    stats: () => ({ buildings: nB, trees: nT, tiles: cache.size, pending, blocks: NM }),
     flush: () => { for (const t of need) { const k = tkey(t.tx, t.tz); if (!cache.has(k)) { cache.set(k, genTile(t.tx, t.tz)); order.push(k); } } dirty = true; lastKey = ""; },
   };
 }

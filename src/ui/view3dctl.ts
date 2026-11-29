@@ -43,6 +43,7 @@ export async function enter3D() {
       onExit: () => exit3D(),
     });
     app.view3d = true; document.body.classList.add("v3d");
+    document.getElementById("loading")?.remove(); document.getElementById("intro")?.remove();
     btn.setAttribute("aria-pressed", "true"); btn.title = "Back to the 2D map";
     applyLens();
     emit("view3d");

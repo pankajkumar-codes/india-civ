@@ -171,21 +171,24 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   controls.update();
 
   // ---------- fly-to animation ----------
-  let anim: null | { t0: number; dur: number; from: THREE.Vector3; to: THREE.Vector3; d0: number; d1: number } = null;
-  function flyTo(x: number, y: number, dist?: number) {
+  let anim: null | { t0: number; dur: number; from: THREE.Vector3; to: THREE.Vector3; d0: number; d1: number; p0?: number; p1?: number } = null;
+  const sphT = new THREE.Spherical();
+  function flyTo(x: number, y: number, dist?: number, polar?: number) {
     const to = new THREE.Vector3(x, heightAt(x, y, U.uEx.value), y);
     const d0 = camera.position.distanceTo(controls.target);
     // no distance given (follow a selection): keep a close view close, never zoom out past 260 km
     const d1 = THREE.MathUtils.clamp(dist ?? Math.min(d0, 260), controls.minDistance, controls.maxDistance);
     if (reduced) { const dir = camera.position.clone().sub(controls.target).normalize(); controls.target.copy(to); camera.position.copy(to).addScaledVector(dir, d1); return; }
     const travel = controls.target.distanceTo(to);
-    anim = { t0: performance.now(), dur: THREE.MathUtils.clamp(700 + travel * 0.5, 900, 2200), from: controls.target.clone(), to, d0, d1 };
+    sphT.setFromVector3(camera.position.clone().sub(controls.target));
+    anim = { t0: performance.now(), dur: THREE.MathUtils.clamp(700 + travel * 0.5, 900, 2200) + (polar !== undefined ? 600 : 0), from: controls.target.clone(), to, d0, d1, p0: sphT.phi, p1: polar };
   }
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   function stepAnim(now: number) {
     if (!anim) return;
     const t = Math.min(1, (now - anim.t0) / anim.dur), e = ease(t);
     const dir = camera.position.clone().sub(controls.target).normalize();
+    if (anim.p1 !== undefined && anim.p0 !== undefined) { sphT.setFromVector3(dir); sphT.radius = 1; sphT.phi = THREE.MathUtils.lerp(anim.p0, anim.p1, e); dir.setFromSpherical(sphT); }
     const travel = anim.from.distanceTo(anim.to);
     const bump = 1 + Math.sin(Math.PI * e) * Math.min(1.2, travel / Math.max(anim.d0, anim.d1, 1)) * 0.6;
     const d = Math.exp(THREE.MathUtils.lerp(Math.log(anim.d0), Math.log(anim.d1), e)) * bump;
@@ -438,6 +441,32 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     root.style.setProperty("--v3d-panel-h", panel.offsetHeight + "px");
   });
   if (mobile) fold.click();
+
+  // ---------- true-scale hint: buildings and monuments are life-size, so they only show up close ----------
+  const nearestCity = (x: number, z: number) => {
+    let best: (typeof P.cityPts)[number] | null = null, bd = Infinity;
+    if (camera.position.distanceTo(controls.target) > 1000) { const dl = P.cityPts.find((p) => p.city.id === "delhi"); if (dl) return dl; } // whole-India view: start with the capital
+    for (const p of P.cityPts) { const far = camera.position.distanceTo(controls.target) > 300, d = Math.hypot(p.x - x, p.z - z) * (p.city.tier === 1 ? (far ? 0.25 : 0.6) : p.city.tier === 2 ? (far ? 0.6 : 0.8) : 1); if (d < bd) { bd = d; best = p; } }
+    return best;
+  };
+  const CLOSE = { dist: 3.2, polar: 1.02 };
+  const zh = document.createElement("div"); zh.className = "v3d-zoomhint"; zh.hidden = true;
+  zh.innerHTML = `<span>Buildings, monuments and trees are life-size. Zoom in to a city to see them in 3D.</span><button type="button" class="v3d-btn v3d-zgo"></button>`;
+  root.appendChild(zh);
+  const zgo = zh.querySelector("button")!;
+  let zCity: (typeof P.cityPts)[number] | null = null, zT = 0;
+  zgo.addEventListener("click", () => { if (zCity) { anim = null; flyTo(zCity.x, zCity.z, CLOSE.dist, CLOSE.polar); } });
+  function updateHint(now: number, dist: number) {
+    if (now - zT < 400) return; zT = now;
+    const show = dist > 18 && !anim;
+    if (show) { const c = nearestCity(controls.target.x, controls.target.z); if (c && c !== zCity) { zCity = c; zgo.textContent = `Show ${c.city.name} in 3D`; } }
+    if (zh.hidden === show) zh.hidden = !show;
+  }
+  // opened from a regional / city zoom: dive straight into the nearest city at street-block scale
+  if (opts.initialFocus) {
+    const d0 = camera.position.distanceTo(controls.target);
+    if (d0 > 12 && d0 < 1600) { const c = nearestCity(controls.target.x, controls.target.z); if (c) setTimeout(() => { if (!anim) flyTo(c.x, c.z, CLOSE.dist, CLOSE.polar); }, 300); }
+  }
   // keep keyboard/pointer events in the panel from reaching the map
   panel.addEventListener("pointerdown", (e) => e.stopPropagation());
 
@@ -494,6 +523,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     T.update(camera); // [relief] terrain LOD + culling
     renderer.render(scene, camera);
     updateLabels(dist);
+    updateHint(now, dist);
     const ft = performance.now() - f0; frameMs = frameMs * 0.9 + ft * 0.1;
   }
   raf = requestAnimationFrame(frame);

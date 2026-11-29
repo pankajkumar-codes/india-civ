@@ -73,7 +73,7 @@ let last = performance.now(), lastAnim = 0, smallScreen = isSmall();
 window.addEventListener("resize", () => (smallScreen = isSmall()));
 function frame(now: number) {
   const dt = Math.min(64, now - last); last = now;
-  if (app.view3d || document.hidden) { requestAnimationFrame(frame); return; }
+  if (app.view3d || document.hidden) { if (app.view3d) updateLoading(); requestAnimationFrame(frame); return; }
   const moved = stepCamera(dt, now);
   const key = `${app.cx}|${app.cy}|${app.s}|${base.width}|${base.height}|${app.mode}|${terrainLayer.version}|${terrainLayer.colors.lens}`;
   // animation frames: ~30 fps, ~20 fps on small (phone) screens to save battery

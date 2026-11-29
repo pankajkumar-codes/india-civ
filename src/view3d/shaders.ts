@@ -27,6 +27,7 @@ export interface PatchOpts {
   vcol?: boolean;    // terrain: aCol (sRGB rgba8, a = hex-edge factor) multiplies diffuse, darkened at hex edges
   windows?: boolean; // city buildings: procedural lit windows at night + aGlow towers
   grow?: boolean;    // footprint grows with camera distance (uLineW), e.g. night glow pools
+  hole?: { value: THREE.Vector3 }; // instanced: hide instances whose origin is within z of (x, y) (xz plane)
   night?: number;    // floodlit at night: emissive += diffuse * uNight * night
   lamp?: boolean;    // self-lit lamps: dim by day, bright at night
 }
@@ -57,6 +58,7 @@ export function patch<M extends THREE.Material>(m: M, U: SharedUniforms, o: Patc
     let begin = "vec3 transformed = vec3( position );\n";
     let proj = PROJECT, wp = WORLDPOS;
     if (o.grow) begin += "transformed.xz *= 0.6 + 0.4 * uLineW;\n";
+    if (o.hole) { sh.uniforms.uHole = o.hole; decl += "uniform vec3 uHole;\n"; begin += "#ifdef USE_INSTANCING\nif (distance(vec2(instanceMatrix[3][0], instanceMatrix[3][2]), uHole.xy) < uHole.z) transformed = vec3(0.0);\n#endif\n"; }
     if (o.drape) {
       decl += "uniform sampler2D tH;\nuniform sampler2D tM;\nuniform vec4 uRUV;\nuniform float uLandBase;\nuniform float uDrape;\n"
         + "float drapeY(vec2 p) { vec2 du = (p - uRUV.xy) * uRUV.zw; float lf = textureLod(tM, du, 0.0).r; return lf >= 0.5 ? uLandBase + max(textureLod(tH, du, 0.0).r, 0.0) * uEx : 0.0; }\n";
