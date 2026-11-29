@@ -37,7 +37,7 @@ export interface WorldFile {
 export interface StateInfo {
   id: string; name: string; capital: string; type: "state" | "ut";
   population: number;         // 2011 census
-  populationEst2024?: number;
+  populationProj2025?: number;
   areaKm2: number;
   gsdpUsdBn: number;          // latest available nominal GSDP, USD bn (note year)
   gsdpYear: string;
@@ -116,9 +116,14 @@ export interface Indicator {
   higherIsBetter?: boolean; description: string;
   source: string; vintage: string;            // e.g. "PLFS 2023-24"
   values: Record<string, number>;             // key = state id / district id / city id
+  sourceUrl?: string; tableRef?: string;
+  /** memory = typed from recall of the published table; derived = computed from repo data; fetched = read from a retrieved file */
+  provenance?: "memory" | "derived" | "fetched"; retrieved?: string;
+  /** newer edition than `vintage` (adopted=false: values not yet updated) */
+  latestRelease?: { name: string; released?: string; url: string; note?: string; adopted: boolean };
 }
 // indicators.json: { indicators: Indicator[]; breakdowns: Breakdown[] }
-export interface Breakdown { id: string; label: string; theme: Theme; level: "state" | "national"; source: string; vintage: string; unit: string; categories: string[]; values: Record<string, number[]> } // e.g. GSDP by sector shares per state, installed capacity by fuel per state; key "IN" for national
+export interface Breakdown { id: string; label: string; theme: Theme; level: "state" | "national"; source: string; vintage: string; unit: string; categories: string[]; values: Record<string, number[]>; sourceUrl?: string; tableRef?: string; provenance?: "memory" | "derived" | "fetched"; retrieved?: string; latestRelease?: Indicator["latestRelease"] } // e.g. GSDP by sector shares per state, installed capacity by fuel per state; key "IN" for national
 export interface MilitarySite { id: string; name: string; branch: "army" | "navy" | "air-force" | "joint" | "coast-guard" | "paramilitary" | "defence-industry" | "research"; kind: string; lat: number; lon: number; blurb?: string } // only publicly known HQs, commands, academies, cantonments, PSUs
 export interface HazardZone { id: string; kind: "earthquake" | "cyclone" | "flood" | "drought" | "landslide" | "heatwave"; label: string; severity: 1 | 2 | 3 | 4 | 5; polygon: [number, number][] } // [lon,lat]
 export interface HazardEvent { id: string; kind: string; name: string; year: number; lat: number; lon: number; deaths?: number; blurb: string }

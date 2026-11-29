@@ -31,13 +31,15 @@ function refreshTable() {
 
 export const CREDITS = {
   inspiration: "Inspired by Andrej Karpathy's \"USA civ\" map. Original implementation: all code and art here are procedurally drawn; no game assets, fonts, icons or text are used.",
-  disclaimer: "Figures are simplified for a game-style view; empire extents are rough sketches. Boundaries follow India's official depiction (J&K and Ladakh including PoK, Gilgit-Baltistan and Aksai Chin; Arunachal Pradesh in full), simplified to a hex grid — not a survey-grade map. Code is MIT-licensed; data keeps its source licenses.",
+  disclaimer: "Figures are simplified for a game-style view; empire extents are schematic sketches. Boundaries follow India's official depiction (J&K and Ladakh including PoK, Gilgit-Baltistan and Aksai Chin; Arunachal Pradesh in full), simplified to a hex grid — not a survey-grade map. Boundaries are not Survey of India data. Code is MIT-licensed; the OSM-derived district data is offered under the ODbL 1.0; other data keeps its source licenses.",
   required: [
-    "District boundaries © OpenStreetMap contributors, available under the Open Database License (ODbL 1.0) — via the vardhan-maps package (GoI-depiction border patches).",
+    "District boundaries © OpenStreetMap contributors, available under the Open Database License (ODbL 1.0) — via the vardhan-maps package (GoI-depiction border patches). The derived district grid and districts.json geometry are offered under the ODbL 1.0.",
+    "Boundaries are not Survey of India data: state lines are DataMeet's and district lines OpenStreetMap's, adjusted to India's official depiction; not an official or survey-grade map.",
     "State boundaries: DataMeet India community (datameet/maps), CC BY 4.0.",
     "Coastline, rivers, lakes and neighbouring countries: Natural Earth (public domain).",
-    "Elevation & bathymetry: AWS Terrain Tiles / Mapzen terrarium — SRTM (NASA), GMTED2010 (USGS), ETOPO1 (NOAA) and others.",
+    "Elevation & bathymetry: AWS Terrain Tiles (Mapzen terrarium). SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey; global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.",
     "Statistics: Census of India 2011, NFHS-5 (IIPS/MoHFW), MoSPI, RBI, CEA, IMD, UNESCO and the other publishers listed under Sources.",
+    "Air routes: OpenFlights 2014 plus curated additions (ODbL / DbCL); curated routes are drawn as amber dashes and are not verified against a schedule.",
   ],
 };
 
@@ -75,7 +77,7 @@ const SECTIONS: Sec[] = [
     <ul>
       <li><b>Projection.</b> An equal-ish "India km" plane: x = (lon − 82.5°) × 111.32 × cos 22°, y = −(lat − 22°) × 110.57. Distances read in kilometres; shapes stay recognisable across the subcontinent.</li>
       <li><b>Hex grid.</b> Pointy-top hexes in an odd-r offset layout, <b>${R} km corner radius</b> (${n1(HW)} km across the flats, ≈${n0(HW * HW * 0.866)} km² each), ${COLS} × ${ROWS} = ${n0(COLS * ROWS)} cells.</li>
-      <li><b>Terrain.</b> Each hex samples the elevation model (SRTM / GMTED / ETOPO via terrain tiles), then rule-based classification by height, relief and hand-drawn climate regions (desert, jungle, farmland belts, cold desert…). Relief shading is lit from the north-west.</li>
+      <li><b>Terrain.</b> Each hex samples the elevation model (SRTM / GMTED2010 / ETOPO1 via Terrarium terrain tiles), then rule-based classification by height, relief and hand-drawn climate regions (desert, jungle, farmland belts, cold desert…). Relief shading is lit from the north-west.</li>
       <li><b>States.</b> Each hex takes the state or UT covering its centre (DataMeet boundaries, post-2020: 36 states & UTs).</li>
       <li><b>Districts.</b> ${n0(worldDistricts.length)} districts from OpenStreetMap boundaries; each hex is assigned the district covering its centre, giving ${n0(districtGeo.length)} districts with hexes. Small ones (${pointDistricts.length}) are shown as point markers. ${n0(districts.length)} districts carry Census 2011 and/or NFHS-5 figures; districts created after 2011 are hatched on census lenses and say which parent they were carved from.</li>
       <li><b>Exact positions.</b> Every point marker — the ${cities.length} cities, ${wonders.length} wonders, resources, infrastructure (ports, airports, plants), parks, peaks and passes, historic sites, defence sites and disaster events — is drawn at its own projected latitude/longitude, not snapped to a hex centre. Selecting one rings its hex and marks the exact spot inside it.</li>

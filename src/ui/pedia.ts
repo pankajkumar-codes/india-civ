@@ -37,7 +37,7 @@ const CATS: Cat[] = [
     cols: [
       { k: "name", label: "Name", get: (r) => String(r.name) }, { k: "type", label: "Type", get: (r) => (r.type === "ut" ? "UT" : "State") },
       { k: "capital", label: "Capital", get: (r) => String(r.capital) },
-      { k: "pop", label: "Population", get: (r) => Number(r.populationEst2024 || r.population), num: true, fmt: fmtBig },
+      { k: "pop", label: "Population", get: (r) => Number(r.populationProj2025 || r.population), num: true, fmt: fmtBig },
       { k: "area", label: "Area km²", get: (r) => Number(r.areaKm2), num: true, fmt: n0 },
       { k: "gsdp", label: "GSDP $bn", get: (r) => Number(r.gsdpUsdBn), num: true, fmt: n1 },
       { k: "pc", label: "Per capita $", get: (r) => Number(r.perCapitaUsd), num: true, fmt: n0 },

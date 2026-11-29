@@ -7,7 +7,7 @@
    "unit": "₹ lakh crore",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Gross State Domestic Product at current prices, 2023-24 (approx., rounded; latest state estimates, some are advance/quick estimates). No series for DNH&DD, Ladakh or Lakshadweep.",
+   "description": "Gross State Domestic Product at current prices, 2023-24 (approx., rounded; latest state estimates, some are advance/quick estimates). No series for DNH&DD, Ladakh or Lakshadweep. Newer release: State GSDP 2024-25 / 2025-26 (MoSPI eSankhyiki) (Maharashtra ₹46.2 lakh cr (2024-25)); state values here not yet updated.",
    "source": "MoSPI / State DES — GSDP at current prices (RBI Handbook of Statistics on Indian States)",
    "vintage": "2023-24",
    "values": {
@@ -15,7 +15,7 @@
     "TN": 27.2,
     "KA": 25.0,
     "GJ": 24.6,
-    "UP": 24.4,
+    "UP": 24.39,
     "WB": 17.0,
     "RJ": 15.3,
     "TG": 14.6,
@@ -25,7 +25,7 @@
     "DL": 11.1,
     "HR": 10.9,
     "BR": 8.5,
-    "OR": 8.3,
+    "OR": 8.65,
     "PB": 7.4,
     "AS": 5.7,
     "CT": 5.1,
@@ -44,6 +44,15 @@
     "NL": 0.37,
     "MZ": 0.33,
     "AN": 0.12
+   },
+   "sourceUrl": "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+States",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "State GSDP 2024-25 / 2025-26 (MoSPI eSankhyiki)",
+    "released": "2026",
+    "url": "https://www.statisticstimes.com/economy/india/indian-states-gdp.php",
+    "note": "Maharashtra ₹46.2 lakh cr (2024-25)",
+    "adopted": false
    }
   },
   {
@@ -53,7 +62,7 @@
    "unit": "USD bn",
    "level": "state",
    "higherIsBetter": true,
-   "description": "GSDP 2023-24 converted at the FY2023-24 average of ₹82.8/USD (derived from gsdp_lakh_cr; approx.).",
+   "description": "GSDP 2023-24 converted at the FY2023-24 average of ₹82.8/USD (derived from gsdp_lakh_cr; approx.). Newer release: State GSDP 2024-25 / 2025-26 (MoSPI eSankhyiki) (derived from gsdp_lakh_cr); state values here not yet updated.",
    "source": "Derived: MoSPI GSDP ÷ RBI FY24 average exchange rate",
    "vintage": "2023-24",
    "values": {
@@ -61,7 +70,7 @@
     "TN": 328.5,
     "KA": 301.9,
     "GJ": 297.1,
-    "UP": 294.7,
+    "UP": 294.6,
     "WB": 205.3,
     "RJ": 184.8,
     "TG": 176.3,
@@ -71,7 +80,7 @@
     "DL": 134.1,
     "HR": 131.6,
     "BR": 102.7,
-    "OR": 100.2,
+    "OR": 104.5,
     "PB": 89.4,
     "AS": 68.8,
     "CT": 61.6,
@@ -90,6 +99,14 @@
     "NL": 4.5,
     "MZ": 4.0,
     "AN": 1.4
+   },
+   "provenance": "derived",
+   "latestRelease": {
+    "name": "State GSDP 2024-25 / 2025-26 (MoSPI eSankhyiki)",
+    "released": "2026",
+    "url": "https://www.statisticstimes.com/economy/india/indian-states-gdp.php",
+    "note": "derived from gsdp_lakh_cr",
+    "adopted": false
    }
   },
   {
@@ -99,7 +116,7 @@
    "unit": "%",
    "level": "state",
    "higherIsBetter": true,
-   "description": "State GSDP 2023-24 as a share of India's nominal GDP (₹295.4 lakh cr). Sum exceeds 100% slightly because state and national estimates are compiled separately (approx.).",
+   "description": "State GSDP 2023-24 as a share of India's nominal GDP (₹295.4 lakh cr). Sum exceeds 100% slightly because state and national estimates are compiled separately (approx.). Newer release: National accounts, new 2022-23 base (MoSPI, 27 Feb 2026) (2024-25 nominal GDP ₹318.07 lakh cr on the new base (Business Today); not comparable with the 2011-12-base state series used here); state values here not yet updated.",
    "source": "Derived: MoSPI GSDP ÷ national GDP (Provisional Estimates 2023-24)",
    "vintage": "2023-24",
    "values": {
@@ -117,7 +134,7 @@
     "DL": 3.76,
     "HR": 3.69,
     "BR": 2.88,
-    "OR": 2.81,
+    "OR": 2.93,
     "PB": 2.51,
     "AS": 1.93,
     "CT": 1.73,
@@ -136,6 +153,14 @@
     "NL": 0.13,
     "MZ": 0.11,
     "AN": 0.04
+   },
+   "provenance": "derived",
+   "latestRelease": {
+    "name": "National accounts, new 2022-23 base (MoSPI, 27 Feb 2026)",
+    "released": "2026-02-27",
+    "url": "https://www.mospi.gov.in/uploads/latestReleases/latest_release_1771417519136_01d6abd4-a637-4b49-ae43-17169460d952_press_note_final_18.2.2026.pdf",
+    "note": "2024-25 nominal GDP ₹318.07 lakh cr on the new base (Business Today); not comparable with the 2011-12-base state series used here",
+    "adopted": false
    }
   },
   {
@@ -145,7 +170,7 @@
    "unit": "₹ thousand",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Per-capita Net State Domestic Product at current prices, 2023-24 (approx., rounded to ₹ thousand). National per-capita NNI ≈ ₹185k.",
+   "description": "Per-capita Net State Domestic Product at current prices, 2023-24 (approx., rounded to ₹ thousand). National per-capita NNI ≈ ₹185k. Newer release: State GSDP 2024-25 / 2025-26 (MoSPI eSankhyiki); state values here not yet updated.",
    "source": "MoSPI / State DES — per-capita NSDP at current prices",
    "vintage": "2023-24",
    "values": {
@@ -182,6 +207,13 @@
     "JH": 105,
     "UP": 94,
     "BR": 60
+   },
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "State GSDP 2024-25 / 2025-26 (MoSPI eSankhyiki)",
+    "released": "2026",
+    "url": "https://www.statisticstimes.com/economy/india/indian-states-gdp.php",
+    "adopted": false
    }
   },
   {
@@ -191,11 +223,11 @@
    "unit": "USD bn",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Merchandise exports by state of origin, FY2023-24 (approx., rounded; only states with widely reported totals). India total ≈ USD 437 bn.",
-   "source": "DGCI&S / Ministry of Commerce — state-wise export data (NIRYAT portal)",
-   "vintage": "2023-24",
+   "description": "Merchandise exports by state of origin, FY2023-24 (approx., rounded; only states with widely reported totals). India total ≈ USD 437 bn. Gujarat is the FY2024-25 figure, ₹9.83 trn ≈ USD 116 bn (FIEO via Business Standard, Aug 2025); the earlier USD 125 bn FY24 value exceeded both the FY25 and the FY26 (≈ USD 110 bn) totals. Newer release: DGCI&S state exports FY2025-26 (Gujarat updated to FY2024-25 (₹9.83 trn ≈ USD 116 bn, https://www.business-standard.com/economy/news/gujarat-remains-top-exporting-state-in-fy25-with-9-83-trn-exports-fieo-125080501577_1.html); FY26 ≈ USD 110 bn (IANS)); state values here not yet updated.",
+   "source": "DGCI&S / Ministry of Commerce — state-wise export data (NIRYAT portal); Gujarat: FIEO FY2024-25",
+   "vintage": "2023-24 (Gujarat 2024-25)",
    "values": {
-    "GJ": 125,
+    "GJ": 116,
     "MH": 72,
     "TN": 43,
     "KA": 26,
@@ -210,6 +242,15 @@
     "MP": 7.5,
     "PB": 7,
     "KL": 4
+   },
+   "sourceUrl": "https://niryat.gov.in/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "DGCI&S state exports FY2025-26",
+    "released": "2026-06",
+    "url": "https://dgciskol.gov.in/writereaddata/Downloads/20260608125806Report%20Q4%20FY25-26.pdf",
+    "note": "Gujarat updated to FY2024-25 (₹9.83 trn ≈ USD 116 bn, https://www.business-standard.com/economy/news/gujarat-remains-top-exporting-state-in-fy25-with-9-83-trn-exports-fieo-125080501577_1.html); FY26 ≈ USD 110 bn (IANS)",
+    "adopted": false
    }
   },
   {
@@ -219,17 +260,26 @@
    "unit": "USD bn",
    "level": "state",
    "higherIsBetter": true,
-   "description": "FDI equity inflows reported to RBI regional offices, FY2023-24 (approx.; DPIIT attributes inflows to the RBI regional office of the investee's registered office, so HQ states are over-represented). Top states only.",
-   "source": "DPIIT — FDI Factsheet (state-wise equity inflows)",
-   "vintage": "2023-24",
+   "description": "FDI equity inflows reported to RBI regional offices, FY2023-24 (approx.; DPIIT attributes inflows to the RBI regional office of the investee's registered office, so HQ states are over-represented). Top states only. Karnataka is the FY2025-26 figure (USD 12.93 bn, Outlook Money); the other states are still FY2023-24, so do not rank Karnataka against them. Newer release: DPIIT FDI factsheet FY2025-26 (Karnataka USD 12.93 bn (adopted for Karnataka only)); state values here not yet updated.",
+   "source": "DPIIT — FDI Factsheet (state-wise equity inflows); Karnataka: FY2025-26 as reported by Outlook Money",
+   "vintage": "2023-24 (Karnataka 2025-26)",
    "values": {
     "MH": 15.1,
     "GJ": 7.3,
-    "KA": 6.6,
+    "KA": 12.93,
     "DL": 6.0,
     "TG": 3.0,
     "TN": 2.3,
     "HR": 1.9
+   },
+   "sourceUrl": "https://dpiit.gov.in/publications/fdi-factsheet",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "DPIIT FDI factsheet FY2025-26",
+    "released": "2026",
+    "url": "https://www.outlookmoney.com/invest/fdi-equity-inflows-jump-18-to-5884-billion-in-fy26",
+    "note": "Karnataka USD 12.93 bn (adopted for Karnataka only)",
+    "adopted": false
    }
   },
   {
@@ -278,7 +328,9 @@
     "MZ": 0.7,
     "AN": 0.4,
     "LA": 0.2
-   }
+   },
+   "sourceUrl": "https://gstcouncil.gov.in/gst-revenue-collection",
+   "provenance": "memory"
   },
   {
    "id": "startups_dpiit",
@@ -311,7 +363,9 @@
     "JH": 1400,
     "CT": 1300,
     "UT": 1300
-   }
+   },
+   "sourceUrl": "https://www.startupindia.gov.in/",
+   "provenance": "memory"
   },
   {
    "id": "mpi_headcount_pct",
@@ -360,7 +414,9 @@
     "GA": 0.84,
     "KL": 0.55,
     "LD": 0.33
-   }
+   },
+   "sourceUrl": "https://www.niti.gov.in/whats-new/national-multidimentional-poverty-index-2023",
+   "provenance": "memory"
   },
   {
    "id": "unemployment_rate",
@@ -369,7 +425,7 @@
    "unit": "%",
    "level": "state",
    "higherIsBetter": false,
-   "description": "Unemployment rate, persons aged 15+, usual status (ps+ss), July 2023–June 2024 (approx., rounded; small-state estimates have wide sampling error). India 3.2%.",
+   "description": "Unemployment rate, persons aged 15+, usual status (ps+ss), July 2023–June 2024 (approx., rounded; small-state estimates have wide sampling error). India 3.2%. Newer release: PLFS calendar year 2025 (new design) (India UR 3.2 → 3.1%); state values here not yet updated.",
    "source": "MoSPI — Periodic Labour Force Survey (PLFS) Annual Report 2023-24",
    "vintage": "2023-24",
    "values": {
@@ -409,6 +465,15 @@
     "JH": 1.3,
     "GJ": 1.1,
     "MP": 1.0
+   },
+   "sourceUrl": "https://mospi.gov.in/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "PLFS calendar year 2025 (new design)",
+    "released": "2026-03-27",
+    "url": "https://www.mospi.gov.in/uploads/latestReleases/latest_release_1774607827733_3e8964a9-268b-4cc9-ad65-cfc8a9e32f08_Press_note_AR_PLFS_2025_23032025_V2.1_26032026_final.pdf",
+    "note": "India UR 3.2 → 3.1%",
+    "adopted": false
    }
   },
   {
@@ -418,7 +483,7 @@
    "unit": "%",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Labour force participation rate of women aged 15+, usual status, 2023-24 (approx., rounded; large states). India 41.7%.",
+   "description": "Labour force participation rate of women aged 15+, usual status, 2023-24 (approx., rounded; large states). India 41.7%. Newer release: PLFS calendar year 2025 (new design) (India FLFPR 41.7 → 40.0% (new survey design)); state values here not yet updated.",
    "source": "MoSPI — PLFS Annual Report 2023-24",
    "vintage": "2023-24",
    "values": {
@@ -445,6 +510,15 @@
     "JK": 34,
     "HR": 23,
     "DL": 18
+   },
+   "sourceUrl": "https://mospi.gov.in/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "PLFS calendar year 2025 (new design)",
+    "released": "2026-03-27",
+    "url": "https://www.mospi.gov.in/uploads/latestReleases/latest_release_1774607827733_3e8964a9-268b-4cc9-ad65-cfc8a9e32f08_Press_note_AR_PLFS_2025_23032025_V2.1_26032026_final.pdf",
+    "note": "India FLFPR 41.7 → 40.0% (new survey design)",
+    "adopted": false
    }
   },
   {
@@ -454,7 +528,7 @@
    "unit": "₹/month",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Average monthly per-capita consumption expenditure, rural households (without imputed free items). India ₹3,773.",
+   "description": "Average monthly per-capita consumption expenditure, rural households (without imputed free items). India ₹3,773. Newer release: HCES 2023-24 (India rural MPCE ₹3,773 → ₹4,122); state values here not yet updated.",
    "source": "MoSPI — Household Consumption Expenditure Survey (HCES) 2022-23 Factsheet",
    "vintage": "2022-23",
    "values": {
@@ -494,6 +568,15 @@
     "LA": 4035,
     "LD": 5895,
     "PY": 6590
+   },
+   "sourceUrl": "https://mospi.gov.in/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "HCES 2023-24",
+    "released": "2025-01",
+    "url": "https://mospi.gov.in/sites/default/files/press_release/HCES_Report202324_Press_Note_30012025.pdf",
+    "note": "India rural MPCE ₹3,773 → ₹4,122",
+    "adopted": false
    }
   },
   {
@@ -503,7 +586,7 @@
    "unit": "₹/month",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Average monthly per-capita consumption expenditure, urban households (without imputed free items). India ₹6,459.",
+   "description": "Average monthly per-capita consumption expenditure, urban households (without imputed free items). India ₹6,459. Newer release: HCES 2023-24; state values here not yet updated.",
    "source": "MoSPI — Household Consumption Expenditure Survey (HCES) 2022-23 Factsheet",
    "vintage": "2022-23",
    "values": {
@@ -543,6 +626,14 @@
     "LA": 6215,
     "LD": 5475,
     "PY": 7706
+   },
+   "sourceUrl": "https://mospi.gov.in/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "HCES 2023-24",
+    "released": "2025-01",
+    "url": "https://mospi.gov.in/sites/default/files/press_release/HCES_Report202324_Press_Note_30012025.pdf",
+    "adopted": false
    }
   },
   {
@@ -552,7 +643,7 @@
    "unit": "%",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Women aged 15-49 with a bank or savings account they themselves use (approx. for smaller states/UTs). India 78.6%.",
+   "description": "Women aged 15-49 with a bank or savings account they themselves use (approx. for smaller states/UTs). India 78.6%. Newer release: NFHS-6 (2023-24): national May 2026, districts Aug 2026; state values here not yet updated.",
    "source": "MoHFW/IIPS — National Family Health Survey (NFHS-5) state fact sheets",
    "vintage": "2019-21",
    "values": {
@@ -592,6 +683,14 @@
     "LA": 87.8,
     "LD": 92.4,
     "PY": 92.2
+   },
+   "sourceUrl": "https://rchiips.org/nfhs/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "NFHS-6 (2023-24): national May 2026, districts Aug 2026",
+    "released": "2026-05",
+    "url": "https://newsonair.gov.in/nfhs-6-records-gains-in-maternal-and-child-health-institutional-deliveries-reach-90-6/",
+    "adopted": false
    }
   },
   {
@@ -601,7 +700,7 @@
    "unit": "% of households",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Households using clean fuel (LPG, electricity, biogas, natural gas) for cooking (approx. for smaller UTs). India 58.6%.",
+   "description": "Households using clean fuel (LPG, electricity, biogas, natural gas) for cooking (approx. for smaller UTs). India 58.6%. Newer release: NFHS-6 (2023-24): national May 2026, districts Aug 2026; state values here not yet updated.",
    "source": "MoHFW/IIPS — NFHS-5 state fact sheets",
    "vintage": "2019-21",
    "values": {
@@ -641,6 +740,14 @@
     "LA": 66.3,
     "LD": 97.7,
     "PY": 98.8
+   },
+   "sourceUrl": "https://rchiips.org/nfhs/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "NFHS-6 (2023-24): national May 2026, districts Aug 2026",
+    "released": "2026-05",
+    "url": "https://newsonair.gov.in/nfhs-6-records-gains-in-maternal-and-child-health-institutional-deliveries-reach-90-6/",
+    "adopted": false
    }
   },
   {
@@ -686,7 +793,9 @@
     "JH": 54,
     "WB": 53,
     "RJ": 52
-   }
+   },
+   "sourceUrl": "https://ejalshakti.gov.in/jjmreport/JJMIndia.aspx",
+   "provenance": "memory"
   },
   {
    "id": "national_highway_km",
@@ -734,7 +843,9 @@
     "PY": 60,
     "DH": 30,
     "CH": 15
-   }
+   },
+   "sourceUrl": "https://morth.nic.in/",
+   "provenance": "memory"
   },
   {
    "id": "rail_route_km",
@@ -743,7 +854,7 @@
    "unit": "km",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Railway route-km by state (approx., rounded; network ≈ 68,600 route-km).",
+   "description": "Railway route-km by state (approx., rounded, 2022-23). National network: 70,142 broad-gauge route-km (PIB, April 2026); the state values are older and sum lower. Newer release: PIB, April 2026 (70,142 broad-gauge route-km nationally (used in the description); no state table); state values here not yet updated.",
    "source": "Ministry of Railways — Indian Railways Year Book / state-wise route km",
    "vintage": "2022-23",
    "values": {
@@ -783,6 +894,15 @@
     "LD": 0,
     "AN": 0,
     "DH": 15
+   },
+   "sourceUrl": "https://indianrailways.gov.in/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "PIB, April 2026",
+    "released": "2026-04",
+    "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/apr/doc2026415847301.pdf",
+    "note": "70,142 broad-gauge route-km nationally (used in the description); no state table",
+    "adopted": false
    }
   },
   {
@@ -792,7 +912,7 @@
    "unit": "MW",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Total installed generating capacity located in the state, all sectors and sources (approx.; sum of the capacity-by-source breakdown; smaller states/UTs omitted). India ≈ 442 GW (31 Mar 2024).",
+   "description": "Total installed generating capacity located in the state, all sectors and sources (approx.; sum of the capacity-by-source breakdown; smaller states/UTs omitted). India ≈ 442 GW (31 Mar 2024). Newer release: CEA installed capacity report, 31 Aug 2026 (India 554,544 MW (read 2026-11-29); Rajasthan 67.8 GW per the audit); state values here not yet updated.",
    "source": "CEA Installed Capacity Report + MNRE state-wise RE capacity",
    "vintage": "31 Mar 2024",
    "values": {
@@ -821,6 +941,15 @@
     "AS": 2000,
     "AR": 1300,
     "TR": 1100
+   },
+   "sourceUrl": "https://cea.nic.in/installed-capacity-report/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "CEA installed capacity report, 31 Aug 2026",
+    "released": "2026-09",
+    "url": "https://cea.nic.in/wp-content/uploads/installed/2026/08/IC_Aug_2026.pdf",
+    "note": "India 554,544 MW (read 2026-11-29); Rajasthan 67.8 GW per the audit",
+    "adopted": false
    }
   },
   {
@@ -830,7 +959,7 @@
    "unit": "MW",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Cumulative installed solar capacity (ground-mounted + rooftop + off-grid share), approx., rounded. India ≈ 81.8 GW.",
+   "description": "Cumulative installed solar capacity (ground-mounted + rooftop + off-grid share), approx., rounded. India ≈ 81.8 GW. Newer release: CEA installed capacity report, 31 Aug 2026 (India solar 168,040 MW (read 2026-11-29)); state values here not yet updated.",
    "source": "MNRE — state-wise installed RE capacity",
    "vintage": "31 Mar 2024",
    "values": {
@@ -856,6 +985,15 @@
     "JK": 100,
     "KL": 1100,
     "AS": 200
+   },
+   "sourceUrl": "https://cea.nic.in/installed-capacity-report/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "CEA installed capacity report, 31 Aug 2026",
+    "released": "2026-09",
+    "url": "https://cea.nic.in/wp-content/uploads/installed/2026/08/IC_Aug_2026.pdf",
+    "note": "India solar 168,040 MW (read 2026-11-29)",
+    "adopted": false
    }
   },
   {
@@ -865,7 +1003,7 @@
    "unit": "MW",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Cumulative installed wind capacity. India ≈ 45.9 GW.",
+   "description": "Cumulative installed wind capacity. India ≈ 45.9 GW. Newer release: CEA installed capacity report, 31 Aug 2026 (India wind 58,520 MW (read 2026-11-29)); state values here not yet updated.",
    "source": "MNRE — state-wise installed RE capacity",
    "vintage": "31 Mar 2024",
    "values": {
@@ -878,6 +1016,15 @@
     "MP": 2844,
     "TG": 128,
     "KL": 63
+   },
+   "sourceUrl": "https://cea.nic.in/installed-capacity-report/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "CEA installed capacity report, 31 Aug 2026",
+    "released": "2026-09",
+    "url": "https://cea.nic.in/wp-content/uploads/installed/2026/08/IC_Aug_2026.pdf",
+    "note": "India wind 58,520 MW (read 2026-11-29)",
+    "adopted": false
    }
   },
   {
@@ -926,7 +1073,9 @@
     "TR": 340,
     "BR": 330,
     "NL": 300
-   }
+   },
+   "sourceUrl": "https://cea.nic.in/",
+   "provenance": "memory"
   },
   {
    "id": "coal_production_mt",
@@ -949,7 +1098,9 @@
     "UP": 21,
     "ML": 1,
     "AS": 0.2
-   }
+   },
+   "sourceUrl": "https://coal.gov.in/",
+   "provenance": "memory"
   },
   {
    "id": "population_2011",
@@ -997,7 +1148,10 @@
     "LA": 274289,
     "LD": 64473,
     "PY": 1247953
-   }
+   },
+   "sourceUrl": "https://censusindia.gov.in/",
+   "tableRef": "Primary Census Abstract",
+   "provenance": "memory"
   },
   {
    "id": "population_2025_proj",
@@ -1005,7 +1159,7 @@
    "theme": "people",
    "unit": "million",
    "level": "state",
-   "description": "Projected population on 1 March 2025 (approx., rounded; Technical Group projections based on Census 2011).",
+   "description": "Projected population on 1 March 2025 (approx., rounded; Technical Group projections based on Census 2011). The same values are states.json populationProj2025.",
    "source": "MoHFW — Report of the Technical Group on Population Projections 2011-2036 (2020)",
    "vintage": "2025",
    "values": {
@@ -1045,7 +1199,10 @@
     "AN": 0.4,
     "LA": 0.3,
     "LD": 0.07
-   }
+   },
+   "sourceUrl": "https://files.givewell.org//files/DWDA%202009/Interventions/KMC/India-gov_MoH-Population-Projections_2011-2036.pdf",
+   "tableRef": "Table 8 (state projections; not re-transcribed, the mirror stopped before it)",
+   "provenance": "memory"
   },
   {
    "id": "density_2011",
@@ -1093,7 +1250,8 @@
     "LA": 5,
     "LD": 2015,
     "PY": 2605
-   }
+   },
+   "provenance": "derived"
   },
   {
    "id": "decadal_growth_2001_11",
@@ -1138,7 +1296,9 @@
     "AN": 6.9,
     "DH": 55.0,
     "LD": 6.3
-   }
+   },
+   "sourceUrl": "https://censusindia.gov.in/",
+   "provenance": "memory"
   },
   {
    "id": "urban_pct_2011",
@@ -1186,7 +1346,8 @@
     "LA": 22.6,
     "LD": 78.1,
     "PY": 68.3
-   }
+   },
+   "provenance": "derived"
   },
   {
    "id": "elderly_pct_2021",
@@ -1221,7 +1382,9 @@
     "JH": 8.1,
     "BR": 7.7,
     "DL": 7.6
-   }
+   },
+   "sourceUrl": "https://mospi.gov.in/",
+   "provenance": "memory"
   },
   {
    "id": "tfr",
@@ -1229,7 +1392,7 @@
    "theme": "people",
    "unit": "children per woman",
    "level": "state",
-   "description": "Total fertility rate (replacement ≈ 2.1). India 2.0.",
+   "description": "Total fertility rate (replacement ≈ 2.1). India 2.0. Newer release: NFHS-6 (2023-24): national May 2026, districts Aug 2026; state values here not yet updated.",
    "source": "MoHFW/IIPS — NFHS-5 state fact sheets",
    "vintage": "2019-21",
    "values": {
@@ -1269,6 +1432,14 @@
     "LA": 1.3,
     "LD": 1.42,
     "PY": 1.5
+   },
+   "sourceUrl": "https://rchiips.org/nfhs/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "NFHS-6 (2023-24): national May 2026, districts Aug 2026",
+    "released": "2026-05",
+    "url": "https://newsonair.gov.in/nfhs-6-records-gains-in-maternal-and-child-health-institutional-deliveries-reach-90-6/",
+    "adopted": false
    }
   },
   {
@@ -1318,7 +1489,8 @@
     "LA": 750,
     "LD": 946,
     "PY": 1037
-   }
+   },
+   "provenance": "derived"
   },
   {
    "id": "child_sex_ratio_2011",
@@ -1363,7 +1535,9 @@
     "ML": 970,
     "MZ": 970,
     "AR": 972
-   }
+   },
+   "sourceUrl": "https://censusindia.gov.in/",
+   "provenance": "memory"
   },
   {
    "id": "sex_ratio_at_birth",
@@ -1372,7 +1546,7 @@
    "unit": "girls per 1000 boys",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Sex ratio at birth for children born in the 5 years before the survey (approx.; small-UT values are noisy). India 929.",
+   "description": "Sex ratio at birth for children born in the 5 years before the survey (approx.; small-UT values are noisy). India 929. Newer release: NFHS-6 (2023-24): national May 2026, districts Aug 2026; state values here not yet updated.",
    "source": "MoHFW/IIPS — NFHS-5 state fact sheets",
    "vintage": "2019-21",
    "values": {
@@ -1410,6 +1584,14 @@
     "DL": 923,
     "JK": 976,
     "PY": 959
+   },
+   "sourceUrl": "https://rchiips.org/nfhs/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "NFHS-6 (2023-24): national May 2026, districts Aug 2026",
+    "released": "2026-05",
+    "url": "https://newsonair.gov.in/nfhs-6-records-gains-in-maternal-and-child-health-institutional-deliveries-reach-90-6/",
+    "adopted": false
    }
   },
   {
@@ -1459,7 +1641,8 @@
     "LA": 74.2,
     "LD": 91.8,
     "PY": 85.8
-   }
+   },
+   "provenance": "derived"
   },
   {
    "id": "ger_higher_ed",
@@ -1468,7 +1651,7 @@
    "unit": "%",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Gross Enrolment Ratio in higher education, ages 18-23 (approx. for smaller states/UTs). India 28.4%.",
+   "description": "Gross Enrolment Ratio in higher education, ages 18-23 (approx. for smaller states/UTs). India 28.4%. Newer release: AISHE 2022-23 and 2023-24 (India GER 28.4 → 30%); state values here not yet updated.",
    "source": "Ministry of Education — All India Survey on Higher Education (AISHE) 2021-22",
    "vintage": "2021-22",
    "values": {
@@ -1508,6 +1691,15 @@
     "LA": 14.0,
     "DH": 9.0,
     "LD": 7.0
+   },
+   "sourceUrl": "https://aishe.gov.in/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "AISHE 2022-23 and 2023-24",
+    "released": "2026-07-08",
+    "url": "https://news.careers360.com/union-ministry-of-education-aishe-2022-23-24-report-higher-education-ger-heis-enrolment-female-ger-stem-students-enrolments",
+    "note": "India GER 28.4 → 30%",
+    "adopted": false
    }
   },
   {
@@ -1517,7 +1709,7 @@
    "unit": "colleges per lakh (18-23)",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Colleges per lakh population aged 18-23 (approx., rounded). India 30.",
+   "description": "Colleges per lakh population aged 18-23 (approx., rounded). India 30. Newer release: AISHE 2022-23 and 2023-24; state values here not yet updated.",
    "source": "Ministry of Education — AISHE 2021-22",
    "vintage": "2021-22",
    "values": {
@@ -1556,6 +1748,14 @@
     "JH": 8,
     "LA": 8,
     "BR": 7
+   },
+   "sourceUrl": "https://aishe.gov.in/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "AISHE 2022-23 and 2023-24",
+    "released": "2026-07-08",
+    "url": "https://news.careers360.com/union-ministry-of-education-aishe-2022-23-24-report-higher-education-ger-heis-enrolment-female-ger-stem-students-enrolments",
+    "adopted": false
    }
   },
   {
@@ -1565,7 +1765,7 @@
    "unit": "%",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Women aged 15-49 who have ever used the internet (approx. for smaller states/UTs). India 33.3%. TRAI subscriber data is by telecom circle, not state, so this survey measure is used instead.",
+   "description": "Women aged 15-49 who have ever used the internet (approx. for smaller states/UTs). India 33.3%. TRAI subscriber data is by telecom circle, not state, so this survey measure is used instead. Newer release: NFHS-6 (2023-24): national May 2026, districts Aug 2026 (India 33.3 → 64.3%); state values here not yet updated.",
    "source": "MoHFW/IIPS — NFHS-5 state fact sheets",
    "vintage": "2019-21",
    "values": {
@@ -1605,6 +1805,15 @@
     "LA": 58.0,
     "LD": 73.0,
     "PY": 58.0
+   },
+   "sourceUrl": "https://rchiips.org/nfhs/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "NFHS-6 (2023-24): national May 2026, districts Aug 2026",
+    "released": "2026-05",
+    "url": "https://newsonair.gov.in/nfhs-6-records-gains-in-maternal-and-child-health-institutional-deliveries-reach-90-6/",
+    "note": "India 33.3 → 64.3%",
+    "adopted": false
    }
   },
   {
@@ -1654,7 +1863,8 @@
     "LA": 0,
     "LD": 0,
     "PY": 0
-   }
+   },
+   "provenance": "memory"
   },
   {
    "id": "iim_count",
@@ -1703,7 +1913,8 @@
     "LA": 0,
     "LD": 0,
     "PY": 0
-   }
+   },
+   "provenance": "memory"
   },
   {
    "id": "aiims_count",
@@ -1752,7 +1963,8 @@
     "LA": 0,
     "LD": 0,
     "PY": 0
-   }
+   },
+   "provenance": "memory"
   },
   {
    "id": "imr",
@@ -1761,7 +1973,7 @@
    "unit": "per 1000 live births",
    "level": "state",
    "higherIsBetter": false,
-   "description": "Infant deaths per 1,000 live births (approx. for small states/UTs, which SRS reports with high variance). India 28.",
+   "description": "Infant deaths per 1,000 live births (approx. for small states/UTs, which SRS reports with high variance). India 28. Newer release: SRS Statistical Report 2023 (India IMR 28 → 25); state values here not yet updated.",
    "source": "Registrar General — Sample Registration System (SRS) Statistical Report 2020",
    "vintage": "2020",
    "values": {
@@ -1800,6 +2012,15 @@
     "SK": 5,
     "MZ": 3,
     "NL": 3
+   },
+   "sourceUrl": "https://censusindia.gov.in/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "SRS Statistical Report 2023",
+    "released": "2025",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2171202",
+    "note": "India IMR 28 → 25",
+    "adopted": false
    }
   },
   {
@@ -1835,7 +2056,9 @@
     "AS": 67.2,
     "UP": 66.0,
     "CT": 65.3
-   }
+   },
+   "sourceUrl": "https://censusindia.gov.in/",
+   "provenance": "memory"
   },
   {
    "id": "stunting_pct",
@@ -1844,7 +2067,7 @@
    "unit": "% of under-5s",
    "level": "state",
    "higherIsBetter": false,
-   "description": "Children under 5 who are stunted (height-for-age). India 35.5%.",
+   "description": "Children under 5 who are stunted (height-for-age). India 35.5%. Newer release: NFHS-6 (2023-24): national May 2026, districts Aug 2026; state values here not yet updated.",
    "source": "MoHFW/IIPS — NFHS-5 state fact sheets",
    "vintage": "2019-21",
    "values": {
@@ -1884,6 +2107,14 @@
     "AN": 22.5,
     "SK": 22.3,
     "PY": 20.0
+   },
+   "sourceUrl": "https://rchiips.org/nfhs/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "NFHS-6 (2023-24): national May 2026, districts Aug 2026",
+    "released": "2026-05",
+    "url": "https://newsonair.gov.in/nfhs-6-records-gains-in-maternal-and-child-health-institutional-deliveries-reach-90-6/",
+    "adopted": false
    }
   },
   {
@@ -1893,7 +2124,7 @@
    "unit": "% of women 15-49",
    "level": "state",
    "higherIsBetter": false,
-   "description": "All women aged 15-49 who are anaemic. India 57.0%.",
+   "description": "All women aged 15-49 who are anaemic. India 57.0%. Newer release: NFHS-6 (2023-24): national May 2026, districts Aug 2026; state values here not yet updated.",
    "source": "MoHFW/IIPS — NFHS-5 state fact sheets",
    "vintage": "2019-21",
    "values": {
@@ -1933,6 +2164,14 @@
     "MN": 29.4,
     "NL": 28.9,
     "LD": 25.8
+   },
+   "sourceUrl": "https://rchiips.org/nfhs/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "NFHS-6 (2023-24): national May 2026, districts Aug 2026",
+    "released": "2026-05",
+    "url": "https://newsonair.gov.in/nfhs-6-records-gains-in-maternal-and-child-health-institutional-deliveries-reach-90-6/",
+    "adopted": false
    }
   },
   {
@@ -1942,7 +2181,7 @@
    "unit": "% of births",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Births in a health facility, 5 years before survey (approx. for smaller UTs). India 88.6%.",
+   "description": "Births in a health facility, 5 years before survey (approx. for smaller UTs). India 88.6%. Newer release: NFHS-6 (2023-24): national May 2026, districts Aug 2026 (India 88.6 → 90.6%); state values here not yet updated.",
    "source": "MoHFW/IIPS — NFHS-5 state fact sheets",
    "vintage": "2019-21",
    "values": {
@@ -1982,6 +2221,15 @@
     "JH": 75.8,
     "ML": 58.1,
     "NL": 45.7
+   },
+   "sourceUrl": "https://rchiips.org/nfhs/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "NFHS-6 (2023-24): national May 2026, districts Aug 2026",
+    "released": "2026-05",
+    "url": "https://newsonair.gov.in/nfhs-6-records-gains-in-maternal-and-child-health-institutional-deliveries-reach-90-6/",
+    "note": "India 88.6 → 90.6%",
+    "adopted": false
    }
   },
   {
@@ -1991,7 +2239,7 @@
    "unit": "% of children 12-23 months",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Children aged 12-23 months fully vaccinated (approx. for smaller states/UTs). India 76.4%.",
+   "description": "Children aged 12-23 months fully vaccinated (approx. for smaller states/UTs). India 76.4%. Newer release: NFHS-6 (2023-24): national May 2026, districts Aug 2026; state values here not yet updated.",
    "source": "MoHFW/IIPS — NFHS-5 state fact sheets",
    "vintage": "2019-21",
    "values": {
@@ -2031,6 +2279,14 @@
     "TR": 63.8,
     "ML": 61.5,
     "NL": 57.9
+   },
+   "sourceUrl": "https://rchiips.org/nfhs/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "NFHS-6 (2023-24): national May 2026, districts Aug 2026",
+    "released": "2026-05",
+    "url": "https://newsonair.gov.in/nfhs-6-records-gains-in-maternal-and-child-health-institutional-deliveries-reach-90-6/",
+    "adopted": false
    }
   },
   {
@@ -2080,7 +2336,8 @@
     "LA": 1,
     "LD": 0,
     "PY": 0
-   }
+   },
+   "provenance": "derived"
   },
   {
    "id": "unesco_whs_count",
@@ -2089,9 +2346,9 @@
    "unit": "count",
    "level": "state",
    "higherIsBetter": true,
-   "description": "UNESCO World Heritage properties with a component in the state (serial/transnational sites counted once in each state they touch: Mountain Railways, Western Ghats, Maratha Military Landscapes). India has 44 properties.",
+   "description": "UNESCO World Heritage properties with a component in the state (serial/transnational sites counted once in each state they touch: Mountain Railways, Western Ghats, Maratha Military Landscapes). India has 45 properties; Sarnath (UP) was inscribed on 25 Jul 2026.",
    "source": "UNESCO World Heritage List",
-   "vintage": "2025",
+   "vintage": "Jul 2026",
    "values": {
     "AP": 0,
     "AR": 0,
@@ -2118,7 +2375,7 @@
     "TN": 5,
     "TG": 1,
     "TR": 0,
-    "UP": 3,
+    "UP": 4,
     "UT": 1,
     "WB": 3,
     "AN": 0,
@@ -2129,6 +2386,15 @@
     "LA": 0,
     "LD": 0,
     "PY": 0
+   },
+   "sourceUrl": "https://whc.unesco.org/en/statesparties/in",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "UNESCO WHC: Sarnath inscribed 25 Jul 2026 (45 properties)",
+    "released": "2026-07-25",
+    "url": "https://www.unesco.org/en/articles/ancient-buddhist-site-sarnath-inscribed-unesco-world-heritage-list",
+    "note": "adopted",
+    "adopted": true
    }
   },
   {
@@ -2152,7 +2418,9 @@
     "WB": 123,
     "MP": 112,
     "TG": 60
-   }
+   },
+   "sourceUrl": "https://tourism.gov.in/",
+   "provenance": "memory"
   },
   {
    "id": "area_km2",
@@ -2200,7 +2468,8 @@
     "LA": 59146,
     "LD": 32,
     "PY": 479
-   }
+   },
+   "provenance": "derived"
   },
   {
    "id": "forest_cover_pct",
@@ -2209,7 +2478,7 @@
    "unit": "% of geographic area",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Forest cover (canopy density >10%, area >1 ha) as share of geographic area (approx. for smaller UTs). India 21.71%.",
+   "description": "Forest cover (canopy density >10%, area >1 ha) as share of geographic area (approx. for smaller UTs). India 21.71%. Newer release: ISFR 2023 (India forest cover 21.71 → 21.76%); state values here not yet updated.",
    "source": "Forest Survey of India — India State of Forest Report (ISFR) 2021",
    "vintage": "2021",
    "values": {
@@ -2249,6 +2518,15 @@
     "PB": 3.67,
     "HR": 3.63,
     "LA": 1.35
+   },
+   "sourceUrl": "https://fsi.nic.in/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "ISFR 2023",
+    "released": "2024-12",
+    "url": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2088477",
+    "note": "India forest cover 21.71 → 21.76%",
+    "adopted": false
    }
   },
   {
@@ -2282,7 +2560,9 @@
     "HP": 10,
     "UT": 13,
     "JK": 30
-   }
+   },
+   "sourceUrl": "https://desagri.gov.in/",
+   "provenance": "memory"
   },
   {
    "id": "net_irrigated_pct",
@@ -2316,7 +2596,9 @@
     "KL": 17,
     "JH": 15,
     "AS": 8
-   }
+   },
+   "sourceUrl": "https://desagri.gov.in/",
+   "provenance": "memory"
   },
   {
    "id": "cantonments_count",
@@ -2364,7 +2646,9 @@
     "LA": 0,
     "LD": 0,
     "PY": 0
-   }
+   },
+   "sourceUrl": "https://dgde.gov.in/",
+   "provenance": "memory"
   },
   {
    "id": "military_sites_count",
@@ -2412,7 +2696,8 @@
     "LA": 2,
     "LD": 2,
     "PY": 0
-   }
+   },
+   "provenance": "derived"
   },
   {
    "id": "seismic_zone_max",
@@ -2421,7 +2706,7 @@
    "unit": "zone (II–V)",
    "level": "state",
    "higherIsBetter": false,
-   "description": "Highest earthquake zone covering any part of the state (BIS seismic zoning, IS 1893 Part 1: 2016; the 2025 revision adds a Zone VI along the Himalayan arc and is not reflected here).",
+   "description": "Highest earthquake zone covering any part of the state (BIS seismic zoning, IS 1893 Part 1: 2016). BIS withdrew the 2025 revised map with its Zone VI in March 2026 (PIB), so the 2016 zones remain the current standard.",
    "source": "Bureau of Indian Standards — IS 1893 (Part 1): 2016 seismic zone map",
    "vintage": "2016",
    "values": {
@@ -2461,7 +2746,9 @@
     "DH": 3,
     "PY": 3,
     "LD": 3
-   }
+   },
+   "tableRef": "IS 1893 (Part 1): 2016 zone map (2025 revision withdrawn Mar 2026: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2247533&reg=48&lang=2)",
+   "provenance": "memory"
   },
   {
    "id": "coastline_km",
@@ -2486,7 +2773,8 @@
     "DH": 54.0,
     "AN": 3083.5,
     "LD": 144.8
-   }
+   },
+   "provenance": "memory"
   },
   {
    "id": "flood_prone_mha",
@@ -2521,7 +2809,8 @@
     "KA": 0.02,
     "ML": 0.02,
     "PY": 0.01
-   }
+   },
+   "provenance": "memory"
   },
   {
    "id": "port_cargo_mt",
@@ -2530,7 +2819,7 @@
    "unit": "million tonnes",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Cargo handled at the major and principal non-major ports listed in commerce.json, summed by state (derived; minor ports omitted, so state totals are lower bounds).",
+   "description": "Cargo handled at the major and principal non-major ports listed in commerce.json, summed by state (derived; minor ports omitted, so state totals are lower bounds). Newer release: Major ports FY2024-25 (major ports handled 855 MT in FY25 (818 MT in FY24)); state values here not yet updated.",
    "source": "Derived: IPA major-port traffic + state maritime boards (commerce.json)",
    "vintage": "2023-24",
    "values": {
@@ -2543,6 +2832,14 @@
     "KL": 36.0,
     "WB": 66.4,
     "GA": 23.8
+   },
+   "provenance": "derived",
+   "latestRelease": {
+    "name": "Major ports FY2024-25",
+    "released": "2025-04",
+    "url": "https://www.outlookbusiness.com/news/major-ports-cargo-handling-rises-43-to-855-mt-in-fy25-paradip-deendayal-cross-150-mt",
+    "note": "major ports handled 855 MT in FY25 (818 MT in FY24)",
+    "adopted": false
    }
   }
  ],
@@ -2721,7 +3018,8 @@
      48,
      46
     ]
-   }
+   },
+   "provenance": "memory"
   },
   {
    "id": "installed_capacity_by_source",
@@ -2975,6 +3273,15 @@
      0,
      0
     ]
+   },
+   "sourceUrl": "https://cea.nic.in/installed-capacity-report/",
+   "provenance": "memory",
+   "latestRelease": {
+    "name": "CEA installed capacity report, 31 Aug 2026",
+    "released": "2026-09",
+    "url": "https://cea.nic.in/wp-content/uploads/installed/2026/08/IC_Aug_2026.pdf",
+    "note": "India: coal 224,408, lignite 6,370, gas 19,144, diesel 288, nuclear 8,780, hydro incl. PSP 52,065, small hydro 5,182, wind 58,520, solar 168,040, biomass 10,869, waste-to-energy 878 MW (read 2026-11-29)",
+    "adopted": false
    }
   }
  ]

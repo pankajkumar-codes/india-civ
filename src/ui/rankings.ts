@@ -27,7 +27,7 @@ const SM: Metric[] = [
   { k: "lit", label: "Literacy", get: (s: StateT) => s.literacy, fmt: (v: number) => n1(v) + "%", color: "#6fb28a" },
   { k: "sex", label: "Sex ratio", get: (s: StateT) => s.sexRatio, fmt: n0, color: "#d07a9c" },
   { k: "rain", label: "Rainfall", get: (s: StateT) => s.rainfallMm, fmt: (v: number) => n0(v) + " mm", color: "#2c7fa8" },
-  { k: "pop", label: "Population", get: (s: StateT) => s.populationEst2024 || s.population, fmt: fmtBig, color: "#c4553a" },
+  { k: "pop", label: "Population", get: (s: StateT) => s.populationProj2025 || s.population, fmt: fmtBig, color: "#c4553a" },
   { k: "area", label: "Area", get: (s: StateT) => s.areaKm2, fmt: (v: number) => n0(v) + " km²", color: "#8a6a3a" },
   { k: "urban", label: "Urban %", get: (s: StateT) => s.urbanPct, fmt: (v: number) => n1(v) + "%", color: "#5a6fc4" },
 ] as unknown as Metric[];

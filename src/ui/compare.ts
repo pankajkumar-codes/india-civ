@@ -8,9 +8,9 @@ let kind: Kind = "state", a = "", b = "";
 interface Row { k: string; get: (id: string) => number | undefined; fmt: (v: number) => string; lowerBetter?: boolean }
 const n = (v: number, d = 0) => v.toLocaleString("en-IN", { maximumFractionDigits: d });
 const STATE_ROWS: Row[] = [
-  { k: "Population", get: (id) => { const s = stateById.get(id); return s ? s.populationEst2024 || s.population : undefined; }, fmt: fmtBig },
+  { k: "Population", get: (id) => { const s = stateById.get(id); return s ? s.populationProj2025 || s.population : undefined; }, fmt: fmtBig },
   { k: "Area (km²)", get: (id) => stateById.get(id)?.areaKm2, fmt: (v) => n(v) },
-  { k: "Density (/km²)", get: (id) => { const s = stateById.get(id); return s && s.areaKm2 ? (s.populationEst2024 || s.population) / s.areaKm2 : undefined; }, fmt: (v) => n(v) },
+  { k: "Density (/km²)", get: (id) => { const s = stateById.get(id); return s && s.areaKm2 ? (s.populationProj2025 || s.population) / s.areaKm2 : undefined; }, fmt: (v) => n(v) },
   { k: "GSDP (USD bn)", get: (id) => stateById.get(id)?.gsdpUsdBn, fmt: (v) => "$" + n(v, 1) },
   { k: "Per capita (USD)", get: (id) => stateById.get(id)?.perCapitaUsd, fmt: (v) => "$" + n(v) },
   { k: "Literacy (%)", get: (id) => stateById.get(id)?.literacy, fmt: (v) => n(v, 1) + "%" },
@@ -33,7 +33,7 @@ export function openCompare(k?: Kind, id?: string) {
   const list = kind === "state" ? states.map((s) => [s.id, s.name]) : cities.map((c) => [c.id, c.name]);
   if (id) { a = id; if (b === a || !list.some((x) => x[0] === b)) b = list.find((x) => x[0] !== a)?.[0] ?? ""; }
   if (!list.some((x) => x[0] === a)) {
-    const big = kind === "state" ? [...states].sort((x, y) => (y.populationEst2024 || y.population) - (x.populationEst2024 || x.population)).map((s) => s.id) : cities.map((c) => c.id);
+    const big = kind === "state" ? [...states].sort((x, y) => (y.populationProj2025 || y.population) - (x.populationProj2025 || x.population)).map((s) => s.id) : cities.map((c) => c.id);
     a = big[0] ?? ""; if (!b || b === a) b = big[1] ?? "";
   }
   if (!list.some((x) => x[0] === b) || b === a) b = list.find((x) => x[0] !== a)?.[0] ?? "";

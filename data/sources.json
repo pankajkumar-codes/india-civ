@@ -9,9 +9,9 @@
  {
   "dataset": "District boundaries (map, district borders, per-hex district)",
   "source": "OpenStreetMap admin_level=5 districts, packaged with GoI-depiction border patches by the vardhan-maps npm package v0.21.0",
-  "vintage": "Nov 2026 snapshot (787 districts with polygons; 791 districts listed incl. 4 point-only)",
+  "vintage": "Nov 2026 snapshot (787 districts with polygons; 792 districts listed incl. 5 point-only)",
   "url": "https://www.npmjs.com/package/vardhan-maps",
-  "license": "ODbL 1.0, (c) OpenStreetMap contributors"
+  "license": "ODbL 1.0, (c) OpenStreetMap contributors. The derived district grid in world.json/districts.json is a derivative database offered under ODbL 1.0. Not Survey of India data; not an official or survey-grade map"
  },
  {
   "dataset": "Rivers, lakes, coastline, neighbouring countries, minor islands",
@@ -22,10 +22,10 @@
  },
  {
   "dataset": "Elevation and bathymetry (terrain, hills, mountains, coast depth)",
-  "source": "AWS Terrain Tiles (Mapzen terrarium, zoom 7) built from SRTM (NASA), GMTED2010 (USGS), ETOPO1 (NOAA) and others",
+  "source": "AWS Terrain Tiles (Mapzen terrarium, zoom 7). SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration (Tilezen attribution)",
   "vintage": "SRTM 2000 acquisition; GMTED2010; ETOPO1 2009; tiles accessed Nov 2026",
-  "url": "https://registry.opendata.aws/terrain-tiles/",
-  "license": "Free with attribution to the underlying sources"
+  "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+  "license": "Public-domain sources; attribution required per Tilezen (lines above)"
  },
  {
   "dataset": "Terrain classes and climate regions",
@@ -36,41 +36,43 @@
  {
   "dataset": "District list, current names, formation year and parent district",
   "source": "OSM district set (above), state gazette notifications, and FLAME University 'India State Stories' district change tables (via yashveeeeeeer/india-geodata)",
-  "vintage": "Changes through 2025 (Rajasthan Dec 2024, Karnataka/Goa/Gujarat/AP 2025, Delhi 2025); list as of Nov 2026",
+  "vintage": "Changes through Apr 2026 (Rajasthan Dec 2024; Assam restorations Aug 2023; Karnataka/Goa/Gujarat/AP/Haryana (Hansi) 2025; Delhi 2025; Ladakh Apr 2026); list as of Nov 2026",
   "url": "https://github.com/yashveeeeeeer/india-geodata",
-  "license": "CC0 (change tables)"
+  "license": "CC BY 4.0 repository; FLAME table terms unverified (metadata: 'Source terms unverified')"
  },
  {
   "dataset": "District headquarters coordinates",
   "source": "datta07/INDIAN-SHAPEFILES district and sub-district HQ points; manual gazetteer coordinates for newer HQs",
   "vintage": "2011-2019 HQ layer; manual points 2026",
-  "url": "https://github.com/datta07/INDIAN-SHAPEFILES"
+  "url": "https://github.com/datta07/INDIAN-SHAPEFILES",
+  "license": "MIT (datta07/INDIAN-SHAPEFILES)"
  },
  {
   "dataset": "District population, sex ratio, literacy, SC/ST, urban share, households, workers, area/density (census2011)",
   "source": "Census of India 2011, Primary Census Abstract (district Total/Urban rows; scraped by pigshell/india-census-2011)",
   "vintage": "Census 2011 (reference date 1 March 2011; 640 districts)",
   "url": "https://censusindia.gov.in/",
-  "license": "Government of India open data"
+  "license": "Census: Government of India publication; pigshell mirror MIT (data unvalidated per its README)"
  },
  {
   "dataset": "District religion shares (census2011.religion)",
   "source": "Census of India 2011, religion table C-1 (district cut mirrored as india-districts-census-2011.csv)",
   "vintage": "Census 2011",
   "url": "https://censusindia.gov.in/",
-  "license": "Government of India open data"
+  "license": "Government of India publication (district cut from a personal mirror; weak provenance)"
  },
  {
   "dataset": "District health and household indicators (nfhs5)",
   "source": "National Family Health Survey NFHS-5 district factsheets, IIPS / MoHFW (parsed by jvargh7/nfhs5_factsheets)",
   "vintage": "Fieldwork 2019-21 (phase 1 2019-20, phase 2 2020-21); 707 districts of that time",
   "url": "http://rchiips.org/nfhs/",
-  "license": "Government of India open data"
+  "license": "IIPS/MoHFW publication; jvargh7 mirror MIT (data unvalidated per its README)"
  },
  {
   "dataset": "District area (areaKm2)",
   "source": "Computed from the OSM district polygons (current extent); Census 2011 area for point-only districts",
-  "vintage": "Nov 2026 boundaries / Census 2011"
+  "vintage": "Nov 2026 boundaries / Census 2011",
+  "license": "Derived from ODbL district geometry (ODbL 1.0)"
  },
  {
   "dataset": "District notes, main crops and industries",
@@ -83,116 +85,134 @@
   "source": "Census of India 2011 (AP/TG and J&K/Ladakh splits reconstructed)",
   "vintage": "Census 2011",
   "url": "https://censusindia.gov.in/",
-  "license": "Government of India open data"
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
-  "dataset": "State population estimates (populationEst2024)",
-  "source": "MoHFW / National Commission on Population, Population Projections for India and States 2011-2036 (rough)",
-  "vintage": "Projection for 2024 (report published 2020)"
+  "dataset": "State population projections (populationProj2025)",
+  "source": "MoHFW / National Commission on Population, Report of the Technical Group on Population Projections 2011-2036 (2020); same values as indicators.json population_2025_proj",
+  "vintage": "Projection for 1 March 2025 (approx., rounded)",
+  "url": "https://files.givewell.org//files/DWDA%202009/Interventions/KMC/India-gov_MoH-Population-Projections_2011-2036.pdf",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "State GSDP (gsdpUsdBn)",
-  "source": "MoSPI state-wise GSDP at current prices; RBI Handbook of Statistics on Indian States; state economic surveys",
-  "vintage": "2023-24 (converted at about Rs 83 per US$)",
-  "url": "https://mospi.gov.in/"
+  "source": "MoSPI state-wise GSDP at current prices; RBI Handbook of Statistics on Indian States; PRS state budgets (UP, Odisha); same values as indicators.json gsdp_lakh_cr",
+  "vintage": "2023-24 (converted at Rs 82.8 per US$, the FY2023-24 average used everywhere)",
+  "url": "https://mospi.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "State rainfall (rainfallMm)",
   "source": "India Meteorological Department normal annual rainfall by state / subdivision",
   "vintage": "IMD normals (1971-2020 period)",
-  "url": "https://mausam.imd.gov.in/"
+  "url": "https://mausam.imd.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "Languages (states.json, culture.json)",
   "source": "Census of India 2011 language tables (Statement 1, C-16)",
   "vintage": "Census 2011",
-  "url": "https://censusindia.gov.in/"
+  "url": "https://censusindia.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "Religion shares by state (culture.json)",
   "source": "Census of India 2011 religion tables (C-1)",
   "vintage": "Census 2011",
-  "url": "https://censusindia.gov.in/"
+  "url": "https://censusindia.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "City populations (cities.json population)",
   "source": "Census of India 2011 urban agglomeration / city totals",
   "vintage": "Census 2011",
-  "url": "https://censusindia.gov.in/"
+  "url": "https://censusindia.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "City population estimates (populationEst)",
   "source": "UN World Urbanization Prospects agglomeration estimates for large metros; growth factor elsewhere",
   "vintage": "Approximate 2024",
-  "url": "https://population.un.org/wup/"
+  "url": "https://population.un.org/wup/",
+  "license": "UN DESA terms (unverified); growth-factor values are project estimates"
  },
  {
   "dataset": "Metro GDP estimates (gdpUsdBn)",
   "source": "Think-tank and consultancy metro-economy studies (e.g. Oxford Economics, Brookings Global Metro Monitor) and state data",
-  "vintage": "Approximate, c. 2020-2024"
+  "vintage": "Approximate, c. 2020-2024",
+  "license": "No open licence: proprietary third-party estimates (flagged by the Nov 2026 audit)"
  },
  {
   "dataset": "World Heritage Sites (wonders.json)",
-  "source": "UNESCO World Heritage Centre list for India (44 sites) plus ASI monument records",
-  "vintage": "As of 2025 (Maratha Military Landscapes inscribed July 2025)",
-  "url": "https://whc.unesco.org/en/statesparties/in"
+  "source": "UNESCO World Heritage Centre list for India (45 properties) plus ASI monument records",
+  "vintage": "As of Jul 2026 (Sarnath inscribed 25 Jul 2026)",
+  "url": "https://whc.unesco.org/en/statesparties/in",
+  "license": "Facts only (names, dates, places); every blurb is original wording. No WHC text, images or feeds are republished: WHC terms require prior written authorisation for that"
  },
  {
   "dataset": "Intangible Cultural Heritage (culture.json)",
   "source": "UNESCO ICH lists, entries for India",
-  "vintage": "Through the Dec 2025 session (Deepavali)",
-  "url": "https://ich.unesco.org/"
+  "vintage": "Through the Dec 2025 session (Deepavali); the 21st Committee (30 Nov - 5 Dec 2026) may add entries",
+  "url": "https://ich.unesco.org/",
+  "license": "Facts only; original wording"
  },
  {
   "dataset": "Tiger reserves (nature.json)",
-  "source": "National Tiger Conservation Authority list of tiger reserves",
-  "vintage": "As of March 2025 (58 reserves, up to Madhav)",
-  "url": "https://ntca.gov.in/"
+  "source": "National Tiger Conservation Authority list of tiger reserves; areas checked against the Wikipedia 'Tiger reserves of India' table (citing NTCA)",
+  "vintage": "As of March 2025 (58 reserves, up to Madhav); areas corrected Nov 2026",
+  "url": "https://ntca.gov.in/",
+  "license": "Government of India publication (attribute NTCA)"
  },
  {
   "dataset": "Ramsar sites (nature.json)",
   "source": "Ramsar Sites Information Service (selection of notable Indian sites)",
-  "vintage": "As of 2025 (India has more than 90 sites)",
-  "url": "https://rsis.ramsar.org/"
+  "vintage": "Selection of 28; India has 103 sites as of 15 Oct 2026 (aggregator count, not confirmed on RSIS)",
+  "url": "https://rsis.ramsar.org/",
+  "license": "Facts only; licence page not checked"
  },
  {
   "dataset": "Biosphere reserves and national parks (nature.json)",
   "source": "MoEFCC biosphere reserve list; WII ENVIS National Wildlife Database",
-  "vintage": "As of 2025 (UNESCO MAB additions through 2025)"
+  "vintage": "As of 2025 (UNESCO MAB additions through 2025)",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "Peaks and passes (nature.json)",
   "source": "Survey of India heights where available; Himalayan Index / standard references",
-  "vintage": "Survey heights (various)"
+  "vintage": "Survey heights (various)",
+  "license": "Facts only"
  },
  {
   "dataset": "Resources (resources.json)",
   "source": "Ministry of Coal, Indian Bureau of Mines yearbook, MoPNG/DGH, commodity boards, GI registry",
-  "vintage": "Approximate, 2022-2025 publications"
+  "vintage": "Approximate, 2022-2025 publications",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "Infrastructure (infra.json)",
   "source": "MoPSW, AAI traffic statistics, CEA installed capacity, CWC dam register, ISRO, Ministry of Education, PPAC",
-  "vintage": "Approximate, 2023-2025 figures; project statuses as of 2025"
+  "vintage": "Approximate, 2023-2025 figures; project statuses as of 2025 (Noida/Jewar airport operating since 15 Jun 2026)",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "Rail network (railnet.json) and named rail routes",
   "source": "DataMeet Indian Railways dataset (8,990 stations, 5,208 trains) built into a station-to-station network by pipeline/build_rail.py; lines opened since added by hand (USBRL Katra-Banihal, Bairabi-Sairang, Jiribam-Khongsang, Bogibeel, new Pamban bridge)",
-  "vintage": "Timetable snapshot c. 2015-16 plus openings to 2025; about 64,000 route-km shown vs about 69,000 km official",
+  "vintage": "Timetable snapshot c. 2015-16 plus openings to 2025; about 64,000 route-km shown vs 70,142 broad-gauge route-km official (PIB, Apr 2026). Dedicated Freight Corridors are not in the layer",
   "url": "https://github.com/datameet/railways",
   "license": "CC0"
  },
  {
   "dataset": "Expressways (routes.json)",
   "source": "NHAI / MoRTH and state expressway authorities (UPEIDA, MSRDC); alignments traced through towns and interchanges",
-  "vintage": "Status as of late 2025 (open / partly open / under construction); alignment approximate to a few km"
+  "vintage": "Status as of late 2025 (open / partly open / under construction), with Ganga (29 Apr 2026) and Delhi-Dehradun (14 Apr 2026) marked open; alignment approximate to a few km",
+  "license": "Government of India publication (no licence stated; attribute the publisher); alignments original tracing"
  },
  {
   "dataset": "Domestic air routes (routes.json)",
-  "source": "OpenFlights route database (domestic pairs between Indian airports) plus routes and airports started since, from airline schedules",
-  "vintage": "OpenFlights snapshot June 2014 + additions approx. 2025",
+  "source": "OpenFlights 2014 plus curated additions: OpenFlights route database (domestic pairs, src=openflights; pairs flown only by defunct carriers dropped) plus hand-curated pairs for airports and links started since (src=curated, not verified against a schedule). Not DGCA data",
+  "vintage": "OpenFlights routes frozen June 2014; curated additions approx. 2025; Noida/Jewar (Jun 2026) listed without routes",
   "url": "https://openflights.org/data",
-  "license": "ODbL 1.0 (OpenFlights)"
+  "license": "ODbL 1.0 / DbCL (OpenFlights); curated pairs: project"
  },
  {
   "dataset": "History, culture and flavour text (history.json, culture.json, mottos, blurbs)",
@@ -204,210 +224,247 @@
   "dataset": "indicators.json: GSDP, per-capita NSDP, sector shares",
   "source": "MoSPI / State DES via RBI Handbook of Statistics on Indian States",
   "vintage": "2022-23 / 2023-24",
-  "url": "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+States"
+  "url": "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+States",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: merchandise exports by state",
-  "source": "DGCI&S / Ministry of Commerce & Industry (NIRYAT)",
-  "vintage": "2023-24",
-  "url": "https://niryat.gov.in/"
+  "source": "DGCI&S / Ministry of Commerce & Industry (NIRYAT); Gujarat FY25 from FIEO via Business Standard",
+  "vintage": "2023-24 (Gujarat 2024-25)",
+  "url": "https://niryat.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: FDI equity inflows",
-  "source": "DPIIT FDI Factsheet",
-  "vintage": "2023-24",
-  "url": "https://dpiit.gov.in/publications/fdi-factsheet"
+  "source": "DPIIT FDI Factsheet; Karnataka FY26 via Outlook Money",
+  "vintage": "2023-24 (Karnataka 2025-26)",
+  "url": "https://dpiit.gov.in/publications/fdi-factsheet",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: GST collections",
   "source": "GSTN / Ministry of Finance state-wise GST collections",
   "vintage": "2023-24",
-  "url": "https://gstcouncil.gov.in/gst-revenue-collection"
+  "url": "https://gstcouncil.gov.in/gst-revenue-collection",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: DPIIT-recognised startups",
   "source": "DPIIT Startup India",
   "vintage": "mid-2024",
-  "url": "https://www.startupindia.gov.in/"
+  "url": "https://www.startupindia.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: Multidimensional poverty",
   "source": "NITI Aayog National MPI: A Progress Review 2023",
   "vintage": "2019-21",
-  "url": "https://www.niti.gov.in/whats-new/national-multidimentional-poverty-index-2023"
+  "url": "https://www.niti.gov.in/whats-new/national-multidimentional-poverty-index-2023",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: unemployment, female LFPR",
   "source": "MoSPI Periodic Labour Force Survey Annual Report 2023-24",
   "vintage": "2023-24",
-  "url": "https://mospi.gov.in/"
+  "url": "https://mospi.gov.in/",
+  "license": "GODL-India (Government Open Data License, as republished on data.gov.in)"
  },
  {
   "dataset": "indicators.json: monthly per-capita consumption",
   "source": "MoSPI Household Consumption Expenditure Survey 2022-23",
   "vintage": "2022-23",
-  "url": "https://mospi.gov.in/"
+  "url": "https://mospi.gov.in/",
+  "license": "GODL-India (Government Open Data License, as republished on data.gov.in)"
  },
  {
   "dataset": "indicators.json: NFHS-5 indicators (TFR, SRB, bank account, clean fuel, internet, stunting, anaemia, births, immunisation)",
   "source": "MoHFW / IIPS National Family Health Survey 2019-21",
   "vintage": "2019-21",
-  "url": "https://rchiips.org/nfhs/"
+  "url": "https://rchiips.org/nfhs/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: rural tap water",
   "source": "Ministry of Jal Shakti, Jal Jeevan Mission dashboard",
   "vintage": "late 2024",
-  "url": "https://ejalshakti.gov.in/jjmreport/JJMIndia.aspx"
+  "url": "https://ejalshakti.gov.in/jjmreport/JJMIndia.aspx",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: national highway length",
   "source": "MoRTH Annual Report",
   "vintage": "2023-24",
-  "url": "https://morth.nic.in/"
+  "url": "https://morth.nic.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: railway route length",
-  "source": "Indian Railways Year Book",
-  "vintage": "2022-23",
-  "url": "https://indianrailways.gov.in/"
+  "source": "Indian Railways Year Book (states); PIB Apr 2026 for the national 70,142 BG route-km",
+  "vintage": "2022-23 (national total Apr 2026)",
+  "url": "https://indianrailways.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: installed capacity by source",
   "source": "CEA Installed Capacity Report; MNRE state-wise RE capacity",
   "vintage": "Mar 2024",
-  "url": "https://cea.nic.in/installed-capacity-report/"
+  "url": "https://cea.nic.in/installed-capacity-report/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: per-capita electricity consumption",
   "source": "CEA General Review",
   "vintage": "2022-23",
-  "url": "https://cea.nic.in/"
+  "url": "https://cea.nic.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: coal production",
   "source": "Ministry of Coal Provisional Coal Statistics",
   "vintage": "2023-24",
-  "url": "https://coal.gov.in/"
+  "url": "https://coal.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: population, density, growth, urban, sex ratios, literacy",
   "source": "Census of India 2011",
   "vintage": "2011",
-  "url": "https://censusindia.gov.in/"
+  "url": "https://censusindia.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: projected population 2025",
   "source": "MoHFW Technical Group on Population Projections (2020)",
   "vintage": "2025",
-  "url": "https://main.mohfw.gov.in/"
+  "url": "https://main.mohfw.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: elderly share",
   "source": "MoSPI Elderly in India 2021",
   "vintage": "2021",
-  "url": "https://mospi.gov.in/"
+  "url": "https://mospi.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: GER, college density",
   "source": "Ministry of Education AISHE 2021-22",
   "vintage": "2021-22",
-  "url": "https://aishe.gov.in/"
+  "url": "https://aishe.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: IMR, life expectancy",
   "source": "Registrar General SRS Statistical Report 2020; SRS Abridged Life Tables 2016-20",
   "vintage": "2020 / 2016-20",
-  "url": "https://censusindia.gov.in/"
+  "url": "https://censusindia.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: UNESCO sites",
   "source": "UNESCO World Heritage List",
-  "vintage": "2025",
-  "url": "https://whc.unesco.org/en/statesparties/in"
+  "vintage": "Jul 2026 (45 properties; Sarnath)",
+  "url": "https://whc.unesco.org/en/statesparties/in",
+  "license": "Facts only (counts); no WHC content republished"
  },
  {
   "dataset": "indicators.json: domestic tourist visits",
   "source": "Ministry of Tourism, India Tourism Statistics 2024",
   "vintage": "2023",
-  "url": "https://tourism.gov.in/"
+  "url": "https://tourism.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: forest cover",
   "source": "Forest Survey of India, ISFR 2021",
   "vintage": "2021",
-  "url": "https://fsi.nic.in/"
+  "url": "https://fsi.nic.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: net sown & irrigated area",
   "source": "Ministry of Agriculture, Land Use Statistics at a Glance",
   "vintage": "2019-20",
-  "url": "https://desagri.gov.in/"
+  "url": "https://desagri.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: cantonments",
   "source": "MoD Directorate General Defence Estates",
   "vintage": "2023",
-  "url": "https://dgde.gov.in/"
+  "url": "https://dgde.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: seismic zones",
-  "source": "BIS IS 1893 (Part 1): 2016",
-  "vintage": "2016"
+  "source": "BIS IS 1893 (Part 1): 2016 (the 2025 revision was withdrawn in Mar 2026)",
+  "vintage": "2016",
+  "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2247533&reg=48&lang=2",
+  "license": "BIS standard (copyright BIS); zones redrawn as generalised polygons"
  },
  {
   "dataset": "indicators.json: coastline length",
   "source": "MHA / National Hydrographic Office revised coastline",
-  "vintage": "2023-24"
+  "vintage": "2023-24",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: flood-prone area",
   "source": "Rashtriya Barh Ayog report",
-  "vintage": "1980"
+  "vintage": "1980",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "military.json",
   "source": "Public sources: MoD annual reports, service websites, Wikipedia-level public listings (city-level locations only)",
-  "vintage": "2025"
+  "vintage": "2025",
+  "license": "Facts only (public locations)"
  },
  {
   "dataset": "hazards.json: zones",
   "source": "Generalised from BIS seismic map, IMD/NDMA cyclone & heatwave, RBA flood, DPAP/DDP drought, GSI landslide susceptibility",
   "vintage": "2016-2024",
-  "url": "https://ndma.gov.in/"
+  "url": "https://ndma.gov.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher); generalised redrawing"
  },
  {
   "dataset": "hazards.json: events",
   "source": "NDMA / state government reports, IMD cyclone reports, EM-DAT (approx. official tolls)",
   "vintage": "1897-2024",
-  "url": "https://www.emdat.be/"
+  "url": "https://www.emdat.be/",
+  "license": "Facts only (official tolls)"
  },
  {
   "dataset": "commerce.json: freight corridors",
   "source": "DFCCIL, NHAI/NHDP, IWAI, Sagarmala programme",
   "vintage": "2024-25",
-  "url": "https://dfccil.com/"
+  "url": "https://dfccil.com/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "commerce.json: port traffic",
   "source": "Indian Ports Association (major ports); state maritime boards (non-major, approx.)",
   "vintage": "2023-24",
-  "url": "https://www.ipa.nic.in/"
+  "url": "https://www.ipa.nic.in/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "commerce.json: airport traffic",
   "source": "Airports Authority of India traffic statistics",
   "vintage": "FY2023-24",
-  "url": "https://www.aai.aero/en/business-opportunities/aai-traffic-news"
+  "url": "https://www.aai.aero/en/business-opportunities/aai-traffic-news",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: IITs, IIMs, AIIMS counts",
   "source": "Ministry of Education institute lists; MoHFW PMSSY AIIMS status",
-  "vintage": "2024"
+  "vintage": "2024",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: derived counts (wonders, defence establishments, port cargo by state)",
   "source": "Derived from India Civ wonders.json, military.json and commerce.json",
-  "vintage": "2025"
+  "vintage": "2025",
+  "license": "Project license (derived)"
  }
 ]

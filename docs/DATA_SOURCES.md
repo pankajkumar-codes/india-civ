@@ -8,10 +8,10 @@ Run `python3 data/validate.py` to check them against the interfaces in `src/core
 
 ## States and UTs (`states.json`)
 - **Population, literacy, sex ratio, urban %:** Census of India 2011 (Office of the Registrar General & Census Commissioner). Andhra Pradesh and Telangana use the post-2014 district split of the 2011 figures. J&K and Ladakh use the post-2019 split. Dadra & Nagar Haveli and Daman & Diu (`DH`) are summed or population-weighted.
-- **`populationEst2024`:** rough projections in the spirit of the MoHFW / National Commission on Population "Population Projections for India and States 2011-2036". These are not official counts.
+- **`populationProj2025`:** projected population on 1 March 2025, approx. and rounded, from the MoHFW / National Commission on Population Technical Group report "Population Projections for India and States 2011-2036" (2020). The same values are `population_2025_proj` in `indicators.json` (both come from `data/gen/shared_figures.py`). These are not official counts.
 - **Area:** Survey of India / Census 2011 state areas. For J&K and Ladakh this is the area India administers.
-- **GSDP (`gsdpUsdBn`, `gsdpYear`):** state GSDP at current prices for 2023-24 from MoSPI (state-wise GSDP releases) and state economic surveys / RBI Handbook of Statistics on Indian States. Converted at about ₹83 per US$. Figures for the smallest UTs (DH, LD, LA, AN) are estimates and are marked "(est.)".
-- **Per capita:** derived as GSDP ÷ `populationEst2024`, so it is only indicative.
+- **GSDP (`gsdpUsdBn`, `gsdpYear`):** state GSDP at current prices for 2023-24 from MoSPI (state-wise GSDP releases) and state economic surveys / RBI Handbook of Statistics on Indian States. Converted at ₹82.8 per US$ (the FY2023-24 average), the one rate used everywhere. UP (₹24.39 lakh cr) and Odisha (₹8.65 lakh cr) follow PRS; the values are shared with `indicators.json`. Figures for the smallest UTs (DH, LD, LA, AN) are estimates and are marked "(est.)".
+- **Per capita:** derived as GSDP ÷ `populationProj2025`, so it is only indicative.
 - **Rainfall:** India Meteorological Department (IMD) normal annual rainfall by state / meteorological subdivision, rounded.
 - **Languages:** Census 2011 language tables and state official-language acts. Only the primary languages are listed.
 
@@ -48,7 +48,8 @@ Run `python3 data/validate.py` to check them against the interfaces in `src/core
 ## Routes (`routes.json`)
 - **Rail trunk lines:** Indian Railways zonal maps. Routes are simplified to sequences of major cities in this dataset, so lines follow the real alignment only roughly.
 - **Expressways:** NHAI / MoRTH and state expressway authorities (UPEIDA, MSRDC).
-- **Air routes:** DGCA domestic traffic data for the busiest city pairs, plus a few strategic island and Himalayan links.
+- **Air routes:** OpenFlights 2014 plus curated additions. Built by `pipeline/build_routes.py` from the OpenFlights route database (domestic pairs between Indian airports; OpenFlights stopped route updates in June 2014), tagged `src: "openflights"`, plus a hand-curated list of pairs for airports and links started since, tagged `src: "curated"` and drawn as amber dashes. The curated pairs have not been checked against a schedule. This is not DGCA data. Pairs flown only by defunct carriers (Jet Airways, JetLite/JetKonnect, Go First) are dropped and defunct carriers do not count towards the traffic weight `t`. Kushinagar (no commercial flights since November 2023) and the old Rajkot airport (closed when Hirasar opened on 10 September 2023) are excluded. Noida/Jewar (operating since 15 June 2026) is listed with no routes, because no schedule source was fetched.
+- **Expressway status:** as of late 2025, except Ganga (opened 29 April 2026) and Delhi–Dehradun (opened 14 April 2026).
 
 ## Caveats
 - Recent changes (e.g. Port Blair → Sri Vijaya Puram, Aurangabad → Chhatrapati Sambhajinagar, the USBRL rail link to Srinagar, new airports at Navi Mumbai and Jewar) reflect public announcements up to 2025. Statuses of projects marked "under construction" or "commissioning" may have changed since.

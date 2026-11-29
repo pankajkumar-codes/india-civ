@@ -67,7 +67,7 @@ states = load("states.json")
 for s in states:
     w = f"states[{s.get('id')}]"
     check_fields(s, {"id": (str, 1), "name": (str, 1), "capital": (str, 1), "type": (str, 1), "population": (int, 1),
-        "populationEst2024": (int, 0), "areaKm2": (NUM, 1), "gsdpUsdBn": (NUM, 1), "gsdpYear": (str, 1), "perCapitaUsd": (NUM, 1),
+        "populationProj2025": (int, 0), "areaKm2": (NUM, 1), "gsdpUsdBn": (NUM, 1), "gsdpYear": (str, 1), "perCapitaUsd": (NUM, 1),
         "literacy": (NUM, 1), "sexRatio": (NUM, 1), "rainfallMm": (NUM, 1), "languages": (list, 1), "urbanPct": (NUM, 1),
         "motto": (str, 0)}, w)
     if s.get("type") not in ("state", "ut"): err(f"{w}: bad type")

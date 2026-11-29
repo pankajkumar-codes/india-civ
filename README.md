@@ -104,27 +104,34 @@ A monthly GitHub Action re-fetches open feeds (World Bank national figures, opti
 | Data | Source | License / terms |
 | --- | --- | --- |
 | State and UT boundaries | DataMeet India community, `datameet/maps` | **CC BY 4.0**. "India state boundaries by DataMeet India community (CC BY 4.0)" |
-| District boundaries | OpenStreetMap, via the vardhan-maps package (with Government of India depiction patches) | **ODbL 1.0**. "© OpenStreetMap contributors (ODbL)" |
-| District statistics | Census of India 2011 (Primary Census Abstract, religion tables); NFHS-5 district fact sheets 2019-21 (IIPS / MoHFW) | Government of India open data |
+| District boundaries | OpenStreetMap, via the vardhan-maps package (with Government of India depiction patches) | **ODbL 1.0**. "© OpenStreetMap contributors (ODbL)". See the ODbL note below |
+| District statistics | Census of India 2011 (Primary Census Abstract, religion tables); NFHS-5 district fact sheets 2019-21 (IIPS / MoHFW), via the pigshell and jvargh7 mirrors | Government of India publications; mirrors MIT (both warn their data is unvalidated) |
 | Coastline, rivers, lakes, neighbouring countries | Natural Earth 1:10m | Public domain |
-| Elevation and bathymetry | AWS Terrain Tiles (Mapzen terrarium) | Free to use, with attribution to the underlying sources: SRTM (NASA), GMTED2010 (USGS), ETOPO1 (NOAA) and others ([list](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)) |
+| Elevation and bathymetry | AWS Terrain Tiles (Mapzen terrarium) | Public-domain sources with required attribution ([Tilezen list](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)): "SRTM data courtesy of the U.S. Geological Survey", "GMTED2010 data courtesy of the U.S. Geological Survey", "Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration" |
 | Population, literacy, sex ratio, urbanisation, languages, religion | Census of India 2011 (Office of the Registrar General & Census Commissioner) | Government of India open data |
 | GSDP and per-capita income | MoSPI state GSDP releases, RBI Handbook of Statistics on Indian States, state economic surveys | Government of India open data |
 | Normal rainfall | India Meteorological Department (IMD) | Government of India open data |
 | Wonders and intangible heritage | UNESCO World Heritage Centre and ICH lists, Archaeological Survey of India | Facts only; all blurbs are original |
 | Tiger reserves, parks, biosphere reserves, wetlands | NTCA, WII / ENVIS, MoEFCC, Ramsar Sites Information Service | Facts only |
 | Peaks and passes | Survey of India and standard references | Facts only |
-| Infrastructure and routes | Ministry of Ports, AAI, CEA, CWC, ISRO, Ministry of Education, PPAC, Indian Railways, NHAI / MoRTH, DGCA | Facts only |
+| Infrastructure and routes | Ministry of Ports, AAI, CEA, CWC, ISRO, Ministry of Education, PPAC, Indian Railways, NHAI / MoRTH | Facts only; Government of India publications |
+| Air routes | OpenFlights route database (frozen June 2014) plus hand-curated additions (marked `src: "curated"`) | ODbL 1.0 / DbCL (OpenFlights); not DGCA data |
+| District HQ points | datta07/INDIAN-SHAPEFILES | MIT |
+| District formation years | FLAME University "India State Stories" tables via yashveeeeeeer/india-geodata | CC BY 4.0 repository; source terms unverified |
 | History | Standard survey histories (Thapar, Singh, Chandra and others), with NCERT cross-checks. Empire extents loosely follow Schwartzberg's *Historical Atlas of South Asia* | Facts only; all text and outlines are original |
 
-**Credit lines:** District boundaries © OpenStreetMap contributors (ODbL). India state boundaries by DataMeet India community (CC BY 4.0). Natural Earth (public domain). Terrain: AWS Terrain Tiles, with SRTM (NASA), GMTED2010 (USGS) and ETOPO1 (NOAA). Statistics: Census of India 2011, NFHS-5, MoSPI, RBI and IMD. Heritage and nature: UNESCO, ASI, NTCA, MoEFCC and Ramsar.
+**ODbL note (district data).** The district geometry is derived from OpenStreetMap (© OpenStreetMap contributors). The derived databases in this repository — the district layer of `data/world.json` (the per-hex `district` array, the `districts` list and the `district` border polylines) and the geometry-derived fields of `data/districts.json` (`areaKm2`, point placement) — are made available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Any rights in individual contents are licensed under the Database Contents License. The project's MIT licence covers the code only.
+
+**Not Survey of India data.** State lines come from DataMeet and district lines from OpenStreetMap, adjusted to India's official depiction. They are not Survey of India boundaries and not an official or survey-grade map.
+
+**Credit lines:** District boundaries © OpenStreetMap contributors (ODbL). India state boundaries by DataMeet India community (CC BY 4.0). Natural Earth (public domain). Terrain: AWS Terrain Tiles; SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Air routes: OpenFlights (ODbL). Statistics: Census of India 2011, NFHS-5, MoSPI, RBI and IMD. Heritage and nature: UNESCO, ASI, NTCA, MoEFCC and Ramsar.
 
 ## Disclaimer
 
-- All figures are approximate. They are rounded and simplified for a game-style view, and some are estimates (for example the 2024 population projections, metro GDP and the yields, which are a game abstraction). Do not use them for research or official purposes.
+- All figures are approximate. They are rounded and simplified for a game-style view, and some are estimates (for example the 2025 population projections, metro GDP and the yields, which are a game abstraction). Do not use them for research or official purposes.
 - India's area is shown as the official **3,287,263 km²**. The per-state areas in the data cover the area India administers and add up to about 3.17 million km².
 - The map follows **India's official boundary depiction**. Jammu & Kashmir and Ladakh include PoK, Gilgit-Baltistan and Aksai Chin, and Arunachal Pradesh is shown in full. Boundaries are simplified to an 8 km hex grid, so this is not a survey-grade map.
-- Empire extents are rough sketches of each polity at its peak, not authoritative historical borders.
+- Empire extents are schematic sketches of each polity at its peak, not authoritative historical borders. The map says so in history mode.
 
 ## Project structure
 

@@ -335,7 +335,7 @@
   "name": "Noida International Airport (Jewar)",
   "lat": 28.17,
   "lon": 77.61,
-  "capacity": "New greenfield airport"
+  "capacity": "Commercial flights since 15 Jun 2026 (IATA DXN)"
  },
  {
   "id": "airport-veer-savarkar-international-airport-sri-vijaya-puram",
@@ -601,7 +601,7 @@
   "name": "Rajasthan Atomic Power Station (Rawatbhata)",
   "lat": 24.87,
   "lon": 75.61,
-  "capacity": "~1,880 MW"
+  "capacity": "About 1.2 GW in CEA's Mar 2024 state breakdown; current station total unverified (CEA Aug 2026 lists 2,220 MW nuclear in the Northern Region, which also includes Narora)"
  },
  {
   "id": "power-nuclear-kaiga-generating-station",

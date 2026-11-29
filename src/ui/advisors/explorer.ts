@@ -12,7 +12,7 @@ interface Row { id: string; name: string; state: string }
 interface Col { key: string; label: string; unit: string; group: string; get: (id: string) => number | undefined; lens?: string; src: string; approx?: boolean }
 
 const STATE_FIELDS: [keyof (typeof states)[number], string, string, string?][] = [
-  ["population", "Population (2011)", "persons", "population"], ["populationEst2024", "Population est. 2024", "persons"], ["areaKm2", "Area", "km²"],
+  ["population", "Population (2011)", "persons", "population"], ["populationProj2025", "Population (2025 proj.)", "persons"], ["areaKm2", "Area", "km²"],
   ["gsdpUsdBn", "GSDP (states.json)", "USD bn", "gdp"], ["perCapitaUsd", "GSDP per person", "USD"], ["literacy", "Literacy (states.json)", "%", "literacy"],
   ["sexRatio", "Sex ratio (states.json)", "females per 1000 males"], ["rainfallMm", "Normal rainfall", "mm", "rainfall"], ["urbanPct", "Urban share (states.json)", "%"],
 ];
