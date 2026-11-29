@@ -1,0 +1,2921 @@
+{
+ "about": "Base list of the 237 cities (ids, names, map points, Census 2011 urban-agglomeration population, tier, capital, short facts), carried over from the curated data/cities.json of Nov 2026. Kolkata UA population corrected to 14,057,991 (Census 2011 table A-4, per the data audit). Everything else in data/cities.json is computed from fetched sources by pipeline/build_city_yields.py.",
+ "cities": [
+  {
+   "id": "mumbai",
+   "name": "Mumbai",
+   "state": "MH",
+   "lat": 19.08,
+   "lon": 72.88,
+   "population": 18394912,
+   "tier": 1,
+   "capital": "state",
+   "facts": [
+    "Home of the Bombay Stock Exchange, founded in 1875 and Asia's oldest.",
+    "The Hindi film industry releases hundreds of features a year from here."
+   ]
+  },
+  {
+   "id": "delhi",
+   "name": "New Delhi",
+   "state": "DL",
+   "lat": 28.61,
+   "lon": 77.21,
+   "population": 16349831,
+   "tier": 1,
+   "capital": "national",
+   "facts": [
+    "New Delhi was formally inaugurated as the capital in 1931.",
+    "Its metro is the largest urban rail network in India."
+   ]
+  },
+  {
+   "id": "kolkata",
+   "name": "Kolkata",
+   "state": "WB",
+   "lat": 22.57,
+   "lon": 88.36,
+   "population": 14057991,
+   "tier": 1,
+   "capital": "state",
+   "facts": [
+    "Capital of British India until 1911.",
+    "Howrah Bridge (1943) is one of the busiest cantilever bridges in the world."
+   ]
+  },
+  {
+   "id": "chennai",
+   "name": "Chennai",
+   "state": "TN",
+   "lat": 13.08,
+   "lon": 80.27,
+   "population": 8653521,
+   "tier": 1,
+   "capital": "state",
+   "facts": [
+    "Fort St. George (1644) was the East India Company's first major fortress in India.",
+    "A large share of India's cars and auto parts are built around the city."
+   ]
+  },
+  {
+   "id": "bengaluru",
+   "name": "Bengaluru",
+   "state": "KA",
+   "lat": 12.97,
+   "lon": 77.59,
+   "population": 8520435,
+   "tier": 1,
+   "capital": "state",
+   "facts": [
+    "Headquarters of the Indian Space Research Organisation.",
+    "Sits about 920 m above sea level on the Deccan Plateau."
+   ]
+  },
+  {
+   "id": "hyderabad",
+   "name": "Hyderabad",
+   "state": "TG",
+   "lat": 17.39,
+   "lon": 78.49,
+   "population": 7677018,
+   "tier": 1,
+   "capital": "state",
+   "facts": [
+    "The Charminar was built in 1591.",
+    "Firms here make a large share of the world's vaccine doses."
+   ]
+  },
+  {
+   "id": "ahmedabad",
+   "name": "Ahmedabad",
+   "state": "GJ",
+   "lat": 23.02,
+   "lon": 72.57,
+   "population": 6357693,
+   "tier": 1,
+   "facts": [
+    "Became India's first UNESCO World Heritage City in 2017.",
+    "Sabarmati Ashram was Gandhi's base from 1917 to 1930."
+   ]
+  },
+  {
+   "id": "pune",
+   "name": "Pune",
+   "state": "MH",
+   "lat": 18.52,
+   "lon": 73.86,
+   "population": 5057709,
+   "tier": 1,
+   "facts": [
+    "Seat of the Peshwas of the Maratha Empire.",
+    "The National Defence Academy is at nearby Khadakwasla."
+   ]
+  },
+  {
+   "id": "surat",
+   "name": "Surat",
+   "state": "GJ",
+   "lat": 21.17,
+   "lon": 72.83,
+   "population": 4591246,
+   "tier": 2,
+   "facts": [
+    "Most of the world's rough diamonds are cut and polished here.",
+    "The Surat Diamond Bourse (2023) is among the largest office buildings on Earth."
+   ]
+  },
+  {
+   "id": "jaipur",
+   "name": "Jaipur",
+   "state": "RJ",
+   "lat": 26.91,
+   "lon": 75.79,
+   "population": 3046163,
+   "tier": 2,
+   "capital": "state",
+   "facts": [
+    "Founded in 1727 by Sawai Jai Singh II.",
+    "The old city was painted pink to welcome the Prince of Wales in 1876."
+   ]
+  },
+  {
+   "id": "kanpur",
+   "name": "Kanpur",
+   "state": "UP",
+   "lat": 26.45,
+   "lon": 80.33,
+   "population": 2920496,
+   "tier": 2,
+   "facts": [
+    "IIT Kanpur, founded in 1959, was among the first IITs.",
+    "Its tanneries make it one of India's main leather centres."
+   ]
+  },
+  {
+   "id": "lucknow",
+   "name": "Lucknow",
+   "state": "UP",
+   "lat": 26.85,
+   "lon": 80.95,
+   "population": 2902920,
+   "tier": 2,
+   "capital": "state",
+   "facts": [
+    "The Bara Imambara (1784) hides a famous maze, the Bhool Bhulaiya.",
+    "Known for chikankari hand embroidery."
+   ]
+  },
+  {
+   "id": "nagpur",
+   "name": "Nagpur",
+   "state": "MH",
+   "lat": 21.15,
+   "lon": 79.09,
+   "population": 2497870,
+   "tier": 2,
+   "facts": [
+    "The Zero Mile stone marks the geographic centre of colonial India.",
+    "Hosts the winter session of the Maharashtra legislature."
+   ]
+  },
+  {
+   "id": "ghaziabad",
+   "name": "Ghaziabad",
+   "state": "UP",
+   "lat": 28.67,
+   "lon": 77.44,
+   "population": 2375820,
+   "tier": 2,
+   "facts": [
+    "Hindon Air Force Station is one of Asia's largest air bases."
+   ]
+  },
+  {
+   "id": "indore",
+   "name": "Indore",
+   "state": "MP",
+   "lat": 22.72,
+   "lon": 75.86,
+   "population": 2170295,
+   "tier": 2,
+   "facts": [
+    "Ranked India's cleanest city in Swachh Survekshan every year from 2017 to 2023."
+   ]
+  },
+  {
+   "id": "coimbatore",
+   "name": "Coimbatore",
+   "state": "TN",
+   "lat": 11.02,
+   "lon": 76.96,
+   "population": 2136916,
+   "tier": 2,
+   "facts": [
+    "Makes a large share of India's electric pumps and wet grinders.",
+    "Lies by the Palakkad Gap in the Western Ghats."
+   ]
+  },
+  {
+   "id": "kochi",
+   "name": "Kochi",
+   "state": "KL",
+   "lat": 9.93,
+   "lon": 76.27,
+   "population": 2119724,
+   "tier": 2,
+   "facts": [
+    "Cochin Shipyard built INS Vikrant, India's first home-built aircraft carrier.",
+    "Its airport became the world's first fully solar-powered airport in 2015."
+   ]
+  },
+  {
+   "id": "patna",
+   "name": "Patna",
+   "state": "BR",
+   "lat": 25.59,
+   "lon": 85.14,
+   "population": 2049156,
+   "tier": 2,
+   "capital": "state",
+   "facts": [
+    "As Pataliputra it was capital of the Maurya and Gupta empires.",
+    "Birthplace of Guru Gobind Singh."
+   ]
+  },
+  {
+   "id": "kozhikode",
+   "name": "Kozhikode",
+   "state": "KL",
+   "lat": 11.26,
+   "lon": 75.78,
+   "population": 2030519,
+   "tier": 2,
+   "facts": [
+    "Vasco da Gama landed nearby at Kappad in 1498."
+   ]
+  },
+  {
+   "id": "bhopal",
+   "name": "Bhopal",
+   "state": "MP",
+   "lat": 23.26,
+   "lon": 77.41,
+   "population": 1886100,
+   "tier": 2,
+   "capital": "state",
+   "facts": [
+    "Taj-ul-Masajid is one of the largest mosques in India.",
+    "The Upper Lake, Bhojtal, dates to the 11th century."
+   ]
+  },
+  {
+   "id": "thrissur",
+   "name": "Thrissur",
+   "state": "KL",
+   "lat": 10.53,
+   "lon": 76.21,
+   "population": 1854783,
+   "tier": 2,
+   "facts": [
+    "Hosts the spectacular Thrissur Pooram temple festival each year."
+   ]
+  },
+  {
+   "id": "vadodara",
+   "name": "Vadodara",
+   "state": "GJ",
+   "lat": 22.31,
+   "lon": 73.18,
+   "population": 1817191,
+   "tier": 2,
+   "facts": [
+    "Laxmi Vilas Palace is often said to be four times the size of Buckingham Palace."
+   ]
+  },
+  {
+   "id": "agra",
+   "name": "Agra",
+   "state": "UP",
+   "lat": 27.18,
+   "lon": 78.01,
+   "population": 1760285,
+   "tier": 2,
+   "facts": [
+    "Served as the Mughal capital under Akbar and early Shah Jahan."
+   ]
+  },
+  {
+   "id": "visakhapatnam",
+   "name": "Visakhapatnam",
+   "state": "AP",
+   "lat": 17.69,
+   "lon": 83.22,
+   "population": 1730320,
+   "tier": 2,
+   "facts": [
+    "Headquarters of the Indian Navy's Eastern Naval Command.",
+    "Vizag Steel was India's first shore-based integrated steel plant."
+   ]
+  },
+  {
+   "id": "malappuram",
+   "name": "Malappuram",
+   "state": "KL",
+   "lat": 11.07,
+   "lon": 76.07,
+   "population": 1699060,
+   "tier": 2,
+   "facts": [
+    "Famous for its football passion and the Kottakkal Arya Vaidya Sala Ayurveda centre (1902)."
+   ]
+  },
+  {
+   "id": "thiruvananthapuram",
+   "name": "Thiruvananthapuram",
+   "state": "KL",
+   "lat": 8.52,
+   "lon": 76.94,
+   "population": 1687406,
+   "tier": 2,
+   "capital": "state",
+   "facts": [
+    "India's first rocket was launched from nearby Thumba in 1963.",
+    "Technopark (1990) was India's first technology park."
+   ]
+  },
+  {
+   "id": "kannur",
+   "name": "Kannur",
+   "state": "KL",
+   "lat": 11.87,
+   "lon": 75.37,
+   "population": 1642892,
+   "tier": 2,
+   "facts": [
+    "The Indian Naval Academy at nearby Ezhimala is one of the largest in Asia."
+   ]
+  },
+  {
+   "id": "ludhiana",
+   "name": "Ludhiana",
+   "state": "PB",
+   "lat": 30.9,
+   "lon": 75.85,
+   "population": 1618879,
+   "tier": 2,
+   "facts": [
+    "Makes most of India's bicycles.",
+    "Punjab Agricultural University was a driving force of the Green Revolution."
+   ]
+  },
+  {
+   "id": "nashik",
+   "name": "Nashik",
+   "state": "MH",
+   "lat": 20.0,
+   "lon": 73.79,
+   "population": 1562769,
+   "tier": 2,
+   "facts": [
+    "Hosts the Simhastha Kumbh Mela on the Godavari every 12 years.",
+    "Often called India's wine capital."
+   ]
+  },
+  {
+   "id": "vijayawada",
+   "name": "Vijayawada",
+   "state": "AP",
+   "lat": 16.51,
+   "lon": 80.65,
+   "population": 1476931,
+   "tier": 2,
+   "facts": [
+    "The Prakasam Barrage across the Krishna was completed in 1957."
+   ]
+  },
+  {
+   "id": "madurai",
+   "name": "Madurai",
+   "state": "TN",
+   "lat": 9.93,
+   "lon": 78.12,
+   "population": 1465625,
+   "tier": 2,
+   "facts": [
+    "One of the oldest continuously inhabited cities in India, praised in Sangam poetry."
+   ]
+  },
+  {
+   "id": "varanasi",
+   "name": "Varanasi",
+   "state": "UP",
+   "lat": 25.32,
+   "lon": 83.01,
+   "population": 1435113,
+   "tier": 2,
+   "facts": [
+    "Among the oldest continuously inhabited cities in the world.",
+    "Sarnath, where the Buddha first taught, is about 10 km away."
+   ]
+  },
+  {
+   "id": "meerut",
+   "name": "Meerut",
+   "state": "UP",
+   "lat": 28.98,
+   "lon": 77.71,
+   "population": 1424908,
+   "tier": 2,
+   "facts": [
+    "The 1857 uprising began here on 10 May 1857."
+   ]
+  },
+  {
+   "id": "faridabad",
+   "name": "Faridabad",
+   "state": "HR",
+   "lat": 28.41,
+   "lon": 77.32,
+   "population": 1414050,
+   "tier": 2,
+   "facts": [
+    "Traditionally said to have been founded in 1607 by Sheikh Farid, treasurer to Emperor Jahangir."
+   ]
+  },
+  {
+   "id": "rajkot",
+   "name": "Rajkot",
+   "state": "GJ",
+   "lat": 22.3,
+   "lon": 70.8,
+   "population": 1390933,
+   "tier": 2,
+   "facts": [
+    "Gandhi grew up here; his father was diwan of Rajkot."
+   ]
+  },
+  {
+   "id": "jamshedpur",
+   "name": "Jamshedpur",
+   "state": "JH",
+   "lat": 22.8,
+   "lon": 86.18,
+   "population": 1339438,
+   "tier": 2,
+   "facts": [
+    "India's first planned industrial city, built around the Tata steel works founded in 1907."
+   ]
+  },
+  {
+   "id": "srinagar",
+   "name": "Srinagar",
+   "state": "JK",
+   "lat": 34.08,
+   "lon": 74.8,
+   "population": 1273312,
+   "tier": 2,
+   "capital": "state",
+   "facts": [
+    "Summer capital of Jammu and Kashmir.",
+    "Shalimar Bagh, one of its Mughal gardens, dates to 1619."
+   ]
+  },
+  {
+   "id": "jabalpur",
+   "name": "Jabalpur",
+   "state": "MP",
+   "lat": 23.18,
+   "lon": 79.95,
+   "population": 1268848,
+   "tier": 2,
+   "facts": [
+    "The Narmada cuts through white marble cliffs at nearby Bhedaghat."
+   ]
+  },
+  {
+   "id": "asansol",
+   "name": "Asansol",
+   "state": "WB",
+   "lat": 23.68,
+   "lon": 86.98,
+   "population": 1243414,
+   "tier": 2,
+   "facts": [
+    "India's first coal mine opened at nearby Raniganj in 1774."
+   ]
+  },
+  {
+   "id": "vasai-virar",
+   "name": "Vasai-Virar",
+   "state": "MH",
+   "lat": 19.39,
+   "lon": 72.84,
+   "population": 1221233,
+   "tier": 2,
+   "facts": [
+    "Bassein Fort was a major Portuguese stronghold until the Marathas took it in 1739."
+   ]
+  },
+  {
+   "id": "prayagraj",
+   "name": "Prayagraj",
+   "state": "UP",
+   "lat": 25.44,
+   "lon": 81.85,
+   "population": 1212395,
+   "tier": 2,
+   "facts": [
+    "Hosts the Kumbh Mela where the Ganga and Yamuna meet.",
+    "The 2025 Maha Kumbh drew hundreds of millions of visitors."
+   ]
+  },
+  {
+   "id": "dhanbad",
+   "name": "Dhanbad",
+   "state": "JH",
+   "lat": 23.8,
+   "lon": 86.43,
+   "population": 1196214,
+   "tier": 2,
+   "facts": [
+    "Underground coal fires at Jharia have burned for more than a century."
+   ]
+  },
+  {
+   "id": "aurangabad",
+   "name": "Chhatrapati Sambhajinagar",
+   "state": "MH",
+   "lat": 19.88,
+   "lon": 75.34,
+   "population": 1193167,
+   "tier": 2,
+   "facts": [
+    "Formerly Aurangabad; officially renamed in 2023."
+   ]
+  },
+  {
+   "id": "amritsar",
+   "name": "Amritsar",
+   "state": "PB",
+   "lat": 31.63,
+   "lon": 74.87,
+   "population": 1183705,
+   "tier": 2,
+   "facts": [
+    "Founded by Guru Ram Das in the 1570s.",
+    "The Golden Temple's community kitchen serves free meals to tens of thousands daily."
+   ]
+  },
+  {
+   "id": "jodhpur",
+   "name": "Jodhpur",
+   "state": "RJ",
+   "lat": 26.24,
+   "lon": 73.02,
+   "population": 1138300,
+   "tier": 2,
+   "facts": [
+    "Founded by Rao Jodha in 1459."
+   ]
+  },
+  {
+   "id": "ranchi",
+   "name": "Ranchi",
+   "state": "JH",
+   "lat": 23.34,
+   "lon": 85.31,
+   "population": 1126720,
+   "tier": 2,
+   "capital": "state",
+   "facts": [
+    "Heavy Engineering Corporation (1958) built equipment for India's steel plants."
+   ]
+  },
+  {
+   "id": "raipur",
+   "name": "Raipur",
+   "state": "CT",
+   "lat": 21.25,
+   "lon": 81.63,
+   "population": 1123558,
+   "tier": 2,
+   "capital": "state",
+   "facts": [
+    "Capital of Chhattisgarh since the state was formed in 2000."
+   ]
+  },
+  {
+   "id": "kollam",
+   "name": "Kollam",
+   "state": "KL",
+   "lat": 8.89,
+   "lon": 76.61,
+   "population": 1110668,
+   "tier": 2,
+   "facts": [
+    "A historic centre of India's cashew processing industry."
+   ]
+  },
+  {
+   "id": "gwalior",
+   "name": "Gwalior",
+   "state": "MP",
+   "lat": 26.22,
+   "lon": 78.18,
+   "population": 1101981,
+   "tier": 2,
+   "facts": [
+    "A temple inside Gwalior Fort holds one of the oldest known inscriptions of the numeral zero (876 CE)."
+   ]
+  },
+  {
+   "id": "bhilai",
+   "name": "Bhilai-Durg",
+   "state": "CT",
+   "lat": 21.21,
+   "lon": 81.38,
+   "population": 1064077,
+   "tier": 2,
+   "facts": [
+    "Bhilai Steel Plant (1959) was built with Soviet collaboration.",
+    "For decades it rolled the rails for Indian Railways."
+   ]
+  },
+  {
+   "id": "chandigarh",
+   "name": "Chandigarh",
+   "state": "CH",
+   "lat": 30.73,
+   "lon": 76.78,
+   "population": 1026459,
+   "tier": 2,
+   "capital": "state",
+   "facts": [
+    "Planned by Le Corbusier in the 1950s; capital of both Punjab and Haryana.",
+    "The Capitol Complex is part of a UNESCO site (2016)."
+   ]
+  },
+  {
+   "id": "tiruchirappalli",
+   "name": "Tiruchirappalli",
+   "state": "TN",
+   "lat": 10.8,
+   "lon": 78.69,
+   "population": 1022518,
+   "tier": 2,
+   "facts": [
+    "Srirangam's Ranganathaswamy temple is one of the largest functioning Hindu temples."
+   ]
+  },
+  {
+   "id": "kota",
+   "name": "Kota",
+   "state": "RJ",
+   "lat": 25.18,
+   "lon": 75.83,
+   "population": 1001694,
+   "tier": 2,
+   "facts": [
+    "Draws vast numbers of students preparing for engineering and medical entrance exams.",
+    "The Rawatbhata nuclear station is about 50 km away."
+   ]
+  },
+  {
+   "id": "amaravati",
+   "name": "Amaravati",
+   "state": "AP",
+   "lat": 16.51,
+   "lon": 80.52,
+   "population": 13400,
+   "tier": 4,
+   "capital": "state",
+   "facts": [
+    "Named after an ancient Buddhist stupa site nearby on the Krishna."
+   ]
+  },
+  {
+   "id": "itanagar",
+   "name": "Itanagar",
+   "state": "AR",
+   "lat": 27.08,
+   "lon": 93.61,
+   "population": 59490,
+   "tier": 4,
+   "capital": "state",
+   "facts": [
+    "Named after the 14th-15th century Ita Fort."
+   ]
+  },
+  {
+   "id": "guwahati",
+   "name": "Guwahati",
+   "state": "AS",
+   "lat": 26.14,
+   "lon": 91.74,
+   "population": 968549,
+   "tier": 3,
+   "capital": "state",
+   "facts": [
+    "The state capital, Dispur, lies within the city.",
+    "Its tea auction centre is among the world's largest for CTC tea."
+   ]
+  },
+  {
+   "id": "panaji",
+   "name": "Panaji",
+   "state": "GA",
+   "lat": 15.49,
+   "lon": 73.83,
+   "population": 114759,
+   "tier": 4,
+   "capital": "state",
+   "facts": [
+    "The churches of Old Goa, just upriver, are a UNESCO site."
+   ]
+  },
+  {
+   "id": "gandhinagar",
+   "name": "Gandhinagar",
+   "state": "GJ",
+   "lat": 23.22,
+   "lon": 72.65,
+   "population": 292167,
+   "tier": 3,
+   "capital": "state",
+   "facts": [
+    "GIFT City hosts India's first International Financial Services Centre."
+   ]
+  },
+  {
+   "id": "shimla",
+   "name": "Shimla",
+   "state": "HP",
+   "lat": 31.1,
+   "lon": 77.17,
+   "population": 171817,
+   "tier": 4,
+   "capital": "state",
+   "facts": [
+    "Summer capital of British India.",
+    "The Kalka-Shimla Railway is a UNESCO site."
+   ]
+  },
+  {
+   "id": "imphal",
+   "name": "Imphal",
+   "state": "MN",
+   "lat": 24.82,
+   "lon": 93.94,
+   "population": 418739,
+   "tier": 3,
+   "capital": "state",
+   "facts": [
+    "Ima Keithel is one of Asia's largest markets run entirely by women.",
+    "Modern polo traces its roots to Manipur."
+   ]
+  },
+  {
+   "id": "shillong",
+   "name": "Shillong",
+   "state": "ML",
+   "lat": 25.58,
+   "lon": 91.89,
+   "population": 354759,
+   "tier": 3,
+   "capital": "state",
+   "facts": [
+    "Headquarters of the Indian Air Force's Eastern Air Command."
+   ]
+  },
+  {
+   "id": "aizawl",
+   "name": "Aizawl",
+   "state": "MZ",
+   "lat": 23.73,
+   "lon": 92.72,
+   "population": 293416,
+   "tier": 3,
+   "capital": "state",
+   "facts": [
+    "Built along ridges more than 1,000 m high and known for its orderly, quiet traffic."
+   ]
+  },
+  {
+   "id": "kohima",
+   "name": "Kohima",
+   "state": "NL",
+   "lat": 25.67,
+   "lon": 94.11,
+   "population": 99039,
+   "tier": 4,
+   "capital": "state",
+   "facts": [
+    "The 1944 Battle of Kohima was a turning point of the Second World War in Asia."
+   ]
+  },
+  {
+   "id": "bhubaneswar",
+   "name": "Bhubaneswar",
+   "state": "OR",
+   "lat": 20.3,
+   "lon": 85.82,
+   "population": 886397,
+   "tier": 3,
+   "capital": "state",
+   "facts": [
+    "Planned as a new capital by Otto Koenigsberger in 1948."
+   ]
+  },
+  {
+   "id": "gangtok",
+   "name": "Gangtok",
+   "state": "SK",
+   "lat": 27.33,
+   "lon": 88.61,
+   "population": 100286,
+   "tier": 4,
+   "capital": "state",
+   "facts": [
+    "Sikkim became India's first fully organic state in 2016."
+   ]
+  },
+  {
+   "id": "agartala",
+   "name": "Agartala",
+   "state": "TR",
+   "lat": 23.83,
+   "lon": 91.29,
+   "population": 438408,
+   "tier": 3,
+   "capital": "state",
+   "facts": [
+    "Lies just 2 km from the Bangladesh border at the Akhaura crossing."
+   ]
+  },
+  {
+   "id": "dehradun",
+   "name": "Dehradun",
+   "state": "UT",
+   "lat": 30.32,
+   "lon": 78.03,
+   "population": 714223,
+   "tier": 3,
+   "capital": "state",
+   "facts": [
+    "The Indian Military Academy was founded here in 1932.",
+    "Headquarters of the Survey of India."
+   ]
+  },
+  {
+   "id": "port-blair",
+   "name": "Sri Vijaya Puram (Port Blair)",
+   "state": "AN",
+   "lat": 11.62,
+   "lon": 92.73,
+   "population": 140572,
+   "tier": 4,
+   "capital": "state",
+   "facts": [
+    "Renamed Sri Vijaya Puram in 2024.",
+    "Hosts India's only tri-service theatre command."
+   ]
+  },
+  {
+   "id": "daman",
+   "name": "Daman",
+   "state": "DH",
+   "lat": 20.41,
+   "lon": 72.83,
+   "population": 44282,
+   "tier": 4,
+   "capital": "state",
+   "facts": [
+    "Ruled by Portugal until 1961."
+   ]
+  },
+  {
+   "id": "jammu",
+   "name": "Jammu",
+   "state": "JK",
+   "lat": 32.73,
+   "lon": 74.86,
+   "population": 657314,
+   "tier": 3,
+   "capital": "state",
+   "facts": [
+    "Winter capital of Jammu and Kashmir."
+   ]
+  },
+  {
+   "id": "leh",
+   "name": "Leh",
+   "state": "LA",
+   "lat": 34.16,
+   "lon": 77.58,
+   "population": 30870,
+   "tier": 4,
+   "capital": "state",
+   "facts": [
+    "Leh airport, at about 3,256 m, is among the highest commercial airports in the world."
+   ]
+  },
+  {
+   "id": "kavaratti",
+   "name": "Kavaratti",
+   "state": "LD",
+   "lat": 10.57,
+   "lon": 72.64,
+   "population": 11221,
+   "tier": 4,
+   "capital": "state",
+   "facts": [
+    "Capital of India's smallest union territory by area."
+   ]
+  },
+  {
+   "id": "puducherry",
+   "name": "Puducherry",
+   "state": "PY",
+   "lat": 11.93,
+   "lon": 79.83,
+   "population": 657209,
+   "tier": 3,
+   "capital": "state",
+   "facts": [
+    "A French colony until 1954."
+   ]
+  },
+  {
+   "id": "noida",
+   "name": "Noida",
+   "state": "UP",
+   "lat": 28.54,
+   "lon": 77.39,
+   "population": 637272,
+   "tier": 3,
+   "facts": [
+    "Hosts one of the world's largest mobile phone factories, opened in 2018."
+   ]
+  },
+  {
+   "id": "bareilly",
+   "name": "Bareilly",
+   "state": "UP",
+   "lat": 28.37,
+   "lon": 79.43,
+   "population": 903668,
+   "tier": 3,
+   "facts": [
+    "Known for cane furniture and zari embroidery."
+   ]
+  },
+  {
+   "id": "aligarh",
+   "name": "Aligarh",
+   "state": "UP",
+   "lat": 27.88,
+   "lon": 78.08,
+   "population": 909559,
+   "tier": 3,
+   "facts": [
+    "AMU grew from a college founded by Sir Syed Ahmad Khan in 1875."
+   ]
+  },
+  {
+   "id": "moradabad",
+   "name": "Moradabad",
+   "state": "UP",
+   "lat": 28.84,
+   "lon": 78.77,
+   "population": 887871,
+   "tier": 3,
+   "facts": [
+    "Exports brass and metal handicrafts across the world."
+   ]
+  },
+  {
+   "id": "gorakhpur",
+   "name": "Gorakhpur",
+   "state": "UP",
+   "lat": 26.76,
+   "lon": 83.37,
+   "population": 673446,
+   "tier": 3,
+   "facts": [
+    "Its railway platform, about 1.37 km long, is among the longest in the world."
+   ]
+  },
+  {
+   "id": "saharanpur",
+   "name": "Saharanpur",
+   "state": "UP",
+   "lat": 29.97,
+   "lon": 77.55,
+   "population": 705478,
+   "tier": 3,
+   "facts": [
+    "Famous for intricate hand-carved woodwork."
+   ]
+  },
+  {
+   "id": "firozabad",
+   "name": "Firozabad",
+   "state": "UP",
+   "lat": 27.15,
+   "lon": 78.4,
+   "population": 604214,
+   "tier": 3,
+   "facts": [
+    "Produces the bulk of India's glass bangles."
+   ]
+  },
+  {
+   "id": "jhansi",
+   "name": "Jhansi",
+   "state": "UP",
+   "lat": 25.45,
+   "lon": 78.57,
+   "population": 547638,
+   "tier": 3,
+   "facts": [
+    "Rani Lakshmibai led the resistance here in 1857-58."
+   ]
+  },
+  {
+   "id": "mathura",
+   "name": "Mathura",
+   "state": "UP",
+   "lat": 27.49,
+   "lon": 77.67,
+   "population": 441894,
+   "tier": 3,
+   "facts": [
+    "Revered as the birthplace of Krishna; Vrindavan lies just north."
+   ]
+  },
+  {
+   "id": "ayodhya",
+   "name": "Ayodhya",
+   "state": "UP",
+   "lat": 26.8,
+   "lon": 82.2,
+   "population": 167057,
+   "tier": 4,
+   "facts": [
+    "The Ram Mandir was consecrated in January 2024."
+   ]
+  },
+  {
+   "id": "kushinagar",
+   "name": "Kushinagar",
+   "state": "UP",
+   "lat": 26.74,
+   "lon": 83.89,
+   "population": 22214,
+   "tier": 4,
+   "facts": [
+    "Where the Buddha passed into parinirvana; its international airport opened in 2021."
+   ]
+  },
+  {
+   "id": "ghazipur",
+   "name": "Ghazipur",
+   "state": "UP",
+   "lat": 25.58,
+   "lon": 83.58,
+   "population": 121136,
+   "tier": 4,
+   "facts": [
+    "Home to one of the largest licensed opium processing factories in the world."
+   ]
+  },
+  {
+   "id": "gaya",
+   "name": "Gaya",
+   "state": "BR",
+   "lat": 24.79,
+   "lon": 85.0,
+   "population": 470839,
+   "tier": 3,
+   "facts": [
+    "Hindus perform pind daan rites for ancestors on the Phalgu river here."
+   ]
+  },
+  {
+   "id": "bodh-gaya",
+   "name": "Bodh Gaya",
+   "state": "BR",
+   "lat": 24.7,
+   "lon": 84.99,
+   "population": 38439,
+   "tier": 4,
+   "facts": [
+    "The Buddha attained enlightenment here beneath the Bodhi tree."
+   ]
+  },
+  {
+   "id": "bhagalpur",
+   "name": "Bhagalpur",
+   "state": "BR",
+   "lat": 25.24,
+   "lon": 86.97,
+   "population": 410210,
+   "tier": 3,
+   "facts": [
+    "The ruins of the ancient Vikramashila university lie nearby."
+   ]
+  },
+  {
+   "id": "muzaffarpur",
+   "name": "Muzaffarpur",
+   "state": "BR",
+   "lat": 26.12,
+   "lon": 85.39,
+   "population": 393724,
+   "tier": 3,
+   "facts": [
+    "Shahi litchi from this region carries a GI tag."
+   ]
+  },
+  {
+   "id": "darbhanga",
+   "name": "Darbhanga",
+   "state": "BR",
+   "lat": 26.15,
+   "lon": 85.9,
+   "population": 306409,
+   "tier": 3,
+   "facts": [
+    "A centre of Mithila culture, Madhubani painting and fox-nut farming."
+   ]
+  },
+  {
+   "id": "purnia",
+   "name": "Purnia",
+   "state": "BR",
+   "lat": 25.78,
+   "lon": 87.47,
+   "population": 310817,
+   "tier": 3,
+   "facts": [
+    "One of Bihar's leading maize-growing districts."
+   ]
+  },
+  {
+   "id": "begusarai",
+   "name": "Begusarai",
+   "state": "BR",
+   "lat": 25.42,
+   "lon": 86.13,
+   "population": 252008,
+   "tier": 3,
+   "facts": [
+    "The Barauni refinery (1964) was built with Soviet help."
+   ]
+  },
+  {
+   "id": "durgapur",
+   "name": "Durgapur",
+   "state": "WB",
+   "lat": 23.55,
+   "lon": 87.32,
+   "population": 581409,
+   "tier": 3,
+   "facts": [
+    "Durgapur Steel Plant was built with British collaboration around 1960."
+   ]
+  },
+  {
+   "id": "siliguri",
+   "name": "Siliguri",
+   "state": "WB",
+   "lat": 26.73,
+   "lon": 88.4,
+   "population": 705579,
+   "tier": 3,
+   "facts": [
+    "Sits in the narrow Siliguri Corridor linking the Northeast to the rest of India."
+   ]
+  },
+  {
+   "id": "darjeeling",
+   "name": "Darjeeling",
+   "state": "WB",
+   "lat": 27.04,
+   "lon": 88.26,
+   "population": 132016,
+   "tier": 4,
+   "facts": [
+    "The Darjeeling Himalayan Railway (1881) is a UNESCO site."
+   ]
+  },
+  {
+   "id": "haldia",
+   "name": "Haldia",
+   "state": "WB",
+   "lat": 22.03,
+   "lon": 88.06,
+   "population": 200827,
+   "tier": 4,
+   "facts": [
+    "Haldia Dock Complex is Kolkata's deep-water outer port."
+   ]
+  },
+  {
+   "id": "kharagpur",
+   "name": "Kharagpur",
+   "state": "WB",
+   "lat": 22.35,
+   "lon": 87.23,
+   "population": 293719,
+   "tier": 3,
+   "facts": [
+    "IIT Kharagpur, founded in 1951, was the first IIT."
+   ]
+  },
+  {
+   "id": "malda",
+   "name": "Malda",
+   "state": "WB",
+   "lat": 25.01,
+   "lon": 88.14,
+   "population": 324237,
+   "tier": 3,
+   "facts": [
+    "Famed for Fazli and Himsagar mangoes."
+   ]
+  },
+  {
+   "id": "santiniketan",
+   "name": "Santiniketan (Bolpur)",
+   "state": "WB",
+   "lat": 23.68,
+   "lon": 87.69,
+   "population": 80210,
+   "tier": 4,
+   "facts": [
+    "Inscribed as a UNESCO World Heritage Site in 2023."
+   ]
+  },
+  {
+   "id": "cuttack",
+   "name": "Cuttack",
+   "state": "OR",
+   "lat": 20.46,
+   "lon": 85.88,
+   "population": 666702,
+   "tier": 3,
+   "facts": [
+    "Was Odisha's capital for centuries until 1948."
+   ]
+  },
+  {
+   "id": "rourkela",
+   "name": "Rourkela",
+   "state": "OR",
+   "lat": 22.26,
+   "lon": 84.85,
+   "population": 552970,
+   "tier": 3,
+   "facts": [
+    "Rourkela Steel Plant (1959) was built with West German collaboration."
+   ]
+  },
+  {
+   "id": "puri",
+   "name": "Puri",
+   "state": "OR",
+   "lat": 19.81,
+   "lon": 85.83,
+   "population": 201026,
+   "tier": 4,
+   "facts": [
+    "Its Rath Yatra chariot festival draws over a million pilgrims."
+   ]
+  },
+  {
+   "id": "paradip",
+   "name": "Paradip",
+   "state": "OR",
+   "lat": 20.32,
+   "lon": 86.61,
+   "population": 73633,
+   "tier": 4,
+   "facts": [
+    "Ranks among India's busiest major ports by cargo handled."
+   ]
+  },
+  {
+   "id": "sambalpur",
+   "name": "Sambalpur",
+   "state": "OR",
+   "lat": 21.47,
+   "lon": 83.97,
+   "population": 269575,
+   "tier": 3,
+   "facts": [
+    "Hirakud, one of the world's longest earthen dams, is just upstream."
+   ]
+  },
+  {
+   "id": "berhampur",
+   "name": "Berhampur",
+   "state": "OR",
+   "lat": 19.31,
+   "lon": 84.79,
+   "population": 356598,
+   "tier": 3,
+   "facts": [
+    "Known for silk saris and as the gateway to Gopalpur beach."
+   ]
+  },
+  {
+   "id": "talcher",
+   "name": "Talcher",
+   "state": "OR",
+   "lat": 20.95,
+   "lon": 85.23,
+   "population": 40841,
+   "tier": 4,
+   "facts": [
+    "The Talcher coalfield holds some of India's largest coal reserves."
+   ]
+  },
+  {
+   "id": "keonjhar",
+   "name": "Keonjhar",
+   "state": "OR",
+   "lat": 21.63,
+   "lon": 85.58,
+   "population": 61561,
+   "tier": 4,
+   "facts": [
+    "Keonjhar district is among India's top iron-ore producers."
+   ]
+  },
+  {
+   "id": "koraput",
+   "name": "Koraput",
+   "state": "OR",
+   "lat": 18.81,
+   "lon": 82.71,
+   "population": 47468,
+   "tier": 4,
+   "facts": [
+    "NALCO mines bauxite on the Panchpatmali plateau nearby."
+   ]
+  },
+  {
+   "id": "bokaro",
+   "name": "Bokaro Steel City",
+   "state": "JH",
+   "lat": 23.67,
+   "lon": 86.15,
+   "population": 563417,
+   "tier": 3,
+   "facts": [
+    "Bokaro Steel Plant was built with Soviet help in the late 1960s and 1970s."
+   ]
+  },
+  {
+   "id": "deoghar",
+   "name": "Deoghar",
+   "state": "JH",
+   "lat": 24.48,
+   "lon": 86.7,
+   "population": 203123,
+   "tier": 4,
+   "facts": [
+    "Hosts one of the twelve Jyotirlingas, drawing huge crowds in the month of Shravan."
+   ]
+  },
+  {
+   "id": "bilaspur",
+   "name": "Bilaspur",
+   "state": "CT",
+   "lat": 22.08,
+   "lon": 82.15,
+   "population": 452851,
+   "tier": 3,
+   "facts": [
+    "Headquarters of South East Central Railway and South Eastern Coalfields."
+   ]
+  },
+  {
+   "id": "korba",
+   "name": "Korba",
+   "state": "CT",
+   "lat": 22.35,
+   "lon": 82.68,
+   "population": 365253,
+   "tier": 3,
+   "facts": [
+    "Gevra is among the largest open-cast coal mines in Asia."
+   ]
+  },
+  {
+   "id": "jagdalpur",
+   "name": "Jagdalpur",
+   "state": "CT",
+   "lat": 19.08,
+   "lon": 82.03,
+   "population": 125463,
+   "tier": 4,
+   "facts": [
+    "Chitrakote Falls on the Indravati is often called India's Niagara."
+   ]
+  },
+  {
+   "id": "ujjain",
+   "name": "Ujjain",
+   "state": "MP",
+   "lat": 23.18,
+   "lon": 75.78,
+   "population": 515215,
+   "tier": 3,
+   "facts": [
+    "Hosts the Simhastha Kumbh every 12 years.",
+    "Was the prime meridian of classical Indian astronomy."
+   ]
+  },
+  {
+   "id": "sagar",
+   "name": "Sagar",
+   "state": "MP",
+   "lat": 23.84,
+   "lon": 78.74,
+   "population": 370296,
+   "tier": 3,
+   "facts": [
+    "Built around the Lakha Banjara lake."
+   ]
+  },
+  {
+   "id": "satna",
+   "name": "Satna",
+   "state": "MP",
+   "lat": 24.58,
+   "lon": 80.83,
+   "population": 282977,
+   "tier": 3,
+   "facts": [
+    "Rich limestone deposits make it a major cement hub."
+   ]
+  },
+  {
+   "id": "khajuraho",
+   "name": "Khajuraho",
+   "state": "MP",
+   "lat": 24.85,
+   "lon": 79.93,
+   "population": 24481,
+   "tier": 4,
+   "facts": [
+    "Its temples were built by the Chandela dynasty around 950-1050 CE."
+   ]
+  },
+  {
+   "id": "singrauli",
+   "name": "Singrauli",
+   "state": "MP",
+   "lat": 24.2,
+   "lon": 82.67,
+   "population": 220257,
+   "tier": 4,
+   "facts": [
+    "Vindhyachal is India's largest coal-fired power station."
+   ]
+  },
+  {
+   "id": "panna",
+   "name": "Panna",
+   "state": "MP",
+   "lat": 24.72,
+   "lon": 80.19,
+   "population": 59091,
+   "tier": 4,
+   "facts": [
+    "India's only mechanised diamond mine is at nearby Majhgawan."
+   ]
+  },
+  {
+   "id": "rewa",
+   "name": "Rewa",
+   "state": "MP",
+   "lat": 24.53,
+   "lon": 81.3,
+   "population": 235654,
+   "tier": 4,
+   "facts": [
+    "Power from the Rewa solar park helps run the Delhi Metro."
+   ]
+  },
+  {
+   "id": "pachmarhi",
+   "name": "Pachmarhi",
+   "state": "MP",
+   "lat": 22.47,
+   "lon": 78.43,
+   "population": 12062,
+   "tier": 4,
+   "facts": [
+    "Madhya Pradesh's only hill station."
+   ]
+  },
+  {
+   "id": "ratlam",
+   "name": "Ratlam",
+   "state": "MP",
+   "lat": 23.33,
+   "lon": 75.04,
+   "population": 273892,
+   "tier": 3,
+   "facts": [
+    "Known for its gold jewellery and spicy Ratlami sev."
+   ]
+  },
+  {
+   "id": "solapur",
+   "name": "Solapur",
+   "state": "MH",
+   "lat": 17.66,
+   "lon": 75.91,
+   "population": 951558,
+   "tier": 3,
+   "facts": [
+    "Solapuri chaddars carry a GI tag."
+   ]
+  },
+  {
+   "id": "kolhapur",
+   "name": "Kolhapur",
+   "state": "MH",
+   "lat": 16.7,
+   "lon": 74.24,
+   "population": 561841,
+   "tier": 3,
+   "facts": [
+    "Kolhapuri chappals carry a GI tag."
+   ]
+  },
+  {
+   "id": "amravati",
+   "name": "Amravati",
+   "state": "MH",
+   "lat": 20.93,
+   "lon": 77.75,
+   "population": 647057,
+   "tier": 3,
+   "facts": [
+    "A hub of the Vidarbha cotton belt."
+   ]
+  },
+  {
+   "id": "nanded",
+   "name": "Nanded",
+   "state": "MH",
+   "lat": 19.15,
+   "lon": 77.31,
+   "population": 550564,
+   "tier": 3,
+   "facts": [
+    "Guru Gobind Singh spent his final days here in 1708."
+   ]
+  },
+  {
+   "id": "sangli",
+   "name": "Sangli",
+   "state": "MH",
+   "lat": 16.85,
+   "lon": 74.58,
+   "population": 502793,
+   "tier": 3,
+   "facts": [
+    "One of Asia's largest turmeric trading centres."
+   ]
+  },
+  {
+   "id": "jalgaon",
+   "name": "Jalgaon",
+   "state": "MH",
+   "lat": 21.0,
+   "lon": 75.56,
+   "population": 460228,
+   "tier": 3,
+   "facts": [
+    "Grows a large share of India's bananas."
+   ]
+  },
+  {
+   "id": "akola",
+   "name": "Akola",
+   "state": "MH",
+   "lat": 20.7,
+   "lon": 77.0,
+   "population": 427146,
+   "tier": 3,
+   "facts": [
+    "A major market for Vidarbha cotton."
+   ]
+  },
+  {
+   "id": "ratnagiri",
+   "name": "Ratnagiri",
+   "state": "MH",
+   "lat": 16.99,
+   "lon": 73.3,
+   "population": 76229,
+   "tier": 4,
+   "facts": [
+    "Ratnagiri Alphonso mangoes carry a GI tag."
+   ]
+  },
+  {
+   "id": "shirdi",
+   "name": "Shirdi",
+   "state": "MH",
+   "lat": 19.77,
+   "lon": 74.48,
+   "population": 36004,
+   "tier": 4,
+   "facts": [
+    "The Sai Baba shrine is among India's most visited temples."
+   ]
+  },
+  {
+   "id": "chandrapur",
+   "name": "Chandrapur",
+   "state": "MH",
+   "lat": 19.95,
+   "lon": 79.3,
+   "population": 321036,
+   "tier": 3,
+   "facts": [
+    "Tadoba-Andhari is Maharashtra's oldest tiger reserve."
+   ]
+  },
+  {
+   "id": "bhavnagar",
+   "name": "Bhavnagar",
+   "state": "GJ",
+   "lat": 21.76,
+   "lon": 72.15,
+   "population": 605882,
+   "tier": 3,
+   "facts": [
+    "Alang, nearby, is one of the world's largest ship-breaking yards."
+   ]
+  },
+  {
+   "id": "jamnagar",
+   "name": "Jamnagar",
+   "state": "GJ",
+   "lat": 22.47,
+   "lon": 70.06,
+   "population": 600943,
+   "tier": 3,
+   "facts": [
+    "Reliance's Jamnagar complex is the world's largest single-site oil refinery."
+   ]
+  },
+  {
+   "id": "junagadh",
+   "name": "Junagadh",
+   "state": "GJ",
+   "lat": 21.52,
+   "lon": 70.46,
+   "population": 320250,
+   "tier": 3,
+   "facts": [
+    "Gateway to Gir, the last wild home of the Asiatic lion."
+   ]
+  },
+  {
+   "id": "gandhidham",
+   "name": "Gandhidham",
+   "state": "GJ",
+   "lat": 23.08,
+   "lon": 70.13,
+   "population": 248705,
+   "tier": 4,
+   "facts": [
+    "Kandla SEZ (1965) was Asia's first export processing zone."
+   ]
+  },
+  {
+   "id": "bhuj",
+   "name": "Bhuj",
+   "state": "GJ",
+   "lat": 23.25,
+   "lon": 69.67,
+   "population": 188236,
+   "tier": 4,
+   "facts": [
+    "Largely rebuilt after the 2001 Gujarat earthquake."
+   ]
+  },
+  {
+   "id": "dwarka",
+   "name": "Dwarka",
+   "state": "GJ",
+   "lat": 22.24,
+   "lon": 68.97,
+   "population": 38873,
+   "tier": 4,
+   "facts": [
+    "One of the four Char Dham pilgrimage sites."
+   ]
+  },
+  {
+   "id": "somnath",
+   "name": "Somnath (Veraval)",
+   "state": "GJ",
+   "lat": 20.91,
+   "lon": 70.37,
+   "population": 153696,
+   "tier": 4,
+   "facts": [
+    "Veraval is one of India's largest fishing harbours."
+   ]
+  },
+  {
+   "id": "anand",
+   "name": "Anand",
+   "state": "GJ",
+   "lat": 22.56,
+   "lon": 72.95,
+   "population": 288095,
+   "tier": 3,
+   "facts": [
+    "Birthplace of Amul and India's White Revolution."
+   ]
+  },
+  {
+   "id": "bharuch",
+   "name": "Bharuch",
+   "state": "GJ",
+   "lat": 21.7,
+   "lon": 72.98,
+   "population": 223647,
+   "tier": 4,
+   "facts": [
+    "One of India's oldest ports, known as Bharukaccha in antiquity."
+   ]
+  },
+  {
+   "id": "vapi",
+   "name": "Vapi",
+   "state": "GJ",
+   "lat": 20.37,
+   "lon": 72.9,
+   "population": 163630,
+   "tier": 4,
+   "facts": [
+    "A major chemical and paper industrial estate."
+   ]
+  },
+  {
+   "id": "porbandar",
+   "name": "Porbandar",
+   "state": "GJ",
+   "lat": 21.64,
+   "lon": 69.61,
+   "population": 152760,
+   "tier": 4,
+   "facts": [
+    "Mahatma Gandhi was born here in 1869."
+   ]
+  },
+  {
+   "id": "udaipur",
+   "name": "Udaipur",
+   "state": "RJ",
+   "lat": 24.58,
+   "lon": 73.71,
+   "population": 474531,
+   "tier": 3,
+   "facts": [
+    "Founded by Maharana Udai Singh II in 1559."
+   ]
+  },
+  {
+   "id": "ajmer",
+   "name": "Ajmer",
+   "state": "RJ",
+   "lat": 26.45,
+   "lon": 74.64,
+   "population": 551101,
+   "tier": 3,
+   "facts": [
+    "The dargah of Khwaja Moinuddin Chishti draws pilgrims of all faiths."
+   ]
+  },
+  {
+   "id": "bikaner",
+   "name": "Bikaner",
+   "state": "RJ",
+   "lat": 28.02,
+   "lon": 73.31,
+   "population": 647804,
+   "tier": 3,
+   "facts": [
+    "Bikaneri bhujia carries a GI tag."
+   ]
+  },
+  {
+   "id": "jaisalmer",
+   "name": "Jaisalmer",
+   "state": "RJ",
+   "lat": 26.91,
+   "lon": 70.92,
+   "population": 65471,
+   "tier": 4,
+   "facts": [
+    "Its fort is one of the few 'living forts' in the world, with people still residing inside."
+   ]
+  },
+  {
+   "id": "bhilwara",
+   "name": "Bhilwara",
+   "state": "RJ",
+   "lat": 25.35,
+   "lon": 74.63,
+   "population": 360009,
+   "tier": 3,
+   "facts": [
+    "Rampura Agucha, nearby, is among the world's largest zinc mines."
+   ]
+  },
+  {
+   "id": "alwar",
+   "name": "Alwar",
+   "state": "RJ",
+   "lat": 27.55,
+   "lon": 76.6,
+   "population": 341422,
+   "tier": 3,
+   "facts": [
+    "Sariska Tiger Reserve lies just to the south-west."
+   ]
+  },
+  {
+   "id": "barmer",
+   "name": "Barmer",
+   "state": "RJ",
+   "lat": 25.75,
+   "lon": 71.39,
+   "population": 100051,
+   "tier": 4,
+   "facts": [
+    "The Mangala field (found in 2004) is one of India's largest onshore oil discoveries."
+   ]
+  },
+  {
+   "id": "mount-abu",
+   "name": "Mount Abu",
+   "state": "RJ",
+   "lat": 24.59,
+   "lon": 72.71,
+   "population": 22943,
+   "tier": 4,
+   "facts": [
+    "Rajasthan's only hill station; the Dilwara temples date from the 11th-13th centuries."
+   ]
+  },
+  {
+   "id": "chittorgarh",
+   "name": "Chittorgarh",
+   "state": "RJ",
+   "lat": 24.88,
+   "lon": 74.62,
+   "population": 116406,
+   "tier": 4,
+   "facts": [
+    "Chittor Fort is one of the largest forts in India."
+   ]
+  },
+  {
+   "id": "sri-ganganagar",
+   "name": "Sri Ganganagar",
+   "state": "RJ",
+   "lat": 29.9,
+   "lon": 73.88,
+   "population": 249914,
+   "tier": 4,
+   "facts": [
+    "Irrigated by the Gang Canal, opened in 1927."
+   ]
+  },
+  {
+   "id": "jalandhar",
+   "name": "Jalandhar",
+   "state": "PB",
+   "lat": 31.33,
+   "lon": 75.58,
+   "population": 873725,
+   "tier": 3,
+   "facts": [
+    "Produces a large share of India's sports goods."
+   ]
+  },
+  {
+   "id": "patiala",
+   "name": "Patiala",
+   "state": "PB",
+   "lat": 30.34,
+   "lon": 76.39,
+   "population": 446246,
+   "tier": 3,
+   "facts": [
+    "Former princely capital, famed for the Patiala salwar and turban."
+   ]
+  },
+  {
+   "id": "bathinda",
+   "name": "Bathinda",
+   "state": "PB",
+   "lat": 30.21,
+   "lon": 74.95,
+   "population": 285813,
+   "tier": 3,
+   "facts": [
+    "Its Qila Mubarak is among the oldest surviving forts in India."
+   ]
+  },
+  {
+   "id": "mohali",
+   "name": "Mohali",
+   "state": "PB",
+   "lat": 30.7,
+   "lon": 76.72,
+   "population": 176152,
+   "tier": 4,
+   "facts": [
+    "Hosts IISER Mohali and an international cricket stadium."
+   ]
+  },
+  {
+   "id": "gurugram",
+   "name": "Gurugram",
+   "state": "HR",
+   "lat": 28.46,
+   "lon": 77.03,
+   "population": 876969,
+   "tier": 3,
+   "facts": [
+    "Maruti Suzuki began making cars here in 1983."
+   ]
+  },
+  {
+   "id": "panipat",
+   "name": "Panipat",
+   "state": "HR",
+   "lat": 29.39,
+   "lon": 76.97,
+   "population": 294292,
+   "tier": 3,
+   "facts": [
+    "Three decisive battles were fought here, in 1526, 1556 and 1761."
+   ]
+  },
+  {
+   "id": "ambala",
+   "name": "Ambala",
+   "state": "HR",
+   "lat": 30.38,
+   "lon": 76.78,
+   "population": 207934,
+   "tier": 4,
+   "facts": [
+    "India's first Rafale jets were based at Ambala in 2020."
+   ]
+  },
+  {
+   "id": "hisar",
+   "name": "Hisar",
+   "state": "HR",
+   "lat": 29.15,
+   "lon": 75.72,
+   "population": 301249,
+   "tier": 3,
+   "facts": [
+    "Founded by Firoz Shah Tughlaq in 1354."
+   ]
+  },
+  {
+   "id": "kurukshetra",
+   "name": "Kurukshetra",
+   "state": "HR",
+   "lat": 29.97,
+   "lon": 76.85,
+   "population": 154962,
+   "tier": 4,
+   "facts": [
+    "Traditional battlefield of the Mahabharata and setting of the Bhagavad Gita."
+   ]
+  },
+  {
+   "id": "rohtak",
+   "name": "Rohtak",
+   "state": "HR",
+   "lat": 28.89,
+   "lon": 76.61,
+   "population": 374292,
+   "tier": 3,
+   "facts": [
+    "Maruti Suzuki's main research centre is at Rohtak."
+   ]
+  },
+  {
+   "id": "manali",
+   "name": "Manali",
+   "state": "HP",
+   "lat": 32.24,
+   "lon": 77.19,
+   "population": 8096,
+   "tier": 4,
+   "facts": [
+    "The Atal Tunnel (2020) nearby links Manali to Lahaul year-round."
+   ]
+  },
+  {
+   "id": "dharamshala",
+   "name": "Dharamshala",
+   "state": "HP",
+   "lat": 32.22,
+   "lon": 76.32,
+   "population": 30764,
+   "tier": 4,
+   "facts": [
+    "Home of the Dalai Lama since 1960."
+   ]
+  },
+  {
+   "id": "mandi",
+   "name": "Mandi",
+   "state": "HP",
+   "lat": 31.71,
+   "lon": 76.93,
+   "population": 26422,
+   "tier": 4,
+   "facts": [
+    "Known for its many stone temples and the week-long Shivratri fair."
+   ]
+  },
+  {
+   "id": "haridwar",
+   "name": "Haridwar",
+   "state": "UT",
+   "lat": 29.95,
+   "lon": 78.16,
+   "population": 310796,
+   "tier": 3,
+   "facts": [
+    "Where the Ganga leaves the mountains; a host of the Kumbh Mela."
+   ]
+  },
+  {
+   "id": "rishikesh",
+   "name": "Rishikesh",
+   "state": "UT",
+   "lat": 30.09,
+   "lon": 78.27,
+   "population": 102138,
+   "tier": 4,
+   "facts": [
+    "The Beatles' 1968 stay made its ashrams world-famous."
+   ]
+  },
+  {
+   "id": "roorkee",
+   "name": "Roorkee",
+   "state": "UT",
+   "lat": 29.87,
+   "lon": 77.89,
+   "population": 118188,
+   "tier": 4,
+   "facts": [
+    "IIT Roorkee began as the Thomason College of Civil Engineering in 1847."
+   ]
+  },
+  {
+   "id": "nainital",
+   "name": "Nainital",
+   "state": "UT",
+   "lat": 29.39,
+   "lon": 79.45,
+   "population": 41377,
+   "tier": 4,
+   "facts": [
+    "ARIES runs India's largest optical telescope (3.6 m) at nearby Devasthal."
+   ]
+  },
+  {
+   "id": "haldwani",
+   "name": "Haldwani",
+   "state": "UT",
+   "lat": 29.22,
+   "lon": 79.51,
+   "population": 232060,
+   "tier": 4,
+   "facts": [
+    "The main commercial gateway to the Kumaon hills."
+   ]
+  },
+  {
+   "id": "badrinath",
+   "name": "Badrinath",
+   "state": "UT",
+   "lat": 30.74,
+   "lon": 79.49,
+   "population": 2438,
+   "tier": 4,
+   "facts": [
+    "One of the four Char Dham shrines, at about 3,100 m."
+   ]
+  },
+  {
+   "id": "katra",
+   "name": "Katra",
+   "state": "JK",
+   "lat": 32.99,
+   "lon": 74.93,
+   "population": 9008,
+   "tier": 4,
+   "facts": [
+    "Base camp for the Vaishno Devi shrine, visited by millions each year."
+   ]
+  },
+  {
+   "id": "kargil",
+   "name": "Kargil",
+   "state": "LA",
+   "lat": 34.56,
+   "lon": 76.13,
+   "population": 16338,
+   "tier": 4,
+   "facts": [
+    "Scene of the 1999 Kargil conflict."
+   ]
+  },
+  {
+   "id": "dibrugarh",
+   "name": "Dibrugarh",
+   "state": "AS",
+   "lat": 27.48,
+   "lon": 94.91,
+   "population": 154296,
+   "tier": 4,
+   "facts": [
+    "Bogibeel, India's longest rail-road bridge (4.94 km), is nearby."
+   ]
+  },
+  {
+   "id": "jorhat",
+   "name": "Jorhat",
+   "state": "AS",
+   "lat": 26.75,
+   "lon": 94.22,
+   "population": 153677,
+   "tier": 4,
+   "facts": [
+    "Tocklai (1911) is the world's oldest tea research station."
+   ]
+  },
+  {
+   "id": "silchar",
+   "name": "Silchar",
+   "state": "AS",
+   "lat": 24.83,
+   "lon": 92.78,
+   "population": 228985,
+   "tier": 4,
+   "facts": [
+    "The main city of Assam's Barak Valley."
+   ]
+  },
+  {
+   "id": "tezpur",
+   "name": "Tezpur",
+   "state": "AS",
+   "lat": 26.63,
+   "lon": 92.8,
+   "population": 102505,
+   "tier": 4,
+   "facts": [
+    "Headquarters of the Indian Army's 4 Corps."
+   ]
+  },
+  {
+   "id": "digboi",
+   "name": "Digboi",
+   "state": "AS",
+   "lat": 27.39,
+   "lon": 95.62,
+   "population": 21736,
+   "tier": 4,
+   "facts": [
+    "The Digboi refinery (1901) is one of the oldest operating refineries in the world."
+   ]
+  },
+  {
+   "id": "tawang",
+   "name": "Tawang",
+   "state": "AR",
+   "lat": 27.59,
+   "lon": 91.86,
+   "population": 11202,
+   "tier": 4,
+   "facts": [
+    "Tawang Monastery (1681) is the largest Buddhist monastery in India."
+   ]
+  },
+  {
+   "id": "ziro",
+   "name": "Ziro",
+   "state": "AR",
+   "lat": 27.59,
+   "lon": 93.83,
+   "population": 12806,
+   "tier": 4,
+   "facts": [
+    "The Apatani cultural landscape is on UNESCO's tentative list."
+   ]
+  },
+  {
+   "id": "pasighat",
+   "name": "Pasighat",
+   "state": "AR",
+   "lat": 28.07,
+   "lon": 95.33,
+   "population": 24656,
+   "tier": 4,
+   "facts": [
+    "Arunachal's oldest town, founded in 1911."
+   ]
+  },
+  {
+   "id": "sohra",
+   "name": "Sohra (Cherrapunji)",
+   "state": "ML",
+   "lat": 25.27,
+   "lon": 91.73,
+   "population": 14816,
+   "tier": 4,
+   "facts": [
+    "Long held world records for rainfall."
+   ]
+  },
+  {
+   "id": "tura",
+   "name": "Tura",
+   "state": "ML",
+   "lat": 25.51,
+   "lon": 90.22,
+   "population": 74858,
+   "tier": 4,
+   "facts": [
+    "The main town of the Garo Hills."
+   ]
+  },
+  {
+   "id": "dimapur",
+   "name": "Dimapur",
+   "state": "NL",
+   "lat": 25.91,
+   "lon": 93.73,
+   "population": 172161,
+   "tier": 4,
+   "facts": [
+    "Nagaland's main railhead and airport."
+   ]
+  },
+  {
+   "id": "mysuru",
+   "name": "Mysuru",
+   "state": "KA",
+   "lat": 12.3,
+   "lon": 76.64,
+   "population": 990900,
+   "tier": 3,
+   "facts": [
+    "Its royal Dasara festival dates back to the Vijayanagara era."
+   ]
+  },
+  {
+   "id": "hubballi",
+   "name": "Hubballi-Dharwad",
+   "state": "KA",
+   "lat": 15.36,
+   "lon": 75.12,
+   "population": 943788,
+   "tier": 3,
+   "facts": [
+    "Hubballi's railway platform became the world's longest (about 1.5 km) in 2023."
+   ]
+  },
+  {
+   "id": "mangaluru",
+   "name": "Mangaluru",
+   "state": "KA",
+   "lat": 12.91,
+   "lon": 74.86,
+   "population": 619664,
+   "tier": 3,
+   "facts": [
+    "Underground strategic petroleum reserve caverns sit beside the port."
+   ]
+  },
+  {
+   "id": "belagavi",
+   "name": "Belagavi",
+   "state": "KA",
+   "lat": 15.85,
+   "lon": 74.5,
+   "population": 610350,
+   "tier": 3,
+   "facts": [
+    "Hosts the Karnataka legislature's winter session at Suvarna Vidhana Soudha."
+   ]
+  },
+  {
+   "id": "kalaburagi",
+   "name": "Kalaburagi",
+   "state": "KA",
+   "lat": 17.33,
+   "lon": 76.83,
+   "population": 543147,
+   "tier": 3,
+   "facts": [
+    "First capital of the Bahmani Sultanate (1347)."
+   ]
+  },
+  {
+   "id": "ballari",
+   "name": "Ballari",
+   "state": "KA",
+   "lat": 15.14,
+   "lon": 76.92,
+   "population": 410445,
+   "tier": 3,
+   "facts": [
+    "JSW's works at nearby Toranagallu is one of India's largest steel plants."
+   ]
+  },
+  {
+   "id": "davanagere",
+   "name": "Davanagere",
+   "state": "KA",
+   "lat": 14.47,
+   "lon": 75.92,
+   "population": 435125,
+   "tier": 3,
+   "facts": [
+    "Famous for its butter-laden benne dosa."
+   ]
+  },
+  {
+   "id": "shivamogga",
+   "name": "Shivamogga",
+   "state": "KA",
+   "lat": 13.93,
+   "lon": 75.57,
+   "population": 322650,
+   "tier": 3,
+   "facts": [
+    "Jog Falls, one of India's highest plunge waterfalls, is in this district."
+   ]
+  },
+  {
+   "id": "hosapete",
+   "name": "Hosapete (Hampi)",
+   "state": "KA",
+   "lat": 15.27,
+   "lon": 76.39,
+   "population": 206159,
+   "tier": 4,
+   "facts": [
+    "Base for exploring Hampi, capital of the Vijayanagara Empire."
+   ]
+  },
+  {
+   "id": "madikeri",
+   "name": "Madikeri (Coorg)",
+   "state": "KA",
+   "lat": 12.42,
+   "lon": 75.74,
+   "population": 33381,
+   "tier": 4,
+   "facts": [
+    "Kodagu grows the largest share of India's coffee."
+   ]
+  },
+  {
+   "id": "chikkamagaluru",
+   "name": "Chikkamagaluru",
+   "state": "KA",
+   "lat": 13.32,
+   "lon": 75.77,
+   "population": 118496,
+   "tier": 4,
+   "facts": [
+    "Coffee was first grown in India here, by Baba Budan in the 17th century."
+   ]
+  },
+  {
+   "id": "udupi",
+   "name": "Udupi-Manipal",
+   "state": "KA",
+   "lat": 13.34,
+   "lon": 74.75,
+   "population": 165401,
+   "tier": 4,
+   "facts": [
+    "Manipal, next door, is a major university town."
+   ]
+  },
+  {
+   "id": "karwar",
+   "name": "Karwar",
+   "state": "KA",
+   "lat": 14.81,
+   "lon": 74.13,
+   "population": 77139,
+   "tier": 4,
+   "facts": [
+    "INS Kadamba is being built into one of Asia's largest naval bases."
+   ]
+  },
+  {
+   "id": "kolar-gold-fields",
+   "name": "Kolar Gold Fields",
+   "state": "KA",
+   "lat": 12.95,
+   "lon": 78.27,
+   "population": 157084,
+   "tier": 4,
+   "facts": [
+    "Its gold mines, among the deepest in the world, closed in 2001.",
+    "Electrified in 1902, one of the first places in Asia to get power."
+   ]
+  },
+  {
+   "id": "vijayapura",
+   "name": "Vijayapura",
+   "state": "KA",
+   "lat": 16.83,
+   "lon": 75.71,
+   "population": 327427,
+   "tier": 3,
+   "facts": [
+    "Capital of the Adil Shahi sultanate."
+   ]
+  },
+  {
+   "id": "raichur",
+   "name": "Raichur",
+   "state": "KA",
+   "lat": 16.2,
+   "lon": 77.36,
+   "population": 234073,
+   "tier": 4,
+   "facts": [
+    "Hutti, nearby, is India's main working gold mine."
+   ]
+  },
+  {
+   "id": "salem",
+   "name": "Salem",
+   "state": "TN",
+   "lat": 11.66,
+   "lon": 78.15,
+   "population": 919150,
+   "tier": 3,
+   "facts": [
+    "Salem Steel Plant specialises in stainless steel."
+   ]
+  },
+  {
+   "id": "tiruppur",
+   "name": "Tiruppur",
+   "state": "TN",
+   "lat": 11.11,
+   "lon": 77.34,
+   "population": 963173,
+   "tier": 3,
+   "facts": [
+    "Exports a large share of India's cotton knitwear."
+   ]
+  },
+  {
+   "id": "tirunelveli",
+   "name": "Tirunelveli",
+   "state": "TN",
+   "lat": 8.71,
+   "lon": 77.76,
+   "population": 498984,
+   "tier": 3,
+   "facts": [
+    "Famous for its glossy wheat halwa."
+   ]
+  },
+  {
+   "id": "vellore",
+   "name": "Vellore",
+   "state": "TN",
+   "lat": 12.92,
+   "lon": 79.13,
+   "population": 481478,
+   "tier": 3,
+   "facts": [
+    "Christian Medical College (1900) is one of India's top hospitals."
+   ]
+  },
+  {
+   "id": "erode",
+   "name": "Erode",
+   "state": "TN",
+   "lat": 11.34,
+   "lon": 77.72,
+   "population": 521776,
+   "tier": 3,
+   "facts": [
+    "One of the world's largest turmeric markets."
+   ]
+  },
+  {
+   "id": "thoothukudi",
+   "name": "Thoothukudi",
+   "state": "TN",
+   "lat": 8.76,
+   "lon": 78.13,
+   "population": 410760,
+   "tier": 3,
+   "facts": [
+    "Historically famed for pearl fishing.",
+    "Produces much of Tamil Nadu's salt."
+   ]
+  },
+  {
+   "id": "thanjavur",
+   "name": "Thanjavur",
+   "state": "TN",
+   "lat": 10.79,
+   "lon": 79.14,
+   "population": 290724,
+   "tier": 3,
+   "facts": [
+    "The Brihadeeswarar Temple was completed in 1010 by Rajaraja Chola I."
+   ]
+  },
+  {
+   "id": "kanchipuram",
+   "name": "Kanchipuram",
+   "state": "TN",
+   "lat": 12.83,
+   "lon": 79.7,
+   "population": 164384,
+   "tier": 4,
+   "facts": [
+    "Kanchipuram silk saris carry a GI tag."
+   ]
+  },
+  {
+   "id": "rameswaram",
+   "name": "Rameswaram",
+   "state": "TN",
+   "lat": 9.29,
+   "lon": 79.31,
+   "population": 44856,
+   "tier": 4,
+   "facts": [
+    "The new Pamban Bridge (2025) is India's first vertical-lift sea bridge."
+   ]
+  },
+  {
+   "id": "ooty",
+   "name": "Ooty (Udhagamandalam)",
+   "state": "TN",
+   "lat": 11.41,
+   "lon": 76.7,
+   "population": 88430,
+   "tier": 4,
+   "facts": [
+    "The Nilgiri Mountain Railway is a UNESCO site."
+   ]
+  },
+  {
+   "id": "kodaikanal",
+   "name": "Kodaikanal",
+   "state": "TN",
+   "lat": 10.24,
+   "lon": 77.49,
+   "population": 36501,
+   "tier": 4,
+   "facts": [
+    "The Kodaikanal Solar Observatory has observed the Sun since 1899."
+   ]
+  },
+  {
+   "id": "hosur",
+   "name": "Hosur",
+   "state": "TN",
+   "lat": 12.74,
+   "lon": 77.83,
+   "population": 245354,
+   "tier": 4,
+   "facts": [
+    "Home to big TVS Motor and Ashok Leyland plants."
+   ]
+  },
+  {
+   "id": "kanyakumari",
+   "name": "Kanyakumari",
+   "state": "TN",
+   "lat": 8.08,
+   "lon": 77.54,
+   "population": 22453,
+   "tier": 4,
+   "facts": [
+    "Where the Arabian Sea, Bay of Bengal and Indian Ocean meet."
+   ]
+  },
+  {
+   "id": "sivakasi",
+   "name": "Sivakasi",
+   "state": "TN",
+   "lat": 9.45,
+   "lon": 77.8,
+   "population": 71040,
+   "tier": 4,
+   "facts": [
+    "Makes most of India's fireworks and safety matches."
+   ]
+  },
+  {
+   "id": "mamallapuram",
+   "name": "Mamallapuram",
+   "state": "TN",
+   "lat": 12.62,
+   "lon": 80.19,
+   "population": 15172,
+   "tier": 4,
+   "facts": [
+    "Its Pallava monuments are a UNESCO site."
+   ]
+  },
+  {
+   "id": "alappuzha",
+   "name": "Alappuzha",
+   "state": "KL",
+   "lat": 9.5,
+   "lon": 76.34,
+   "population": 240991,
+   "tier": 4,
+   "facts": [
+    "Hosts the Nehru Trophy snake boat race."
+   ]
+  },
+  {
+   "id": "kottayam",
+   "name": "Kottayam",
+   "state": "KL",
+   "lat": 9.59,
+   "lon": 76.52,
+   "population": 172878,
+   "tier": 4,
+   "facts": [
+    "The first Indian town to achieve full literacy (1989)."
+   ]
+  },
+  {
+   "id": "munnar",
+   "name": "Munnar",
+   "state": "KL",
+   "lat": 10.09,
+   "lon": 77.06,
+   "population": 38471,
+   "tier": 4,
+   "facts": [
+    "The Neelakurinji shrub blooms across these hills once every 12 years."
+   ]
+  },
+  {
+   "id": "palakkad",
+   "name": "Palakkad",
+   "state": "KL",
+   "lat": 10.79,
+   "lon": 76.65,
+   "population": 293566,
+   "tier": 3,
+   "facts": [
+    "Sits at the Palakkad Gap, the main break in the Western Ghats."
+   ]
+  },
+  {
+   "id": "guruvayur",
+   "name": "Guruvayur",
+   "state": "KL",
+   "lat": 10.59,
+   "lon": 76.04,
+   "population": 21187,
+   "tier": 4,
+   "facts": [
+    "The temple's elephants live at the nearby Punnathur Kotta sanctuary."
+   ]
+  },
+  {
+   "id": "guntur",
+   "name": "Guntur",
+   "state": "AP",
+   "lat": 16.31,
+   "lon": 80.44,
+   "population": 743354,
+   "tier": 3,
+   "facts": [
+    "Its chilli yard is one of Asia's largest chilli markets."
+   ]
+  },
+  {
+   "id": "nellore",
+   "name": "Nellore",
+   "state": "AP",
+   "lat": 14.44,
+   "lon": 79.99,
+   "population": 558548,
+   "tier": 3,
+   "facts": [
+    "The deep-water Krishnapatnam port lies nearby."
+   ]
+  },
+  {
+   "id": "tirupati",
+   "name": "Tirupati",
+   "state": "AP",
+   "lat": 13.63,
+   "lon": 79.42,
+   "population": 459985,
+   "tier": 3,
+   "facts": [
+    "Tirumala is among the most visited religious sites in the world."
+   ]
+  },
+  {
+   "id": "kurnool",
+   "name": "Kurnool",
+   "state": "AP",
+   "lat": 15.83,
+   "lon": 78.04,
+   "population": 484327,
+   "tier": 3,
+   "facts": [
+    "Was capital of Andhra State from 1953 to 1956."
+   ]
+  },
+  {
+   "id": "kakinada",
+   "name": "Kakinada",
+   "state": "AP",
+   "lat": 16.99,
+   "lon": 82.25,
+   "population": 443028,
+   "tier": 3,
+   "facts": [
+    "Serves the Krishna-Godavari gas fields offshore."
+   ]
+  },
+  {
+   "id": "rajahmundry",
+   "name": "Rajamahendravaram",
+   "state": "AP",
+   "lat": 17.0,
+   "lon": 81.8,
+   "population": 478199,
+   "tier": 3,
+   "facts": [
+    "Hosts the Godavari Pushkaram river festival every 12 years."
+   ]
+  },
+  {
+   "id": "anantapur",
+   "name": "Anantapur",
+   "state": "AP",
+   "lat": 14.68,
+   "lon": 77.6,
+   "population": 340613,
+   "tier": 3,
+   "facts": [
+    "Kia's Indian car plant is in Anantapur district."
+   ]
+  },
+  {
+   "id": "sullurpeta",
+   "name": "Sullurpeta (Sriharikota)",
+   "state": "AP",
+   "lat": 13.7,
+   "lon": 80.02,
+   "population": 27504,
+   "tier": 4,
+   "facts": [
+    "Gateway to Sriharikota, India's main spaceport.",
+    "Chandrayaan-3 lifted off from Sriharikota in 2023."
+   ]
+  },
+  {
+   "id": "warangal",
+   "name": "Warangal",
+   "state": "TG",
+   "lat": 17.97,
+   "lon": 79.59,
+   "population": 759594,
+   "tier": 3,
+   "facts": [
+    "Ramappa Temple nearby became a UNESCO site in 2021."
+   ]
+  },
+  {
+   "id": "karimnagar",
+   "name": "Karimnagar",
+   "state": "TG",
+   "lat": 18.44,
+   "lon": 79.13,
+   "population": 288251,
+   "tier": 3,
+   "facts": [
+    "Known for silver filigree work and granite quarries."
+   ]
+  },
+  {
+   "id": "nizamabad",
+   "name": "Nizamabad",
+   "state": "TG",
+   "lat": 18.67,
+   "lon": 78.1,
+   "population": 311152,
+   "tier": 3,
+   "facts": [
+    "The National Turmeric Board was set up here in 2025."
+   ]
+  },
+  {
+   "id": "ramagundam",
+   "name": "Ramagundam",
+   "state": "TG",
+   "lat": 18.76,
+   "lon": 79.48,
+   "population": 252308,
+   "tier": 3,
+   "facts": [
+    "Coal from Singareni fuels a cluster of large power stations here."
+   ]
+  },
+  {
+   "id": "vasco-da-gama",
+   "name": "Vasco da Gama",
+   "state": "GA",
+   "lat": 15.39,
+   "lon": 73.82,
+   "population": 106922,
+   "tier": 4,
+   "facts": [
+    "Mormugao has long been a key iron-ore export harbour."
+   ]
+  },
+  {
+   "id": "margao",
+   "name": "Margao",
+   "state": "GA",
+   "lat": 15.27,
+   "lon": 73.96,
+   "population": 106484,
+   "tier": 4,
+   "facts": [
+    "Goa's main commercial town in the south."
+   ]
+  },
+  {
+   "id": "campbell-bay",
+   "name": "Campbell Bay",
+   "state": "AN",
+   "lat": 7.01,
+   "lon": 93.93,
+   "population": 5600,
+   "tier": 4,
+   "facts": [
+    "Near Indira Point, India's southernmost tip."
+   ]
+  },
+  {
+   "id": "silvassa",
+   "name": "Silvassa",
+   "state": "DH",
+   "lat": 20.27,
+   "lon": 73.02,
+   "population": 98265,
+   "tier": 4,
+   "facts": [
+    "Capital of the former UT of Dadra and Nagar Haveli."
+   ]
+  }
+ ]
+}
