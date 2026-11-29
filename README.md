@@ -110,7 +110,7 @@ Every pull request to `main` runs `.github/workflows/ci.yml`, three jobs that br
 - **data-validation**: `data/validate.py`, `validate_history.py`, `validate_advisors.py`, `validate_layers.py`
 - **ui-smoke**: `npm run smoke` serves the built site and checks, at desktop and phone sizes, that the map is painted, search opens a city panel and no page errors occur
 
-Ruleset for `main` (Settings → Rules): require a pull request; require status checks `build`, `data-validation`, `ui-smoke` with source **GitHub Actions** (so no other app's check of the same name counts); require branches to be up to date; block force pushes; no bypass list. Python packages for the validators are pinned in `requirements-ci.txt`.
+Ruleset for `main` (Settings → Rules): require a pull request; require status checks `build`, `data-validation`, `ui-smoke` with source **GitHub Actions** (so no other app's check of the same name counts); require branches to be up to date; block force pushes; no bypass list.
 
 ## Data refresh (owner only)
 

@@ -1,3 +1,0 @@
-# Pinned Python packages for the data validators (CI and the monthly refresh)
-shapely==2.2.0
-pyshp==3.1.10

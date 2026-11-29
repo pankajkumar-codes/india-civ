@@ -26,16 +26,29 @@ try {
     await map.waitFor({ state: "visible", timeout: 30_000 });
     const box = await map.boundingBox();
     check(!!box && box.width > 100 && box.height > 100, `${vp.name}: map canvas has a size (${box ? `${Math.round(box.width)}x${Math.round(box.height)}` : "none"})`);
-    // Something must actually be painted: sample a grid of pixels and require several distinct colours.
+    // The map must actually be painted, terrain included: a full render samples ~110 distinct colours,
+    // overlays without the terrain layer 19-41, a blank canvas 1. Require at least 60.
     const colours = await page.waitForFunction(() => {
       const src = document.getElementById("map");
       const c = document.createElement("canvas"); c.width = 64; c.height = 64;
       const g = c.getContext("2d"); g.drawImage(src, 0, 0, 64, 64);
       const d = g.getImageData(0, 0, 64, 64).data, seen = new Set();
       for (let i = 0; i < d.length; i += 4 * 7) seen.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`);
-      return seen.size >= 8 ? seen.size : false;
-    }, null, { timeout: 20_000, polling: 250 }).then((h) => h.jsonValue(), () => 0);
-    check(colours >= 8, `${vp.name}: map is painted (${colours} distinct colours sampled)`);
+      return seen.size >= 60 ? seen.size : false;
+    }, null, { timeout: 20_000, polling: 250 }).then((h) => h.jsonValue(), async (e) => {
+      const n = await page.evaluate(() => {
+        try {
+          const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+          const g = c.getContext("2d"); g.drawImage(document.getElementById("map"), 0, 0, 64, 64);
+          const d = g.getImageData(0, 0, 64, 64).data, seen = new Set();
+          for (let i = 0; i < d.length; i += 4 * 7) seen.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`);
+          return seen.size;
+        } catch (err) { return `error: ${err.message}`; }
+      }).catch((err) => `error: ${err.message}`);
+      console.log(`  paint check did not reach 60 colours: ${e.message.split("\n")[0]}; last sample: ${n}`);
+      return typeof n === "number" ? n : 0;
+    });
+    check(colours >= 60, `${vp.name}: map is painted (${colours} distinct colours sampled)`);
 
     // close the intro card if shown (the Explore button), then wait for it to fade out
     const explore = page.locator("#btnExplore");
