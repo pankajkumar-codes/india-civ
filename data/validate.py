@@ -16,7 +16,7 @@ def load(name):
 
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 STATE_IDS = "AP AR AS BR CT GA GJ HR HP JH KA KL MP MH MN ML MZ NL OR PB RJ SK TN TG TR UP UT WB AN CH DH DL JK LA LD PY".split()
-DISTRICT_TYPES = set("tech film finance port industry auto textile pharma university space military holy heritage government tourism agri mining energy steel petro diamond tea fishing aviation".split())
+DISTRICT_TYPES = set("tech film finance port industry auto textile pharma university space military holy heritage government tourism agri mining energy steel petro diamond tea fishing aviation construction trade transport services".split())
 WONDER_KINDS = {"monument", "temple", "fort", "natural", "modern"}
 INFRA_KINDS = {"port", "airport", "power-coal", "power-hydro", "power-nuclear", "power-solar", "power-wind", "dam", "spaceport", "iit", "iim", "refinery"}
 RESOURCE_KINDS = set("coal iron oil gas tea coffee spices cotton rice wheat sugarcane bauxite diamonds gold fish rubber jute uranium marble saffron apples mangoes salt silk".split())
@@ -85,8 +85,10 @@ cities = load("cities.json")
 for c in cities:
     w = f"cities[{c.get('id')}]"
     check_fields(c, {"id": (str, 1), "name": (str, 1), "state": (str, 1), "lat": (NUM, 1), "lon": (NUM, 1),
-        "population": (int, 1), "populationEst": (int, 0), "gdpUsdBn": (NUM, 0), "tier": (int, 1), "capital": (str, 0),
-        "title": (str, 0), "districts": (list, 1), "yields": (dict, 1), "facts": (list, 0)}, w)
+        "population": (int, 1), "tier": (int, 1), "capital": (str, 0),
+        "title": (str, 0), "districts": (list, 1), "yields": (dict, 1), "facts": (list, 0),
+        "counts": (dict, 1), "area": (dict, 1), "workers": (dict, 1), "gsdpEst": (dict, 0), "ranks": (dict, 1), "peers": (list, 1)}, w)
+    if "populationEst" in c or "gdpUsdBn" in c: err(f"{w}: populationEst/gdpUsdBn were removed (no fetched source); see pipeline/build_city_yields.py")
     if not KEBAB.match(c.get("id", "")): err(f"{w}: id not kebab-case")
     if c.get("state") not in sids: err(f"{w}: unknown state '{c.get('state')}'")
     check_ll(c, w)
@@ -99,14 +101,17 @@ for c in cities:
     exp = 1 if p >= 5_000_000 else 2 if p >= 1_000_000 else 3 if p >= 250_000 else 4
     if t != exp: warn(f"{w}: tier {t} but 2011 pop {p} suggests tier {exp}")
     ds = c.get("districts", [])
-    if not (1 <= len(ds) <= 5): err(f"{w}: needs 1-5 districts")
+    if not (0 <= len(ds) <= 5): err(f"{w}: needs 0-5 districts")  # districts by rule (location quotient >= 1.25)
     for d in ds:
-        if not isinstance(d, dict) or set(d) != {"type", "name"}: err(f"{w}: malformed district {d}"); continue
+        if not isinstance(d, dict) or not {"type", "name"} <= set(d): err(f"{w}: malformed district {d}"); continue
         if d["type"] not in DISTRICT_TYPES: err(f"{w}: unknown district type '{d['type']}'")
+        if d.get("lq") is not None and d["lq"] < 1.25: err(f"{w}: district {d['type']} below the 1.25x rule")
     y = c.get("yields", {})
     if set(y) != set(YIELD_KEYS): err(f"{w}: yields keys must be {YIELD_KEYS}")
+    cn = c.get("counts", {})
     for k, v in y.items():
-        if not isinstance(v, int) or not (1 <= v <= 30): err(f"{w}: yield {k}={v} not int 1-30")
+        if not isinstance(v, int) or not (0 <= v <= 30): err(f"{w}: yield {k}={v} not int 0-30")
+        elif (v == 0) != (not cn.get(k)): err(f"{w}: yield {k}={v} but count {cn.get(k)} (0 means no count)")
     f = c.get("facts")
     if f is not None and not (1 <= len(f) <= 3 and all(isinstance(x, str) and x for x in f)): err(f"{w}: facts must be 1-3 strings")
 cids = check_ids(cities, "cities")

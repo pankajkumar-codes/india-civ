@@ -12,6 +12,7 @@ function proofCell(dataset: string) {
   return `<details class="proof"><summary>${fs.length} file${fs.length > 1 ? "s" : ""}</summary>${fs.map((f) => `<div class="pf"><b>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.file)}</a>` : esc(f.file)}</b><span>${esc(f.retrieved ?? "")} · ${kb(f.bytes)}</span>${f.sha256 ? `<code title="SHA-256">${esc(f.sha256)}</code>` : ""}${f.note ? `<i>${esc(f.note)}</i>` : ""}</div>`).join("")}</details>`;
 }
 import { Terrain } from "../core/types";
+import { YKEYS, YIELD_RULE, YIELD_YEAR, AREA_RULE, SCALE_RULE, DISTRICT_RULE, PEER_RULE, SRC_WORKERS, SRC_GSDP, SRC_WORSHIP } from "../core/yieldcalc";
 import { COLS, ROWS, R, HW, worldDistricts, pointDistricts, districtGeo } from "../core/world";
 import { BASE } from "../core/territory";
 import { TERRAIN_NAME, TERRAIN_RGB, rgb } from "../render/palette";
@@ -90,7 +91,7 @@ const SECTIONS: Sec[] = [
       <li><b>States.</b> Each hex takes the state or UT covering its centre (DataMeet boundaries, post-2020: 36 states & UTs).</li>
       <li><b>Districts.</b> ${n0(worldDistricts.length)} districts from OpenStreetMap boundaries; each hex is assigned the district covering its centre, giving ${n0(districtGeo.length)} districts with hexes. Small ones (${pointDistricts.length}) are shown as point markers. ${n0(districts.length)} districts carry Census 2011 and/or NFHS-5 figures; districts created after 2011 are hatched on census lenses and say which parent they were carved from.</li>
       <li><b>Exact positions.</b> Every point marker — the ${cities.length} cities, ${wonders.length} wonders, resources, infrastructure (ports, airports, plants), parks, peaks and passes, historic sites, defence sites and disaster events — is drawn at its own projected latitude/longitude, not snapped to a hex centre. Selecting one rings its hex and marks the exact spot inside it.</li>
-      <li><b>City "districts" are a game abstraction.</b> The industry badges around a city (port, tech park, film studio …) sit on neighbouring hexes to keep them readable; they stand for what the city is known for, not for surveyed sites. Administrative districts (borders, names, the district panel) are real boundaries.</li>
+      <li><b>City "districts" are industries, by rule.</b> The badges around a city are the industries where its Census 2011 district(s) have at least 1.25× India's share of workers (up to 5). They sit on neighbouring hexes to keep them readable and are not surveyed sites. Administrative districts (borders, names, the district panel) are real boundaries.</li>
       <li><b>Wonder badges</b> use each monument's own silhouette and material colour — white marble for the Taj Mahal and Victoria Memorial, red sandstone for the Red Fort, Qutub Minar and Agra Fort, gold for the Golden Temple, Jaipur pink for the Hawa Mahal, bronze for the Statue of Unity.</li>
       <li><b>Rendering.</b> Plain TypeScript + Canvas 2D: terrain is drawn into cached 256-px chunks per zoom level; labels are laid out with collision avoidance every frame; the 3D diorama uses three.js and loads only when you open it.</li>
     </ul>
@@ -117,12 +118,21 @@ const SECTIONS: Sec[] = [
     <ul class="ylist">
       <li><i class="yico" style="background:#6aa84f">F</i><b>Food</b> — farm output. Nationally: agriculture & allied GVA (each state's GSDP × its farm share). Per hex: the terrain table below (+1 next to a river).</li>
       <li><i class="yico" style="background:#b5653a">P</i><b>Production</b> — industry: mining, manufacturing, power and construction GVA. Per hex: forests and hills yield more.</li>
-      <li><i class="yico" style="background:#d4a017">G</i><b>Gold</b> — money: GDP / GSDP in US dollars; for cities, metro GDP estimates. Per hex: coasts and rivers (trade) yield gold.</li>
-      <li><i class="yico" style="background:#3d7fc4">S</i><b>Science</b> — knowledge: IITs, IIMs, universities, space and research districts.</li>
-      <li><i class="yico" style="background:#9b59b6">C</i><b>Culture</b> — heritage: UNESCO sites, wonders, film and arts districts.</li>
-      <li><i class="yico" style="background:#efe6cc;color:#6a4a22">✦</i><b>Faith</b> — holy cities, temple wonders and pilgrimage sites.</li>
+      <li><i class="yico" style="background:#d4a017">G</i><b>Gold</b> — money: GDP / GSDP. Per hex: coasts and rivers (trade) yield gold.</li>
+      <li><i class="yico" style="background:#3d7fc4">S</i><b>Science</b> — knowledge work.</li>
+      <li><i class="yico" style="background:#9b59b6">C</i><b>Culture</b> — arts and services.</li>
+      <li><i class="yico" style="background:#efe6cc;color:#6a4a22">✦</i><b>Faith</b> — places of worship.</li>
     </ul>
-    <p>Each city's six yields (1–30) come from one formula applied to every city: a base from its population, its state's farm output (Food), metro GDP (Gold), and fixed bonuses for each city district (a university adds Science, a holy site adds Faith, and so on). A handful of cities are adjusted by hand where the formula under-rates them. Tap any yield in a city's panel to see its exact breakdown. Read them as a game designer's summary, not a measurement.</p>
+    <h3>City yields: real counts, one rule each</h3>
+    <p>Every city yield is a count for the city's Census 2011 district(s). Nothing is hand-set. Tap a yield in a city's panel to see the count, its parts, the source and year, and the arithmetic of the 1–30 scale.</p>
+    <table class="atable"><thead><tr><th>Yield</th><th>Rule</th><th>Year</th></tr></thead><tbody>
+      ${YKEYS.map((k) => `<tr><td><b>${k[0].toUpperCase() + k.slice(1)}</b></td><td>${esc(YIELD_RULE[k])}</td><td>${YIELD_YEAR[k]}</td></tr>`).join("")}
+    </tbody></table>
+    <p><b>Area.</b> ${esc(AREA_RULE)}</p>
+    <p><b>Scale.</b> ${esc(SCALE_RULE)}</p>
+    <p><b>City districts and titles.</b> ${esc(DISTRICT_RULE)}</p>
+    <p><b>Peers.</b> ${esc(PEER_RULE)}</p>
+    <p class="muted">Sources: ${esc(SRC_WORKERS)}; ${esc(SRC_GSDP)}; ${esc(SRC_WORSHIP)}. The Census table used is the B-series industrial-category tables as collated by Mint (the Census site itself was unreachable when this was built). City population is the Census 2011 urban-agglomeration figure; no recent city estimate is shown because no official or UN projection could be fetched. Each raw file's address, date and SHA-256 is in data/provenance/cities.json.</p>
     <h3>Per-hex food · production · gold (yield pips at the closest zoom)</h3>
     <table class="atable"><thead><tr><th>Terrain</th><th class="num">Food</th><th class="num">Prod</th><th class="num">Gold</th></tr></thead><tbody>${rows}</tbody></table>`;
   } },

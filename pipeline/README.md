@@ -45,3 +45,26 @@ python3 pipeline/preview.py [px_per_km] [lon0 lat0 lon1 lat1]   # QA render -> p
 - **Borders.** These are made from the DataMeet coverage after topology-preserving simplification. The India outline is classed as `international` where it is within about 5 km of a Natural Earth neighbour, and as `coast` everywhere else. Internal state boundaries are `state`. Coastlines of neighbouring countries are also emitted as `coast`. All coordinates are projected km, rounded to 0.1 km.
 - **Districts.** Newer district boundaries than DataMeet's Census 2011 set (640) are not available from DataMeet; the current set comes from OpenStreetMap (787 polygons; 4 more official districts without a polygon are listed as points: Mahe, Yanam, Changthang, Itanagar Capital Complex). A cell gets the district (of its own state) whose polygon contains the cell centre; the `state` array is never changed. Cells left over at coasts and edges (OSM and DataMeet outlines differ slightly) take the nearest same-state district polygon. In J&K and Ladakh this is limited to ~10 km, so about 700 cells in the parts of Ladakh/J&K shown in India's official map but without OSM district polygons (Gilgit-Baltistan, Aksai Chin) keep district 0. A district too small to contain a cell centre takes the cell nearest its interior point if that cell's owner keeps at least one cell; otherwise it is point-only (currently Diu, Karaikal and 5 Delhi districts, since Delhi has 8 cells for 13 districts). District border polylines are the shared edges between districts of the same state: OSM polygons are not a perfect coverage, so each district (largest first) contributes only the parts of its outline more than ~400 m from its state's outline and from edges already emitted; they are simplified at 1 km and rounded to 0.1 km (about 1,440 polylines, +0.7 MB). `world.json` stays about 1.5 MB.
 
+
+## City yields (`data/cities.json`)
+
+Every city number is a count from a fetched table, made by a rule the city panel shows (`src/core/yieldcalc.ts` holds the same rules as text).
+
+```sh
+pip install pyarrow numpy
+python3 pipeline/fetch_overture_worship.py   # Overture Places 2026-11-18.0: places of worship in India's bbox (range reads, ~300 MB)
+python3 pipeline/fetch_city_sources.py       # Census 2011 worker tables (Mint collation), RBI GSDP CSV; provenance with sha256
+python3 pipeline/build_city_yields.py        # -> data/cities.json (deterministic)
+```
+
+| Script | What it does |
+| --- | --- |
+| `fetch_city_sources.py` | Downloads inputs into `pipeline/cache/cities/src/` and writes `data/provenance/cities.json` ({source, url, retrieved, sha256, bytes, usedBy}). |
+| `fetch_overture_worship.py` | Reads only the footers and the India row groups of the Overture Places GeoParquet files over HTTP range requests; keeps rows whose taxonomy hierarchy contains `place_of_worship`. |
+| `city_area.py` | The city-to-district rule: home Census 2011 district from the map hex under the city; explicit lists for Delhi (9 NCT districts), Mumbai (Mumbai + Mumbai Suburban), Hyderabad (Hyderabad + Rangareddy); fixes where the 8 km hex falls in a neighbour or the sea. |
+| `build_city_yields.py` | Counts, 1–30 log display scale, location-quotient districts and titles, ranks on 8 measures, 5 peers. |
+| `cities_base.json` | Names, map points, Census 2011 UA population, tier, capital and short facts carried over from the curated list (Kolkata UA corrected to 14,057,991, Census A-4). |
+
+Rules: Food = cultivators + agricultural labourers + livestock/forestry/fishing/plantation workers; Production = mining + manufacturing (household and other) + electricity/gas/water + construction workers; Science = information & communication + finance/real estate/professional workers (Census sections J, K–M); Culture = arts, entertainment, other services and household employers (R–U); Gold = state GSDP 2023-24 × the city district(s)' share of state population (Census 2011), an estimate; Faith = Overture places of worship with confidence ≥ 0.5 in the city's district(s). Display = 1 + 29 × (ln count − ln min) ÷ (ln max − ln min). A district badge appears when the city's share of workers in an industry is ≥ 1.25 × India's share (top 5); the title comes from the strongest one.
+
+Not available: censusindia.gov.in, data.gov.in, MoSPI, UN WUP, the World Bank API and the Overpass API were unreachable from the build machine, so the B-04 table comes via Mint's collation, there is no recent city population estimate (only Census 2011), no PLFS state totals, and places of worship come from Overture rather than OSM directly.

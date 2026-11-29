@@ -17,7 +17,7 @@ function build() {
   const ic = (n: string, c: string, sh: "circle" | "hex" | "diamond" = "circle") => badgeURL(n, c, 22, sh);
   const cityIcon = ic("government", "#14213a"), stateIcon = ic("heritage", "#3f7fb6", "hex");
   const add = (it: Omit<Item, "norm">) => items.push({ ...it, norm: norm(it.name) });
-  for (const c of cities) add({ name: c.name, sub: `City · ${stateById.get(c.state)?.name ?? c.state} · ${fmtBig(c.populationEst || c.population)}`, icon: cityIcon, sel: { kind: "city", id: c.id }, rank: 5 - c.tier });
+  for (const c of cities) add({ name: c.name, sub: `City · ${stateById.get(c.state)?.name ?? c.state} · ${fmtBig(c.population)}`, icon: cityIcon, sel: { kind: "city", id: c.id }, rank: 5 - c.tier });
   const seen = new Set<string>();
   for (const s of states) { seen.add(s.id); add({ name: s.name, sub: s.type === "ut" ? "Union territory" : "State", icon: stateIcon, sel: { kind: "state", id: s.id }, rank: 4.5 }); }
   for (const w of worldStates) if (!seen.has(w.id)) add({ name: w.name, sub: "State / UT", icon: stateIcon, sel: { kind: "state", id: w.id }, rank: 4 });

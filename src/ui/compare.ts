@@ -22,8 +22,8 @@ const STATE_ROWS: Row[] = [
 const Y = (key: keyof (typeof cities)[number]["yields"]): Row => ({ k: key[0].toUpperCase() + key.slice(1) + " yield", get: (id) => cityById.get(id)?.yields[key], fmt: (v) => n(v) });
 const CITY_ROWS: Row[] = [
   { k: "Population (2011)", get: (id) => cityById.get(id)?.population, fmt: fmtBig },
-  { k: "Population (est.)", get: (id) => cityById.get(id)?.populationEst, fmt: fmtBig },
-  { k: "Metro GDP (USD bn)", get: (id) => cityById.get(id)?.gdpUsdBn, fmt: (v) => "$" + n(v, 1) },
+  { k: "Population of district(s), 2011", get: (id) => cityById.get(id)?.area?.pop2011, fmt: fmtBig },
+  { k: "Economy est., ₹ crore 2023-24 (state GSDP × population share)", get: (id) => cityById.get(id)?.counts?.gold ?? undefined, fmt: (v) => "₹" + n(v) },
   { k: "Districts", get: (id) => cityById.get(id)?.districts.length, fmt: (v) => n(v) },
   Y("food"), Y("production"), Y("gold"), Y("science"), Y("culture"), Y("faith"),
 ];

@@ -533,8 +533,8 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
     // lens extras under city glyphs
     for (const g of cityGeo) {
       if (!vis(g.x, g.y, 100)) continue; const [sx, sy] = tx(g.x, g.y);
-      if (app.lens === "population") { const pop = g.c.populationEst || g.c.population; const rr = Math.max(3, Math.sqrt(pop / 1e6) * 7 * Math.sqrt(s / 0.3)); ctx.beginPath(); ctx.arc(sx, sy, rr, 0, Math.PI * 2); ctx.fillStyle = "rgba(190,40,40,0.35)"; ctx.fill(); ctx.strokeStyle = "rgba(255,230,220,0.8)"; ctx.lineWidth = 1; ctx.stroke(); }
-      if (app.lens === "gdp" && g.c.tier <= showTier) { const n = Math.max(1, Math.min(10, Math.round((g.c.gdpUsdBn ? Math.sqrt(g.c.gdpUsdBn) : g.c.yields.gold / 3)))); coins(ctx, sx + 12, sy + 4, n, Math.max(4, Math.min(9, hexPx * 0.14))); }
+      if (app.lens === "population") { const pop = g.c.population; const rr = Math.max(3, Math.sqrt(pop / 1e6) * 7 * Math.sqrt(s / 0.3)); ctx.beginPath(); ctx.arc(sx, sy, rr, 0, Math.PI * 2); ctx.fillStyle = "rgba(190,40,40,0.35)"; ctx.fill(); ctx.strokeStyle = "rgba(255,230,220,0.8)"; ctx.lineWidth = 1; ctx.stroke(); }
+      if (app.lens === "gdp" && g.c.tier <= showTier) { const n = Math.max(1, Math.min(10, Math.round(g.c.yields.gold / 3))); coins(ctx, sx + 12, sy + 4, n, Math.max(4, Math.min(9, hexPx * 0.14))); }
     }
     for (const g of cityGeo) {
       if (g.c.tier > showTier && !(app.selection?.kind === "city" && app.selection.id === g.c.id)) continue;
@@ -661,7 +661,7 @@ function banner(ctx: C, c: City, x: number, y: number, col: Collide, selected: b
   ctx.beginPath(); ctx.arc(x0 + h / 2, y0 + h / 2, h / 2 - 1.5, 0, Math.PI * 2);
   ctx.fillStyle = c.tier === 1 ? "#b8862e" : c.tier === 2 ? "#8a6a3a" : "#5a6a7a"; ctx.fill();
   ctx.font = `bold ${fs * 0.72}px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff8e8";
-  ctx.fillText(fmtPop(c.populationEst || c.population), x0 + h / 2, y0 + h / 2 + 0.5);
+  ctx.fillText(fmtPop(c.population), x0 + h / 2, y0 + h / 2 + 0.5);
   let tx0 = x0 + bw + 5;
   if (isCap) { star(ctx, tx0 + sw / 2, y0 + h / 2, sw / 2, 5, 0.45); ctx.fillStyle = c.capital === "national" ? "#ffd75e" : "#d8dde6"; ctx.fill(); tx0 += sw + 3; }
   ctx.font = `bold ${fs}px ${SERIF}`; ctx.textAlign = "left"; ctx.fillStyle = "#f6ecd2"; ctx.fillText(name, tx0, y0 + h / 2 + 0.5);

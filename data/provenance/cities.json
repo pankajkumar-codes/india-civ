@@ -1,0 +1,115 @@
+{
+ "about": "Raw inputs for data/cities.json (pipeline/build_city_yields.py). The files themselves are cached under pipeline/cache/cities/src/ (git-ignored); re-download with pipeline/fetch_city_sources.py and pipeline/fetch_overture_worship.py and compare sha256.",
+ "unreachable": [
+  {
+   "url": "https://censusindia.gov.in/",
+   "wanted": "Census 2011 B-04 / B-06 district tables, A-4 UA populations",
+   "date": "2026-11-29",
+   "result": "no connection from the build machine"
+  },
+  {
+   "url": "https://data.gov.in/",
+   "wanted": "Census 2011 B-series tables",
+   "date": "2026-11-29",
+   "result": "no connection"
+  },
+  {
+   "url": "https://mospi.gov.in/",
+   "wanted": "PLFS state worker totals, GSDP",
+   "date": "2026-11-29",
+   "result": "no connection"
+  },
+  {
+   "url": "https://population.un.org/",
+   "wanted": "UN World Urbanization Prospects city projections",
+   "date": "2026-11-29",
+   "result": "no connection; no recent city population is published"
+  },
+  {
+   "url": "https://overpass-api.de/api/",
+   "wanted": "OSM places of worship",
+   "date": "2026-11-29",
+   "result": "no connection; Overture Places (includes OSM) used instead"
+  },
+  {
+   "url": "https://api.worldbank.org/",
+   "wanted": "exchange rates / national aggregates",
+   "date": "2026-11-29",
+   "result": "no connection; Gold kept in rupees"
+  },
+  {
+   "url": "https://www.kaggle.com/",
+   "wanted": "Census mirrors",
+   "date": "2026-11-29",
+   "result": "no connection"
+  }
+ ],
+ "files": [
+  {
+   "file": "pipeline/cache/cities/src/mint_all-workers-2011.csv",
+   "source": "Census of India 2011, B-series tables of workers by industrial category (NIC-2008 sections), main + marginal workers, 640 districts, collated by Mint Research (livemint.com) in mint-data/district-level-workers-data-census-2011",
+   "url": "https://raw.githubusercontent.com/mint-data/district-level-workers-data-census-2011/master/all-workers-2011.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "b87776e45af0518a7f1b8207e63587ef42d684ce6491a6c7a7e067ebc0dbf777",
+   "bytes": 2947678,
+   "usedBy": [
+    "data/cities.json: workers.*, yields food/production/science/culture, cityDistricts, ranks, peers"
+   ]
+  },
+  {
+   "file": "pipeline/cache/cities/src/mint_regular-workers-2011.csv",
+   "source": "Census of India 2011, main ('regular') workers by industrial category, collated by Mint Research",
+   "url": "https://raw.githubusercontent.com/mint-data/district-level-workers-data-census-2011/master/regular-workers-2011.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "826e8aefe83d6bd2709f01ba44da6f74fa06fa15c797a53fe8488d534bdb7c62",
+   "bytes": 2934571,
+   "usedBy": [
+    "pipeline/build_city_yields.py: check that all = main + marginal"
+   ]
+  },
+  {
+   "file": "pipeline/cache/cities/src/mint_seasonal-workers-2011.csv",
+   "source": "Census of India 2011, marginal ('seasonal') workers by industrial category, collated by Mint Research",
+   "url": "https://raw.githubusercontent.com/mint-data/district-level-workers-data-census-2011/master/seasonal-workers-2011.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "a808172c63e43203b16a6fc34b85f78ce98b812dfef7befb94744dc8d2953d0c",
+   "bytes": 3352863,
+   "usedBy": [
+    "pipeline/build_city_yields.py: check that all = main + marginal"
+   ]
+  },
+  {
+   "file": "pipeline/cache/cities/src/rbi_gsdp_domestic_product.csv",
+   "source": "Reserve Bank of India, Handbook of Statistics on Indian States: Gross State Domestic Product (Rs crore, 2014-15 to 2023-24), as extracted to CSV in yashwardhan-chauhan/Economic-Performance-Benchmarking-of-Indian-States",
+   "url": "https://raw.githubusercontent.com/yashwardhan-chauhan/Economic-Performance-Benchmarking-of-Indian-States/main/domestic_product.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "f505279d4e34ee5c51423daa422f064bd29ea7284f7c3c364caa384a671abd45",
+   "bytes": 3779,
+   "usedBy": [
+    "data/cities.json: gsdpShareEstCr, yields.gold"
+   ]
+  },
+  {
+   "file": "pipeline/cache/cities/src/overture_worship_india.csv",
+   "source": "Overture Maps Foundation, Places theme release 2026-11-18.0 (CDLA-Permissive-2.0; sources include Meta, Microsoft, Foursquare, OpenStreetMap), places whose taxonomy hierarchy contains place_of_worship, extracted by pipeline/fetch_overture_worship.py",
+   "url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-11-18.0/theme=places/type=place/ (row groups overlapping India's bbox; see overture_worship_india.meta.json)",
+   "retrieved": "2026-11-29",
+   "sha256": "30d0a1f0d4328a4bcd03d5ae7fb3bcd431ec25f53bdb2733642946401a3a069e",
+   "bytes": 16490485,
+   "usedBy": [
+    "data/cities.json: worship, yields.faith"
+   ]
+  },
+  {
+   "file": "pipeline/cache/cities/src/overture_worship_india.meta.json",
+   "source": "Overture extract manifest: release, file keys, ETags, row groups and bytes read",
+   "url": "(written by pipeline/fetch_overture_worship.py)",
+   "retrieved": "2026-11-29",
+   "sha256": "53d6a2038edf9de892fd73d4f168c0049b12c9a41f58d6d7c049a540cde9b058",
+   "bytes": 4611,
+   "usedBy": [
+    "data/provenance/cities.json"
+   ]
+  }
+ ]
+}

@@ -116,20 +116,30 @@
  },
  {
   "dataset": "City populations (cities.json population)",
-  "source": "Census of India 2011 urban agglomeration / city totals",
+  "source": "Census of India 2011 urban agglomeration / city totals (curated list; Kolkata UA corrected to 14,057,991 per Census table A-4)",
   "vintage": "Census 2011",
   "url": "https://censusindia.gov.in/"
  },
  {
-  "dataset": "City population estimates (populationEst)",
-  "source": "UN World Urbanization Prospects agglomeration estimates for large metros; growth factor elsewhere",
-  "vintage": "Approximate 2024",
-  "url": "https://population.un.org/wup/"
+  "dataset": "City yields: worker counts (cities.json workers, counts.food/production/science/culture, districts, ranks, peers)",
+  "source": "Census of India 2011 B-series tables of workers by industrial category (NIC-2008 sections; main + marginal workers), 640 districts, as collated by Mint Research (mint-data/district-level-workers-data-census-2011, all-workers-2011.csv). City = its home Census 2011 district(s), see pipeline/city_area.py",
+  "vintage": "Census 2011 (fetched Nov 2026; censusindia.gov.in itself was unreachable)",
+  "url": "https://github.com/mint-data/district-level-workers-data-census-2011",
+  "license": "Census of India data (Government of India); attribute Census 2011 and Mint Research"
  },
  {
-  "dataset": "Metro GDP estimates (gdpUsdBn)",
-  "source": "Think-tank and consultancy metro-economy studies (e.g. Oxford Economics, Brookings Global Metro Monitor) and state data",
-  "vintage": "Approximate, c. 2020-2024"
+  "dataset": "City yields: Gold, economy estimate (cities.json counts.gold, gsdpEst)",
+  "source": "RBI Handbook of Statistics on Indian States, Gross State Domestic Product (Rs crore), as extracted to CSV in yashwardhan-chauhan/Economic-Performance-Benchmarking-of-Indian-States (domestic_product.csv); city estimate = state GSDP x city district(s) share of state population (Census 2011). No GSDP rows for Ladakh, Lakshadweep, DNH&DD",
+  "vintage": "GSDP 2023-24; population Census 2011",
+  "url": "https://github.com/yashwardhan-chauhan/Economic-Performance-Benchmarking-of-Indian-States",
+  "license": "RBI publication (Government of India); estimate is this project's"
+ },
+ {
+  "dataset": "City yields: Faith, places of worship (cities.json counts.faith)",
+  "source": "Overture Maps Foundation Places theme: places whose taxonomy hierarchy contains place_of_worship, confidence >= 0.5, assigned to Census 2011 districts via the map's district hexes (pipeline/fetch_overture_worship.py)",
+  "vintage": "Release 2026-11-18.0",
+  "url": "https://docs.overturemaps.org/guides/places/",
+  "license": "CDLA-Permissive-2.0 (Overture Places; includes data from Meta, Microsoft, Foursquare and OpenStreetMap contributors)"
  },
  {
   "dataset": "World Heritage Sites (wonders.json)",
