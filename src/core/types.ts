@@ -151,3 +151,24 @@ export interface HazardZone { id: string; kind: "earthquake" | "cyclone" | "floo
 export interface HazardEvent { id: string; kind: string; name: string; year: number; lat: number; lon: number; deaths?: number; blurb: string }
 export interface FreightFlow { id: string; kind: "rail-dfc" | "rail" | "road" | "waterway" | "coastal"; name: string; cities: string[]; volume?: string; vintage?: string }
 export interface Traffic { id: string; kind: "port" | "airport"; name: string; lat: number; lon: number; value: number; unit: string; vintage: string } // port cargo MT, airport passengers mn
+
+// ===== Data layers (pipeline/build_lok_sabha.py, build_monsoon.py, build_pm25.py, build_crops.py, build_mother_tongue.py, build_digital.py) =====
+/** data/elections.json: Lok Sabha 2024. pcs[i] = [state, pcNo, name, winner, partyIdx, voteSharePct, marginVotes, marginPct, runnerUpPartyIdx, totalVotes, unopposed 0|1] */
+export type PcRow = [string, number, string, string, number, number | null, number | null, number | null, number | null, number, number];
+export interface ElectionsFile {
+  parties: [string, string, string, number][]; // [short, full name, colour, seats won]
+  pcs: PcRow[];
+  cells: number[];      // run-length pairs [pcIndex+1 (0 = none), count] over India hexes (state > 0) in cell order
+  approx: number[];     // pc indexes drawn with pre-delimitation (2019) outlines (Assam, J&K)
+  noPolygon: number[];  // pc indexes with no outline on the map
+}
+/** data/monsoon.json (refreshed monthly by refresh/fetchers/imd_monsoon.py): [actual mm, normal mm, departure %, IMD category LE|E|N|D|LD|NR] */
+export type MonsoonRow = [number, number, number, string];
+export interface MonsoonFile { feed?: string; fetchedAt?: string; data: { season: string; periodStart: string; periodEnd: string; d: Record<string, MonsoonRow>; s: Record<string, MonsoonRow> } }
+/** data/layers.json: static district/state layers */
+export interface LayersFile {
+  pm25?: { year: number; unit: string; d: Record<string, number>; s: Record<string, number>; method?: string };
+  crops?: { year: string; unit: string; fields: string[]; d: Record<string, number[]>; note?: string };
+  motherTongue?: { year: number; langs: string[]; topCount: number[]; d: Record<string, [number, number, number, number]>; note?: string };
+  digital?: { vintage: string; fields: string[]; s: Record<string, (number | null)[]>; india?: (number | null)[] };
+}

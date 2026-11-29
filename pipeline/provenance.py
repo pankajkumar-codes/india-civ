@@ -87,17 +87,36 @@ def main():
                        "bytes": sum(os.path.getsize(p) for p in tiles), "sha256": hashlib.sha256("".join(hs).encode()).hexdigest(),
                        "note": "manifest hash: SHA-256 of the concatenated per-tile SHA-256s, tiles sorted by z/x_y"})
     # entries written by the newer pipeline scripts
+    import re
+    tok = lambda t: {w for w in re.findall(r"[a-z0-9]+", t.lower()) if len(w) > 3 and w not in STOP}
+    STOP = {"json", "data", "with", "from", "india", "indian", "census", "state", "states", "district", "districts", "cities", "city", "2011", "by", "the"}
+    dtok = {s["dataset"]: tok(s["dataset"] + " " + s.get("source", "")) for s in sources}
+    HEAD = {"audit": "Audit fixes, Nov 2026 (other files checked)", "cities": "City yields (other files)", "layers": "New data layers (other files)"}
+
+    def best(e):
+        et = tok(e.get("source", "") + " " + " ".join(e.get("usedBy") or []) + " " + e.get("url", ""))
+        sc = sorted(((len(et & t), n) for n, t in dtok.items()), reverse=True)
+        return sc[0][1] if sc and sc[0][0] >= 3 else None
+
     for pf in sorted(glob.glob(os.path.join(ROOT, "data", "provenance", "*.json"))):
-        for e in json.load(open(pf)):
-            n = match(e.get("source", "")) or match((e.get("usedBy") or [""])[0])
+        raw = json.load(open(pf))
+        if isinstance(raw, dict):
+            raw = raw.get("entries") or raw.get("files") or []
+            if isinstance(raw, dict):
+                raw = [dict(v, file=v.get("file") or k) for k, v in raw.items()]
+        stem = os.path.splitext(os.path.basename(pf))[0]
+        for e in raw:
+            if not isinstance(e, dict) or not (e.get("sha256") or e.get("url")):
+                continue
+            n = best(e)
+            if not n:
+                n = HEAD.get(stem, stem)
             rec = {k: e[k] for k in ("url", "retrieved", "bytes", "sha256") if k in e}
             rec["file"] = e.get("file") or os.path.basename(e.get("url", "")) or e.get("source", "")
             if e.get("note"):
                 rec["note"] = e["note"]
-            if n:
-                out[n].append(rec)
-            else:  # a source the generator did not name in sources.json: keep it under its own heading
-                out.setdefault(e.get("source", "Other"), []).append(rec)
+            rec["file"] = os.path.basename(rec["file"])
+            out.setdefault(n, []).append(rec)
     res = {"generated": datetime.date.today().isoformat(),
            "note": "Raw files each dataset was built from. Re-download the URL and compare its SHA-256 to check it is unchanged. "
                    "Datasets with no file were typed from the named publication and have no archived raw file.",

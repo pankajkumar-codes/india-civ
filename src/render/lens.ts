@@ -6,12 +6,13 @@ import type { Indicator, HazardZone } from "../core/types";
 import { projectLonLat } from "../core/geo";
 import { worldStates, stateIdx, districtIdx, districtInfoAt, COLS, ROWS, N, neighbor, inGrid, cellX, cellY, OX, OY, HW, RS } from "../core/world";
 import { ramp, hexToRgb, mix, POLITICAL, HYPSO, HYPSO_BREAKS, type RGB } from "./palette";
+import { layerLenses } from "./lens-layers";
 
-export const LENS_GROUPS = ["Base map", "People", "Prosperity", "Knowledge", "Health", "Daily life", "Faith & culture", "Hazards", "Land", "Energy", "History"] as const;
+export const LENS_GROUPS = ["Base map", "People", "Elections", "Prosperity", "Knowledge", "Health", "Daily life", "Faith & culture", "Hazards", "Land", "Energy", "History"] as const;
 export type LensGroup = (typeof LENS_GROUPS)[number];
 export interface Legend {
   title: string; kind: "ramp" | "cats"; stops?: string[]; min?: string; max?: string; cats?: { color: string; label: string }[];
-  note?: string; source?: string; approx?: boolean; hatch?: boolean;
+  note?: string; source?: string; approx?: boolean; hatch?: boolean; hatchLabel?: string;
   /** value at a position (0..1) on the ramp, formatted: used to label the legend range filter */
   at?: (t: number) => string;
 }
@@ -323,6 +324,7 @@ function buildLenses(): LensDef[] {
     L.push(districtLens({ id: "nf:" + key, name: `${m.label} (district)`, short: m.short, group: m.group, get: nf(key), stops: m.good === false ? BAD : GOOD,
       fmt: (v) => (isRatio ? `${fmtN(v)}${m.unit}` : `${fmtN(v, 1)}%`), source: SRC.dNfhs, desc: `NFHS-5 district factsheet indicator.`, note: "NFHS-5 covers 707 districts as they stood in 2019-21" }));
   }
+  L.push(...layerLenses());
   for (const ind of indicators) if (ind.level === "state") L.push(indicatorLens(ind));
   for (const k of ["all", ...HAZARD_KINDS]) L.push(hazardLens(k));
   L.push({ id: "military", name: "Defence establishments", short: "Defence", group: "History", level: "overlay", overlay: "military", base: "muted", terrainLike: true, source: SRC.mil,

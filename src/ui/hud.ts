@@ -180,7 +180,7 @@ export function renderLegend() {
     if (filterable) h += `<div class="lfr">${r ? `Showing ${esc(L.at!(r[0]))} – ${esc(L.at!(r[1]))} <button type="button" class="lclear">Show all</button>` : `<span class="lhint">Drag across the scale to filter</span>`}</div>`;
   }
   if (L.cats?.length) h += `<div class="cats">${L.cats.map((c) => `<div class="cat" title="${esc(c.label)}"><i style="background:${c.color}"></i>${esc(c.label)}</div>`).join("")}</div>`;
-  if (L.hatch) h += `<div class="note hatchnote"><i class="hatchsw"></i> no data (newer district)</div>`;
+  if (L.hatch) h += `<div class="note hatchnote"><i class="hatchsw"></i> ${esc(L.hatchLabel ?? "no data (newer district)")}</div>`;
   // a legend with no ramp or swatches (e.g. Political) keeps its note visible even when compact
   if (L.note) h += `<div class="note${!(L.kind === "ramp" && L.stops) && !L.cats?.length ? " hatchnote" : ""}">${esc(L.note)}</div>`;
   h += srcCap(L.source, L.approx);

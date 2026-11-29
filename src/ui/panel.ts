@@ -16,6 +16,8 @@ import { openCompare } from "./compare";
 import { follow3D } from "./view3dctl";
 import { panelInsets } from "./mobile";
 import { isPhone } from "./device";
+import { pcAtCell, pcsInCells, parties, seatsBy, monsoonAt, monsoonState, monsoonInfo, pm25At, pm25State, pm25Info, cropsAt, cropsState, cropsInfo, motherTongueAt, digitalState, type Pc } from "../core/layers";
+import { N } from "../core/world";
 
 const panel = () => $("panel");
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, " ");
@@ -250,6 +252,7 @@ function statePanel(id: string) {
     const res = resources.filter((r) => stateOfLL(r.lon, r.lat) === id);
     if (res.length) h += `<h3>Resources</h3><div class="chips">${[...new Set(res.map((r) => r.kind))].map((k) => `<span class="chip"><img src="${badgeURL(k, RESOURCE_COLOR[k] ?? "#777", 14)}" style="width:14px;height:14px;vertical-align:-2px" alt=""> ${cap(k)}</span>`).join("")}</div>`;
     const inf = infra.filter((r) => stateOfLL(r.lon, r.lat) === id);
+    h += stateLayers(id);
     if (inf.length) h += `<h3>Infrastructure</h3><ul class="list">${inf.slice(0, 12).map((f) => `<li class="link" data-sel="infra:${esc(f.id)}"><img src="${badgeURL(f.kind, INFRA_COLOR[f.kind] ?? "#556", 22, "diamond")}" alt="">${esc(f.name)}<span class="r">${cap(f.kind)}</span></li>`).join("")}</ul>`;
   }
   if (stateTab === "people") {
@@ -353,6 +356,60 @@ function miscPanel(sel: NonNullable<Selection>) {
   }
   return "";
 }
+
+// ---- data layers (Lok Sabha 2024, monsoon, PM2.5, crops, mother tongue, digital) ----
+const pShort = (k: number | null) => (k === null ? "—" : parties[k]?.short ?? "?");
+const pColor = (k: number) => parties[k]?.color ?? "#a89f91";
+const tonnes = (t: number) => (t >= 1e6 ? `${(t / 1e6).toLocaleString("en-IN", { maximumFractionDigits: 2 })} Mt` : `${Math.round(t / 1e3).toLocaleString("en-IN")} kt`);
+const pcLine = (p: Pc) => `<span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${pColor(p.party)};margin-right:4px"></span><b>${esc(p.name)}</b>: ${esc(p.winner)} (${esc(pShort(p.party))})${p.unopposed ? " · elected unopposed" : ` · ${n1(p.share ?? undefined)}% of votes · margin ${n0(p.margin ?? undefined)} (${n1(p.marginPct ?? undefined)} pts) over ${esc(pShort(p.runner))}`}${p.approx ? ' <span class="muted">(pre-delimitation outline)</span>' : ""}`;
+function districtLayers(id: string, k: number): string {
+  let h = "";
+  const rows: [string, string][] = [];
+  const mo = monsoonAt(id);
+  if (mo && monsoonInfo) { const [a, nm, dep] = mo.v; rows.push([`Monsoon ${monsoonInfo.season} rain`, `${dep > 0 ? "+" : ""}${dep}% vs normal <span class="muted">(${n0(a)} of ${n0(nm)} mm${mo.from ? `, ${esc(districtById.get(mo.from)?.name ?? "parent")} figure` : ""})</span>`]); }
+  const pm = pm25At(id);
+  if (pm !== undefined && pm25Info) rows.push([`PM2.5 (${pm25Info.year} mean)`, `${n1(pm)} µg/m³`]);
+  const cr = cropsAt(id);
+  if (cr && cropsInfo) rows.push([`Foodgrains ${cropsInfo.year}`, `${tonnes(cr.foodgrain)} <span class="muted">(rice ${tonnes(cr.rice)}, wheat ${tonnes(cr.wheat)})</span>`]);
+  const mt = motherTongueAt(id);
+  if (mt) rows.push(["Largest mother tongue (2011)", `${esc(mt.top)} ${n1(mt.share)}%${mt.second ? ` · ${esc(mt.second)} ${n1(mt.share2)}%` : ""}${mt.from ? ` <span class="muted">(${esc(districtById.get(mt.from)?.name ?? "parent")}, 2011)</span>` : ""}`]);
+  if (rows.length) h += `<h3>Data layers</h3>` + kv(rows) + srcCap([mo && "Monsoon rainfall departure", pm !== undefined && "Air quality: PM2.5", cr && "Crop production by district", mt && "Mother tongue by district"].filter(Boolean).map((x) => srcOf(x as string)).filter(Boolean).join(" | "));
+  if (k > 0 && parties.length) {
+    const cells: number[] = []; for (let i = 0; i < N; i++) if (districtIdx[i] === k) cells.push(i);
+    const list = pcsInCells(cells);
+    const here = lastHex >= 0 && districtIdx[lastHex] === k ? pcAtCell(lastHex) : undefined;
+    if (list.length) {
+      h += `<h3>Lok Sabha 2024</h3><div class="pcl">${(here ? [{ pc: here, n: 0 }, ...list.filter((x) => x.pc !== here)] : list).slice(0, 6).map(({ pc }) => `<div style="margin:5px 0;line-height:1.35">${pcLine(pc)}${pc === here ? ' <span class="muted">· this hex</span>' : ""}</div>`).join("")}</div>`;
+      h += srcCap(srcOf("Lok Sabha 2024 results"));
+    }
+  }
+  return h;
+}
+function stateLayers(id: string): string {
+  let h = "";
+  const seats = seatsBy(id);
+  if (seats.length) {
+    const tot = seats.reduce((a, x) => a + x.seats, 0);
+    h += `<h3>Lok Sabha 2024 · ${tot} seat${tot > 1 ? "s" : ""}</h3>` + bars(seats.map((x) => ({ label: `${pShort(x.party)} · ${parties[x.party]?.name ?? ""}`, v: x.seats, color: pColor(x.party) })), "", Math.max(...seats.map((x) => x.seats)));
+    h += srcCap(srcOf("Lok Sabha 2024 results"));
+  }
+  const rows: [string, string][] = [];
+  const mo = monsoonState(id);
+  if (mo && monsoonInfo) rows.push([`Monsoon ${monsoonInfo.season} rain`, `${mo[2] > 0 ? "+" : ""}${mo[2]}% vs normal <span class="muted">(${n0(mo[0])} of ${n0(mo[1])} mm)</span>`]);
+  const pm = pm25State(id);
+  if (pm !== undefined && pm25Info) rows.push([`PM2.5 (${pm25Info.year}, pop.-weighted)`, `${n1(pm)} µg/m³`]);
+  const cr = cropsState(id);
+  if (cr && cropsInfo) rows.push([`Foodgrains ${cropsInfo.year}`, `${tonnes(cr.foodgrain)} <span class="muted">(rice ${tonnes(cr.rice)}, wheat ${tonnes(cr.wheat)}; sum of ${cr.districts} districts)</span>`]);
+  const dg = digitalState(id);
+  if (dg) {
+    if (dg.womenInternet !== undefined || dg.menInternet !== undefined) rows.push(["Ever used internet (NFHS-5)", `women ${n1(dg.womenInternet)}% · men ${n1(dg.menInternet)}%`]);
+    if (dg.womenMobile !== undefined) rows.push(["Women with own mobile (NFHS-5)", `${n1(dg.womenMobile)}%`]);
+    if (dg.womenBank !== undefined) rows.push(["Women with bank account (NFHS-5)", `${n1(dg.womenBank)}%`]);
+  }
+  if (rows.length) h += `<h3>Data layers</h3>` + kv(rows) + srcCap([mo && "Monsoon rainfall departure", pm !== undefined && "Air quality: PM2.5", cr && "Crop production by district", dg && "Digital inclusion by state"].filter(Boolean).map((x) => srcOf(x as string)).filter(Boolean).join(" | "));
+  return h;
+}
+
 function stateNameLL(lon: number, lat: number) { const id = stateOfLL(lon, lat); return esc(stateById.get(id)?.name ?? (id || "")); }
 
 // ---- districts ----
@@ -411,6 +468,7 @@ function districtPanel(id: string) {
       h += srcCap(srcOf("District religion"));
     }
   } else h += `<h3>Census 2011</h3><p class="muted">${formed ? "This district did not exist in 2011; see its parent district for census figures." : "No census figures for this district."}</p>`;
+  h += districtLayers(id, g?.k ?? 0);
   if (nf && Object.keys(nf).length) {
     h += `<h3>Health & household (NFHS-5)</h3><div class="nfb">`;
     const keys = Object.keys(NFHS_META).filter((k) => typeof nf[k] === "number");

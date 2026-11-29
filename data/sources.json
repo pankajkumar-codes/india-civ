@@ -474,5 +474,54 @@
   "source": "Derived from India Civ wonders.json, military.json and commerce.json",
   "vintage": "2025",
   "license": "Project license (derived)"
+ },
+ {
+  "dataset": "Lok Sabha 2024 results (elections.json)",
+  "source": "Election Commission of India, General Election 2024 results (results.eci.gov.in), candidate-wise votes as scraped by the arjunswaj/elections project on GitHub",
+  "vintage": "Declared 4 June 2024 (18th Lok Sabha); 543 constituencies",
+  "url": "https://github.com/arjunswaj/elections",
+  "license": "ECI public results (Government of India); no licence stated for the scrape"
+ },
+ {
+  "dataset": "Lok Sabha constituency boundaries (per-hex constituency)",
+  "source": "DataMeet maps, parliamentary constituencies 2019 (2008 delimitation), simplified by Arun Ganesh; matched to 2024 results by name",
+  "vintage": "Boundaries in force 2009-2024; Assam (2023) and J&K (2022) were redrawn, so hexes there use the old outlines where the name survives and are blank otherwise",
+  "url": "https://github.com/datameet/maps/tree/master/parliamentary-constituencies",
+  "license": "CC0 1.0 (simplified set); DataMeet: CC BY-SA 2.5 India"
+ },
+ {
+  "dataset": "Monsoon rainfall departure (monsoon.json)",
+  "source": "IMD District Rainfall Distribution (mausam.imd.gov.in), parsed daily by sayantan-aquacarta/rainfall-pipeline (MIT)",
+  "vintage": "Southwest monsoon 2026, 2026-06-01 to 2026-09-29 (cumulative; normal = IMD long-period average); refreshed monthly",
+  "url": "https://mausam.imd.gov.in/imd_latest/contents/rainfall_statistics_3.php",
+  "license": "IMD public data; parser MIT (github.com/sayantan-aquacarta/rainfall-pipeline)"
+ },
+ {
+  "dataset": "Air quality: PM2.5 annual mean (layers.json pm25)",
+  "source": "ACAG / Washington University in St. Louis, SatPM V6.GL.03 (CNN hybrid PM2.5); satellite AOD + GEOS-Chem + ground monitors, via the public AWS bucket s3://satpmdata",
+  "vintage": "Annual mean 2024; district = area mean over map hexes (0.1° grid), state = ACAG population-weighted mean",
+  "url": "https://sites.wustl.edu/acag/datasets/surface-pm2-5/",
+  "license": "CC BY 4.0 (cite Shen et al., satpm.org)"
+ },
+ {
+  "dataset": "Crop production by district (layers.json crops)",
+  "source": "Directorate of Economics & Statistics, MoA&FW: Crops APY report (data.desagri.gov.in), district level; CSV compiled by Bharatnomy-in/BN-DATA (GitHub)",
+  "vintage": "Agricultural year 2022-23 (July-June); foodgrains computed as cereals + pulses over all seasons",
+  "url": "https://data.desagri.gov.in/website/crops-apy-report-web",
+  "license": "Government of India open data (GODL-India)"
+ },
+ {
+  "dataset": "Mother tongue by district (layers.json motherTongue)",
+  "source": "Census of India 2011, table C-16 Population by mother tongue (district), as digitised in the saketlab/censusindia R package v0.4.0",
+  "vintage": "Census 2011 (640 districts); districts formed later show their parent district",
+  "url": "https://github.com/saketlab/censusindia",
+  "license": "Census of India (Government of India open data); package code MIT"
+ },
+ {
+  "dataset": "Digital inclusion by state (layers.json digital)",
+  "source": "MoHFW/IIPS National Family Health Survey NFHS-5 state fact sheets (rchiips.org), CSV compiled by pratapvardhan/NFHS-5",
+  "vintage": "NFHS-5, 2019-21 (NFHS-6 and TRAI state-level internet subscriptions were not machine-fetchable for this build)",
+  "url": "https://github.com/pratapvardhan/NFHS-5",
+  "license": "CC BY 4.0 (compilation); NFHS: Government of India"
  }
 ]

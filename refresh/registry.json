@@ -32,7 +32,18 @@
       "cadence": "monthly",
       "enabled": false,
       "_note": "Enable after adding the DATA_GOV_IN_API_KEY repository secret and filling resources below with data.gov.in resource ids.",
-      "params": { "resources": {} }
+      "params": {
+        "resources": {}
+      }
+    },
+    {
+      "id": "imd-monsoon-districts",
+      "dataset": "Southwest monsoon rainfall departure from normal by district (IMD District Rainfall Distribution, season to date)",
+      "fetcher": "imd_monsoon",
+      "target": "data/monsoon.json",
+      "cadence": "monthly (IMD reports daily; the season ends 30 Sep)",
+      "enabled": true,
+      "params": {}
     }
   ]
 }

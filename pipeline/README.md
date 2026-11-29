@@ -68,3 +68,43 @@ python3 pipeline/build_city_yields.py        # -> data/cities.json (deterministi
 Rules: Food = cultivators + agricultural labourers + livestock/forestry/fishing/plantation workers; Production = mining + manufacturing (household and other) + electricity/gas/water + construction workers; Science = information & communication + finance/real estate/professional workers (Census sections J, K–M); Culture = arts, entertainment, other services and household employers (R–U); Gold = state GSDP 2023-24 × the city district(s)' share of state population (Census 2011), an estimate; Faith = Overture places of worship with confidence ≥ 0.5 in the city's district(s). Display = 1 + 29 × (ln count − ln min) ÷ (ln max − ln min). A district badge appears when the city's share of workers in an industry is ≥ 1.25 × India's share (top 5); the title comes from the strongest one.
 
 Not available: censusindia.gov.in, data.gov.in, MoSPI, UN WUP, the World Bank API and the Overpass API were unreachable from the build machine, so the B-04 table comes via Mint's collation, there is no recent city population estimate (only Census 2011), no PLFS state totals, and places of worship come from Overture rather than OSM directly.
+## Data layers (elections, monsoon, air, crops, languages, digital)
+
+Each layer is one reproducible script. Raw downloads go to `pipeline/cache/layers/<layer>/` (git-ignored) and every
+file is recorded in `data/provenance/layers.json` as `{source, url, retrieved, sha256, bytes, usedBy}` by
+`pipeline/layer_fetch.py`. A cached file is reused; pass `--refresh` to download again. Shared helpers (state-name
+normalisation, district-name matching against `data/districts.json` + `data/gen/districts_aliases.py`, sources.json
+upsert, run-length encoding) are in `pipeline/layer_common.py`. Each script prints its district match rate.
+
+```sh
+pip install numpy shapely netCDF4 pyreadr
+python3 pipeline/build_lok_sabha.py       # data/elections.json   (+ per-hex constituency, run-length encoded)
+python3 pipeline/build_monsoon.py         # data/monsoon.json     (latest IMD season; also refreshed monthly, see refresh/)
+python3 pipeline/build_pm25.py            # data/layers.json pm25
+python3 pipeline/build_crops.py           # data/layers.json crops
+python3 pipeline/build_mother_tongue.py   # data/layers.json motherTongue
+python3 pipeline/build_digital.py         # data/layers.json digital
+python3 data/validate_layers.py           # checks the three files, sources.json entries and provenance records
+```
+
+| Layer | Script | Source (vintage) | Licence |
+| --- | --- | --- | --- |
+| Lok Sabha 2024: winner, party, vote share, margin per constituency; hexes assigned to constituencies | `build_lok_sabha.py` | ECI results declared 4 Jun 2024, candidate-wise CSV scraped by [arjunswaj/elections](https://github.com/arjunswaj/elections); PC outlines: [DataMeet `india_pc_2019_simplified`](https://github.com/datameet/maps/tree/master/parliamentary-constituencies) (2008 delimitation) | ECI public results; outlines CC0 |
+| Monsoon rainfall departure from normal, by district and state | `build_monsoon.py` | IMD District Rainfall Distribution (season to date from 1 June), parsed daily by [sayantan-aquacarta/rainfall-pipeline](https://github.com/sayantan-aquacarta/rainfall-pipeline); 2026 season, report of 29 Sep 2026 | IMD public data; parser MIT |
+| PM2.5 annual mean by district (area mean over map hexes) and state (population-weighted) | `build_pm25.py` | ACAG / WashU SatPM V6.GL.03, 2024, 0.1° global grid and India region summary, from the public bucket `s3://satpmdata` | CC BY 4.0 |
+| Foodgrain, rice, wheat, pulses production by district | `build_crops.py` | DES Crops APY report (district, all seasons), 2022-23, CSV compiled by [Bharatnomy-in/BN-DATA](https://github.com/Bharatnomy-in/BN-DATA) | GODL-India |
+| Largest mother tongue by district | `build_mother_tongue.py` | Census 2011 C-16 (district), from the [saketlab/censusindia](https://github.com/saketlab/censusindia) R package v0.4.0 data | Census of India; package MIT |
+| Internet use (women, men), women's own phone and bank account, by state | `build_digital.py` | NFHS-5 (2019-21) state fact sheets, CSV by [pratapvardhan/NFHS-5](https://github.com/pratapvardhan/NFHS-5) | CC BY 4.0 |
+
+Method notes
+- **Constituency hexes.** A hex takes the 2019-outline constituency containing its centre; leftovers take the nearest
+  outline of the same state (< 25 km); 8 small constituencies (city seats, Lakshadweep, Chandigarh...) borrow their
+  nearest hex. 2024 results are matched to outlines by name within the state (J&K and Ladakh pooled), with the PC
+  number as a tiebreak. Assam (2023 delimitation) and J&K (2022) were redrawn: outlines whose name survives carry the
+  2024 result (marked as old outlines); Kaliabor, Tezpur, Nowgong, Mangaldoi and Autonomous District have no 2024
+  successor by name, so 218 Assam hexes are left blank and Kaziranga, Sonitpur, Nagaon, Darrang-Udalguri and Diphu are
+  listed in the state panel only. The DataMeet file names PC 30 of Maharashtra "Mumbai South"; it is matched to
+  Mumbai South Central by number.
+- **Not built** (sources not reachable from the build environment, Nov 2026): Census 2011 D-series migration tables
+  (censusindia.gov.in only), CGWB Dynamic Ground Water Resources (cgwb.gov.in / INGRES PDFs only), TRAI
+  state/circle internet subscriptions (trai.gov.in PDFs only), NFHS-6 fact sheets (no reachable machine-readable copy).
