@@ -14,6 +14,8 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: refresh-data
@@ -44,9 +46,22 @@ jobs:
           fi
       - name: Check the site still builds
         run: npm ci && npm run build:web
-      - name: Commit refreshed data (triggers Vercel redeploy)
+      # main is protected (required checks, PRs only), so the refresh goes to its own branch and PR.
+      # PRs opened with the built-in token do not start pull_request workflows, so CI is started
+      # explicitly on the branch; the PR then waits for the usual review and merge.
+      - name: Open a pull request with the refreshed data
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "india-civ-refresh"
           git config user.email "actions@users.noreply.github.com"
           git add data/
-          git diff --cached --quiet && echo "No changes" || (git commit -m "Data refresh $(date -u +%F)" && git push)
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          day=$(date -u +%F)
+          branch="data-refresh/$day-${{ github.run_id }}"
+          git checkout -b "$branch"
+          git commit -m "Data refresh $day"
+          git push -u origin "$branch"
+          gh pr create --base main --head "$branch" --title "Data refresh $day" \
+            --body "Monthly data refresh (workflow run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Feed status is in data/refresh-status.json."
+          gh workflow run ci.yml --ref "$branch"

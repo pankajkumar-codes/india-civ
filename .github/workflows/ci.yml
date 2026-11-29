@@ -1,0 +1,76 @@
+name: CI
+
+# Required checks for pull requests to main: build, data-validation, ui-smoke.
+# workflow_dispatch lets the monthly data refresh start these checks on its own PR branch
+# (PRs opened with the built-in token do not trigger pull_request runs).
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Type check and build the website (tsc + vite build --mode web)
+        run: npm run build:web
+      - name: Build the single-file offline version
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-web
+          path: dist-web
+          retention-days: 3
+
+  data-validation:
+    name: data-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q shapely pyshp
+      # validate_districts.py is left out: it needs the raw district shapefiles, which are not in the repo.
+      - run: python3 data/validate.py
+      - run: python3 data/validate_history.py
+      - run: python3 data/validate_advisors.py
+      - run: python3 data/validate_layers.py
+
+  ui-smoke:
+    name: ui-smoke
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-web
+          path: dist-web
+      - run: npx playwright install --with-deps chromium
+      - name: Open the built site on desktop and phone sizes, check it boots and search works
+        run: npm run smoke
