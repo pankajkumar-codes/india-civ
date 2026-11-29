@@ -15,18 +15,32 @@ try {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(`[${vp.name}] ${e.message}`));
-    page.on("console", (m) => { if (m.type() === "error") errors.push(`[${vp.name}] console: ${m.text()}`); });
+    // Any console error fails the run. The site loads nothing external at runtime today; if that
+    // changes, list known-harmless messages here with a comment saying why.
+    const IGNORE = [];
+    page.on("console", (m) => { if (m.type() === "error" && !IGNORE.some((r) => r.test(m.text()))) errors.push(`[${vp.name}] console: ${m.text()}`); });
     page.on("requestfailed", (r) => { if (r.url().startsWith(url)) errors.push(`[${vp.name}] request failed: ${r.url()}`); });
 
     await page.goto(url, { waitUntil: "load" });
     const map = page.locator("#map");
     await map.waitFor({ state: "visible", timeout: 30_000 });
     const box = await map.boundingBox();
-    check(!!box && box.width > 100 && box.height > 100, `${vp.name}: map canvas is drawn (${box ? `${Math.round(box.width)}x${Math.round(box.height)}` : "none"})`);
+    check(!!box && box.width > 100 && box.height > 100, `${vp.name}: map canvas has a size (${box ? `${Math.round(box.width)}x${Math.round(box.height)}` : "none"})`);
+    // Something must actually be painted: sample a grid of pixels and require several distinct colours.
+    const colours = await page.waitForFunction(() => {
+      const src = document.getElementById("map");
+      const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+      const g = c.getContext("2d"); g.drawImage(src, 0, 0, 64, 64);
+      const d = g.getImageData(0, 0, 64, 64).data, seen = new Set();
+      for (let i = 0; i < d.length; i += 4 * 7) seen.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`);
+      return seen.size >= 8 ? seen.size : false;
+    }, null, { timeout: 20_000, polling: 250 }).then((h) => h.jsonValue(), () => 0);
+    check(colours >= 8, `${vp.name}: map is painted (${colours} distinct colours sampled)`);
 
     // close the intro card if shown (the Explore button), then wait for it to fade out
     const explore = page.locator("#btnExplore");
-    if (await explore.waitFor({ state: "visible", timeout: 15_000 }).then(() => true, () => false)) await explore.click();
+    const introShown = await page.evaluate(() => { const i = document.getElementById("intro"); return !!i && getComputedStyle(i).display !== "none"; });
+    if (introShown && await explore.waitFor({ state: "visible", timeout: 15_000 }).then(() => true, () => false)) await explore.click();
     await page.waitForFunction(() => { const i = document.getElementById("intro"); return !i || getComputedStyle(i).display === "none"; }, null, { timeout: 10_000 });
     if (vp.isMobile) await page.tap("#btnSearch"); // phones show a search icon that expands the field
     await page.fill("#search", "Mumbai");
