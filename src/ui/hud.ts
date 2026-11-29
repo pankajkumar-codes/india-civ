@@ -83,7 +83,16 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
     sea: "coastal shipping between the major and listed ports, drawn as sea lanes (schematic, not charted shipping lanes)",
     empires: "schematic extents, not surveyed borders",
   };
-  $("layers").innerHTML = groups.map(([g, items]) => `<h4>${g}</h4>` + items.map(([k, label]) => `<label><input type="checkbox" data-layer="${k}" ${app.layers[k] ? "checked" : ""}/> ${label}${layerNote[k] ? `<br><span class="muted small">${layerNote[k]}</span>` : ""}</label>`).join("")).join("");
+  $("layers").innerHTML = groups.map(([g, items]) => `<h4>${g}</h4>` + items.map(([k, label]) => {
+    const box = `<label><input type="checkbox" data-layer="${k}" ${app.layers[k] ? "checked" : ""}/> ${label}</label>`;
+    // source notes sit behind an (i) button so the list stays clean
+    return layerNote[k] ? `<div class="lrow">${box}<button type="button" class="linfo" aria-expanded="false" aria-label="About ${esc(label)}" title="${esc(layerNote[k]!)}">i</button></div><div class="lnote" hidden>${esc(layerNote[k]!)}</div>` : box;
+  }).join("")).join("");
+  $("layers").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>(".linfo"); if (!b) return;
+    e.stopPropagation(); const n = b.parentElement!.nextElementSibling as HTMLElement;
+    n.hidden = !n.hidden; b.setAttribute("aria-expanded", String(!n.hidden));
+  });
   $("layers").addEventListener("change", (e) => { const i = e.target as HTMLInputElement; const k = i.dataset.layer as keyof Layers; if (k) { app.layers[k] = i.checked; emit("layers"); } });
   on("layers", () => $("layers").querySelectorAll<HTMLInputElement>("input[data-layer]").forEach((i) => (i.checked = !!app.layers[i.dataset.layer as keyof Layers])));
   $("btnLayers").addEventListener("click", (e) => { e.stopPropagation(); $("layers").hidden = !$("layers").hidden; $("btnLayers").setAttribute("aria-expanded", String(!$("layers").hidden)); });
