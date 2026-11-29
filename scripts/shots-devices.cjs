@@ -42,7 +42,7 @@ const views = [
   { name: "52-air-routes", hash: INDIA, act: (p) => layer(p, "air") },
   { name: "53-3d-rail-roads", hash: "#x=-500&y=-400&z=1.6", act: to3d },
   { name: "57-yield-breakdown", hash: "#sel=city:patna", act: (p) => p.click("[data-yield=food]") },
-  { name: "54-3d-taj-yamuna", dev: { viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1 }, hash: "#z=20&sel=wonder:taj-mahal", act: to3d },
+  { name: "54-3d-taj-yamuna", dev: { viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1 }, query: "?debug", hash: "#x=-348&y=-573&z=1.6", act: async (p) => { await to3d(p); await p.evaluate(() => window.__hooks.flyTo(78.042, 27.175, 2.5)); await p.waitForTimeout(6000); } },
   { name: "55-3d-city-districts", dev: { viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1 }, hash: "#sel=city:patna", act: to3d },
   { name: "60-lok-sabha-2024", hash: INDIA + "&lens=ls2024" },
   { name: "61-monsoon-2026", hash: INDIA + "&lens=monsoon" },
@@ -105,7 +105,7 @@ for (const [dev, states] of Object.entries(per)) for (const s of states) views.p
     const page = await ctx.newPage();
     page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !GPU_NOISE.test(m.text())) errors.push(`${v.name}: ${m.text()}`); });
     page.on("pageerror", (e) => errors.push(`${v.name}: PAGEERROR ${e.message}`));
-    await page.goto(url + v.hash);
+    await page.goto(url + (v.query || "") + v.hash); // ?debug exposes window.__hooks (3D fly-to)
     try {
       if (!v.hash) { await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 }); }
       await page.waitForTimeout(2500);

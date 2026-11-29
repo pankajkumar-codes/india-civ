@@ -73,10 +73,16 @@ const views = [
     page.on("pageerror", (e) => errors.push(`${v.name}: PAGEERROR ${e.message}`));
     await page.goto(url + v.hash);
     if (v.early) { await page.waitForTimeout(60); await page.screenshot({ path: path.join(out, v.name + ".png") }); await page.close(); continue; }
-    if (!v.hash && !v.noclick) { await page.waitForTimeout(1200); await page.click("#btnExplore"); }
-    await page.waitForTimeout(2500); await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => {}); await page.waitForTimeout(300);
-    try { if (v.act) { await v.act(page); await page.waitForTimeout(700); } }
-    catch (e) { errors.push(`${v.name}: SKIPPED ${e.message.split("\n")[0]}`); await page.close(); continue; } // keep the committed file
+    try {
+      if (!v.hash && !v.noclick) { await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 }); }
+      await page.waitForTimeout(2500);
+      await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => { throw new Error("loading screen still up"); });
+      await page.waitForTimeout(300);
+      if (v.act) { await v.act(page); await page.waitForTimeout(700); }
+    } catch (e) {
+      // keep the committed file rather than overwrite it with the wrong state
+      errors.push(`${v.name}: SKIPPED ${e.message.split("\n")[0]}`); await page.close(); continue;
+    }
     await page.screenshot({ path: path.join(out, v.name + ".png") });
     await page.close();
   }

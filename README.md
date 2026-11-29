@@ -60,7 +60,7 @@ You can also open `dist/index.html` directly in a browser. Add `?debug` to the U
 Dev helpers (they need Playwright):
 
 ```sh
-node scripts/shots.cjs [outdir] [name-filter…]           # docs/screens views 01-49, from dist/index.html
+node scripts/shots.cjs [outdir] [name-filter…]           # docs/screens views 01-49 and 65-69, from dist/index.html
 node scripts/shots-devices.cjs [outdir] [name-filter…]   # views 50-64, city-yield-breakdown, 3d-mobile-iphone, m-* devices, adv-* dashboards
 node scripts/perf.cjs                                    # pan frame-time benchmark at three zoom levels
 ```
