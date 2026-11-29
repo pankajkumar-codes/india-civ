@@ -68,7 +68,8 @@ function distNum(o: { id: string; name: string; short: string; group: LensDef["g
     id: o.id, name: o.name, short: o.short, group: o.group, level: "district", stops: o.stops, source: o.source, desc: o.desc,
     cellColor: (i) => { if (!stateIdx[i]) return undefined; const v = o.get(wid(i)); return v === undefined ? null : ramp(o.stops, norm(v)); },
     cellValue: (i) => { const v = o.get(wid(i)); return v === undefined ? "no data" : o.fmt(v); },
-    legend: () => { const [a, b] = rng(); return { title: o.name, kind: "ramp", stops: o.stops, min: o.fmt(a), max: o.fmt(b), source: o.source, hatch: true, hatchLabel: o.hatchLabel ?? "no data", note: o.note }; },
+    cellT: (i) => { if (!stateIdx[i]) return undefined; const v = o.get(wid(i)); return v === undefined ? undefined : norm(v); },
+    legend: () => { const [a, b] = rng(); const inv = (t: number) => o.scale === "sqrt" ? (Math.sqrt(Math.max(0, a)) + t * (Math.sqrt(b) - Math.sqrt(Math.max(0, a)))) ** 2 : a + t * (b - a); return { title: o.name, kind: "ramp", stops: o.stops, min: o.fmt(a), max: o.fmt(b), source: o.source, hatch: true, hatchLabel: o.hatchLabel ?? "no data", note: o.note, at: (t) => o.fmt(inv(t)) }; },
   };
 }
 function stateNum(o: { id: string; name: string; short: string; group: LensDef["group"]; desc: string; source?: string; stops: string[]; get: (st: string) => number | undefined; fmt: (v: number) => string; note?: string }): LensDef {
@@ -78,7 +79,8 @@ function stateNum(o: { id: string; name: string; short: string; group: LensDef["
     id: o.id, name: o.name, short: o.short, group: o.group, level: "state", stops: o.stops, source: o.source, desc: o.desc,
     stateColor: (k) => { const v = o.get(sid(k)); if (v === undefined) return NODATA; const [a, b] = rng(); return ramp(o.stops, (v - a) / (b - a || 1)); },
     value: (k) => { const v = o.get(sid(k)); return v === undefined ? "no data" : o.fmt(v); },
-    legend: () => { const [a, b] = rng(); return { title: o.name, kind: "ramp", stops: o.stops, min: o.fmt(a), max: o.fmt(b), source: o.source, note: o.note }; },
+    cellT: (i) => { const k = stateIdx[i]; if (!k) return undefined; const v = o.get(sid(k)); if (v === undefined) return undefined; const [a, b] = rng(); return (v - a) / (b - a || 1); },
+    legend: () => { const [a, b] = rng(); return { title: o.name, kind: "ramp", stops: o.stops, min: o.fmt(a), max: o.fmt(b), source: o.source, note: o.note, at: (t) => o.fmt(a + t * (b - a)) }; },
   };
 }
 
