@@ -776,3 +776,11 @@ html.phone #app:has(> #panel.full:not([hidden])) #zoomctl { display: none; }
 #layers .linfo[aria-expanded="true"] { background: #7a4a12; color: #fbf3dc; }
 #layers .lnote { margin: 0 0 4px 24px; font-size: 11.5px; line-height: 1.35; color: var(--ink2); font-style: italic; }
 html.touch #layers .linfo { width: 30px; height: 30px; font-size: 14px; }
+
+/* top-bar chip explanations (hover / focus / tap) */
+.stat { cursor: help; }
+#statTip { position: fixed; z-index: 60; width: min(300px, calc(100vw - 16px)); box-sizing: border-box; padding: 10px 12px; border-radius: 10px; background: #f3e7c8; color: #2a1d10; border: 1px solid var(--bronze); box-shadow: 0 8px 24px rgba(0,0,0,.45); font-size: 13px; line-height: 1.4; pointer-events: none; }
+#statTip b { font-family: var(--serif); font-size: 15px; color: #6a4a22; }
+#statTip .tv { float: right; font-family: var(--serif); font-weight: 700; font-size: 15px; color: #2a1d10; margin-left: 8px; }
+#statTip p { margin: 4px 0 0; }
+#statTip small { display: block; margin-top: 6px; color: #6b5a42; font-size: 11.5px; font-style: italic; }

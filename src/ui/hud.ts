@@ -31,11 +31,21 @@ export function nationalTotals() {
 const YI = (bg: string, sym: string, fg = "#fff") => `<i class="yico" style="background:${bg};color:${fg}">${sym}</i>`;
 export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () => void }) {
   const t = nationalTotals();
+  const NAME: Record<string, [string, string]> = {
+    turn: ["Year", "The year the map shows. It is today's India; in History mode it is the year on the timeline."],
+    pop: ["Population of India", "How many people live in India."],
+    food: ["Food: farm output", "What India's farms, livestock, forests and fisheries produce in a year, in US dollars."],
+    prod: ["Production: industry output", "What India's mines, factories, power plants and construction produce in a year, in US dollars."],
+    gold: ["Gold: the whole economy (GDP)", "The value of everything India produces in a year, in US dollars."],
+    sci: ["Science: top institutes", "Number of IITs and IIMs, India's leading technology and management institutes."],
+    cult: ["Culture: World Heritage Sites", "Number of UNESCO World Heritage Sites in India."],
+    faith: ["Faith: holy places", "Number of sacred sites on the map: holy-city districts, temple wonders and historic temples and Buddhist sites."],
+  };
   const stat = (key: string, icon: string, label: string, val: string, title: string, opt = false) =>
-    `<div class="stat${opt ? " opt" : ""}" data-stat="${key}" title="${esc(title)}" tabindex="0" aria-label="${esc(label + ": " + title)}">${icon}<span class="lbl">${label}</span><b>${val}</b></div>`;
+    `<div class="stat${opt ? " opt" : ""}" data-stat="${key}" data-src="${esc(title)}" tabindex="0" role="button" aria-describedby="statTip" aria-label="${esc((NAME[key]?.[0] ?? label) + ". " + (NAME[key]?.[1] ?? "") + " " + title)}">${icon}<span class="lbl">${label}</span><b>${val}</b></div>`;
   const gsdpSrc = srcOf("State GSDP"), popSrc = srcOf("State population projections");
   $("stats").innerHTML =
-    stat("turn", YI("radial-gradient(#9fd0ff,#2b6c9e)", "⌛"), "Turn", `<span id="turnYear">2024 CE</span>`, "The current turn: the present day (or the History-mode year)") +
+    stat("turn", YI("radial-gradient(#9fd0ff,#2b6c9e)", "⌛"), "Turn", `<span id="turnYear">2024 CE</span>`, "") +
     stat("pop", YI("radial-gradient(#ffb0a0,#b5523a)", "☺"), "Pop", fmtBig(t.pop), t.livePop ? `Population ${t.livePop.year ?? ""}: World Bank (${t.livePop.code ?? "SP.POP.TOTL"}), refreshed automatically ${fmtDate(liveNational?.fetchedAt)}` : `Population: sum of state projections for 2025 (${popSrc})`) +
     stat("food", YI("#6aa84f", "F"), "Food", "$" + fmtBig(t.agri), `Food: agriculture & allied GVA — each state's GSDP × its farm share (${t.secVintage}, approx.)`) +
     stat("prod", YI("#b5653a", "P"), "Prod", "$" + fmtBig(t.ind), `Production: industry GVA (mining, manufacturing, power, construction) — GSDP × industry share (approx.)`) +
@@ -60,10 +70,33 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
       const s = statsEl.querySelector<HTMLElement>(`[data-stat=${k}] b`); if (!s) continue;
       if (!s.dataset.v) s.dataset.v = s.textContent ?? "";
       s.textContent = hist ? "—" : s.dataset.v; s.parentElement!.classList.toggle("dim", hist);
-      s.parentElement!.title = hist ? "Present-day figure: not estimated for historical years" : s.parentElement!.title;
+      s.parentElement!.dataset.hist = hist ? "1" : "";
     }
   };
   on("year", syncStats); on("mode", syncStats);
+
+  // hover (mouse), focus (keyboard) or tap (touch) a chip to see what it means and where the number comes from
+  const tip = document.createElement("div"); tip.id = "statTip"; tip.role = "tooltip"; tip.hidden = true; document.body.appendChild(tip);
+  let tipFor: HTMLElement | null = null, tipT = 0;
+  const showTip = (c: HTMLElement) => {
+    const k = c.dataset.stat ?? "", [name, what] = NAME[k] ?? [k, ""], val = c.querySelector("b")?.textContent ?? "";
+    const src = c.dataset.hist ? "Present-day figure: not estimated for historical years." : (c.dataset.src ?? "");
+    tip.innerHTML = `<b>${esc(name)}</b><span class="tv">${esc(val)}</span><p>${esc(what)}</p>${src ? `<small>${esc(src)}</small>` : ""}`;
+    if (tipFor !== c || tip.hidden) tipT = performance.now();
+    tip.hidden = false; tipFor = c;
+    const r = c.getBoundingClientRect(), w = tip.offsetWidth;
+    tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+    tip.style.top = r.bottom + 8 + "px";
+  };
+  const hideTip = () => { tip.hidden = true; tipFor = null; };
+  statsEl.addEventListener("pointerover", (e) => { if (e.pointerType !== "mouse") return; const c = (e.target as HTMLElement).closest<HTMLElement>(".stat"); if (c && c !== tipFor) showTip(c); });
+  statsEl.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideTip(); });
+  statsEl.addEventListener("focusin", (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>(".stat"); if (c) showTip(c); });
+  statsEl.addEventListener("focusout", hideTip);
+  statsEl.addEventListener("click", (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>(".stat"); if (!c) return; e.stopPropagation(); if (tipFor === c && !tip.hidden && performance.now() - tipT > 400) hideTip(); else showTip(c); });
+  statsEl.addEventListener("scroll", hideTip, { passive: true });
+  document.addEventListener("pointerdown", (e) => { if (!tip.hidden && !(e.target as HTMLElement).closest("#stats")) hideTip(); });
+  window.addEventListener("resize", hideTip);
 
   initQuickbar();
   initLensPicker();
