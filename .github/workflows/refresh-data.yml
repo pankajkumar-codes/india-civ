@@ -27,9 +27,11 @@ jobs:
     timeout-minutes: 20
     steps:
       # The token is not stored in git config, so install scripts (pip, npm) cannot pick it up;
-      # it is handed only to the final step.
+      # it is handed only to the final step. ref: main means every run, re-runs included, starts
+      # from the latest main, so the tree that is validated and built is exactly the one pushed.
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -51,7 +53,7 @@ jobs:
       - name: Check the site still builds
         run: npm ci && npm run build:web
       # main is protected (required checks, PRs only), so the refresh goes to one fixed branch,
-      # data-refresh, rebuilt on the latest main and force-pushed on every run (re-runs included).
+      # data-refresh, built on the latest main (see checkout) and force-pushed on every run.
       # There is at most one open refresh PR: a later run updates it instead of opening another, so
       # PRs never pile up or conflict. If the push is rejected (for example the built-in token may
       # not push a branch whose diff touches .github/workflows), the old branch is deleted, which
@@ -71,12 +73,7 @@ jobs:
           day=$(date -u +%F)
           branch=data-refresh
           remote="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
-          # Rebuild on the latest main, even when re-running an older run.
-          git stash
-          git fetch --depth=1 "$remote" main
-          git checkout -B "$branch" FETCH_HEAD
-          git stash pop
-          git add data/
+          git checkout -B "$branch"
           git commit -m "Data refresh $day"
           if ! git push --force "$remote" "HEAD:refs/heads/$branch"; then
             echo "Push rejected: deleting the old $branch branch and pushing a fresh one"
