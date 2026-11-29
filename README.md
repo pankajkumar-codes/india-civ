@@ -98,13 +98,21 @@ The repo already has a `vercel.json` (build command `npm run build:web`, output 
 2. Click **Add New → Project**.
 3. Import the **pankajkumar-codes/india-civ** repository (grant Vercel access to it if it is not listed).
 4. Framework preset: **Other** (or **Vite**). Leave the build command and output directory empty: they come from `vercel.json`.
-5. Click **Deploy**. Every push to the default branch redeploys, including the monthly data-refresh commits.
+5. Click **Deploy**. Every push to the default branch redeploys, including merged monthly data-refresh PRs.
 
 Vercel's free **Hobby** plan is for personal, non-commercial use only; a commercial site needs a Pro plan.
 
+## Continuous integration
+
+Every pull request to `main` runs `.github/workflows/ci.yml`, three jobs that branch protection requires:
+
+- **build**: `npm ci`, `npm run build:web` (TypeScript check + web build) and `npm run build` (offline single file)
+- **data-validation**: `data/validate.py`, `validate_history.py`, `validate_advisors.py`, `validate_layers.py`
+- **ui-smoke**: `npm run smoke` serves the built site and checks, at desktop and phone sizes, that the map draws, search opens a city panel and no page errors occur
+
 ## Data refresh (owner only)
 
-A monthly GitHub Action re-fetches open feeds (World Bank national figures, optionally data.gov.in), validates them, keeps the last good data if anything fails, and commits only real changes, which Vercel then redeploys. The status appears in the Almanac. Setup, feeds and API-key secrets are described in [`refresh/README.md`](refresh/README.md).
+A monthly GitHub Action re-fetches open feeds (World Bank national figures, optionally data.gov.in), validates them, keeps the last good data if anything fails, and opens a pull request with any real changes; merging it redeploys the site. The status appears in the Almanac. Setup, feeds and API-key secrets are described in [`refresh/README.md`](refresh/README.md).
 
 ## Data sources and licenses
 

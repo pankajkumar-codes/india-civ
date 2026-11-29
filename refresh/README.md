@@ -6,7 +6,7 @@ The site is static. Fresh data reaches it through a scheduled GitHub Action in t
 2. `refresh/run.py` runs every enabled feed in `refresh/registry.json`: fetch → validate (plausible ranges, coverage, no going backwards) → write.
 3. **Last-known-good:** if a source is down, slow, or returns odd values, its file is left untouched. All data validators run afterwards; if any fails, `data/` is restored.
 4. `data/refresh-status.json` records `lastChecked`, `lastUpdated`, `status` and `message` per feed; the app shows "data as of" from it.
-5. A commit is pushed only when something changed, and Vercel redeploys automatically.
+5. When something changed, the run opens a pull request (branch `data-refresh/<date>-<run>`) and starts CI on it. Merging that PR redeploys the site. This needs Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests" turned on.
 
 Only you (repo owner/collaborators) can see or trigger it. API keys live in **Settings → Secrets and variables → Actions** and never ship to the site.
 
