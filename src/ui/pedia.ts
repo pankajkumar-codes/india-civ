@@ -1,4 +1,4 @@
-// Atlas: full-screen browsable encyclopedia of every dataset, with search, sorting and "Show on map".
+// Gazetteer: full-screen browsable encyclopedia of every dataset, with search, sorting and "Show on map".
 import { app, emit, type Selection, type Layers } from "../state";
 import { states, cities, wonders, resources, infra, routes, history, culture, nature, stateById, cityById, districts, military, hazards } from "../core/data";
 import { projectLonLat } from "../core/geo";
@@ -168,7 +168,7 @@ function render() {
 export function openPedia(cat?: string) { if (cat) cur = CATS.find((c) => c.id === cat) ?? cur; $("pedia").hidden = false; render(); if (!matchMedia("(hover: none)").matches) ($("pediaSearch") as HTMLInputElement).focus(); }
 export function initPedia() {
   const m = $("pedia");
-  m.innerHTML = `<div class="pedia-box" role="dialog" aria-modal="true" aria-label="Atlas"><div class="mh"><span class="pedia-title">Atlas</span><input id="pediaSearch" type="search" placeholder="Filter entries…" aria-label="Filter entries"><button class="btn round x" aria-label="Close Atlas">✕</button></div>
+  m.innerHTML = `<div class="pedia-box" role="dialog" aria-modal="true" aria-label="Gazetteer"><div class="mh"><span class="pedia-title">Gazetteer</span><input id="pediaSearch" type="search" placeholder="Filter entries…" aria-label="Filter entries"><button class="btn round x" aria-label="Close Gazetteer">✕</button></div>
     <div class="pedia-main"><nav id="pediaNav" aria-label="Categories"></nav><section class="pedia-content"><div id="pediaHead"></div><div id="pediaBody"></div></section></div></div>`;
   m.addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
