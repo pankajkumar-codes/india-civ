@@ -47,7 +47,7 @@
    "kind": "tiger-reserve",
    "lat": 26.72,
    "lon": 91.0,
-   "areaKm2": 3151.0,
+   "areaKm2": 2837.0,
    "flagship": [
     "Bengal tiger",
     "Golden langur",
@@ -420,7 +420,7 @@
    "kind": "tiger-reserve",
    "lat": 26.66,
    "lon": 93.36,
-   "areaKm2": 1302.0,
+   "areaKm2": 1174.0,
    "flagship": [
     "Greater one-horned rhinoceros",
     "Wild water buffalo",
@@ -599,13 +599,13 @@
    "kind": "tiger-reserve",
    "lat": 16.1,
    "lon": 78.95,
-   "areaKm2": 3728.0,
+   "areaKm2": 3296.0,
    "flagship": [
     "Bengal tiger",
     "Indian pangolin",
     "Mugger"
    ],
-   "blurb": "India's largest tiger reserve, straddling the Krishna gorge in the Nallamala hills."
+   "blurb": "Andhra Pradesh's Nallamala reserve on the Krishna gorge; its Telangana part became Amrabad Tiger Reserve after the 2014 split, so the two areas do not overlap."
   },
   {
    "id": "amrabad-tr",
@@ -619,7 +619,7 @@
     "Leopard",
     "Sloth bear"
    ],
-   "blurb": "Telangana's half of the Nallamala, with Chenchu forest communities."
+   "blurb": "Telangana's half of the Nallamala (formerly part of Nagarjunasagar-Srisailam), with Chenchu forest communities."
   },
   {
    "id": "pilibhit-tr",
@@ -640,12 +640,12 @@
    "kind": "tiger-reserve",
    "lat": 21.0,
    "lon": 78.62,
-   "areaKm2": 139.0,
+   "areaKm2": 816.0,
    "flagship": [
     "Bengal tiger",
     "Leopard"
    ],
-   "blurb": "One of India's smallest tiger reserves, near Wardha."
+   "blurb": "Compact reserve near Wardha; its core is only about 138 km² of the 816 km² total."
   },
   {
    "id": "rajaji-tr",
@@ -786,12 +786,12 @@
    "kind": "tiger-reserve",
    "lat": 25.45,
    "lon": 77.75,
-   "areaKm2": 375.0,
+   "areaKm2": 1751.0,
    "flagship": [
     "Bengal tiger",
     "Mugger"
    ],
-   "blurb": "Shivpuri lakeside forest declared India's 58th tiger reserve in 2025."
+   "blurb": "Shivpuri lakeside forest declared India's 58th tiger reserve in 2025. Published totals range from about 1,650 to 1,751 km² (core about 355 km²)."
   },
   {
    "id": "gir-np",

@@ -5,7 +5,7 @@
   "lat": 27.175,
   "lon": 78.042,
   "kind": "monument",
-  "year": "1653",
+  "year": "1631–1648 (complex 1653)",
   "blurb": "A white-marble mausoleum whose domes seem to float above the Yamuna at dawn."
  },
  {
@@ -659,5 +659,13 @@
   "kind": "natural",
   "year": "1984",
   "blurb": "Roadless Himalayan valleys of Kullu where western tragopans and blue sheep roam."
+ },
+ {
+  "id": "sarnath",
+  "name": "Sarnath",
+  "lat": 25.381,
+  "lon": 83.024,
+  "kind": "monument",
+  "blurb": "The deer park outside Varanasi where the Buddha first taught; its stupas and monastery ruins became India's 45th World Heritage Site in July 2026."
  }
 ]

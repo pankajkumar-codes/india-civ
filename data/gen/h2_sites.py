@@ -121,7 +121,7 @@ kakori|Kakori|26.870|80.790|freedom|1925 CE|freedom|HRA revolutionaries includin
 bardoli|Bardoli|21.120|73.110|freedom|1928 CE|freedom|Successful farmers' satyagraha that earned Vallabhbhai Patel the title 'Sardar'.
 sabarmati|Sabarmati Ashram|23.061|72.581|freedom|1917-1930 CE|freedom|Gandhi's riverside base in Ahmedabad and starting point of the Salt March.
 dandi|Dandi|20.888|72.800|freedom|6 April 1930|freedom|Coastal village where Gandhi broke the salt law after a 24-day march.
-cellular-jail|Cellular Jail|11.674|92.748|freedom|1906-1938 CE|freedom|Star-shaped 'Kala Pani' prison in Port Blair for political prisoners.
+cellular-jail|Cellular Jail|11.674|92.748|freedom|1906-1938 CE|freedom|Star-shaped 'Kala Pani' prison in Sri Vijaya Puram (Port Blair) where many freedom fighters were held.
 sevagram|Sevagram|20.735|78.665|freedom|1936-1948 CE|freedom|Gandhi's later ashram near Wardha, nerve centre of the movement in the 1940s.
 august-kranti|August Kranti Maidan|18.962|72.811|freedom|8 August 1942|freedom|Bombay ground where Congress launched the Quit India call of 'Do or Die'.
 moirang|Moirang|24.497|93.770|freedom|14 April 1944|freedom|Manipur town where the INA raised the Indian tricolour on Indian soil.
@@ -136,7 +136,7 @@ EVENTS_RAW = r"""
 -1000|Iron and the Gangetic plain|28.0|79.0|Iron tools and Painted Grey Ware accompany settlement of the upper Ganga valley.
 -600|Sixteen Mahajanapadas|25.5|83.0|Kingdoms and republics such as Magadha, Kosala, Vajji and Avanti dominate the north.
 -528|The Buddha's enlightenment|24.696|84.991|Siddhartha Gautama attains awakening at Bodh Gaya (traditional dating).
--327|Alexander reaches the Indus|32.9|73.6|The Macedonian army crosses into Punjab and fights Porus before turning back at the Beas.
+-326|Alexander reaches the Indus|32.9|73.6|The Macedonian army crosses into Punjab and fights Porus before turning back at the Beas.
 -322|Chandragupta founds the Maurya Empire|25.594|85.137|With Chanakya's help, Chandragupta topples the Nandas at Pataliputra.
 -261|Kalinga war and Ashoka's turn|20.19|85.84|Shocked by the slaughter, Ashoka embraces Buddhism and carves edicts of dhamma.
 -185|Fall of the Mauryas|25.594|85.137|General Pushyamitra kills the last Mauryan king and founds the Shunga dynasty.
@@ -164,9 +164,9 @@ EVENTS_RAW = r"""
 1556|Akbar's accession|29.42|76.93|The 13-year-old emperor wins at Panipat and goes on to build an empire of tolerance.
 1565|Battle of Talikota|16.475|76.31|Deccan sultanates defeat Vijayanagara and sack Hampi.
 1600|East India Company chartered|||Elizabeth I grants the London merchants' company its monopoly on eastern trade.
-1653|Taj Mahal completed|27.175|78.042|Shah Jahan's white-marble mausoleum for Mumtaz Mahal is finished in Agra.
+1653|Taj Mahal complex completed|27.175|78.042|Shah Jahan's tomb complex for Mumtaz Mahal is completed in Agra; UNESCO dates the white-marble mausoleum itself to 1631-1648.
 1674|Shivaji crowned Chhatrapati|18.234|73.44|Coronation at Raigad formalises the Maratha kingdom.
-1707|Death of Aurangzeb|19.9|75.3|The last strong Mughal emperor dies in the Deccan; provinces drift toward autonomy.
+1707|Death of Aurangzeb|19.09|74.74|The last strong Mughal emperor dies near Ahmednagar (now Ahilyanagar) in the Deccan; provinces drift toward autonomy.
 1739|Nadir Shah sacks Delhi|28.65|77.23|The Persian ruler carries off the Peacock Throne and the Koh-i-Noor.
 1757|Battle of Plassey|23.8|88.25|Clive's victory begins British political control of Bengal.
 1761|Third Battle of Panipat|29.45|77.01|Ahmad Shah Abdali defeats the Marathas.
@@ -184,11 +184,11 @@ EVENTS_RAW = r"""
 1920|Non-Cooperation Movement|||Gandhi calls for boycott of British institutions and goods.
 1930|Salt March|20.888|72.8|Gandhi walks 385 km to Dandi to make salt in defiance of British law.
 1942|Quit India Movement|18.962|72.811|Congress demands immediate British withdrawal; leaders are jailed overnight.
-1943|Azad Hind government|11.67|92.74|Subhas Chandra Bose proclaims a provisional government and raises the flag at Port Blair.
+1943|Azad Hind government|11.67|92.74|Subhas Chandra Bose proclaims the Provisional Government of Free India in Singapore and in December raises the tricolour at Port Blair (now Sri Vijaya Puram).
 1947|Independence and Partition|28.656|77.241|India becomes free at midnight on 15 August, amid partition and mass migration.
 1948|Assassination of Gandhi|28.6|77.22|Mahatma Gandhi is shot in New Delhi on 30 January.
 1950|Constitution comes into force|28.614|77.199|India becomes a sovereign democratic republic on 26 January.
-1951|First general election|||Over 170 million voters take part in the largest election held until then.
+1951|First general election|||About 173 million eligible voters, most voting for the first time, make the 1951-52 polls the largest election held until then.
 1956|States reorganised on linguistic lines|||The States Reorganisation Act redraws India's internal map.
 1961|Liberation of Goa|15.5|73.83|Indian forces end 451 years of Portuguese rule.
 1962|Sino-Indian War|27.5|92.0|A short border war is fought in Ladakh and NEFA.

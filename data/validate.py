@@ -67,7 +67,7 @@ states = load("states.json")
 for s in states:
     w = f"states[{s.get('id')}]"
     check_fields(s, {"id": (str, 1), "name": (str, 1), "capital": (str, 1), "type": (str, 1), "population": (int, 1),
-        "populationEst2024": (int, 0), "areaKm2": (NUM, 1), "gsdpUsdBn": (NUM, 1), "gsdpYear": (str, 1), "perCapitaUsd": (NUM, 1),
+        "populationProj2025": (int, 0), "areaKm2": (NUM, 1), "gsdpUsdBn": (NUM, 1), "gsdpYear": (str, 1), "perCapitaUsd": (NUM, 1),
         "literacy": (NUM, 1), "sexRatio": (NUM, 1), "rainfallMm": (NUM, 1), "languages": (list, 1), "urbanPct": (NUM, 1),
         "motto": (str, 0)}, w)
     if s.get("type") not in ("state", "ut"): err(f"{w}: bad type")
@@ -157,11 +157,15 @@ if sum(1 for o in infra if o.get("kind") == "iit") != 23: warn("infra: expected 
 routes = load("routes.json")
 for o in routes:
     w = f"routes[{o.get('id')}]"
-    check_fields(o, {"id": (str, 1), "kind": (str, 1), "name": (str, 0), "cities": (list, 1)}, w)
+    check_fields(o, {"id": (str, 1), "kind": (str, 1), "name": (str, 0), "cities": (list, 1), "path": (list, 0),
+                     "status": (str, 0), "t": (int, 0), "airports": (list, 0), "src": (str, 0)}, w)
     if not KEBAB.match(o.get("id", "")): err(f"{w}: id not kebab-case")
     if o.get("kind") not in ROUTE_KINDS: err(f"{w}: bad kind")
     cs = o.get("cities", [])
-    if len(cs) < 2: err(f"{w}: needs >= 2 cities")
+    if len(cs) < 2 and len(o.get("path") or []) < 2: err(f"{w}: needs >= 2 cities or a path")
+    if o.get("kind") == "air":
+        if o.get("src") not in ("openflights", "curated"): err(f"{w}: air route needs src openflights|curated")
+        if set(o.get("airports") or []) & {"KBK", "RAJ"}: err(f"{w}: airport without scheduled service")
     for c in cs:
         if c not in cids: err(f"{w}: unknown city id '{c}'")
     if len(set(cs)) != len(cs): err(f"{w}: repeated city in route")

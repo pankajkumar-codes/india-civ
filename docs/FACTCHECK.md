@@ -136,3 +136,94 @@ Scope: every curated file in `data/` (states, cities, wonders, resources, infra,
 - **JNPA FY24 cargo:** 85.8 MT is kept (IPA FY24). About 90+ MT is the FY25 figure.
 - **Delhi districts:** the 13-district list follows the 2025 reorganisation, and Shahdara is not listed separately. Not verified independently.
 - **AP 2025 districts (Markapuram, Polavaram):** these depend on the late-2025 notifications. Not verified independently.
+
+# Round 3 (Nov 2026): fixes from the data-source audit
+
+Source of every change: the Nov 2026 audit ("India Civ data fails its own fact-check"), which cites a URL for each figure, plus the files listed in `data/provenance/audit.json`. Unlike Rounds 1–2, nothing here was typed from memory. Where neither the audit nor a fetched file gave a figure, the value was left alone and is listed under "Still unverified". Government hosts (PIB, MoSPI, NTCA, PPAC, CEA by curl) refused downloads from the sandbox (egress proxy 403), so most figures come from the audit's citations. The CEA August 2026 PDF and the Wikipedia tiger-reserve table were read through a page fetcher, which produced no file and no hash. The GitHub- and npm-hosted files were downloaded and hashed by `pipeline/fetch_audit.py`.
+
+**The Round 2 Assam correction was wrong and is reversed.** Bajali, Biswanath, Hojai and Tamulpur were merged on 31 Dec 2022 (not 2023) and restored on 25 Aug 2023 (Business Standard; LatestLY/ANI). The FLAME 2024 timeseries, downloaded and hashed, lists all four.
+
+## Corrections (old → new)
+
+### districts.json / world.json / validate_districts.py
+- as-bajali, as-biswanath, as-hojai, as-tamulpur: the "NOT A CURRENT DISTRICT" notes were removed. Each now records the merger on 31 Dec 2022 and the restoration on 25 Aug 2023.
+- hr-hansi added as a point-only district carved from Hisar, effective 22 Dec 2025 (The Tribune). Its HQ point comes from the datta07 sub-district HQ layer.
+- Ladakh's Changthang, Drass, Nubra, Sham and Zanskar: `formed` 2024 → 2026. They were notified and inaugurated on 29 Apr 2026 (ladakh.gov.in).
+- Validator expectations: AS 31 → 35, HR 22 → 23, total 787 → 792. The data now has 792 districts.
+
+### routes.json (air and expressways)
+- Every air route now carries `src`: `openflights` (184 routes) or `curated` (150 routes).
+- Removed: DEL–KBK and HDO–KBK (Kushinagar has had no flights since Nov 2023, Business Today), and BOM–RAJ and DEL–RAJ (the old Rajkot airport closed on 10 Sep 2023, Swarajya). No HSR routes were added, because no fetched source supports any.
+- Removed 14 OpenFlights pairs flown only by defunct carriers: Jet Airways, JetLite/JetKonnect (S2) and Go First. The OpenFlights `airlines.dat` file, downloaded and hashed, still flags all three as active. BOM–PNQ is among the 14.
+- `t` is now the number of distinct OpenFlights carriers on a pair that still operate. The OpenFlights weight sum fell from 529 to 319, matching the audit.
+- Noida/Jewar (DXN, operating since 15 Jun 2026, AIR News) was added as an airport with no routes.
+- Ganga Expressway changed from "opening 2025-26" to "open" (opened 29 Apr 2026). Delhi–Dehradun changed from "partly open" to "open" (opened 14 Apr 2026).
+
+### nature.json (tiger reserves; Wikipedia table citing NTCA, as quoted in the audit)
+- nstr 3,728 → 3,296 (Andhra Pradesh only). amrabad-tr stays at 2,611 and is noted as the former Telangana part, so the two no longer overlap.
+- bor-tr 139 (core only) → 816
+- madhav-tr 375 → 1,751, with a note that published totals range from about 1,650 to 1,751
+- kaziranga-tr 1,302 → 1,174
+- manas-tr 3,151 → 2,837
+
+### states.json / indicators.json (one value per quantity, from `data/gen/shared_figures.py`)
+- UP GSDP 2023-24: states.json carried ₹24.98 lakh cr (the generator still held 25.5). It is now 24.39, the PRS figure. Odisha 8.0 / 8.3 → 8.65.
+- Exchange rate: states.json used ₹83/$ and indicators.json ₹82.8/$. Both now use ₹82.8/$. This rate was not re-fetched.
+- Population projection: the states.json field `populationEst2024` became `populationProj2025`, with the same values as indicators.json `population_2025_proj` (1 Mar 2025). Twelve states had differed slightly between the two files; the indicators.json values were kept.
+- gen_states.py now carries the Round 1 Lakshadweep area (32 km²).
+- Gujarat merchandise exports: USD 125 bn (FY24) → USD 116 bn, the FY25 figure of ₹9.83 trn (FIEO via Business Standard). The vintage is labelled.
+- Karnataka FDI: 6.6 → 12.93 USD bn (FY26, Outlook Money). The vintage is labelled, and the description warns against ranking it against FY24 states.
+- Rail: wherever a national total is stated, it is now 70,142 broad-gauge route-km (PIB, Apr 2026). The old totals were ~68,600 in indicators and ~69,000 in sources.
+- UNESCO WHS count 44 → 45, with UP 3 → 4 (Sarnath, 25 Jul 2026). Sarnath was added to wonders.json with an original blurb.
+- The seismic description now records that BIS withdrew the 2025 Zone VI map in Mar 2026 (PIB). The IS 1893:2016 zones stay.
+
+### infra.json / wonders.json / history.json
+- Noida International Airport: "New greenfield airport" → "Commercial flights since 15 Jun 2026 (IATA DXN)".
+- Rawatbhata: "~1,880 MW" was replaced by a note giving about 1.2 GW in CEA's Mar 2024 state breakdown and saying the current total is unverified. CEA's Aug 2026 report shows only a regional figure: 2,220 MW of nuclear capacity in the Northern Region, which also includes Narora.
+- Taj Mahal year: "1653" → "1631–1648 (complex 1653)" (UNESCO WHC 252). The 1653 history event now reads "Taj Mahal complex completed".
+
+### indicators.json (newer releases, national figures only)
+The state values below still come from the older edition. Each indicator now has a `latestRelease` record, and its description names the newer release and quotes its national figure. No state value was invented. `validate_advisors.py` lists all 29 stale indicators as warnings.
+- CEA, 31 Aug 2026 (read from the CEA PDF): 554,544 MW total and 168,040 MW solar. Rajasthan 67.8 GW is from the audit.
+- NFHS-6: women's internet use 64.3%, institutional births 90.6%.
+- SRS 2023: IMR 25.
+- ISFR 2023: forest cover 21.76%.
+- AISHE 2023-24: GER 30%.
+- PLFS CY2025: unemployment rate 3.1%, FLFPR 40.0%.
+- HCES 2023-24: rural MPCE ₹4,122.
+- Major ports FY25: 855 MT.
+- New GDP base: 2024-25 nominal GDP ₹318.07 lakh cr.
+
+### Provenance, licences, credits
+- Every indicator and breakdown now records `provenance` (memory, derived or fetched), plus `sourceUrl` and `tableRef` where known.
+- Every sources.json entry now has a licence:
+  - GODL-India for data.gov.in republications.
+  - "Government of India publication" for ministry PDFs.
+  - MIT for datta07.
+  - CC BY 4.0 with "terms unverified" for FLAME; the earlier "CC0" label was wrong.
+  - ODbL for the OSM-derived district data, with an explicit derivative-database statement in the README.
+  - For WHC: facts only, original blurbs, no WHC text republished.
+- A "Boundaries are not Survey of India data" line now appears in the almanac credits and the README.
+- The terrain credit now uses the Tilezen lines: SRTM and GMTED2010 courtesy of the U.S. Geological Survey, and ETOPO1 from NOAA.
+- The unused "Copernicus land cover" credit was removed.
+- `DATA_SOURCES.md` no longer calls the air layer DGCA-based.
+- Empire polygons are labelled schematic in the history legend and the layer sheet.
+
+### Generators (so a rebuild keeps all of the above)
+- gen_misc.py, gen_states.py, n_build.py, build_history.py and pip.py wrote to an absolute main-checkout path. They now write relative to their own repo.
+- gen_misc.py no longer overwrites routes.json. It now folds in the 15 wonders and 9 infra entries that had been added to the JSON by hand.
+- The h1/h2 history generators now carry the Round 1–2 text fixes.
+- adv_sources.py replaces its entries in place, so vintage and licence edits reach sources.json.
+- Every generator touched here was re-run, and each reproduces its JSON exactly.
+
+## Still unverified (left as is)
+- Rawatbhata's current station capacity. No station-level figure could be fetched.
+- The ₹82.8/$ FY2023-24 rate. RBI pages were unreachable.
+- The GSDP values for states other than UP and Odisha, and the small differences between the old states.json and indicators.json values for AN, AR, PY, SK and TR. The indicators.json values were kept.
+- The 2025 population projections, which are hand-rounded. Table 8 of the NCP report was not reachable.
+- All per-state values of the 29 stale indicators. Full state tables for CEA Aug 2026, NFHS-6, PLFS 2025, HCES 2023-24, AISHE 2023-24, SRS 2023 and ISFR 2023 could not be downloaded.
+- NFHS-6 district values. The compendiums need a login, so districts.json keeps NFHS-5.
+- The 150 curated air routes, which are hand-compiled and not checked against a schedule. Airport traffic (for example Hyderabad at 30.5 M in FY26) was not updated.
+- Rail layer: the Dedicated Freight Corridors and post-2016 lines are still missing. Overpass, Geofabrik and the OSM API were all refused by the sandbox proxy (403), so `build_rail.py` could not be extended against real data.
+- Gas capacity (25 GW vs CEA's 19,144 MW all-India in Aug 2026) in the Mar 2024 breakdown. It was left at its vintage.
+- City figures (city GDP, Delhi's population estimate, Kolkata UA). These are outside this round and are owned by a separate change.

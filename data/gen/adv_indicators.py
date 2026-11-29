@@ -8,6 +8,8 @@ rounded. Missing states are omitted, never filled. Run: python3 data/gen/adv_ind
 """
 import os, json
 from adv_common import V, load, dump, STATE_ORDER, nearest_state, cities
+from shared_figures import GSDP_LAKH_CR, INR_PER_USD, POP_PROJ_2025_MN, RAIL_BG_ROUTE_KM, RAIL_BG_ROUTE_KM_SRC
+from provenance import PROV, apply_provenance
 
 STATES = {s["id"]: s for s in load("states.json")}
 IND, BRK = [], []
@@ -28,13 +30,11 @@ def brk(id, label, theme, unit, source, vintage, cats, rows):
                     unit=unit, categories=cats, values=vals))
 
 # ------------------------------------------------------------------ ECONOMY
-GSDP = V("""MH 40.4 TN 27.2 KA 25.0 GJ 24.6 UP 24.4 WB 17.0 RJ 15.3 TG 14.6 AP 14.4 MP 13.6
- KL 11.5 DL 11.1 HR 10.9 BR 8.5 OR 8.3 PB 7.4 AS 5.7 CT 5.1 JH 4.6 UT 3.5 JK 2.4 HP 2.1
- GA 1.0 TR 0.81 CH 0.55 PY 0.49 ML 0.47 MN 0.46 SK 0.45 AR 0.38 NL 0.37 MZ 0.33 AN 0.12""")
+GSDP = GSDP_LAKH_CR  # shared with gen_states.py (UP 24.39, OR 8.65 per PRS; see shared_figures.py)
 ind("gsdp_lakh_cr", "GSDP", "economy", "₹ lakh crore", True,
     "Gross State Domestic Product at current prices, 2023-24 (approx., rounded; latest state estimates, some are advance/quick estimates). No series for DNH&DD, Ladakh or Lakshadweep.",
     "MoSPI / State DES — GSDP at current prices (RBI Handbook of Statistics on Indian States)", "2023-24", GSDP)
-INR_PER_USD = 82.8  # FY2023-24 average (RBI reference rate)
+# INR_PER_USD (82.8, FY2023-24 average) comes from shared_figures.py; states.json uses the same rate
 ind("gsdp_usd_bn", "GSDP (USD)", "economy", "USD bn", True,
     f"GSDP 2023-24 converted at the FY2023-24 average of ₹{INR_PER_USD}/USD (derived from gsdp_lakh_cr; approx.).",
     "Derived: MoSPI GSDP ÷ RBI FY24 average exchange rate", "2023-24",
@@ -87,13 +87,13 @@ JK 18 20 62
 PY 6 48 46
 """)
 ind("merch_exports_usd_bn", "Merchandise exports", "economy", "USD bn", True,
-    "Merchandise exports by state of origin, FY2023-24 (approx., rounded; only states with widely reported totals). India total ≈ USD 437 bn.",
-    "DGCI&S / Ministry of Commerce — state-wise export data (NIRYAT portal)", "2023-24",
-    "GJ 125 MH 72 TN 43 KA 26 UP 21 AP 20 HR 18 TG 14 WB 13 OR 13 RJ 10 DL 9 MP 7.5 PB 7 KL 4")
+    "Merchandise exports by state of origin, FY2023-24 (approx., rounded; only states with widely reported totals). India total ≈ USD 437 bn. Gujarat is the FY2024-25 figure, ₹9.83 trn ≈ USD 116 bn (FIEO via Business Standard, Aug 2025); the earlier USD 125 bn FY24 value exceeded both the FY25 and the FY26 (≈ USD 110 bn) totals.",
+    "DGCI&S / Ministry of Commerce — state-wise export data (NIRYAT portal); Gujarat: FIEO FY2024-25", "2023-24 (Gujarat 2024-25)",
+    "GJ 116 MH 72 TN 43 KA 26 UP 21 AP 20 HR 18 TG 14 WB 13 OR 13 RJ 10 DL 9 MP 7.5 PB 7 KL 4")
 ind("fdi_equity_usd_bn", "FDI equity inflows", "economy", "USD bn", True,
-    "FDI equity inflows reported to RBI regional offices, FY2023-24 (approx.; DPIIT attributes inflows to the RBI regional office of the investee's registered office, so HQ states are over-represented). Top states only.",
-    "DPIIT — FDI Factsheet (state-wise equity inflows)", "2023-24",
-    "MH 15.1 GJ 7.3 KA 6.6 DL 6.0 TG 3.0 TN 2.3 HR 1.9")
+    "FDI equity inflows reported to RBI regional offices, FY2023-24 (approx.; DPIIT attributes inflows to the RBI regional office of the investee's registered office, so HQ states are over-represented). Top states only. Karnataka is the FY2025-26 figure (USD 12.93 bn, Outlook Money); the other states are still FY2023-24, so do not rank Karnataka against them.",
+    "DPIIT — FDI Factsheet (state-wise equity inflows); Karnataka: FY2025-26 as reported by Outlook Money", "2023-24 (Karnataka 2025-26)",
+    "MH 15.1 GJ 7.3 KA 12.93 DL 6.0 TG 3.0 TN 2.3 HR 1.9")
 GST_MONTHLY = V("""MH 26.8 KA 12.1 GJ 9.6 TN 9.6 UP 8.6 HR 7.9 DL 5.2 WB 5.2 TG 5.0 OR 4.8 RJ 4.0
  AP 3.6 MP 3.3 JH 3.0 CT 3.0 KL 2.6 PB 2.1 UT 1.5 BR 1.5 AS 1.2 HP 0.85 JK 0.55 GA 0.5
  DH 0.4 SK 0.3 CH 0.25 PY 0.22 ML 0.18 AR 0.1 TR 0.08 MN 0.06 NL 0.06 MZ 0.06 AN 0.03 LA 0.02""")
@@ -170,7 +170,7 @@ ind("national_highway_km", "National highway length", "commerce", "km", True,
        KL 1800 MN 1750 NL 1550 LA 1500 MZ 1400 ML 1200 TR 850 SK 700 AN 330 GA 300 DL 150 PY 60
        DH 30 CH 15""")
 ind("rail_route_km", "Railway route length", "commerce", "km", True,
-    "Railway route-km by state (approx., rounded; network ≈ 68,600 route-km).",
+    f"Railway route-km by state (approx., rounded, 2022-23). National network: {RAIL_BG_ROUTE_KM:,} broad-gauge route-km ({RAIL_BG_ROUTE_KM_SRC}); the state values are older and sum lower.",
     "Ministry of Railways — Indian Railways Year Book / state-wise route km", "2022-23",
     """UP 9100 MH 6100 RJ 6000 GJ 5300 MP 5000 WB 4200 AP 4000 TN 4000 BR 3800 KA 3600 OR 2700
        AS 2500 JH 2500 PB 2300 TG 1900 HR 1800 CT 1250 KL 1050 DL 180 UT 350 JK 300 HP 300 GA 190
@@ -238,11 +238,9 @@ ind("population_2011", "Population (2011)", "people", "persons", None,
     "Census 2011 population (AP/TG and JK/LA re-tabulated to present boundaries; DNH+DD combined).",
     "Census of India 2011 — Primary Census Abstract", "2011", pop)
 ind("population_2025_proj", "Population (2025, projected)", "people", "million", None,
-    "Projected population on 1 March 2025 (approx., rounded; Technical Group projections based on Census 2011).",
+    "Projected population on 1 March 2025 (approx., rounded; Technical Group projections based on Census 2011). The same values are states.json populationProj2025.",
     "MoHFW — Report of the Technical Group on Population Projections 2011-2036 (2020)", "2025",
-    """UP 241 BR 131 MH 128 WB 101 MP 88 RJ 82 TN 77 GJ 72 KA 68 AP 53.5 OR 46.5 JH 40.6
-       TG 38.5 KL 36 AS 36 PB 31 HR 30.5 CT 30.4 DL 22 JK 13.9 UT 11.8 HP 7.5 TR 4.2 ML 3.4
-       MN 3.2 NL 2.25 GA 1.6 AR 1.6 PY 1.7 MZ 1.25 CH 1.2 DH 1.0 SK 0.69 AN 0.4 LA 0.3 LD 0.07""")
+    dict(POP_PROJ_2025_MN))
 ind("density_2011", "Population density (2011)", "people", "persons/km²", None,
     "Census 2011 population divided by state geographic area (derived; JK/LA use Indian-administered area).",
     "Derived from Census of India 2011", "2011",
@@ -373,9 +371,9 @@ ind("wonders_count", "Wonders on the map", "culture", "count", True,
     "Number of India Civ wonders (data/wonders.json) located in the state (derived; Keoladeo is counted in Rajasthan).",
     "Derived: India Civ wonders.json", "2024", wc)
 ind("unesco_whs_count", "UNESCO World Heritage Sites", "culture", "count", True,
-    "UNESCO World Heritage properties with a component in the state (serial/transnational sites counted once in each state they touch: Mountain Railways, Western Ghats, Maratha Military Landscapes). India has 44 properties.",
-    "UNESCO World Heritage List", "2025",
-    counts("MH 7 TN 5 KA 4 RJ 4 GJ 4 UP 3 MP 3 DL 3 AS 3 WB 3 BR 2 HP 2 GA 1 KL 1 OR 1 UT 1 SK 1 CH 1 TG 1"))
+    "UNESCO World Heritage properties with a component in the state (serial/transnational sites counted once in each state they touch: Mountain Railways, Western Ghats, Maratha Military Landscapes). India has 45 properties; Sarnath (UP) was inscribed on 25 Jul 2026.",
+    "UNESCO World Heritage List", "Jul 2026",
+    counts("MH 7 TN 5 KA 4 RJ 4 GJ 4 UP 4 MP 3 DL 3 AS 3 WB 3 BR 2 HP 2 GA 1 KL 1 OR 1 UT 1 SK 1 CH 1 TG 1"))
 ind("domestic_tourist_visits_mn", "Domestic tourist visits", "culture", "million visits", True,
     "Domestic tourist visits in calendar 2023 (approx., rounded; top states; state-reported counts include pilgrim footfall and repeat visits).",
     "Ministry of Tourism — India Tourism Statistics 2024", "2023",
@@ -419,7 +417,7 @@ if os.path.exists(mil_path):
 
 # ------------------------------------------------------------------ HAZARDS
 ind("seismic_zone_max", "Highest seismic zone", "hazards", "zone (II–V)", False,
-    "Highest earthquake zone covering any part of the state (BIS seismic zoning, IS 1893 Part 1: 2016; the 2025 revision adds a Zone VI along the Himalayan arc and is not reflected here).",
+    "Highest earthquake zone covering any part of the state (BIS seismic zoning, IS 1893 Part 1: 2016). BIS withdrew the 2025 revised map with its Zone VI in March 2026 (PIB), so the 2016 zones remain the current standard.",
     "Bureau of Indian Standards — IS 1893 (Part 1): 2016 seismic zone map", "2016",
     """JK 5 LA 5 HP 5 UT 5 BR 5 GJ 5 AS 5 AR 5 NL 5 MN 5 MZ 5 TR 5 ML 5 AN 5 SK 4 DL 4 HR 4 PB 4
        CH 4 UP 4 WB 4 MH 4 RJ 4 JH 4 GA 3 KA 3 KL 3 TN 3 AP 3 TG 3 MP 3 CT 3 OR 3 DH 3 PY 3 LD 3""")
@@ -445,6 +443,7 @@ if os.path.exists(com_path):
         "Cargo handled at the major and principal non-major ports listed in commerce.json, summed by state (derived; minor ports omitted, so state totals are lower bounds).",
         "Derived: IPA major-port traffic + state maritime boards (commerce.json)", "2023-24", pc)
 
+apply_provenance(IND, BRK)
 dump("indicators.json", {"indicators": IND, "breakdowns": BRK})
 from collections import Counter
 print(len(IND), "indicators", Counter(i["theme"] for i in IND), len(BRK), "breakdowns")

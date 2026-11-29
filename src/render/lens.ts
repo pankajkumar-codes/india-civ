@@ -268,7 +268,7 @@ const TERRAIN_CATS = [["#7aa646", "Grassland"], ["#b3ab5e", "Plains"], ["#a4b04e
   ["#4c7c62", "Mangrove"], ["#93945a", "Hills"], ["#8b8072", "Mountains"], ["#e9eef2", "Snow"], ["#b9a083", "Cold desert"], ["#e7e2d4", "Salt flat"]].map(([color, label]) => ({ color, label }));
 const SRC = {
   terrain: srcOf("Terrain classes"), elev: srcOf("Elevation"), states: srcOf("State and UT boundaries"), census: srcOf("State population, literacy"),
-  popEst: srcOf("State population estimates"), gsdp: srcOf("State GSDP"), rain: srcOf("State rainfall"), lang: srcOf("Languages"),
+  popEst: srcOf("State population projections"), gsdp: srcOf("State GSDP"), rain: srcOf("State rainfall"), lang: srcOf("Languages"),
   dCensus: srcOf("District population"), dRel: srcOf("District religion"), dNfhs: srcOf("District health"), mil: srcOf("military.json"), res: srcOf("Resources ("),
 };
 
@@ -284,8 +284,8 @@ function buildLenses(): LensDef[] {
     { id: "resources", name: "Resources", short: "Resources", group: "Base map", level: "overlay", terrainLike: true, base: "muted", overlay: "resources", stops: ["#5a5048", "#d4a017", "#c0392b", "#2c7fa8"], source: SRC.res,
       desc: "Strategic, luxury and bonus resources shown at every zoom over a muted map.",
       legend: () => ({ title: "Resources", kind: "cats", cats: [{ color: "#c0392b", label: "Strategic (coal, iron, oil…)" }, { color: "#d4a017", label: "Luxury (tea, spices, gems…)" }, { color: "#6aa84f", label: "Bonus (rice, wheat, fish…)" }], source: SRC.res }) },
-    stateLens({ id: "population", name: "Population density", short: "Population", group: "People", get: (s) => { const x = stateById.get(s); return x && x.areaKm2 ? (x.populationEst2024 || x.population) / x.areaKm2 : undefined; },
-      stops: SEQ.people, fmt: (v) => `${fmtN(v)}/km²`, scale: "log", note: "Circles on cities scale with population", source: SRC.popEst ?? SRC.census, desc: "People per km², 2024 estimates." }),
+    stateLens({ id: "population", name: "Population density", short: "Population", group: "People", get: (s) => { const x = stateById.get(s); return x && x.areaKm2 ? (x.populationProj2025 || x.population) / x.areaKm2 : undefined; },
+      stops: SEQ.people, fmt: (v) => `${fmtN(v)}/km²`, scale: "log", note: "Circles on cities scale with population", source: SRC.popEst ?? SRC.census, desc: "People per km², 2025 projections." }),
     stateLens({ id: "gdp", name: "Income per person (GSDP per capita)", short: "Income", group: "Prosperity", get: (s) => stateById.get(s)?.perCapitaUsd, stops: SEQ.gold, fmt: (v) => `$${fmtN(v)}`, scale: "log",
       note: "Gold coin stacks on cities scale with gold yield", source: SRC.gsdp, approx: true, desc: "Nominal GSDP per person in US dollars." }),
     stateLens({ id: "literacy", name: "Literacy (2011)", short: "Literacy", group: "Knowledge", get: (s) => stateById.get(s)?.literacy, stops: GOOD, fmt: (v) => `${fmtN(v, 1)}%`, source: SRC.census, desc: "Share of people aged 7+ who can read and write." }),

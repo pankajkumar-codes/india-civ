@@ -6,7 +6,7 @@ export function initIntro(show: boolean) {
   void esc;
   intro.innerHTML = `<div class="card"><div class="sub" style="font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#b08d57">A view-and-explore atlas</div>
     <div class="big">India Civ</div><div class="sub">the subcontinent as a strategy map</div><div class="rule"></div>
-    <p>Hex terrain from the Himalaya to Kanyakumari. 790 districts, 237 cities with yields, GDP as gold, wonders and resources, over 100 lenses on people, prosperity, health and hazards, a 3D diorama, and a history mode that shows empires rising and falling.</p>
+    <p>Hex terrain from the Himalaya to Kanyakumari. 792 districts, 237 cities with yields, GDP as gold, wonders and resources, over 100 lenses on people, prosperity, health and hazards, a 3D diorama, and a history mode that shows empires rising and falling.</p>
     <button class="btn go" id="btnExplore">Explore</button>
     <div class="hint">Drag to pan · scroll or pinch to zoom · click anything · press / to search</div>
     <div class="credits">Data: Census of India 2011, NFHS-5, MoSPI/RBI, IMD, Natural Earth, DataMeet, © OpenStreetMap contributors (ODbL), SRTM &amp; others — vintages in the Almanac. Inspired by Karpathy's USA map; original code &amp; art.</div></div>`;

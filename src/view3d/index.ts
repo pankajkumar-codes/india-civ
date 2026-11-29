@@ -274,7 +274,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     el.title = `${d.name} (${d.type} district of ${d.city.name})`; labelLayer.appendChild(el);
     labels.push({ el, x: d.x, z: d.z, i: Math.max(0, cellIndexAt(d.x, d.z)), top: d.top, pri: 30, w: d.name.length * 6.2 + 16, minTier: 4, kind: "district", id: d.city.id, shown: false, rx: 0, ry: 0, gh: gh(d.x, d.z), maxD: 14 });
   }
-  // admin districts (all 791): names when moderately zoomed in, like the 2D map
+  // admin districts (all 792): names when moderately zoomed in, like the 2D map
   for (const g of districtGeo) {
     const el = document.createElement("div"); el.className = "v3d-lbl v3d-admin"; el.textContent = districtById.get(g.id)?.name ?? g.name;
     labelLayer.appendChild(el);

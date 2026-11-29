@@ -206,7 +206,7 @@ export const land: Dash = (root) => {
   }));
   add(root, card({
     title: "The lie of the land", sub: `Terrain of India's ${num(tot, 0)} map hexes, % of hexes`, lens: "terrain", lensLabel: "Terrain lens",
-    cap: { source: "India Civ world grid (world.json) from Copernicus land cover & SRTM elevation", vintage: "pipeline build", note: "a game-map classification, not an official land-use survey" },
+    cap: { source: "India Civ world grid (world.json): rule-based from Terrarium elevation (SRTM, GMTED2010, ETOPO1), Natural Earth and hand-drawn regions", vintage: "pipeline build", note: "a game-map classification, not an official land-use survey" },
     render: () => hbar(tr, { title: "Terrain composition", fmt: (v) => num(v, 1) + "%", labelW: 100, rowH: 16 }),
   }));
   add(root, indBars("area_km2", { title: "Area by state", limit: 12 }));

@@ -1,12 +1,13 @@
 import json, re
-D = "/home/claude/india-civ/data/"
+import os
+D = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "")
 def slug(s): return re.sub(r"[^a-z0-9]+","-",s.lower()).strip("-")
 
 # ---------------- WONDERS ----------------
 W = [
-("taj-mahal","Taj Mahal",27.175,78.042,"monument","1653","A white-marble mausoleum whose domes seem to float above the Yamuna at dawn."),
+("taj-mahal","Taj Mahal",27.175,78.042,"monument","1631–1648 (complex 1653)","A white-marble mausoleum whose domes seem to float above the Yamuna at dawn."),
 ("red-fort","Red Fort",28.656,77.241,"fort","1648","Shah Jahan's red sandstone citadel, from whose ramparts the nation's leader speaks every Independence Day."),
-("qutub-minar","Qutub Minar",28.524,77.185,"monument","c. 1220","A fluted brick victory tower rising 73 m over the ruins of Delhi's first sultanate."),
+("qutub-minar","Qutub Minar",28.524,77.185,"monument","c. 1220","A fluted red-sandstone victory tower rising 73 m over the ruins of Delhi's first sultanate."),
 ("humayuns-tomb","Humayun's Tomb",28.593,77.251,"monument","1570","A garden tomb that rehearsed, a lifetime earlier, the ideas later perfected at the Taj."),
 ("lotus-temple","Lotus Temple",28.553,77.259,"modern","1986","Twenty-seven marble petals open to welcome worshippers of every faith in silence."),
 ("hampi","Group of Monuments at Hampi",15.335,76.462,"monument","14th-16th c.","Boulder-strewn ruins of Vijayanagara, once among the richest cities in the world."),
@@ -37,7 +38,7 @@ W = [
 ("golconda","Golconda Fort",17.383,78.401,"fort","16th c.","A granite hill fortress once famed for the diamonds traded at its gates."),
 ("rani-ki-vav","Rani ki Vav",23.859,72.102,"monument","11th c.","An inverted temple of a stepwell, descending seven storeys of carved stone."),
 ("champaner","Champaner-Pavagadh",22.486,73.537,"monument","15th-16th c.","A sultanate city frozen in time beneath a sacred hill."),
-("somnath","Somnath Temple",20.888,70.401,"temple","1951","A shore temple rebuilt many times, facing an ocean with no land until Antarctica."),
+("somnath","Somnath Temple",20.888,70.401,"temple","1951","A shore temple rebuilt many times; tradition holds there is no land between it and Antarctica."),
 ("dwarkadhish","Dwarkadhish Temple",22.238,68.968,"temple","16th c.","A five-storey spire marking Krishna's legendary kingdom by the sea."),
 ("kedarnath","Kedarnath Temple",30.735,79.067,"temple","8th c. (trad.)","A stone shrine standing at 3,583 m beneath snow peaks."),
 ("vaishno-devi","Vaishno Devi Shrine",33.030,74.949,"temple",None,"A cave shrine in the Trikuta hills reached by a long pilgrim trail."),
@@ -59,11 +60,31 @@ W = [
 ("living-root-bridges","Living Root Bridges",25.24,91.67,"natural",None,"Bridges grown from rubber-fig roots, trained across streams over generations."),
 ("rann-of-kutch","Great Rann of Kutch",23.85,69.80,"natural",None,"A salt desert that turns into a shining white sea under the full moon."),
 ("gir","Gir Forest",21.13,70.82,"natural","1965","The last stronghold of the Asiatic lion."),
-("chilika","Chilika Lake",19.72,85.32,"natural",None,"Asia's largest brackish lagoon, winter home to vast flocks of migratory birds."),
+("chilika","Chilika Lake",19.72,85.32,"natural",None,"India's largest coastal lagoon, winter home to vast flocks of migratory birds."),
 ("loktak","Loktak Lake",24.55,93.80,"natural",None,"A lake of floating islands, home to the world's only floating national park."),
 ("dudhsagar","Dudhsagar Falls",15.318,74.314,"natural",None,"A four-tiered 'sea of milk' pouring past a railway viaduct."),
 ("jog-falls","Jog Falls",14.229,74.812,"natural",None,"The Sharavathi plunges about 253 m in four great columns."),
 ("western-ghats","Western Ghats (Silent Valley)",11.08,76.43,"natural",None,"An ancient rainforest spine older than the Himalaya, rich in life found nowhere else."),
+]
+# added after the first build (fact-check rounds 1-2 and later), folded back in Nov 2026 so a rebuild keeps them
+W += [
+('agra-fort', 'Agra Fort', 27.18, 78.021, 'fort', '1565-1573', "Akbar's red sandstone citadel on the Yamuna, later filled with Shah Jahan's marble pavilions."),
+('churches-of-goa', 'Churches and Convents of Goa', 15.501, 73.912, 'monument', '16th-17th c.', "Baroque churches of Old Goa, among them the basilica that keeps St Francis Xavier's relics."),
+('pattadakal', 'Group of Monuments at Pattadakal', 15.948, 75.816, 'temple', '7th-8th c.', 'Chalukya temples on the Malaprabha where northern and southern spires rise side by side.'),
+('darjeeling-railway', 'Darjeeling Himalayan Railway', 26.982, 88.257, 'modern', '1881', 'A toy train that loops and zigzags up to Ghum, part of the Mountain Railways of India.'),
+('capitol-complex', 'Capitol Complex, Chandigarh', 30.759, 76.807, 'modern', '1950s-1960s', "Le Corbusier's concrete assembly, court and secretariat set against the Shivalik foothills."),
+('ahmedabad-old-city', 'Historic City of Ahmedabad', 23.024, 72.581, 'monument', '1411', "A walled sultanate city of carved pols, stepwells and mosques: India's first World Heritage City."),
+('ramappa', 'Ramappa Temple', 18.259, 79.943, 'temple', '1213', 'A Kakatiya temple of sculpted bracket-figures, built with bricks light enough to float.'),
+('dholavira', 'Dholavira', 23.887, 70.213, 'monument', 'c. 3000-1500 BCE', 'A Harappan city on an island in the Rann, with reservoirs cut into the rock.'),
+('santiniketan', 'Santiniketan', 23.68, 87.685, 'monument', '1901', "Tagore's open-air school and university, where classes still meet under the trees."),
+('hoysala-belur', 'Hoysala Temples of Belur and Halebidu', 13.162, 75.86, 'temple', '12th-13th c.', 'Star-shaped soapstone temples carved as finely as ivory.'),
+('charaideo-moidams', 'Moidams of Charaideo', 26.94, 94.87, 'monument', '13th-19th c.', 'Grassy burial mounds of the Ahom kings, the pyramids of the Brahmaputra valley.'),
+('maratha-forts', 'Maratha Military Landscapes (Raigad)', 18.234, 73.441, 'fort', '17th c.', 'Raigad leads a chain of twelve Maratha hill and sea forts, from the Sahyadri to Gingee.'),
+('keoladeo', 'Keoladeo National Park', 27.159, 77.523, 'natural', '1982', 'A man-made wetland near Bharatpur that fills each winter with thousands of migratory birds.'),
+('manas', 'Manas National Park', 26.75, 90.95, 'natural', '1990', 'Foothill forest and grassland on the Bhutan border, home to golden langurs and pygmy hogs.'),
+('great-himalayan-np', 'Great Himalayan National Park', 31.75, 77.55, 'natural', '1984', 'Roadless Himalayan valleys of Kullu where western tragopans and blue sheep roam.'),
+# Sarnath: inscribed as India's 45th World Heritage property on 25 Jul 2026 (UNESCO). Coordinates as in history.json.
+('sarnath', 'Sarnath', 25.381, 83.024, 'monument', None, 'The deer park outside Varanasi where the Buddha first taught; its stupas and monastery ruins became India\'s 45th World Heritage Site in July 2026.'),
 ]
 wonders = [dict(id=i,name=n,lat=la,lon=lo,kind=k,**({"year":y} if y else {}),blurb=b) for i,n,la,lo,k,y,b in W]
 
@@ -92,7 +113,7 @@ R = {
   ("Karnal basmati",29.69,76.98),("Nalgonda",17.05,79.25),("Eastern UP",26.70,83.50),("Rohtas",24.95,84.05),("Nagaon",26.35,92.70)],
 "wheat":[("Ludhiana",30.85,75.80),("Patiala",30.30,76.20),("Kaithal",29.80,76.40),("Meerut",29.00,77.50),("Shahjahanpur",27.88,79.90),
   ("Sehore (Sharbati)",23.20,77.08),("Vidisha",23.52,77.80),("Ganganagar",29.80,73.80),("Kota plains",25.00,75.90)],
-"sugarcane":[("Muzaffarnagar",29.47,77.70),("Kolhapur",16.70,74.30),("Pravara (Ahmednagar)",19.57,74.47),("Bijnor",29.37,78.13),
+"sugarcane":[("Muzaffarnagar",29.47,77.70),("Kolhapur",16.70,74.30),("Pravara (Ahilyanagar)",19.57,74.47),("Bijnor",29.37,78.13),
   ("Lakhimpur Kheri",27.95,80.78),("Belagavi",16.20,74.80),("Mandya",12.52,76.90),("Bardoli",21.12,73.11),("Baramati",18.15,74.58)],
 "jute":[("Hooghly",22.90,88.40),("Nadia",23.40,88.50),("Murshidabad",24.15,88.27),("Cooch Behar",26.30,89.45),("Purnia",25.80,87.50),("Goalpara",26.17,90.62)],
 "rubber":[("Kottayam",9.58,76.55),("Pathanamthitta",9.26,76.78),("Kanyakumari",8.35,77.30),("Tripura",23.60,91.40)],
@@ -112,9 +133,11 @@ R = {
 "silk":[("Ramanagara",12.72,77.28),("Bhagalpur tussar",25.25,86.98),("Kanchipuram",12.83,79.70),("Varanasi",25.32,83.00),("Sualkuchi muga",26.17,91.57)],
 }
 resources = []
+# ids are stable: a later label rename keeps the original id
+KEEP_ID = {"sugarcane-pravara-ahilyanagar": "sugarcane-pravara-ahmednagar"}
 for kind, pts in R.items():
     for label, la, lo in pts:
-        resources.append({"id":f"{kind}-{slug(label)}","kind":kind,"lat":la,"lon":lo,"label":label})
+        resources.append({"id":KEEP_ID.get(f"{kind}-{slug(label)}", f"{kind}-{slug(label)}"),"kind":kind,"lat":la,"lon":lo,"label":label})
 
 # ---------------- INFRA ----------------
 I = [
@@ -147,7 +170,7 @@ I = [
 ("airport","Calicut International Airport",11.137,75.955,None),("airport","Chandigarh International Airport",30.673,76.788,None),
 ("airport","Jay Prakash Narayan Airport (Patna)",25.591,85.088,None),("airport","Biju Patnaik International Airport (Bhubaneswar)",20.244,85.818,None),
 ("airport","Sheikh ul-Alam International Airport (Srinagar)",33.987,74.774,None),("airport","Kushok Bakula Rimpochee Airport (Leh)",34.136,77.546,"~3,256 m elevation"),
-("airport","Navi Mumbai International Airport",18.99,73.07,"Opened 2025"),("airport","Noida International Airport (Jewar)",28.17,77.61,"New greenfield airport"),
+("airport","Navi Mumbai International Airport",18.99,73.07,"Opened 2025"),("airport","Noida International Airport (Jewar)",28.17,77.61,"Commercial flights since 15 Jun 2026 (IATA DXN)"),
 ("airport","Veer Savarkar International Airport (Sri Vijaya Puram)",11.641,92.730,None),
 ("airport","Dr. Babasaheb Ambedkar International Airport (Nagpur)",21.092,79.047,None),("airport","Devi Ahilyabai Holkar Airport (Indore)",22.722,75.801,None),
 ("airport","Lal Bahadur Shastri International Airport (Varanasi)",25.452,82.859,None),("airport","Sri Guru Ram Dass Jee International Airport (Amritsar)",31.708,74.797,None),
@@ -169,7 +192,7 @@ I = [
 ("power-hydro","Salal Hydroelectric",33.14,74.81,"690 MW"),
 # nuclear
 ("power-nuclear","Kudankulam Nuclear Power Plant",8.17,77.71,"2,000 MW (expanding)"),("power-nuclear","Tarapur Atomic Power Station",19.83,72.65,"1,400 MW"),
-("power-nuclear","Rajasthan Atomic Power Station (Rawatbhata)",24.87,75.61,"~1,880 MW"),("power-nuclear","Kaiga Generating Station",14.86,74.44,"880 MW"),
+("power-nuclear","Rajasthan Atomic Power Station (Rawatbhata)",24.87,75.61,"About 1.2 GW in CEA's Mar 2024 state breakdown; current station total unverified (CEA Aug 2026 lists 2,220 MW nuclear in the Northern Region, which also includes Narora)"),("power-nuclear","Kaiga Generating Station",14.86,74.44,"880 MW"),
 ("power-nuclear","Madras Atomic Power Station (Kalpakkam)",12.56,80.17,"440 MW"),("power-nuclear","Narora Atomic Power Station",28.16,78.41,"440 MW"),
 ("power-nuclear","Kakrapar Atomic Power Station",21.24,73.35,"~1,840 MW"),
 # solar / wind
@@ -213,6 +236,17 @@ I = [
 ("refinery","HPCL Visakh Refinery",17.69,83.25,"15 MMTPA"),("refinery","CPCL Manali Refinery",13.17,80.27,"10.5 MMTPA"),
 ("refinery","MRPL Mangaluru Refinery",12.99,74.84,"15 MMTPA"),("refinery","HMEL Guru Gobind Singh Refinery (Bathinda)",30.03,74.93,"11.3 MMTPA"),
 ("refinery","BPCL Bina Refinery",24.13,78.17,"7.8 MMTPA"),("refinery","HPCL Rajasthan Refinery (Pachpadra)",25.92,72.27,"9 MMTPA, under construction"),
+]
+I += [
+('port', 'Vadhavan Port', 19.93, 72.66, "Under construction; approved 2024 as India's 13th major port"),
+('iim', 'IIM Ranchi', 23.3, 85.25, None),
+('iim', 'IIM Kashipur', 29.24, 78.96, None),
+('iim', 'IIM Amritsar', 31.65, 74.93, None),
+('iim', 'IIM Bodh Gaya', 24.73, 84.99, None),
+('iim', 'IIM Jammu', 32.8, 74.88, None),
+('iim', 'IIM Sambalpur', 21.5, 83.88, None),
+('iim', 'IIM Sirmaur', 30.44, 77.62, None),
+('iim', 'IIM Visakhapatnam', 17.86, 83.38, None),
 ]
 infra = []
 seen = set()
@@ -269,6 +303,8 @@ for k,n,cs in RT:
 for a,b in AIR:
     routes.append({"id":f"air-{a}-{b}","kind":"air","cities":[a,b]})
 
-for name,obj in [("wonders",wonders),("resources",resources),("infra",infra),("routes",routes)]:
+# routes.json is built by pipeline/build_rail.py and pipeline/build_routes.py; the RT/AIR lists above are the
+# original placeholder routes and are no longer written.
+for name,obj in [("wonders",wonders),("resources",resources),("infra",infra)]:
     json.dump(obj, open(D+name+".json","w"), ensure_ascii=False, indent=1)
     print(name, len(obj))

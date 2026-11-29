@@ -37,7 +37,7 @@ const CATS: Cat[] = [
     cols: [
       { k: "name", label: "Name", get: (r) => String(r.name) }, { k: "type", label: "Type", get: (r) => (r.type === "ut" ? "UT" : "State") },
       { k: "capital", label: "Capital", get: (r) => String(r.capital) },
-      { k: "pop", label: "Population", get: (r) => Number(r.populationEst2024 || r.population), num: true, fmt: fmtBig },
+      { k: "pop", label: "Population", get: (r) => Number(r.populationProj2025 || r.population), num: true, fmt: fmtBig },
       { k: "area", label: "Area km²", get: (r) => Number(r.areaKm2), num: true, fmt: n0 },
       { k: "gsdp", label: "GSDP $bn", get: (r) => Number(r.gsdpUsdBn), num: true, fmt: n1 },
       { k: "pc", label: "Per capita $", get: (r) => Number(r.perCapitaUsd), num: true, fmt: n0 },
@@ -138,6 +138,7 @@ const CATS: Cat[] = [
   { id: "routes", label: "Routes", icon: badgeURL("car", "#c4572b", 20), rows: () => routes.map((r) => ({ ...r, name: r.name || r.cities.map((c) => cityById.get(c)?.name ?? c).join(" – ") })) as unknown as Row[], name: (r) => String(r.name),
     iconOf: (r) => badgeURL(r.kind === "air" ? "plane" : r.kind === "rail" ? "steel" : "car", r.kind === "air" ? "#4a6d8c" : r.kind === "rail" ? "#3a2a1a" : "#c4572b", 20),
     cols: [{ k: "name", label: "Route", get: (r) => String(r.name) }, { k: "kind", label: "Kind", get: (r) => cap(String(r.kind)) }, { k: "n", label: "Stops", get: (r) => (r.cities as string[]).length, num: true, fmt: n0 },
+      { k: "src", label: "Source", get: (r) => r.kind === "air" ? (r.src === "curated" ? "Curated (unverified)" : "OpenFlights 2014") : "" },
       { k: "via", label: "Via", get: (r) => (r.cities as string[]).map((c) => cityById.get(c)?.name ?? c).join(" → "), wide: true }],
     show: (r) => {
       close(); select(null); toMap("map"); layerOn(r.kind === "air" ? "air" : r.kind === "rail" ? "rail" : "expressway");

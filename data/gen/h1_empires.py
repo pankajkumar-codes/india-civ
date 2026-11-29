@@ -95,7 +95,7 @@ EMPIRES = [
   ["Sukaphaa","Suhungmung","Pratap Singha","Gadadhar Singha","Rudra Singha"],"Tai rulers of the Brahmaputra valley for six centuries who beat back the Mughals at Saraighat."),
  ("mughal","Mughal Empire",1526,1857,"Agra, later Delhi (Shahjahanabad)",[28.656,77.241],"#196f3d",
   "64.0,31.0 66.0,34.0 69.0,35.5 71.5,36.0 74.0,35.3 75.5,34.5 77.0,34.0 78.0,32.5 79.0,31.0 80.5,29.5 83.0,28.0 86.0,27.0 88.5,26.6 90.5,26.3 92.0,26.0 92.4,24.5 91.8,22.8 90.5,22.0 89.0,21.7 87.2,21.6 86.2,20.5 85.2,19.5 83.5,18.2 81.8,16.5 80.3,15.0 80.2,13.2 79.7,11.8 78.5,11.5 77.3,11.8 76.3,12.8 75.0,14.0 74.2,15.2 73.4,17.2 72.8,19.5 72.7,21.0 70.8,20.8 68.9,22.3 67.3,24.2 66.0,25.5 64.5,28.0",
-  ["Babur","Humayun","Akbar","Jahangir","Shah Jahan","Aurangzeb","Bahadur Shah Zafar"],"Timurid-descended emperors whose court produced the Taj Mahal, miniature painting and a quarter of world GDP."),
+  ["Babur","Humayun","Akbar","Jahangir","Shah Jahan","Aurangzeb","Bahadur Shah Zafar"],"Timurid-descended emperors whose court produced the Taj Mahal and miniature painting, ruling an economy some historians put at about a quarter of world output."),
  ("maratha","Maratha Confederacy",1674,1818,"Raigad, later Pune",[18.519,73.855],"#e59866",
   "69.0,23.8 71.0,25.0 73.0,27.0 75.5,29.5 77.0,31.0 78.5,30.0 79.5,28.5 81.0,27.0 82.5,25.5 84.5,24.5 86.5,22.5 87.0,21.5 86.5,20.2 85.2,19.5 83.8,18.4 82.0,17.0 80.5,16.3 79.0,15.5 77.5,14.3 76.2,13.8 74.8,14.0 74.0,15.2 73.4,17.0 72.8,19.5 72.7,21.0 70.8,20.8 69.0,22.0",
   ["Chhatrapati Shivaji","Sambhaji","Tarabai","Shahu I","Peshwa Baji Rao I","Peshwa Madhavrao I","Mahadji Shinde"],"Shivaji's hill-fort swarajya grew into a confederacy of Peshwas, Scindias, Holkars, Gaekwads and Bhonsles."),

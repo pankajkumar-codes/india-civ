@@ -41,13 +41,29 @@ def unique_ids(items, where):
         seen.add(iid)
 
 # ---------------------------------------------------------------- indicators.json
+# Provenance fields (data/gen/provenance.py). Every indicator must say how its values were obtained; an indicator
+# whose latestRelease (a newer edition named in the Nov 2026 audit) is not adopted is reported as stale.
+PROV_KEYS = ["sourceUrl", "tableRef", "provenance", "retrieved", "latestRelease"]
+STALE = []
+def check_prov(x, w):
+    if x.get("provenance") not in ("memory", "derived", "fetched"): err(f"{w}: provenance must be memory|derived|fetched")
+    if "sourceUrl" in x and not (isinstance(x["sourceUrl"], str) and x["sourceUrl"].startswith("http")): err(f"{w}: bad sourceUrl")
+    if "retrieved" in x and not re.match(r"^\d{4}-\d{2}-\d{2}$", str(x["retrieved"])): err(f"{w}: retrieved must be an ISO date")
+    if x.get("provenance") == "fetched" and "retrieved" not in x: err(f"{w}: fetched values need a retrieved date")
+    lr = x.get("latestRelease")
+    if lr is not None:
+        if not isinstance(lr, dict) or not nonempty(lr.get("name")) or not str(lr.get("url", "")).startswith("http"):
+            err(f"{w}: latestRelease needs name and url")
+        elif not lr.get("adopted"):
+            STALE.append(f"{w}: vintage {x.get('vintage')} is older than {lr['name']} ({lr.get('released', '?')})")
 ind = load("indicators.json")
 check_keys(ind, "indicators.json", ["indicators", "breakdowns"])
 I = ind.get("indicators", []); B = ind.get("breakdowns", [])
 unique_ids(I, "indicators"); unique_ids(B, "breakdowns")
 for x in I:
     w = f"indicator {x.get('id')}"
-    if not check_keys(x, w, ["id", "label", "theme", "unit", "level", "description", "source", "vintage", "values"], ["higherIsBetter"]): continue
+    if not check_keys(x, w, ["id", "label", "theme", "unit", "level", "description", "source", "vintage", "values"], ["higherIsBetter"] + PROV_KEYS): continue
+    check_prov(x, w)
     for k in ("label", "unit", "description", "source", "vintage"):
         if not nonempty(x[k]): err(f"{w}: empty {k}")
     if x["theme"] not in THEMES: err(f"{w}: bad theme {x['theme']}")
@@ -65,7 +81,8 @@ for x in I:
         pass  # partial coverage is allowed (missing = no published figure)
 for b in B:
     w = f"breakdown {b.get('id')}"
-    if not check_keys(b, w, ["id", "label", "theme", "level", "source", "vintage", "unit", "categories", "values"]): continue
+    if not check_keys(b, w, ["id", "label", "theme", "level", "source", "vintage", "unit", "categories", "values"], PROV_KEYS): continue
+    check_prov(b, w)
     if b["theme"] not in THEMES: err(f"{w}: bad theme")
     if b["level"] not in ("state", "national"): err(f"{w}: bad level")
     cats = b["categories"]
@@ -172,6 +189,7 @@ if os.path.exists(sp):
 else:
     warn("sources.json missing")
 
+for m in STALE: warn("stale " + m)
 print(f"indicators={len(I)} breakdowns={len(B)} military={len(M)} zones={len(Zs)} events={len(Es)} freight={len(F)} traffic={len(T)}")
 for m in warnings: print("WARN ", m)
 for m in errors: print("ERROR", m)

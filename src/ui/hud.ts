@@ -15,7 +15,7 @@ export const srcOf = (...needles: string[]) => { const s = sourceFor(...needles)
 
 const sumInd = (id: string) => { const i = indicatorById.get(id); return i ? Object.values(i.values).reduce((a, b) => a + (isFinite(b) ? b : 0), 0) : 0; };
 export function nationalTotals() {
-  const pop = states.reduce((a, s) => a + (s.populationEst2024 || s.population || 0), 0);
+  const pop = states.reduce((a, s) => a + (s.populationProj2025 || s.population || 0), 0);
   const gdpBn = states.reduce((a, s) => a + (s.gsdpUsdBn || 0), 0);
   // food / production: agriculture and industry shares of each state's GSVA, applied to its GSDP
   const sec = breakdowns.find((b) => b.id === "gva_sector_share");
@@ -33,10 +33,10 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
   const t = nationalTotals();
   const stat = (key: string, icon: string, label: string, val: string, title: string, opt = false) =>
     `<div class="stat${opt ? " opt" : ""}" data-stat="${key}" title="${esc(title)}" tabindex="0" aria-label="${esc(label + ": " + title)}">${icon}<span class="lbl">${label}</span><b>${val}</b></div>`;
-  const gsdpSrc = srcOf("State GSDP"), popSrc = srcOf("State population estimates");
+  const gsdpSrc = srcOf("State GSDP"), popSrc = srcOf("State population projections");
   $("stats").innerHTML =
     stat("turn", YI("radial-gradient(#9fd0ff,#2b6c9e)", "⌛"), "Turn", `<span id="turnYear">2024 CE</span>`, "The current turn: the present day (or the History-mode year)") +
-    stat("pop", YI("radial-gradient(#ffb0a0,#b5523a)", "☺"), "Pop", fmtBig(t.pop), t.livePop ? `Population ${t.livePop.year ?? ""}: World Bank (${t.livePop.code ?? "SP.POP.TOTL"}), refreshed automatically ${fmtDate(liveNational?.fetchedAt)}` : `Population: sum of state estimates for 2024 (${popSrc})`) +
+    stat("pop", YI("radial-gradient(#ffb0a0,#b5523a)", "☺"), "Pop", fmtBig(t.pop), t.livePop ? `Population ${t.livePop.year ?? ""}: World Bank (${t.livePop.code ?? "SP.POP.TOTL"}), refreshed automatically ${fmtDate(liveNational?.fetchedAt)}` : `Population: sum of state projections for 2025 (${popSrc})`) +
     stat("food", YI("#6aa84f", "F"), "Food", "$" + fmtBig(t.agri), `Food: agriculture & allied GVA — each state's GSDP × its farm share (${t.secVintage}, approx.)`) +
     stat("prod", YI("#b5653a", "P"), "Prod", "$" + fmtBig(t.ind), `Production: industry GVA (mining, manufacturing, power, construction) — GSDP × industry share (approx.)`) +
     stat("gold", YI("#d4a017", "G"), "Gold", "$" + fmtBig(t.gdp), t.liveGdp ? `Gold: national GDP ${t.liveGdp.year ?? ""}, current USD: World Bank (${t.liveGdp.code ?? "NY.GDP.MKTP.CD"}), refreshed automatically ${fmtDate(liveNational?.fetchedAt)}` : `Gold: national GDP as the sum of state GSDPs, nominal USD (${gsdpSrc})`) +
@@ -78,7 +78,11 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
     ["History mode", [["empires", "Empires"], ["sites", "Historic sites"]]],
     ["Display", [["yields", "Yield pips (close zoom)"], ["units", "Animated trains, ships & planes"], ["weather", "Water shimmer & clouds"], ["grid", "Hex grid lines"]]],
   ];
-  $("layers").innerHTML = groups.map(([g, items]) => `<h4>${g}</h4>` + items.map(([k, label]) => `<label><input type="checkbox" data-layer="${k}" ${app.layers[k] ? "checked" : ""}/> ${label}</label>`).join("")).join("");
+  const layerNote: Partial<Record<keyof Layers, string>> = {
+    air: "OpenFlights 2014 plus curated additions (curated: amber dashes, unverified)",
+    empires: "schematic extents, not surveyed borders",
+  };
+  $("layers").innerHTML = groups.map(([g, items]) => `<h4>${g}</h4>` + items.map(([k, label]) => `<label><input type="checkbox" data-layer="${k}" ${app.layers[k] ? "checked" : ""}/> ${label}${layerNote[k] ? `<br><span class="muted small">${layerNote[k]}</span>` : ""}</label>`).join("")).join("");
   $("layers").addEventListener("change", (e) => { const i = e.target as HTMLInputElement; const k = i.dataset.layer as keyof Layers; if (k) { app.layers[k] = i.checked; emit("layers"); } });
   on("layers", () => $("layers").querySelectorAll<HTMLInputElement>("input[data-layer]").forEach((i) => (i.checked = !!app.layers[i.dataset.layer as keyof Layers])));
   $("btnLayers").addEventListener("click", (e) => { e.stopPropagation(); $("layers").hidden = !$("layers").hidden; $("btnLayers").setAttribute("aria-expanded", String(!$("layers").hidden)); });
@@ -164,7 +168,7 @@ function initLensPicker() {
 export function renderLegend() {
   const el = $("legend");
   if (app.mode === "history") {
-    el.innerHTML = `<h5>History</h5><div class="note" style="margin:0">Drag the timeline or press play. Coloured areas are approximate empire extents; dashed borders fade near their rise and fall.</div>${srcCap(srcOf("History, culture"), true)}`;
+    el.innerHTML = `<h5>History</h5><div class="note" style="margin:0">Drag the timeline or press play. Coloured areas are schematic sketches of each empire at its peak, not surveyed borders; dashed borders fade near their rise and fall.</div>${srcCap(srcOf("History, culture"), true)}`;
     return;
   }
   const l = lensById(app.lens); const L = l.legend();

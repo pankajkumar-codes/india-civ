@@ -238,9 +238,9 @@ function statePanel(id: string) {
   if (!s && stateTab !== "culture" && stateTab !== "districts") h += `<p class="muted">No curated statistics for this region yet.</p>`;
   const top = cities.filter((c) => c.state === id).sort((a, b) => b.population - a.population);
   if (stateTab === "economy" && s) {
-    const pop = s.populationEst2024 || s.population;
+    const pop = s.populationProj2025 || s.population;
     h += kv([
-      ["Population (2011)", n0(s.population)], ["Population (2024 est.)", s.populationEst2024 ? n0(s.populationEst2024) : "—"],
+      ["Population (2011)", n0(s.population)], ["Population (2025 proj.)", s.populationProj2025 ? n0(s.populationProj2025) : "—"],
       ["Area", `${n0(s.areaKm2)} km²`], ["Density", s.areaKm2 ? `${n0(pop / s.areaKm2)} /km²` : "—"],
       ["GSDP (gold)", s.gsdpUsdBn ? `$${n1(s.gsdpUsdBn)} bn <span class="muted">(${esc(s.gsdpYear)})</span>` : "—"],
       ["Per capita", s.perCapitaUsd ? `$${n0(s.perCapitaUsd)}` : "—"], ["Urban", s.urbanPct ? `${n1(s.urbanPct)}%` : "—"],
