@@ -8,11 +8,12 @@ export type Icon = "dome" | "temple" | "fort" | "tower" | "arch" | "tree" | "fal
 export const ICONS: Icon[] = ["dome", "temple", "fort", "tower", "arch", "tree", "falls", "peak", "lake", "cave"];
 export const ICON_BG: Record<Icon, string> = { dome: "#f2efe6", temple: "#f0b44a", fort: "#c4573a", tower: "#c98a5a", arch: "#d9bf91", tree: "#4f9a3c", falls: "#4aa3d0", peak: "#e8eef4", lake: "#3a86c0", cave: "#8a7560" };
 
-export interface Def { build: (b: MB) => void; icon: Icon; pri?: number }
+/** bank: the model is built with its own riverfront on its north side (the river ribbon is laid along that edge) */
+export interface Def { build: (b: MB) => void; icon: Icon; pri?: number; bank?: boolean }
 const D = (build: (b: MB) => void, icon: Icon, pri = 1): Def => ({ build, icon, pri });
 const C = M.C;
 export const TABLE: Record<string, Def> = {
-  "taj-mahal": D(M.tajMahal, "dome", 10),
+  "taj-mahal": { ...D(M.tajMahal, "dome", 10), bank: true },
   "red-fort": D(M.redFort, "fort", 6),
   "qutub-minar": D(M.qutubMinar, "tower", 8),
   "humayuns-tomb": D((b) => M.mughalTomb(b, {}), "dome", 5),

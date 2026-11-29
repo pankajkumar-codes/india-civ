@@ -1,15 +1,20 @@
-// India Civ - 3D diorama view (three.js). Mount into any positioned container:
+// India Civ - 3D view (three.js) at TRUE scale: terrain, rivers, roads, cities, districts and monuments all share one
+// ratio (1 world unit = 1 km; models are life size), like a sketched Google Earth. Mount into any positioned container:
 //   const v = mount3D(div, { onSelectCity, onSelectHex, onExit }); ... v.dispose();
 import * as THREE from "three";
 import { MapControls } from "three/examples/jsm/controls/MapControls.js";
 import { cities as allCities, wonders as allWonders, infra, resources, military, nature, history, commerce } from "../core/data";
 import { COLS, ROWS, HW, RS, OX, OY, MAP_X0, MAP_Y0, MAP_W, MAP_H, cellX, cellY } from "../core/world";
+import { districtGeo } from "../core/world";
+import { districtById } from "../core/data";
 import { buildTerrain, buildCoastTexture, heightAt, cellIndexAt, hUnit, isLand, LAND_BASE } from "./terrain";
 import { buildProps } from "./props";
-import { badgeURL, DISTRICT_COLOR } from "../render/icons";
 import { buildLandmarks, type Landmarks } from "./landmarks";
 import { buildObjects, type Objects } from "./objects";
-import { makeShared, waterMaterial, skyMaterial } from "./shaders";
+import { buildDistricts, type Districts3D } from "./districts3d";
+import { buildDetail, type Detail } from "./detail";
+import { attachTouch } from "./touch";
+import { makeShared, initDrape, waterMaterial, skyMaterial } from "./shaders";
 import { sampleTod, TOD_LABEL } from "./tod";
 import { CSS } from "./style";
 import type { RGB } from "../render/palette";
@@ -35,7 +40,7 @@ export interface View3DHandle {
   setCamera(x: number, y: number, dist: number, polarDeg?: number, azimDeg?: number): void;
   stats(): { timings: Record<string, number>; buildMs: number; frameMs: number; calls: number; triangles: number };
   /** diagnostics: scene graph pieces */
-  _debug?: { scene: THREE.Scene; L: Landmarks; O: Objects };
+  _debug?: { scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: MapControls; L: Landmarks; O: Objects; D: Districts3D; X: Detail; flush(): void };
 }
 
 const DEFAULT = { x: 60, y: 120, dist: 4300, polar: 0.82, azim: 0 };
@@ -88,10 +93,12 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
 
   // ---------- scene ----------
   const U = makeShared();
-  U.uEx.value = 2; // [relief] heights are real km: default 2x vertical exaggeration (diorama readability)
+  U.uEx.value = 2; // [relief] heights are real km: default 2x vertical exaggeration of the GROUND only (buildings and
+  // monuments stand on the exaggerated surface at their real height)
+  initDrape(U, LAND_BASE);
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xcfe0ee, 3000, 12000);
-  const camera = new THREE.PerspectiveCamera(40, 1, 2, 60000);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 60000);
 
   const hemi = new THREE.HemisphereLight(0xcfe2f5, 0x6b6450, 1);
   const sun = new THREE.DirectionalLight(0xffffff, 2);
@@ -121,9 +128,12 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   const L = buildLandmarks(U, renderer, allWonders, true); lap("landmarks");
   const O = buildObjects({ infra, resources, military, parks: nature.parks, peaks: nature.peaks, passes: nature.passes, sites: history.sites, traffic: commerce.traffic, cities: allCities },
     L.mats, L.sites, true); lap("objects");
-  const clear = [...L.sites.map((s) => ({ x: s.cx, z: s.cz, r: s.rc, lm: true })), ...O.points];
-  const P = buildProps(U, allCities, clear, true); lap("props");
-  scene.add(P.group, L.group, L.icons, O.group);
+  const P = buildProps(U, allCities, L.sites.map((s) => ({ x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1, bank: s.def.bank }))); lap("props");
+  const D = buildDistricts(P.feet, L.sites, O.points, P.segs, L.mats, true); lap("districts");
+  // near-camera buildings and trees keep clear of every monument, map object and district footprint
+  const clears = [...L.sites.map((s) => ({ x: s.cx, z: s.cz, r: s.rc + 0.02 })), ...O.points.map((o) => ({ x: o.x, z: o.z, r: o.r / 0.8 + 0.01 })), ...D.sites.filter((d) => d.group).map((d) => ({ x: d.x, z: d.z, r: d.r + 0.01 }))];
+  const X = buildDetail(U, P.feet, clears, P.segs, { mobile, shadows: shadowsOn }); lap("detail");
+  scene.add(P.group, L.group, O.group, D.group, X.group);
 
   // selection ring: thin, translucent, occluded by models so it never hides them
   const ringMat = new THREE.MeshBasicMaterial({ color: 0xfff1b8, transparent: true, opacity: 0.55, depthTest: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -136,7 +146,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   // ---------- controls ----------
   const controls = new MapControls(camera, renderer.domElement);
   controls.enableDamping = !reduced; controls.dampingFactor = 0.09;
-  controls.minDistance = 2.5; controls.maxDistance = 11000;
+  controls.minDistance = 0.25; controls.maxDistance = 11000;
   controls.maxPolarAngle = 1.32; controls.minPolarAngle = 0.02;
   controls.zoomToCursor = true; controls.zoomSpeed = 1.3; controls.panSpeed = 1.1;
   controls.screenSpacePanning = false;
@@ -156,7 +166,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   if (opts.initialFocus) {
     const f = opts.initialFocus, hgt = root.clientHeight || 700;
     const d = f.zoom ? (hgt / f.zoom) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) : 900;
-    setView(f.x, f.y, THREE.MathUtils.clamp(d, 40, 6000));
+    setView(f.x, f.y, THREE.MathUtils.clamp(d, 0.3, 6000));
   } else setView(DEFAULT.x, DEFAULT.y, fitDist());
   controls.update();
 
@@ -165,7 +175,8 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   function flyTo(x: number, y: number, dist?: number) {
     const to = new THREE.Vector3(x, heightAt(x, y, U.uEx.value), y);
     const d0 = camera.position.distanceTo(controls.target);
-    const d1 = THREE.MathUtils.clamp(dist ?? 260, controls.minDistance, controls.maxDistance);
+    // no distance given (follow a selection): keep a close view close, never zoom out past 260 km
+    const d1 = THREE.MathUtils.clamp(dist ?? Math.min(d0, 260), controls.minDistance, controls.maxDistance);
     if (reduced) { const dir = camera.position.clone().sub(controls.target).normalize(); controls.target.copy(to); camera.position.copy(to).addScaledVector(dir, d1); return; }
     const travel = controls.target.distanceTo(to);
     anim = { t0: performance.now(), dur: THREE.MathUtils.clamp(700 + travel * 0.5, 900, 2200), from: controls.target.clone(), to, d0, d1 };
@@ -190,9 +201,10 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     const cx = THREE.MathUtils.clamp(t.x, MAP_X0, MAP_X0 + MAP_W), cz = THREE.MathUtils.clamp(t.z, MAP_Y0, MAP_Y0 + MAP_H);
     if (cx !== t.x || cz !== t.z) { tmpV.set(cx - t.x, 0, cz - t.z); t.add(tmpV); camera.position.add(tmpV); }
     const hy = heightAt(t.x, t.z, U.uEx.value);
-    const dy = (hy - t.y) * (anim ? 1 : 0.12);
-    if (Math.abs(dy) > 1e-3) { t.y += dy; camera.position.y += dy; }
-    const ground = heightAt(camera.position.x, camera.position.z, U.uEx.value) + 4;
+    // while a touch gesture is in progress the ground plane stays put (the finger holds a point on it)
+    const dy = TT.active() && !anim ? 0 : (hy - t.y) * (anim ? 1 : 0.12);
+    if (Math.abs(dy) > 1e-5) { t.y += dy; camera.position.y += dy; }
+    const ground = heightAt(camera.position.x, camera.position.z, U.uEx.value) + 0.03;
     if (camera.position.y < ground) camera.position.y = ground;
   }
 
@@ -235,29 +247,35 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   }
 
   // ---------- labels ----------
-  interface Lbl { el: HTMLDivElement; x: number; z: number; i: number; top: number; pri: number; w: number; minTier: number; kind: "city" | "wonder" | "district"; id: string; shown: boolean; rx: number; ry: number }
+  interface Lbl { el: HTMLDivElement; x: number; z: number; i: number; top: number; pri: number; w: number; minTier: number; kind: "city" | "wonder" | "district" | "admin"; id: string; shown: boolean; rx: number; ry: number; gh: number; maxD: number }
   const labels: Lbl[] = [];
+  const gh = (x: number, z: number) => Math.max(0, heightAt(x, z, 1) - LAND_BASE);
   for (const p of P.cityPts) {
-    const c = p.city; if (c.tier > 3 && !c.capital) continue;
+    const c = p.city;
     const el = document.createElement("div");
     el.className = `v3d-lbl v3d-t${c.tier}` + (c.capital ? " v3d-cap" : "");
     el.textContent = (c.capital === "national" ? "★ " : c.capital === "state" ? "✦ " : "") + c.name;
     labelLayer.appendChild(el);
     const fs = [0, 15, 13, 11.5, 11][c.tier];
-    labels.push({ el, x: p.x, z: p.z, i: p.i, top: p.top + 1, pri: c.tier * 10 - (c.capital ? 5 : 0), w: el.textContent.length * fs * 0.58 + 14, minTier: c.tier, kind: "city", id: c.id, shown: false, rx: 0, ry: 0 });
+    labels.push({ el, x: p.x, z: p.z, i: p.i, top: p.top, pri: c.tier * 10 - (c.capital ? 5 : 0), w: el.textContent.length * fs * 0.58 + 14, minTier: c.tier, kind: "city", id: c.id, shown: false, rx: 0, ry: 0, gh: gh(p.x, p.z), maxD: 1e9 });
   }
   for (const p of L.sites) {
     const el = document.createElement("div"); el.className = "v3d-lbl v3d-wonder"; el.textContent = "◆ " + p.w.name;
     labelLayer.appendChild(el);
-    labels.push({ el, x: p.cx, z: p.cz, i: p.i, top: p.top + 0.6, pri: 25, w: el.textContent.length * 6.3 + 14, minTier: 3, kind: "wonder", id: p.w.id, shown: false, rx: 0, ry: 0 });
+    labels.push({ el, x: p.cx, z: p.cz, i: p.i, top: p.top + 0.01, pri: 25, w: el.textContent.length * 6.3 + 14, minTier: 3, kind: "wonder", id: p.w.id, shown: false, rx: 0, ry: 0, gh: p.hmax, maxD: 260 });
   }
-  // city districts (IIT, secretariat, holy sites, ports...): the same badges as the 2D map, shown when zoomed in
-  for (const d of P.districtPts) {
-    const el = document.createElement("div"); el.className = "v3d-lbl v3d-dist";
-    const img = document.createElement("img"); img.src = badgeURL(d.type, DISTRICT_COLOR[d.type] ?? "#777", 22, "hex"); img.alt = "";
-    const sp = document.createElement("span"); sp.textContent = d.name;
-    el.append(img, sp); el.title = `${d.name} (${d.type} district)`; labelLayer.appendChild(el);
-    labels.push({ el, x: d.x, z: d.z, i: d.i, top: 0.8, pri: 30, w: d.name.length * 6 + 40, minTier: 4, kind: "district", id: d.city, shown: false, rx: 0, ry: 0 });
+  // city districts (IIT, secretariat, holy sites, ports...): a text name over the 3D model when close
+  for (const d of D.sites) {
+    if (d.anchor?.startsWith("lm:")) continue; // the wonder's own label names it
+    const el = document.createElement("div"); el.className = "v3d-lbl v3d-dist"; el.textContent = d.name;
+    el.title = `${d.name} (${d.type} district of ${d.city.name})`; labelLayer.appendChild(el);
+    labels.push({ el, x: d.x, z: d.z, i: Math.max(0, cellIndexAt(d.x, d.z)), top: d.top, pri: 30, w: d.name.length * 6.2 + 16, minTier: 4, kind: "district", id: d.city.id, shown: false, rx: 0, ry: 0, gh: gh(d.x, d.z), maxD: 14 });
+  }
+  // admin districts (all 791): names when moderately zoomed in, like the 2D map
+  for (const g of districtGeo) {
+    const el = document.createElement("div"); el.className = "v3d-lbl v3d-admin"; el.textContent = districtById.get(g.id)?.name ?? g.name;
+    labelLayer.appendChild(el);
+    labels.push({ el, x: g.cx, z: g.cy, i: g.k, top: 0.05, pri: 45, w: el.textContent.length * 7.6 + 10, minTier: 4, kind: "admin", id: g.id, shown: false, rx: 0, ry: 0, gh: gh(g.cx, g.cy), maxD: 700 });
   }
   labels.sort((a, b) => a.pri - b.pri);
   const proj = new THREE.Vector3();
@@ -267,15 +285,14 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     const placed: number[] = [];
     const maxTier = dist < 420 ? 4 : dist < 1100 ? 3 : dist < 5200 ? 2 : 1;
     for (const L of labels) {
-      let vis = showLabels && (L.kind === "wonder" ? dist < 1400 && P.cities.visible : L.kind === "district" ? dist < 560 && P.cities.visible : L.minTier <= maxTier && P.cities.visible);
+      let vis = showLabels && P.cities.visible && (L.kind === "city" ? L.minTier <= maxTier : L.kind === "admin" ? dist < L.maxD && dist > 2 && P.borders.visible : dist < L.maxD);
       let sx = 0, sy = 0;
       if (vis) {
-        const y = !isLand(L.i) ? 0 : LAND_BASE + hUnit[L.i] * ex;
-        proj.set(L.x, y + L.top, L.z);
+        proj.set(L.x, LAND_BASE + L.gh * ex + L.top, L.z);
         const dCam = proj.distanceTo(camera.position);
         proj.project(camera);
         sx = (proj.x * 0.5 + 0.5) * W; sy = (-proj.y * 0.5 + 0.5) * H;
-        vis = proj.z < 1 && sx > -60 && sx < W + 60 && sy > -20 && sy < H + 30 && dCam < dist * 2.4 + 300;
+        vis = proj.z < 1 && sx > -60 && sx < W + 60 && sy > -20 && sy < H + 30 && dCam < dist * 2.4 + (L.kind === "district" ? 2 : L.kind === "wonder" ? 20 : 300);
         if (vis) {
           // try above the anchor, then below it
           let ok = false;
@@ -302,15 +319,14 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     const r = root.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), camera);
     const o = ray.ray.origin, d = ray.ray.direction, ex = U.uEx.value;
-    const ymax = LAND_BASE + 70 * ex + 1;
+    const ymax = LAND_BASE + 9 * ex + 0.1;
     let t = 0;
     if (o.y > ymax) { if (d.y >= 0) return -1; t = (o.y - ymax) / -d.y; }
-    for (let k = 0; k < 20000; k++, t += 0.8) {
+    const step = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) / 300, 0.003, 0.8);
+    for (let k = 0; k < 20000; k++, t += step) {
       const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
       if (y < -2) break;
-      const i = cellIndexAt(x, z);
-      const h = i < 0 || !isLand(i) ? 0 : LAND_BASE + hUnit[i] * ex;
-      if (y <= h) return i;
+      if (y <= heightAt(x, z, ex)) return cellIndexAt(x, z);
     }
     return -1;
   }
@@ -320,9 +336,18 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     if (!P.cities.visible) return null;
     // labels first (they sit above their anchor: rect = [rx - w/2, rx + w/2] x [ry - 22, ry])
     for (const L of labels) {
-      if (!L.shown || L.kind === "wonder") continue;
+      if (!L.shown || L.kind === "wonder" || L.kind === "admin") continue;
       const lx = cx - r.left, ly = cy - r.top;
       if (lx > L.rx - L.w / 2 && lx < L.rx + L.w / 2 && ly > L.ry - 22 && ly < L.ry) return L.id;
+    }
+    // district models: a tap on (or near) the model selects its city
+    for (const d of D.sites) {
+      if (!d.group?.visible) continue;
+      proj.set(d.x, heightAt(d.x, d.z, ex) + 0.01, d.z).project(camera);
+      if (proj.z > 1) continue;
+      const sx = (proj.x * 0.5 + 0.5) * W + r.left, sy = (-proj.y * 0.5 + 0.5) * H + r.top;
+      const rad = (d.r / Math.max(0.05, camera.position.distanceTo(controls.target))) * H * 0.9;
+      if (Math.hypot(sx - cx, sy - cy) < Math.max(14, rad)) return d.city.id;
     }
     for (const p of P.cityPts) {
       proj.set(p.x, LAND_BASE + hUnit[p.i] * ex + p.top * 0.4, p.z).project(camera);
@@ -338,18 +363,24 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   }
   let down: { x: number; y: number; t: number } | null = null;
   const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; anim = null; };
-  const onUp = (e: PointerEvent) => {
-    if (!down) return;
-    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t; down = null;
-    if (moved > 6 || dt > 700 || e.button !== 0) return;
-    const cid = pickCity(e.clientX, e.clientY);
+  /** shared tap handling (mouse click and touch tap): city / district first, then the hex under the pointer */
+  function tapAt(cx: number, cy: number) {
+    const cid = pickCity(cx, cy);
     if (cid) {
       const p = P.cityPts.find((q) => q.city.id === cid)!; selectCell(p.i);
       opts.onSelectCity?.(cid); return;
     }
-    const i = pickCell(e.clientX, e.clientY);
+    const i = pickCell(cx, cy);
     if (i >= 0) { selectCell(i); opts.onSelectHex?.(i % COLS, (i / COLS) | 0); }
+  }
+  const onUp = (e: PointerEvent) => {
+    if (!down) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t; down = null;
+    if (moved > 6 || dt > 700 || e.button !== 0) return;
+    tapAt(e.clientX, e.clientY);
   };
+  // phones / tablets: map-style touch gestures (touch.ts) replace MapControls' touch handling
+  const TT = attachTouch(renderer.domElement, camera, controls, { onStart: () => { anim = null; }, onTap: (x, y) => tapAt(x, y) });
   const onWheel = () => { anim = null; };
   renderer.domElement.addEventListener("pointerdown", onDown);
   renderer.domElement.addEventListener("pointerup", onUp);
@@ -359,7 +390,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   const panel = document.createElement("div");
   panel.className = "v3d-panel";
   panel.innerHTML = `
-    <div class="v3d-row v3d-head"><button class="v3d-fold" aria-expanded="true" title="Show or hide 3D settings">▾ <b>${mobile ? "3D" : "3D Diorama"}</b></button>${opts.onExit ? '<button class="v3d-btn v3d-exit" title="Return to the 2D map">⬅ Back to 2D</button>' : ""}</div>
+    <div class="v3d-row v3d-head"><button class="v3d-fold" aria-expanded="true" title="Show or hide 3D settings">▾ <b>${mobile ? "3D" : "3D View"}</b></button>${opts.onExit ? '<button class="v3d-btn v3d-exit" title="Return to the 2D map">⬅ Back to 2D</button>' : ""}</div>
     <label class="v3d-row"><span>Relief</span><input type="range" class="v3d-ex" min="0" max="5" step="0.1" value="${U.uEx.value}" aria-label="Vertical exaggeration"><output class="v3d-exv">${U.uEx.value.toFixed(1)}×</output></label>
     <label class="v3d-row"><span>Time</span><input type="range" class="v3d-tod" min="0" max="3" step="0.01" value="${tod}" aria-label="Time of day"><output class="v3d-todv"></output></label>
     <div class="v3d-row v3d-toggles">
@@ -387,12 +418,12 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     const on = cb.checked;
     switch (cb.dataset.t) {
       case "trees": showTrees = on; break;
-      case "cities": P.cities.visible = on; break;
+      case "cities": P.cities.visible = on; D.group.visible = on; break;
       case "labels": showLabels = on; break;
       case "borders": P.borders.visible = on; break;
       case "rivers": P.rivers.visible = on; break;
       case "transport": P.transport.visible = on; break;
-      case "shadows": shadowsOn = on; sun.castShadow = on; T.setShadows(on); break;
+      case "shadows": shadowsOn = on; sun.castShadow = on; T.setShadows(on); X.setShadows(on); break;
       case "hexgrid": T.setHexGrid(on); break; // [relief]
     }
   }));
@@ -429,30 +460,36 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     const f0 = performance.now();
     U.uTime.value = reduced ? 0 : now / 1000;
     stepAnim(now);
+    TT.update();
     controls.update();
     groundFollow();
     const dist = camera.position.distanceTo(controls.target);
     U.uLineW.value = THREE.MathUtils.clamp(dist / 600, 1, 9);
-    P.treesFar.visible = showTrees && dist < 4200;
-    P.treesNear.visible = showTrees && dist < 1100;
+    U.uPxK.value = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / Math.max(1, root.clientHeight);
+    U.uDrape.value = THREE.MathUtils.clamp(0.0015 + dist * 0.0006, 0.0015, 1.2);
+    P.adminBorders.visible = dist < 1600;
     const fog = scene.fog as THREE.Fog;
-    fog.near = dist * 1.05; fog.far = dist * 4.2 + 1500;
-    // near plane follows the zoom so small (shrunk) landmarks can be inspected up close without clipping
-    const nr = THREE.MathUtils.clamp(dist * 0.2, 0.4, 2); if (Math.abs(camera.near - nr) > 0.05) { camera.near = nr; camera.updateProjectionMatrix(); }
+    fog.near = dist * 1.05 + 2; fog.far = dist * 4.2 + Math.min(1500, 60 + dist * 6);
+    // near plane follows the zoom: life-size monuments can be inspected from a few hundred metres
+    const nr = THREE.MathUtils.clamp(dist * 0.02, 0.004, 2); if (Math.abs(camera.near - nr) > nr * 0.2) { camera.near = nr; camera.updateProjectionMatrix(); }
     sky.position.copy(camera.position);
     // shadow frustum hugs the view for crisp shadows when zoomed in
     if (sun.castShadow) {
-      const ext = THREE.MathUtils.clamp(dist * 1.1, 90, 2600);
-      sun.position.copy(controls.target).addScaledVector(TS.sunDir, 4000);
+      const ext = THREE.MathUtils.clamp(dist * 1.3, 0.4, 2600);
+      const back = Math.max(ext * 3, 2);
+      sun.position.copy(controls.target).addScaledVector(TS.sunDir, back);
       sun.target.position.copy(controls.target);
-      sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 100; sc.far = 8000; sc.updateProjectionMatrix();
+      sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = back * 0.2; sc.far = back * 2 + 10; sc.updateProjectionMatrix();
+      sun.shadow.normalBias = (ext * 2 / sun.shadow.mapSize.x) * 1.2; sun.shadow.bias = -0.0005;
     }
     if (ring.visible && ringCell >= 0) {
       const c = ringCell % COLS, r = (ringCell / COLS) | 0;
-      ring.position.set(cellX(c, r), (!isLand(ringCell) ? 0 : LAND_BASE + hUnit[ringCell] * U.uEx.value) + 0.36, cellY(r));
+      ring.position.set(cellX(c, r), (!isLand(ringCell) ? 0 : LAND_BASE + hUnit[ringCell] * U.uEx.value) + U.uDrape.value + 0.003, cellY(r));
     }
     L.update(camera, dist, P.cities.visible, renderer.getPixelRatio(), lodK);
     O.update(camera, P.cities.visible, reduced ? 0 : now / 1000, U.uEx.value, lodK);
+    D.update(camera, P.cities.visible, U.uEx.value, lodK);
+    X.update(controls.target, camera.position, dist, P.cities.visible, showTrees);
     if (contextLost) return;
     T.update(camera); // [relief] terrain LOD + culling
     renderer.render(scene, camera);
@@ -474,7 +511,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     renderer.domElement.removeEventListener("webglcontextlost", onLost);
     renderer.domElement.removeEventListener("webglcontextrestored", onRestored);
     for (const ev of ["gesturestart", "gesturechange", "gestureend"]) root.removeEventListener(ev, noGesture);
-    controls.dispose();
+    controls.dispose(); TT.dispose();
     const mats = new Set<THREE.Material>(), geos = new Set<THREE.BufferGeometry>(), texs = new Set<THREE.Texture>();
     scene.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -495,7 +532,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     dispose, flyTo, setLens, resize,
     setTimeOfDay: setTod, setExaggeration: setEx,
     setCamera: (x, y, dist, polarDeg, azimDeg) => { anim = null; setView(x, y, dist, polarDeg === undefined ? DEFAULT.polar : THREE.MathUtils.degToRad(polarDeg), THREE.MathUtils.degToRad(azimDeg ?? 0)); controls.update(); },
-    _debug: { scene, L, O },
-    stats: () => ({ timings: tm, buildMs, frameMs, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
+    _debug: { scene, camera, controls, L, O, D, X, flush: () => { L.buildAll(); D.buildAll(); X.flush(); } },
+    stats: () => ({ timings: tm, buildMs, frameMs, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, detail: X.stats(), mobile: coarse } as ReturnType<View3DHandle["stats"]>),
   };
 }

@@ -9,8 +9,9 @@ import { sampleKm, sampleLand, heightTexture, maskTexture, coverTexture, RASTER_
 import { VERT_DECL, VERT_BEGIN, FRAG_DECL, FRAG_COLOR, FRAG_NORMAL, FRAG_AO, type TerrainUniforms } from "./terrain-shader";
 import type { SharedUniforms } from "./shaders";
 
-/** land surface sits this far above the water plane (y = 0) regardless of exaggeration */
-export const LAND_BASE = 0.2;
+/** land surface sits this far above the water plane (y = 0) regardless of exaggeration: 3 m, so coasts, quays and
+ * riverfronts meet the water at true scale (no diorama cliff) */
+export const LAND_BASE = 0.003;
 /** legacy: heights are now real km (kept for importers) */
 export const H_SCALE = 1;
 

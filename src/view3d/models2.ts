@@ -288,11 +288,11 @@ export function pPark(b: MB, animal: "tiger" | "rhino" | "elephant" | "lion" | "
   const R = rng(71 + animal.length);
   if (wet) { water(b, 160, 90, 0, 10, 0.3, "#4f8aa0"); for (let k = 0; k < 10; k++) b.box(4, 3, 1.5, (R() - 0.5) * 140, 0.3, (R() - 0.5) * 70, "#7a9a3a"); }
   for (let k = 0; k < (wet ? 22 : 46); k++) { const a = R() * PI * 2, d = (wet ? 70 : 20) + R() * (wet ? 40 : 90); tree(b, Math.cos(a) * d, Math.sin(a) * d, 9 + R() * 7, ["#2f6a2c", "#3f7a34", "#26592a", "#4b8a3a"][k % 4]); }
-  // animal silhouette (marker-sized, ~15x life)
+  // animal at life size (the reserve itself is far larger than this clearing; true scale, no enlarged marker)
   const A: Record<string, Col> = { tiger: "#e07a28", rhino: "#7f7f7a", elephant: "#8a8a86", lion: "#c99a5a", deer: "#a8784a", bird: "#f4f0ec" };
   if (animal === "none") return;
   const col = A[animal];
-  b.push(0, 0, 0, 0.6, animal === "bird" ? 1.6 : 1);
+  b.push(0, 0, 0, 0.6, (animal === "bird" ? 1.6 : 1) / 15);
   if (animal === "bird") { b.cyl(0.6, 0.6, 14, 0, 0, 0, "#e86a8a", 5); b.ico(6, 0, 18, 0, col, 1.4, 0.8, 0.8); b.beam(4, 19, 0, 9, 28, 0, 1.6, col); b.sphere(2.2, 9, 29, 0, col, 6); b.cone(0.8, 4, 11, 27, 0, "#e8a020", 4); }
   else {
     const L = animal === "elephant" ? 26 : animal === "rhino" ? 24 : 22, H = animal === "elephant" ? 18 : animal === "rhino" ? 11 : 10, leg = animal === "elephant" ? 12 : animal === "deer" ? 12 : 8;

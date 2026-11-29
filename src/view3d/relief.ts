@@ -135,3 +135,18 @@ export function coverTexture(): THREE.DataTexture {
 export const RASTER_UV = new THREE.Vector4(RX0, RY0, 1 / (RW * RPX), 1 / (RH * RPX));
 /** cover raster spans RCW*4 pixels of the main raster */
 export const COVER_UV = new THREE.Vector4(RX0, RY0, 1 / (RCW * 4 * RPX), 1 / (RCH * 4 * RPX));
+/** lake fraction 0..1 at world (x, z) (nearest raster pixel) */
+export function sampleLake(x: number, z: number): number {
+  const ix = Math.round((x - RX0) / RPX - 0.5), iy = Math.round((z - RY0) / RPX - 0.5);
+  if (ix < 0 || iy < 0 || ix >= RW || iy >= RH) return 0;
+  return lakeCov[iy * RW + ix] / 255;
+}
+/** land-cover fractions 0..1 (tree, arid, crop, salt) at world (x, z), bilinear on the cover raster */
+export function sampleCover(x: number, z: number, ch: 0 | 1 | 2 | 3): number {
+  let fx = (x - RX0) / (RPX * 4) - 0.5, fy = (z - RY0) / (RPX * 4) - 0.5;
+  if (fx < 0) fx = 0; else if (fx > RCW - 1.001) fx = RCW - 1.001;
+  if (fy < 0) fy = 0; else if (fy > RCH - 1.001) fy = RCH - 1.001;
+  const ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy, i = (iy * RCW + ix) * 4 + ch, j = i + RCW * 4;
+  const a = cover[i], b = cover[i + 4], c = cover[j], d = cover[j + 4];
+  return (a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty) / 255;
+}

@@ -13,8 +13,12 @@ import { DEFS } from "./objdefs";
 import { OBJ_FOOT } from "./foot";
 import type { LmMats, LmSite } from "./landmarks";
 
-/** world units per metre for small objects (half the landmark scale: these are markers, not monuments) */
-export const OBJ_SCALE = 0.03;
+/** world units per metre: map objects are life size, on the same scale as landmarks, cities and terrain */
+export const OBJ_SCALE = 0.001;
+/** real-dimension plan corrections for prototypes authored as compact vignettes: an airport has a ~2-3 km runway
+ * (model 300 m), open-pit mines and solar parks span km (models ~250-340 m) */
+export const OBJ_FIX: Record<string, number> = { airport: 7, coal_mine: 4, iron: 4, bauxite: 4, metal_mine: 3, marble: 2, diamonds: 3, solar: 4 };
+const fixOf = (key: string): readonly [number, number, number] | undefined => { const k = OBJ_FIX[key]; return k ? [k, 1, k] : undefined; };
 
 interface Proto { key: string; geos: Partial<Record<MK, THREE.BufferGeometry>> | null; lod: number; cast: boolean; r: number; meshes: THREE.InstancedMesh[]; inst: Inst[] }
 interface Inst { x: number; z: number; ry: number; h: number; lift: number; s: number }
@@ -49,7 +53,6 @@ export function buildObjects(D: ObjData, mats: LmMats, landmarks: LmSite[], shad
   const group = new THREE.Group(); group.name = "objects";
   const protos = new Map<string, Proto>();
   const points: ObjPoint[] = [];
-  const cityDisc = D.cities.map((c) => { const [x, z] = projectLonLat(c.lon, c.lat); return { x, z, r: [0, 11, 7, 4.2, 2.6][c.tier] * 1.2, h: Math.max(0, heightAt(x, z, 1) - LAND_BASE) }; });
   const nearLandmark = (x: number, z: number, pad = 0) => landmarks.some((s) => Math.hypot(s.cx - x, s.cz - z) < s.r + pad);
 
   function place(key: string, lon: number, lat: number, name: string, ry?: number) {
@@ -58,26 +61,22 @@ export function buildObjects(D: ObjData, mats: LmMats, landmarks: LmSite[], shad
     let p = protos.get(key);
     if (!p) {
       // geometry is built lazily (first time an instance comes within LOD); the radius comes from foot.ts
-      const s = OBJ_SCALE * (def.s ?? 1);
-      p = { key, geos: null, lod: def.lod, cast: !!def.cast && shadows, r: (OBJ_FOOT[key] ?? 60) * s, meshes: [], inst: [] };
+      const s = OBJ_SCALE * (def.s ?? 1), r = (OBJ_FOOT[key] ?? 60) * s * (OBJ_FIX[key] ?? 1);
+      // shown from a few km (true size: a 300 m site is ~10 px at 10 km on a phone)
+      p = { key, geos: null, lod: THREE.MathUtils.clamp(2.5 + r * 45, 3, 18), cast: !!def.cast && shadows, r, meshes: [], inst: [] };
       protos.set(key, p);
     }
-    // exact coordinates: an object overlapping a landmark model shrinks to fit beside it (the landmark wins);
-    // only when its true position lies inside the landmark itself is it stepped just outside the footprint
-    let sc = 1;
+    // exact coordinates; only when the true position lies inside a landmark's own footprint is it stepped just outside
+    const sc = 1;
     for (const s of landmarks) {
-      const dx = x - s.cx, dz = z - s.cz, d = Math.hypot(dx, dz), avail = d - s.r - 0.2;
-      if (avail >= p.r * sc) continue;
-      const fit = key === "wind" ? 1 : Math.max(0.3, avail / p.r);
-      sc = Math.min(sc, fit);
-      if (avail < p.r * sc) { const a = d > 1e-3 ? Math.atan2(dz, dx) : 0.7, to = s.r + 0.2 + p.r * sc; x = s.cx + Math.cos(a) * to; z = s.cz + Math.sin(a) * to; }
+      const dx = x - s.cx, dz = z - s.cz, d = Math.hypot(dx, dz), need = s.r + p.r;
+      if (d >= s.r) continue;
+      const a = d > 1e-3 ? Math.atan2(dz, dx) : 0.7; x = s.cx + Math.cos(a) * need; z = s.cz + Math.sin(a) * need;
     }
     const land = landAt(x, z), pr = p.r * sc;
-    // city plinths sit at the city-centre hex height: objects overlapping one must sit on top of it
-    let h = land ? Math.max(0, heightAt(x, z, 1) - LAND_BASE) : 0, inCity = false;
-    for (const c of cityDisc) if (Math.hypot(c.x - x, c.z - z) < c.r + pr) { inCity = true; h = Math.max(h, c.h); }
+    const h = land ? Math.max(0, heightAt(x, z, 1) - LAND_BASE) : 0;
     const rot = ry ?? hash2(Math.round(x * 7), Math.round(z * 7)) * Math.PI * 2;
-    p.inst.push({ x, z, ry: rot, h, lift: land ? LAND_BASE + (inCity ? 0.27 : 0.04) : 0.04, s: sc });
+    p.inst.push({ x, z, ry: rot, h, lift: land ? LAND_BASE + 0.0003 : 0.001, s: sc });
     points.push({ x, z, r: pr * 0.8, kind: key, name });
   }
 
@@ -137,7 +136,7 @@ export function buildObjects(D: ObjData, mats: LmMats, landmarks: LmSite[], shad
   function buildProto(p: Proto) {
     const def = DEFS[p.key];
     const b = new MB(); def.build(b);
-    p.geos = b.build(OBJ_SCALE * (def.s ?? 1));
+    p.geos = b.build(OBJ_SCALE * (def.s ?? 1), fixOf(p.key));
     for (const k of KINDS) {
       const g = p.geos[k]; if (!g) continue;
       g.setAttribute("aH", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1));
@@ -178,7 +177,7 @@ export function buildObjects(D: ObjData, mats: LmMats, landmarks: LmSite[], shad
       let r = 0;
       if (enabled) for (const s of wind) {
         const y = s.lift + s.h * ex;
-        if (Math.hypot(cp.x - s.x, cp.y - y, cp.z - s.z) > 700 * lodK) continue;
+        if (Math.hypot(cp.x - s.x, cp.y - y, cp.z - s.z) > 8 * lodK) continue;
         const c = Math.cos(s.ry), sn = Math.sin(s.ry);
         P.WIND_POS.forEach(([lx, lz], k) => {
           const zz = lz + 7.5; // hub just in front of the nacelle

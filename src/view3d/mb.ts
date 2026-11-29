@@ -100,13 +100,15 @@ export class MB {
     return this;
   }
   /** merge per material kind; root scale (e.g. metres -> world units) baked in */
-  build(scale = 1): Partial<Record<MK, THREE.BufferGeometry>> {
+  /** merge per material; `scale` = world units per metre, `fix` = optional per-axis real-dimension correction */
+  build(scale = 1, fix?: readonly [number, number, number]): Partial<Record<MK, THREE.BufferGeometry>> {
     const out: Partial<Record<MK, THREE.BufferGeometry>> = {};
     for (const k of KINDS) {
       const list = this.parts[k]; if (!list.length) continue;
       const g = mergeGeometries(list, false); list.forEach((x) => x.dispose());
       if (!g) continue;
-      if (scale !== 1) g.scale(scale, scale, scale);
+      if (fix) g.scale(scale * fix[0], scale * fix[1], scale * fix[2]);
+      else if (scale !== 1) g.scale(scale, scale, scale);
       g.computeBoundingBox(); g.computeBoundingSphere();
       out[k] = g;
     }

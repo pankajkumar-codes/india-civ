@@ -27,7 +27,7 @@ float lf0 = textureLod(tM, ruv0, 0.0).r;
 float yl0 = uLandBase + max(hk0, 0.0) * uEx;
 // sea vertices sit just below the water plane; the exact shoreline is cut per pixel (terrain discards
 // landF < 0.5, the water discards landF > 0.5) so the coast follows the anti-aliased Natural Earth contour
-float y0 = (lf0 >= 0.5 ? yl0 : -0.35) - position.y * uSkirt;
+float y0 = (lf0 >= 0.5 ? yl0 : -0.004) - position.y * uSkirt;
 vec3 transformed = vec3(position.x, y0, position.z);
 vSk = position.y;
 vW = vec3(wp0.x, y0, wp0.z);

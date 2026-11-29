@@ -7,13 +7,23 @@ import { heightTexture, maskTexture, RASTER_UV } from "./relief";
 
 export interface SharedUniforms {
   uEx: { value: number }; uNight: { value: number }; uLineW: { value: number }; uTime: { value: number };
+  /** km per screen pixel per km of distance (2 tan(fov/2) / viewport height): ribbons keep a minimum pixel width */
+  uPxK: { value: number };
+  /** view-dependent lift (km) of draped overlays above the terrain (hides LOD / interpolation mismatch) */
+  uDrape: { value: number };
+  tH: { value: THREE.Texture | null }; tM: { value: THREE.Texture | null }; uRUV: { value: THREE.Vector4 }; uLandBase: { value: number };
 }
-export const makeShared = (): SharedUniforms => ({ uEx: { value: 1 }, uNight: { value: 0 }, uLineW: { value: 1 }, uTime: { value: 0 } });
+export const makeShared = (): SharedUniforms => ({
+  uEx: { value: 1 }, uNight: { value: 0 }, uLineW: { value: 1 }, uTime: { value: 0 }, uPxK: { value: 0.001 }, uDrape: { value: 0.002 },
+  tH: { value: null }, tM: { value: null }, uRUV: { value: RASTER_UV.clone() }, uLandBase: { value: 0.003 },
+});
+/** fill the drape textures (shared with the terrain) */
+export function initDrape(U: SharedUniforms, landBase: number) { U.tH.value = heightTexture(); U.tM.value = maskTexture(); U.uLandBase.value = landBase; }
 
 export interface PatchOpts {
   key: string;
-  side?: boolean;    // ribbons: transformed.xz += aSide * uLineW^sideExp (screen-ish constant width)
-  sideExp?: number;
+  side?: boolean;    // ribbons: aSide = perpendicular * true half width (km), aMinPx = minimum half width in screen px
+  drape?: boolean;   // y comes from the DEM height texture at the vertex (exactly like the terrain), + uDrape lift
   vcol?: boolean;    // terrain: aCol (sRGB rgba8, a = hex-edge factor) multiplies diffuse, darkened at hex edges
   windows?: boolean; // city buildings: procedural lit windows at night + aGlow towers
   grow?: boolean;    // footprint grows with camera distance (uLineW), e.g. night glow pools
@@ -41,12 +51,24 @@ worldPosition = modelMatrix * worldPosition;
 
 export function patch<M extends THREE.Material>(m: M, U: SharedUniforms, o: PatchOpts): M {
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uEx = U.uEx; sh.uniforms.uNight = U.uNight; sh.uniforms.uLineW = U.uLineW;
+    sh.uniforms.uEx = U.uEx; sh.uniforms.uNight = U.uNight; sh.uniforms.uLineW = U.uLineW; sh.uniforms.uPxK = U.uPxK;
+    sh.uniforms.uDrape = U.uDrape; sh.uniforms.tH = U.tH; sh.uniforms.tM = U.tM; sh.uniforms.uRUV = U.uRUV; sh.uniforms.uLandBase = U.uLandBase;
     let decl = "attribute float aH;\nuniform float uEx;\nuniform float uLineW;\nuniform float uNight;\n";
     let begin = "vec3 transformed = vec3( position );\n";
     let proj = PROJECT, wp = WORLDPOS;
     if (o.grow) begin += "transformed.xz *= 0.6 + 0.4 * uLineW;\n";
-    if (o.side) { decl += "attribute vec2 aSide;\n"; begin += `transformed.xz += aSide * pow(uLineW, ${(o.sideExp ?? 1).toFixed(2)});\n`; }
+    if (o.drape) {
+      decl += "uniform sampler2D tH;\nuniform sampler2D tM;\nuniform vec4 uRUV;\nuniform float uLandBase;\nuniform float uDrape;\n"
+        + "float drapeY(vec2 p) { vec2 du = (p - uRUV.xy) * uRUV.zw; float lf = textureLod(tM, du, 0.0).r; return lf >= 0.5 ? uLandBase + max(textureLod(tH, du, 0.0).r, 0.0) * uEx : 0.0; }\n";
+      begin += "float yC = drapeY(position.xz);\n";
+    } else begin += "float yC = position.y;\n";
+    if (o.side) {
+      decl += "attribute vec2 aSide;\nattribute float aMinPx;\nuniform float uPxK;\n";
+      begin += `{ float hw = length(aSide); vec2 sd = aSide / max(hw, 1e-9);
+        float dc = max(distance(cameraPosition, vec3(position.x, yC, position.z)), 1e-3);
+        transformed.xz += sd * max(hw, aMinPx * dc * uPxK); }\n`;
+    }
+    if (o.drape) begin += "transformed.y = max(yC, drapeY(transformed.xz)) + uDrape + position.y;\n";
     if (o.vcol) { decl += "attribute vec4 aCol;\nvarying vec4 vCol;\n"; begin += "vCol = aCol;\n"; }
     if (o.windows) {
       decl += "attribute float aGlow;\nvarying float vGlow;\nvarying vec3 vWP;\nvarying vec3 vWN;\n";
@@ -71,10 +93,12 @@ export function patch<M extends THREE.Material>(m: M, U: SharedUniforms, o: Patc
       sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         {
           float sideF = 1.0 - smoothstep(0.25, 0.6, abs(vWN.y));
-          vec2 g = vec2((vWP.x + vWP.z) * 2.2, vWP.y * 3.0);
-          float win = step(0.38, fract(g.x)) * step(0.42, fract(g.y));
+          // true-scale windows: ~3.6 m bays, 3.2 m storeys (world units are km); faded out where they would alias
+          vec2 g = vec2((vWP.x + vWP.z) * 277.0, vWP.y * 312.5);
+          float aaW = 1.0 - smoothstep(0.35, 0.8, max(fwidth(g.x), fwidth(g.y)));
+          float win = mix(0.35, step(0.38, fract(g.x)) * step(0.42, fract(g.y)), aaW); // far away: the average of a facade
           float rnd = fract(sin(dot(floor(g), vec2(12.9898, 78.233))) * 43758.5453);
-          float lit = step(0.38 - 0.25 * vGlow, rnd);
+          float lit = mix(0.55, step(0.38 - 0.25 * vGlow, rnd), aaW);
           diffuseColor.rgb *= mix(1.0, 0.72, win * sideF * (1.0 - uNight));
           totalEmissiveRadiance += vec3(1.0, 0.72, 0.38) * win * lit * sideF * uNight * (1.3 + vGlow);
           totalEmissiveRadiance += mix(vec3(0.9, 0.62, 0.2), vec3(0.35, 0.85, 1.0), uNight) * vGlow * (0.18 + 0.7 * uNight) * (1.0 - sideF * 0.5);
@@ -92,8 +116,8 @@ export function patch<M extends THREE.Material>(m: M, U: SharedUniforms, o: Patc
 }
 
 /** depth material for shadow casting with the same vertex lift */
-export function depthMat(U: SharedUniforms, key: string, side = false) {
-  return patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), U, { key: "depth-" + key, side });
+export function depthMat(U: SharedUniforms, key: string) {
+  return patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), U, { key: "depth-" + key });
 }
 
 // ---------- water ----------
