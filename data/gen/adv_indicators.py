@@ -368,8 +368,8 @@ wc = {k: 0 for k in STATE_ORDER}
 STATE_FIX = {"keoladeo": "RJ", "army-western": "HR", "afs-pathankot": "PB", "afs-chandigarh": "CH", "itr-chandipur": "OR"}
 for w in wonders: wc[STATE_FIX.get(w["id"]) or nearest_state(w["lat"], w["lon"], cl)] += 1
 ind("wonders_count", "Wonders on the map", "culture", "count", True,
-    "Number of India Civ wonders (data/wonders.json) located in the state (derived; Keoladeo is counted in Rajasthan).",
-    "Derived: India Civ wonders.json", "2024", wc)
+    "Number of indiaciv wonders (data/wonders.json) located in the state (derived; Keoladeo is counted in Rajasthan).",
+    "Derived: indiaciv wonders.json", "2024", wc)
 ind("unesco_whs_count", "UNESCO World Heritage Sites", "culture", "count", True,
     "UNESCO World Heritage properties with a component in the state (serial/transnational sites counted once in each state they touch: Mountain Railways, Western Ghats, Maratha Military Landscapes). India has 45 properties; Sarnath (UP) was inscribed on 25 Jul 2026.",
     "UNESCO World Heritage List", "Jul 2026",
@@ -413,7 +413,7 @@ if os.path.exists(mil_path):
     for m in ms: mc[STATE_FIX.get(m["id"]) or nearest_state(m["lat"], m["lon"], cl)] += 1
     ind("military_sites_count", "Major defence establishments", "military", "count", None,
         "Publicly known HQs, bases, academies, labs and defence PSUs in data/military.json located in the state (derived; each site assigned to the state it actually lies in, e.g. Chandimandir → Haryana).",
-        "Derived: India Civ military.json (public sources)", "2024", mc)
+        "Derived: indiaciv military.json (public sources)", "2024", mc)
 
 # ------------------------------------------------------------------ HAZARDS
 ind("seismic_zone_max", "Highest seismic zone", "hazards", "zone (II–V)", False,

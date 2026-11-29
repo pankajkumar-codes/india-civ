@@ -1,7 +1,7 @@
 {
-  "name": "India Civ",
-  "short_name": "India Civ",
-  "description": "India as a strategy-game hex map: geography, economy, culture, nature and history.",
+  "name": "indiaciv: India as a strategy map, from real data",
+  "short_name": "indiaciv",
+  "description": "India as a strategy map, from real data. Every district of India on a hex map: geography, economy, culture, nature and history.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

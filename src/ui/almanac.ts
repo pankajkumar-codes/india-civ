@@ -84,7 +84,7 @@ const SECTIONS: Sec[] = [
   { id: "about", label: "About this map", html: () => {
     const m = worldFile.meta;
     return `<h2>About this map</h2>
-    <p><b>India Civ</b> renders India's real geography, people and economy as a 4X-strategy-style hex map. There is no gameplay: it is an atlas you explore.</p>
+    <p><b>indiaciv</b> renders India's real geography, people and economy as a 4X-strategy-style hex map. There is no gameplay: it is an atlas you explore.</p>
     <h3>How it is built</h3>
     <ul>
       <li><b>Projection.</b> An equal-ish "India km" plane: x = (lon − 82.5°) × 111.32 × cos 22°, y = −(lat − 22°) × 110.57. Distances read in kilometres; shapes stay recognisable across the subcontinent.</li>

@@ -29,7 +29,7 @@
  },
  {
   "dataset": "Terrain classes and climate regions",
-  "source": "India Civ pipeline (rule-based from elevation plus hand-drawn regions)",
+  "source": "indiaciv pipeline (rule-based from elevation plus hand-drawn regions)",
   "vintage": "Generated Nov 2026",
   "license": "Project license"
  },
@@ -76,7 +76,7 @@
  },
  {
   "dataset": "District notes, main crops and industries",
-  "source": "Curated by India Civ from general references (state agriculture and industry departments, GI registry, district gazetteers)",
+  "source": "Curated by indiaciv from general references (state agriculture and industry departments, GI registry, district gazetteers)",
   "vintage": "Compiled Nov 2026",
   "license": "Original wording, project license"
  },
@@ -224,7 +224,7 @@
  },
  {
   "dataset": "History, culture and flavour text (history.json, culture.json, mottos, blurbs)",
-  "source": "Curated by India Civ from general references (standard survey histories, NCERT texts, Ministry of Culture, state tourism)",
+  "source": "Curated by indiaciv from general references (standard survey histories, NCERT texts, Ministry of Culture, state tourism)",
   "vintage": "Compiled 2026; dates as conventionally cited",
   "license": "Original wording, project license"
  },
@@ -471,7 +471,7 @@
  },
  {
   "dataset": "indicators.json: derived counts (wonders, defence establishments, port cargo by state)",
-  "source": "Derived from India Civ wonders.json, military.json and commerce.json",
+  "source": "Derived from indiaciv wonders.json, military.json and commerce.json",
   "vintage": "2025",
   "license": "Project license (derived)"
  },

@@ -7,7 +7,7 @@ current official names and stable ids, and lists districts that exist officially
 import re
 import unicodedata
 
-# vardhan-maps "state" property -> India Civ state id
+# vardhan-maps "state" property -> indiaciv state id
 OSM_STATE = {
     "Andaman and Nicobar Islands": "AN", "Andhra Pradesh": "AP", "Arunachal Pradesh": "AR", "Assam": "AS",
     "Bihar": "BR", "Chandigarh": "CH", "Chhattisgarh": "CT", "Dadra and Nagar Haveli and Daman and Diu": "DH",

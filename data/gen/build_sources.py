@@ -20,7 +20,7 @@ S = [
      "AWS Terrain Tiles (Mapzen terrarium, zoom 7). SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration (Tilezen attribution)",
      "SRTM 2000 acquisition; GMTED2010; ETOPO1 2009; tiles accessed Nov 2026",
      "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "Public-domain sources; attribution required per Tilezen (lines above)"),
-    ("Terrain classes and climate regions", "India Civ pipeline (rule-based from elevation plus hand-drawn regions)",
+    ("Terrain classes and climate regions", "indiaciv pipeline (rule-based from elevation plus hand-drawn regions)",
      "Generated Nov 2026", None, "Project license"),
     # ---------------- districts (data/districts.json)
     ("District list, current names, formation year and parent district",
@@ -40,7 +40,7 @@ S = [
      "http://rchiips.org/nfhs/", "IIPS/MoHFW publication; jvargh7 mirror MIT (data unvalidated per its README)"),
     ("District area (areaKm2)", "Computed from the OSM district polygons (current extent); Census 2011 area for point-only districts",
      "Nov 2026 boundaries / Census 2011", None, "Derived from ODbL district geometry (ODbL 1.0)"),
-    ("District notes, main crops and industries", "Curated by India Civ from general references (state agriculture and industry departments, GI registry, district gazetteers)",
+    ("District notes, main crops and industries", "Curated by indiaciv from general references (state agriculture and industry departments, GI registry, district gazetteers)",
      "Compiled Nov 2026", None, "Original wording, project license"),
     # ---------------- states (data/states.json)
     ("State population, literacy, sex ratio, urban share (states.json)", "Census of India 2011 (AP/TG and J&K/Ladakh splits reconstructed)",
@@ -86,7 +86,7 @@ S = [
     ("Domestic air routes (routes.json)", "OpenFlights 2014 plus curated additions: OpenFlights route database (domestic pairs, src=openflights; pairs flown only by defunct carriers dropped) plus hand-curated pairs for airports and links started since (src=curated, not verified against a schedule). Not DGCA data",
      "OpenFlights routes frozen June 2014; curated additions approx. 2025; Noida/Jewar (Jun 2026) listed without routes", "https://openflights.org/data", "ODbL 1.0 / DbCL (OpenFlights); curated pairs: project"),
     ("History, culture and flavour text (history.json, culture.json, mottos, blurbs)",
-     "Curated by India Civ from general references (standard survey histories, NCERT texts, Ministry of Culture, state tourism)",
+     "Curated by indiaciv from general references (standard survey histories, NCERT texts, Ministry of Culture, state tourism)",
      "Compiled 2026; dates as conventionally cited", None, "Original wording, project license"),
 ]
 
@@ -111,4 +111,4 @@ others = [e for e in cur if e.get("dataset") not in mine and e.get("dataset") no
 with open(OUT, "w", encoding="utf-8") as f:
     json.dump(out + others, f, ensure_ascii=False, indent=1)
     f.write("\n")
-print(f"wrote {OUT}: {len(out)} India Civ core/district sources + {len(others)} kept from other generators")
+print(f"wrote {OUT}: {len(out)} indiaciv core/district sources + {len(others)} kept from other generators")

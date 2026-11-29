@@ -1,6 +1,8 @@
-# India Civ
+# indiaciv
 
-An original, Civilization-style strategy map of India that you explore rather than play. The whole country is drawn as a hex grid: terrain from the Himalaya to Kanyakumari, all of India's districts with Census and NFHS-5 figures, cities with yields, GDP shown as gold, wonders, resources, parks and peaks, over 100 lenses on people, prosperity, health, hazards and defence, a council of advisors with linked charts, a 3D diorama view, and a history mode where empires rise and fall across 4,600 years.
+**India as a strategy map, from real data.** Every district of India on a hex map.
+
+An original strategy-game-style map of India that you explore rather than play. The whole country is drawn as a hex grid: terrain from the Himalaya to Kanyakumari, all of India's districts with Census and NFHS-5 figures, cities with yields, GDP shown as gold, wonders, resources, parks and peaks, over 100 lenses on people, prosperity, health, hazards and defence, a council of advisors with linked charts, a 3D diorama view, and a history mode where empires rise and fall across 4,600 years.
 
 It was inspired by Andrej Karpathy's "USA civ" map. Everything here is written from scratch. The code, the procedurally drawn art, the icons and the text are all original, and no game assets, fonts, icons or text from any commercial game are used.
 

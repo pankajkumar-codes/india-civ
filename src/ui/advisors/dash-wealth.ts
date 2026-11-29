@@ -208,8 +208,8 @@ export const energy: Dash = (root) => {
     label: k[0].toUpperCase() + k.slice(1), value: l.length, link: { tip: `${k}: ${l.slice(0, 8).join(", ")}${l.length > 8 ? "…" : ""}`, label: k },
   }));
   add(root, card({
-    title: "Strategic resources on the map", sub: "Number of resource sites marked on the India Civ map, by kind",
-    cap: { source: "India Civ resources layer (resources.json), from GSI / Ministry of Mines & agriculture statistics", vintage: "2023" },
+    title: "Strategic resources on the map", sub: "Number of resource sites marked on the indiaciv map, by kind",
+    cap: { source: "indiaciv resources layer (resources.json), from GSI / Ministry of Mines & agriculture statistics", vintage: "2023" },
     render: () => hbar(rows, { title: "Resources by kind", fmt: (v) => num(v, 0), labelW: 90, rowH: 16 }),
   }));
   add(root, note("Capacity is counted where the plants stand, not where the power is consumed.", "small"));

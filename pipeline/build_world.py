@@ -340,7 +340,7 @@ def main():
                 "State boundaries: DataMeet India community, datameet/maps States/Admin2 (CC BY 4.0)",
                 "Rivers, lakes, coastline, neighbouring countries: Natural Earth 1:10m (public domain)",
                 "Elevation: AWS Terrain Tiles / Mapzen terrarium (SRTM, GMTED, ETOPO1 et al.; see pipeline/README.md)",
-                "Terrain classes: rule-based from elevation + hand-drawn climate regions (India Civ pipeline)",
+                "Terrain classes: rule-based from elevation + hand-drawn climate regions (indiaciv pipeline)",
             ],
         },
         "terrain": b64(terrain.astype(np.uint8)),

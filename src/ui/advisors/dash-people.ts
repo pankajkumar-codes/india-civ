@@ -98,7 +98,7 @@ export const knowledge: Dash = (root) => {
   const inst = infra.filter((x) => x.kind === "iit" || x.kind === "iim").sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
   add(root, card({
     title: "The institutes, by name", sub: "Click to fly to a campus", wide: true,
-    cap: { source: "India Civ infrastructure layer (infra.json); Ministry of Education lists", vintage: "2024" },
+    cap: { source: "indiaciv infrastructure layer (infra.json); Ministry of Education lists", vintage: "2024" },
     render: () => `<div class="chips">${inst.map((x) => `<button type="button" class="chip mk k-${x.kind}" data-sk="infra" data-sid="${esc(x.id)}" data-fly="${x.lon},${x.lat},60" data-tip="${esc(x.name)}" aria-label="${esc(x.name)}"><i>${x.kind.toUpperCase()}</i>${esc(x.name.replace(/^(Indian Institute of (Technology|Management)|IIT|IIM)\s*/, ""))}</button>`).join("")}</div>`,
   }));
 };
@@ -112,7 +112,7 @@ export const culturePage: Dash = (root) => {
   const kinds: Record<string, string> = { monument: "Monuments", temple: "Temples & shrines", fort: "Forts & palaces", natural: "Natural wonders", modern: "Modern marvels" };
   add(root, card({
     title: "Wonders of the realm", sub: `${wonders.length} wonders on the map · hover for the story, click to visit`, wide: true,
-    cap: { source: "India Civ wonders layer (wonders.json); UNESCO & ASI lists", vintage: "2024" },
+    cap: { source: "indiaciv wonders layer (wonders.json); UNESCO & ASI lists", vintage: "2024" },
     render: () => Object.entries(kinds).map(([k, lab]) => {
       const ws = wonders.filter((w) => w.kind === k);
       if (!ws.length) return "";
@@ -135,7 +135,7 @@ export const culturePage: Dash = (root) => {
   const relCol: Record<string, string> = { Hindu: "#d0812e", Muslim: "#2f7a4a", Christian: "#3b6fa8", Sikh: "#c7a22e", Buddhist: "#a0522d", Jain: "#8a6aa0", Other: "#8a8378" };
   if (wsum) add(root, card({
     title: "Faiths of the people", sub: "Religion shares, national (state shares weighted by Census 2011 population)",
-    cap: { source: "Census of India 2011, religion tables (C-1), via culture.json; weighting by India Civ", vintage: "2011" },
+    cap: { source: "Census of India 2011, religion tables (C-1), via culture.json; weighting by indiaciv", vintage: "2011" },
     render: () => donut([...rel.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v / wsum, color: relCol[k] ?? "#888" })), { title: "Religions", center: "India", sub: "2011", fmt: (v) => num(v, v < 1 ? 2 : 1) + "%", size: 130 }),
   }));
   add(root, indSwitch(["imr", "life_expectancy", "stunting_pct", "anaemia_women_pct", "institutional_births_pct", "full_immunization_pct"],
@@ -206,7 +206,7 @@ export const land: Dash = (root) => {
   }));
   add(root, card({
     title: "The lie of the land", sub: `Terrain of India's ${num(tot, 0)} map hexes, % of hexes`, lens: "terrain", lensLabel: "Terrain lens",
-    cap: { source: "India Civ world grid (world.json): rule-based from Terrarium elevation (SRTM, GMTED2010, ETOPO1), Natural Earth and hand-drawn regions", vintage: "pipeline build", note: "a game-map classification, not an official land-use survey" },
+    cap: { source: "indiaciv world grid (world.json): rule-based from Terrarium elevation (SRTM, GMTED2010, ETOPO1), Natural Earth and hand-drawn regions", vintage: "pipeline build", note: "a game-map classification, not an official land-use survey" },
     render: () => hbar(tr, { title: "Terrain composition", fmt: (v) => num(v, 1) + "%", labelW: 100, rowH: 16 }),
   }));
   add(root, indBars("area_km2", { title: "Area by state", limit: 12 }));

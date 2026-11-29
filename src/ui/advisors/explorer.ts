@@ -48,7 +48,7 @@ function colsFor(l: Level): Col[] {
     out.push({ key: "population", label: "Population (2011 UA)", unit: "persons", group: "City", src: "Census 2011 urban agglomerations", get: (id) => c(id)?.population || undefined });
     out.push({ key: "districtPop2011", label: "Population of the city's district(s), 2011", unit: "persons", group: "City", src: "Census 2011 (district tables)", get: (id) => c(id)?.area?.pop2011 });
     out.push({ key: "gsdpEst", label: "Economy of the city's district(s), est.", unit: "₹ crore", group: "City", src: "RBI state GSDP 2023-24 × Census 2011 population share", approx: true, get: (id) => c(id)?.counts?.gold ?? undefined });
-    out.push({ key: "tier", label: "Tier (1 = megacity)", unit: "", group: "City", src: "India Civ", get: (id) => c(id)?.tier });
+    out.push({ key: "tier", label: "Tier (1 = megacity)", unit: "", group: "City", src: "indiaciv", get: (id) => c(id)?.tier });
     for (const y of ["food", "production", "gold", "science", "culture", "faith"] as const)
       out.push({ key: "y:" + y, label: `Yield: ${y}`, unit: "", group: "Yields (1–30, log of a real count)", src: "Census 2011 workers / RBI GSDP / Overture places; rules in the Almanac", get: (id) => c(id)?.yields[y] });
   }

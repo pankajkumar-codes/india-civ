@@ -1,4 +1,4 @@
-// India Civ - 3D view (three.js) at TRUE scale: terrain, rivers, roads, cities, districts and monuments all share one
+// indiaciv - 3D view (three.js) at TRUE scale: terrain, rivers, roads, cities, districts and monuments all share one
 // ratio (1 world unit = 1 km; models are life size), like a sketched Google Earth. Mount into any positioned container:
 //   const v = mount3D(div, { onSelectCity, onSelectHex, onExit }); ... v.dispose();
 import * as THREE from "three";

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate curated India Civ datasets against src/core/types.ts contracts.
+"""Validate curated indiaciv datasets against src/core/types.ts contracts.
 
 Usage: python3 data/validate.py      (exit code 1 on errors; warnings are informational)
 """

@@ -2296,8 +2296,8 @@
    "unit": "count",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Number of India Civ wonders (data/wonders.json) located in the state (derived; Keoladeo is counted in Rajasthan).",
-   "source": "Derived: India Civ wonders.json",
+   "description": "Number of indiaciv wonders (data/wonders.json) located in the state (derived; Keoladeo is counted in Rajasthan).",
+   "source": "Derived: indiaciv wonders.json",
    "vintage": "2024",
    "values": {
     "AP": 0,
@@ -2657,7 +2657,7 @@
    "unit": "count",
    "level": "state",
    "description": "Publicly known HQs, bases, academies, labs and defence PSUs in data/military.json located in the state (derived; each site assigned to the state it actually lies in, e.g. Chandimandir → Haryana).",
-   "source": "Derived: India Civ military.json (public sources)",
+   "source": "Derived: indiaciv military.json (public sources)",
    "vintage": "2024",
    "values": {
     "AP": 5,

@@ -21,7 +21,7 @@ function picture(): string {
   g.fillStyle = "#111d33"; g.fillRect(0, h, w, bar);
   g.fillStyle = "#e8c36a"; g.font = `bold ${15 * app.dpr}px Georgia, serif`; g.textBaseline = "middle";
   const lens = app.mode === "history" ? `History · ${app.year < 0 ? -app.year + " BCE" : app.year + " CE"}` : lensById(app.lens).name;
-  g.fillText("INDIA CIV", 12 * app.dpr, h + bar / 2);
+  g.fillText("indiaciv", 12 * app.dpr, h + bar / 2);
   g.fillStyle = "#f3ead6"; g.font = `${12.5 * app.dpr}px system-ui, sans-serif`;
   g.fillText(`${lens}  ·  data: Census 2011, NFHS-5, MoSPI & others  ·  © OpenStreetMap contributors`, 110 * app.dpr, h + bar / 2);
   return out.toDataURL("image/png");

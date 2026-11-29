@@ -36,7 +36,7 @@ NEW = [
  ("hazards.json: zones", "Generalised from BIS seismic map, IMD/NDMA cyclone & heatwave, RBA flood, DPAP/DDP drought, GSI landslide susceptibility", "2016-2024", "https://ndma.gov.in/"),
  ("hazards.json: events", "NDMA / state government reports, IMD cyclone reports, EM-DAT (approx. official tolls)", "1897-2024", "https://www.emdat.be/"),
  ("indicators.json: IITs, IIMs, AIIMS counts", "Ministry of Education institute lists; MoHFW PMSSY AIIMS status", "2024", None),
- ("indicators.json: derived counts (wonders, defence establishments, port cargo by state)", "Derived from India Civ wonders.json, military.json and commerce.json", "2025", None),
+ ("indicators.json: derived counts (wonders, defence establishments, port cargo by state)", "Derived from indiaciv wonders.json, military.json and commerce.json", "2025", None),
  ("commerce.json: freight corridors", "DFCCIL, NHAI/NHDP, IWAI, Sagarmala programme", "2024-25", "https://dfccil.com/"),
  ("commerce.json: port traffic", "Indian Ports Association (major ports); state maritime boards (non-major, approx.)", "2023-24", "https://www.ipa.nic.in/"),
  ("commerce.json: airport traffic", "Airports Authority of India traffic statistics", "FY2023-24", "https://www.aai.aero/en/business-opportunities/aai-traffic-news"),
