@@ -5,8 +5,11 @@ statistical reports.
 Source: ECI statistical reports, restructured into CSV by github.com/sameerumralkar/india-lok-sabha-results
 (MIT; pinned to one commit so the inputs never change under us). Checks done here, on our side:
   - Lok Sabha 2024 winners, seat by seat, against data/elections.json (a separate scrape of ECI's 2024 results site)
-  - every constituency: candidate votes add up to ECI's valid-vote total (NOTA aside), one winner per seat
-The run stops if 2024 disagrees on any seat or if more than 0.1% of constituencies fail to reconcile.
+  - Lok Sabha 2024 winners: all 543 must be found in elections.json (by name, or by seat number with a similar
+    spelling) and agree on the party
+  - every Lok Sabha constituency with a valid-vote figure: candidate votes add up to it (with or without NOTA);
+    the constituencies with no figure (26) are counted and reported, not checked
+The run stops on any 2024 mismatch or missing seat, or on any constituency that does not reconcile.
 
 Map use: Lok Sabha 2009, 2014 and 2019 were fought on the same 2008 delimitation as 2024, so those seats are drawn
 on the 2024 constituency outlines (matched by name). Assam and Jammu & Kashmir were redrawn in 2022-23, so their
