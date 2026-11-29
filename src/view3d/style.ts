@@ -8,7 +8,7 @@ export const CSS = `
 .v3d-lbl.v3d-t2{font-size:13px}
 .v3d-lbl.v3d-t3{font-size:11.5px;font-weight:500;background:rgba(14,22,38,.5);border-color:transparent}
 .v3d-lbl.v3d-t4{font-size:11px;font-weight:500;background:rgba(14,22,38,.45);border-color:transparent}
-.v3d-lbl.v3d-wonder{font-size:11px;color:#ffe08a;background:rgba(60,40,8,.6);border-color:rgba(255,210,110,.55)}
+.v3d-lbl.v3d-dist{display:flex;align-items:center;gap:4px;font-size:11px;padding:1px 7px 1px 2px;color:#fff3d6;background:rgba(30,24,16,.62);border-color:rgba(255,220,150,.45)}.v3d-lbl.v3d-dist img{width:20px;height:20px;display:block}.v3d-lbl.v3d-wonder{font-size:11px;color:#ffe08a;background:rgba(60,40,8,.6);border-color:rgba(255,210,110,.55)}
 .v3d-night .v3d-lbl{background:rgba(6,10,22,.7);color:#ffe9b8}
 .v3d-panel{position:absolute;left:12px;bottom:12px;width:300px;max-width:calc(100% - 24px);box-sizing:border-box;padding:10px 12px;border-radius:12px;background:rgba(16,25,42,.86);border:1px solid rgba(232,195,106,.45);box-shadow:0 6px 24px rgba(0,0,0,.4);backdrop-filter:blur(6px)}
 .v3d-row{display:flex;align-items:center;gap:8px;margin:4px 0}

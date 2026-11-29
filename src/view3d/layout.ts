@@ -26,7 +26,8 @@ export function allocate(items: LayoutItem[], S: number): void {
     const need = () => [sup(foot(A), ux, uz) * S * A.k, sup(foot(B), -ux, -uz) * S * B.k];
     let [sa, sb] = need(); if (sa + sb <= g) continue;
     if (!B.compact) { B.compact = true; [sa, sb] = need(); if (sa + sb <= g) continue; }
-    if (!A.compact) { A.compact = true; [sa, sb] = need(); if (sa + sb <= g) continue; }
+    // hero landmarks (Taj Mahal, Red Fort...) keep their full grounds (gardens, riverfront) and shrink instead
+    if (!A.compact && A.pri < 8) { A.compact = true; [sa, sb] = need(); if (sa + sb <= g) continue; }
     // B (lesser) first shrinks to its floor; A only gives up what is still missing, weighted by priority
     const wA = A.pri * A.pri, wB = B.pri * B.pri;
     let a = (g * wA) / (wA + wB), b = g - a;

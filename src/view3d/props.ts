@@ -3,6 +3,9 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Terrain, type City } from "../core/types";
 import { railnet, routes } from "../core/data";
+import { cityGeo } from "../render/scene";
+import rivers3d from "../../data/rivers3d.json";
+import { DISTRICT_COLOR } from "../render/icons";
 import { COLS, ROWS, R, neighbor, inGrid, terrain, elevation, cellX, cellY, hash2, rivers, borders } from "../core/world";
 import { projectLonLat } from "../core/geo";
 import { hUnit, isLand, cellIndexAt, hMaxAround, LAND_BASE, surfaceH } from "./terrain";
@@ -46,6 +49,8 @@ export interface Props {
   group: THREE.Group;
   treesNear: THREE.Object3D; treesFar: THREE.Object3D; cities: THREE.Group;
   borders: THREE.Group; rivers: THREE.Object3D; transport: THREE.Group; cityGlow: THREE.Mesh;
+  /** city district hexes (same cells as the 2D map), for the badges in index.ts */
+  districtPts: { city: string; name: string; type: string; x: number; z: number; i: number }[];
   cityPts: { city: City; x: number; z: number; i: number; top: number }[];
 }
 /** footprint circle of a landmark / map object that city buildings, trees and fields keep clear of */
@@ -162,7 +167,7 @@ export function buildProps(U: SharedUniforms, cities: City[], clear: Clear[], sh
     // ...and smaller in plan, so landmarks that were shrunk to fit their exact coordinates are not dwarfed
     const fpK = (bx: number, bz: number) => { let k = 1; for (const c of lms) { const d = Math.hypot(bx - c.x, bz - c.z) - c.r; k = Math.min(k, 0.4 + 0.6 * THREE.MathUtils.smoothstep(d, 0.5, 8)); } return k; };
     const rad = RAD[tier] * (crowded ? 0.85 : 1), hm = HMAX[tier] * hk;
-    plinthP.push({ x, y: LAND_BASE - 0.15, z, sx: rad * 1.18, sy: 0.4, sz: rad * 1.18, rot: Math.PI / 6, col: "#a39c90", h });
+    plinthP.push({ x, y: LAND_BASE + 0.2, z, sx: rad * 1.18, sy: 1, sz: rad * 1.18, rot: Math.PI / 6, col: "#b5ab9a", h });
     glowP.push({ x, y: LAND_BASE + 0.45, z, sx: rad * 4.5 + 10, sy: 1, sz: rad * 4.5 + 10, rot: 0, col: "#ffffff", h });
     const nb = NB[tier];
     for (let k = 0; k < nb; k++) {
@@ -189,8 +194,10 @@ export function buildProps(U: SharedUniforms, cities: City[], clear: Clear[], sh
   const cityGroup = new THREE.Group();
   const bMat = patch(new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0.05 }), U, { key: "bldg", windows: true });
   cityGroup.add(instanced(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), bMat, bP, U, "bldg", { glow: true, cast: shadows }));
-  const plinthMat = patch(new THREE.MeshLambertMaterial(), U, { key: "plinth" });
-  cityGroup.add(instanced(new THREE.CylinderGeometry(1, 1.06, 1, 6).translate(0, 0.5, 0), plinthMat, plinthP, U, "plinth"));
+  // built-up area: a translucent tint on the ground (not a slab), so rivers, riverfronts and landmarks stay visible
+  const plinthMat = patch(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), U, { key: "plinth" });
+  const plinth = instanced(new THREE.CircleGeometry(1, 6).rotateX(-Math.PI / 2), plinthMat, plinthP, U, "plinth", { receive: false }); plinth.renderOrder = 1;
+  cityGroup.add(plinth);
   // night glow pools (additive)
   const glowTex = radialTexture();
   const glowMat = patch(new THREE.MeshBasicMaterial({ map: glowTex, color: "#ffb15a", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), U, { key: "glow", grow: true });
@@ -200,25 +207,51 @@ export function buildProps(U: SharedUniforms, cities: City[], clear: Clear[], sh
   group.add(cityGroup);
 
   // ---- rivers (ribbons, width grows with camera distance via uLineW)
-  const riverGroup = ribbons(rivers.map((rv) => ({ pts: rv.points, w: [0, 1.0, 1.5, 2.2][rv.size] ?? 1, lift: 0.3 })), 2.5);
+  const cut = clear.filter((c) => c.lm);
+  const norm = (n: string) => n.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
+  const ALIAS: Record<string, string> = { ganga: "ganges", kaveri: "cauvery", mahanadi: "mahananadi", godavari: "godavari", ghaghara: "ghaghara", teesta: "tista", brahmaputra: "brahmaputra" };
+  const real = (rivers3d as { lines: { n: string; w: number; p: number[] }[] }).lines;
+  const realNames = new Set(real.map((l) => norm(l.n)).filter(Boolean));
+  const riverLines = real.map((l) => {
+    const pts: [number, number][] = []; for (let i = 0; i < l.p.length; i += 2) pts.push(projectLonLat(l.p[i], l.p[i + 1]) as [number, number]);
+    return { pts, w: [1.5, 1.1, 0.8][l.w] ?? 0.8, lift: 0.3 };
+  });
+  // smaller rivers Natural Earth lacks (Gomti, Sabarmati, Kosi...) keep the map's traced course
+  for (const rv of rivers) { const k = norm(rv.name ?? ""); if (k && !realNames.has(ALIAS[k] ?? k) && rv.size <= 2) riverLines.push({ pts: rv.points, w: [0, 0.7, 0.9, 1.2][rv.size] ?? 0.7, lift: 0.3 }); }
+  const riverGroup = ribbons(riverLines, 1.5, cut.map((c) => ({ ...c, r: c.r * 0.62 })));
   const rMat = patch(new THREE.MeshLambertMaterial({ color: "#3d9ad6", emissive: new THREE.Color("#0b2c48"), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), U, { key: "river", side: true, sideExp: 0.6 });
   const riverMesh = new THREE.Mesh(riverGroup, rMat); riverMesh.frustumCulled = false; riverMesh.receiveShadow = true;
   group.add(riverMesh);
+
+  // ---- city districts: tinted hex plates on the same cells as the 2D map (badges + names are HTML in index.ts)
+  const districtPts: Props["districtPts"] = [];
+  const plateP: Inst[] = [];
+  for (const g of cityGeo) for (const d of g.districts) {
+    if (!inGrid(d.col, d.row)) continue;
+    const i = d.row * COLS + d.col, x = cellX(d.col, d.row), z = cellY(d.row);
+    districtPts.push({ city: g.c.id, name: d.name, type: d.type, x, z, i });
+    plateP.push({ x, y: LAND_BASE + 0.22, z, sx: R * 0.9, sy: 1, sz: R * 0.9, rot: Math.PI / 6, col: DISTRICT_COLOR[d.type] ?? "#8a6a3a", h: isLand(i) ? Math.max(0, hUnit[i]) : 0 });
+  }
+  if (plateP.length) {
+    const plateMat = patch(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.42, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), U, { key: "dplate" });
+    const plates = instanced(new THREE.CircleGeometry(1, 6).rotateX(-Math.PI / 2), plateMat, plateP, U, "dplate", { receive: false });
+    plates.renderOrder = 2; plates.name = "districtPlates"; cityGroup.add(plates);
+  }
 
   // ---- transport: the real rail network (data/railnet.json) and expressways, draped on the terrain
   const transport = new THREE.Group(); transport.name = "transport";
   const railLines = railnet.lines.filter((l) => l.t >= 6).map((l) => {
     const pts: [number, number][] = []; for (let i = 0; i < l.p.length; i += 2) pts.push(projectLonLat(l.p[i], l.p[i + 1]) as [number, number]);
-    return { pts, w: l.t >= 60 ? 0.42 : l.t >= 20 ? 0.34 : 0.26, lift: 0.28 };
+    return { pts, w: l.t >= 60 ? 0.17 : l.t >= 20 ? 0.14 : 0.11, lift: 0.28 };
   });
   const branch = railnet.lines.filter((l) => l.t < 6).map((l) => {
     const pts: [number, number][] = []; for (let i = 0; i < l.p.length; i += 2) pts.push(projectLonLat(l.p[i], l.p[i + 1]) as [number, number]);
-    return { pts, w: 0.2, lift: 0.28 };
+    return { pts, w: 0.09, lift: 0.28 };
   });
   const flatMat = (color: string, key: string, order: number) => patch(new THREE.MeshBasicMaterial({ color, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), U, { key, side: true });
-  if (railLines.length) { const m = new THREE.Mesh(ribbons([...railLines, ...branch], 3), flatMat("#3a2a22", "rail", 3)); m.frustumCulled = false; m.renderOrder = 3; m.name = "rail"; transport.add(m); }
-  const xw = routes.filter((r) => r.kind === "expressway" && r.path && r.path.length > 1).map((r) => ({ pts: r.path!.map(([lo, la]) => projectLonLat(lo, la) as [number, number]), w: /construction/.test(r.status ?? "") ? 0.3 : 0.5, lift: 0.32 }));
-  if (xw.length) { const m = new THREE.Mesh(ribbons(xw, 2.5), flatMat("#f08a24", "xway", 4)); m.frustumCulled = false; m.renderOrder = 4; m.name = "expressways"; transport.add(m); }
+  if (railLines.length) { const m = new THREE.Mesh(ribbons([...railLines, ...branch], 3, cut), flatMat("#4a3b31", "rail", 3)); m.frustumCulled = false; m.renderOrder = 3; m.name = "rail"; transport.add(m); }
+  const xw = routes.filter((r) => r.kind === "expressway" && r.path && r.path.length > 1).map((r) => ({ pts: r.path!.map(([lo, la]) => projectLonLat(lo, la) as [number, number]), w: /construction/.test(r.status ?? "") ? 0.18 : 0.28, lift: 0.32 }));
+  if (xw.length) { const m = new THREE.Mesh(ribbons(xw, 2.5, cut), flatMat("#d9d2c3", "xway", 4)); m.frustumCulled = false; m.renderOrder = 4; m.name = "expressways"; transport.add(m); }
   group.add(transport);
 
   // ---- borders: state (pale glowing) + international (gold, with halo)
@@ -233,12 +266,40 @@ export function buildProps(U: SharedUniforms, cities: City[], clear: Clear[], sh
   bordersGroup.add(mkLine(intl, 0.85, 0.4, lineMat("#ffd166", 0.95, "bintl"), 6));
   group.add(bordersGroup);
 
-  return { group, treesNear, treesFar, cities: cityGroup, borders: bordersGroup, rivers: riverMesh, transport, cityGlow, cityPts };
+  return { group, treesNear, treesFar, cities: cityGroup, borders: bordersGroup, rivers: riverMesh, transport, cityGlow, cityPts, districtPts };
 }
 
 /** polylines -> ribbon geometry with aSide (perpendicular * halfwidth) and aH draped on hex tops */
-function ribbons(lines: { pts: [number, number][]; w: number; lift: number }[], step: number): THREE.BufferGeometry {
+function ribbons(lines: { pts: [number, number][]; w: number; lift: number }[], step: number, cut: Clear[] = []): THREE.BufferGeometry {
   const P: number[] = [], S: number[] = [], H: number[] = [], I: number[] = [];
+  if (cut.length) { // break each line where it passes over a landmark pad (the model carries its own riverfront / ground)
+    const G = 40, buckets = new Map<string, Clear[]>();
+    for (const c of cut) for (let gx = Math.floor((c.x - c.r) / G); gx <= Math.floor((c.x + c.r) / G); gx++) for (let gz = Math.floor((c.z - c.r) / G); gz <= Math.floor((c.z + c.r) / G); gz++) {
+      const k = gx + "," + gz; let a = buckets.get(k); if (!a) buckets.set(k, (a = [])); a.push(c);
+    }
+    const inside = (x: number, z: number) => { const a = buckets.get(Math.floor(x / G) + "," + Math.floor(z / G)); return !!a && a.some((c) => (x - c.x) ** 2 + (z - c.z) ** 2 < c.r * c.r); };
+    const out: typeof lines = [];
+    for (const ln of lines) {
+      let cur: [number, number][] = [];
+      const flush = () => { if (cur.length > 1) out.push({ ...ln, pts: cur }); cur = []; };
+      for (let k = 0; k < ln.pts.length; k++) {
+        const [ax, az] = ln.pts[k];
+        if (inside(ax, az)) flush(); else cur.push([ax, az]);
+        const b = ln.pts[k + 1]; if (!b) break;
+        const n = Math.ceil(Math.hypot(b[0] - ax, b[1] - az) / 0.3);
+        let was = inside(ax, az), lastOut: [number, number] = [ax, az];
+        for (let s2 = 1; s2 < n; s2++) {
+          const x = ax + ((b[0] - ax) * s2) / n, z = az + ((b[1] - az) * s2) / n, inn = inside(x, z);
+          if (inn && !was) { if (cur.length && (cur[cur.length - 1][0] !== lastOut[0] || cur[cur.length - 1][1] !== lastOut[1])) cur.push(lastOut); flush(); }
+          else if (!inn && was) cur.push([x, z]);
+          if (!inn) lastOut = [x, z];
+          was = inn;
+        }
+      }
+      flush();
+    }
+    lines = out;
+  }
   for (const ln of lines) {
     // densify
     const d: [number, number][] = [];

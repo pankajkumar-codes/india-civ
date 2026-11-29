@@ -1,6 +1,8 @@
 // Right-side panel (bottom sheet on phones) for selections + hex tooltip.
 import { app, emit, type Selection } from "../state";
-import { cities, wonders, resources, infra, history, nature, culture, stateById, cityById, cultureByState, districts, districtById, military, hazards } from "../core/data";
+import { cities, wonders, resources, infra, history, nature, culture, stateById, cityById, cultureByState, districts, districtById, military, hazards, indicatorById } from "../core/data";
+import { yieldBreakdown, type YKey } from "../core/yieldcalc";
+import { fmt } from "./advisors/format";
 import { projectLonLat } from "../core/geo";
 import { terrain, elevation, stateIdx, riverCls, stateIdOf, stateNameOf, stateGeo, COLS, cellAt, inGrid, idx, cellX, cellY, stateIdAtLL, districtIdx, districtIdOf, districtGeoById, worldDistricts } from "../core/world";
 import { TERRAIN_NAME } from "../render/palette";
@@ -22,6 +24,8 @@ const n1 = (v: number | undefined) => (v === undefined || !isFinite(v) || v === 
 const dist = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const stateOfLL = stateIdAtLL;
 let stateTab = "economy";
+/** city yield tile whose breakdown is open (cleared when the selection changes) */
+let openYield: { city: string; k: YKey } | null = null;
 export function setStateTab(t: string) { stateTab = t; }
 function nearestCity(lon: number, lat: number) {
   const p = projectLonLat(lon, lat); let best: { c: (typeof cities)[number]; d: number } | null = null;
@@ -33,6 +37,12 @@ export function initPanel() {
   panel().addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
     if (t.closest(".close")) { select(null); return; }
+    const yb = t.closest<HTMLElement>("[data-yield]"); if (yb && app.selection?.kind === "city") {
+      const k = yb.dataset.yield as YKey, id = app.selection.id;
+      openYield = openYield && openYield.city === id && openYield.k === k ? null : { city: id, k }; render();
+      if (openYield) panel().querySelector(".ydet")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      return;
+    }
     const ds = t.closest<HTMLElement>("[data-dsort]"); if (ds) { dSort = ds.dataset.dsort as typeof dSort; render(); return; }
     const ll = t.closest<HTMLElement>("[data-lens]"); if (ll) { setLens(ll.dataset.lens!); return; }
     const lk = t.closest<HTMLElement>("[data-sel]"); if (lk) { if (lk.dataset.statetab) stateTab = lk.dataset.statetab; const [k, ...rest] = lk.dataset.sel!.split(":"); select({ kind: k, id: rest.join(":") } as Selection); return; }
@@ -44,6 +54,7 @@ export function initPanel() {
 
 let keepZoomForHex = false;
 export function select(sel: Selection, fly = true) {
+  if (!sel || sel.kind !== "city" || openYield?.city !== sel.id) openYield = null;
   app.selection = sel; emit("select");
   if (!sel) { panel().hidden = true; return; }
   if (fly && app.view3d) { const p = selPos(sel); if (p) follow3D(p[0], p[1]); }
@@ -130,12 +141,54 @@ function render() {
   el.innerHTML = html; el.hidden = false;
 }
 
+const YIELD_WHAT: Record<YKey, string> = {
+  food: "How much food the city's region grows. It starts from the home state's farm output, a big city loses a little for the farmland it has built over, and farming or fishing districts add more.",
+  production: "Industry: factories, mines, steel, power plants and ports. It grows with city size and with industrial districts.",
+  gold: "Money: the size of the city's economy. It grows with city size, metro GDP, and finance, trade and tech districts.",
+  science: "Research and learning: universities, IITs, tech hubs, space and pharma centres.",
+  culture: "Heritage, cinema, arts and tourism, from the city's size and its heritage, film and tourism districts.",
+  faith: "Pilgrimage and religious importance, mostly from holy sites (temples, mosques, gurdwaras, ghats).",
+};
+/** state indicators that put real numbers behind each yield */
+const YIELD_IND: Record<YKey, string[]> = {
+  food: ["net_sown_area_pct", "net_irrigated_pct"],
+  production: ["installed_capacity_mw", "coal_production_mt", "merch_exports_usd_bn"],
+  gold: ["gsdp_usd_bn", "nsdp_per_capita", "startups_dpiit"],
+  science: ["literacy_2011", "ger_higher_ed", "iit_count"],
+  culture: ["unesco_whs_count", "domestic_tourist_visits_mn"],
+  faith: ["domestic_tourist_visits_mn"],
+};
+const sgn = (v: number) => (v >= 0 ? "+" : "\u2212") + (Math.abs(v - Math.round(v)) < 0.05 ? Math.abs(Math.round(v)).toString() : Math.abs(v).toFixed(1));
+function yieldDetail(c: (typeof cities)[number], k: YKey): string {
+  const b = yieldBreakdown(c, k), meta = YIELD.find((y) => y[0] === k)!;
+  const all = cities.map((x) => x.yields[k] ?? 0), rank = 1 + all.filter((v) => v > b.value).length;
+  const avg = all.reduce((a, v) => a + v, 0) / Math.max(1, all.length);
+  const top = [...cities].sort((a, z) => (z.yields[k] ?? 0) - (a.yields[k] ?? 0)).slice(0, 5);
+  const st = stateById.get(c.state);
+  let h = `<div class="ydet" role="region" aria-label="${cap(k)} breakdown">`;
+  h += `<div class="ydh"><span class="yi" style="background:${meta[1]};${k === "faith" ? "color:#6a4a22" : ""}">${meta[2]}</span><b>${cap(k)} ${b.value}</b><span class="ydr">#${rank} of ${cities.length} cities · average ${avg.toFixed(1)}</span></div>`;
+  h += `<p class="ydw">${YIELD_WHAT[k]}</p>`;
+  h += `<table class="ydt"><tbody>${b.parts.map((p) => `<tr class="${p.kind}"><td>${p.dtype ? `<img src="${badgeURL(p.dtype, DISTRICT_COLOR[p.dtype] ?? "#777", 16, "hex")}" alt="">` : ""}${esc(p.label)}${p.dtype ? ` <i>${cap(p.dtype)} district</i>` : ""}</td><td>${sgn(p.v)}</td></tr>`).join("")}</tbody>`;
+  h += `<tfoot><tr><td>${cap(k)} (scale 1–30)</td><td>${b.value}</td></tr></tfoot></table>`;
+  const rows: [string, string][] = [];
+  const pe = c.populationEst || c.population;
+  if (k === "gold" && c.gdpUsdBn) { rows.push(["Metro GDP", `$${n1(c.gdpUsdBn)} bn`]); rows.push(["GDP per person (metro)", `$${n0((c.gdpUsdBn * 1e9) / pe)}`]); }
+  if (k !== "food") rows.push(["Population (recent est.)", n0(pe)]);
+  for (const iid of YIELD_IND[k]) { const ind = indicatorById.get(iid); const v = ind?.values?.[c.state]; if (ind && typeof v === "number") rows.push([`${esc(ind.label)} (${esc(st?.name ?? c.state)}${ind.vintage ? ", " + esc(ind.vintage) : ""})`, fmt(v, ind.unit)]); }
+  if (rows.length) h += `<h4>Real numbers behind it</h4>` + kv(rows);
+  h += `<h4>Top cities for ${cap(k)}</h4><ol class="ytop">${top.map((x) => `<li><a data-sel="city:${esc(x.id)}">${esc(x.name)}</a><span>${x.yields[k]}</span></li>`).join("")}</ol>`;
+  h += `<p class="ynote">Yields are this map's game-style summary of the data above, not an official statistic. Every city uses the same formula; the few hand adjustments are marked.</p>`;
+  return h + `</div>`;
+}
+
 function cityPanel(id: string) {
   const c = cityById.get(id); if (!c) return "";
   const st = stateById.get(c.state);
   const star = c.capital === "national" ? "★ National capital · " : c.capital === "state" ? "☆ State capital · " : "";
   let h = header(c.name, c.title, `${star}<a data-sel="state:${esc(c.state)}" style="color:#e8c36a;cursor:pointer">${esc(st?.name ?? c.state)}</a> · Tier ${c.tier}`);
-  h += `<div class="pb"><div class="yields">${YIELD.map(([k, col, sym, short]) => `<div class="yield" title="${cap(k)}"><div class="yi" style="background:${col};${k === "faith" ? "color:#6a4a22" : ""}">${sym}</div><b>${c.yields[k] ?? 0}</b><span>${short}</span></div>`).join("")}</div>`;
+  const oy = openYield && openYield.city === id ? openYield.k : null;
+  h += `<div class="pb"><div class="yields">${YIELD.map(([k, col, sym, short]) => `<button type="button" class="yield${oy === k ? " on" : ""}" data-yield="${k}" aria-expanded="${oy === k}" title="${cap(k)}: tap for the breakdown"><div class="yi" style="background:${col};${k === "faith" ? "color:#6a4a22" : ""}">${sym}</div><b>${c.yields[k] ?? 0}</b><span>${short}</span></button>`).join("")}</div>`;
+  h += oy ? yieldDetail(c, oy) : `<div class="yhint">Tap a yield to see how it is worked out</div>`;
   h += `<h3>Vital statistics</h3>` + kv([
     ["Population (2011 UA)", n0(c.population)], ["Population (recent est.)", c.populationEst ? n0(c.populationEst) : "—"],
     ["Metro GDP (gold)", c.gdpUsdBn ? `$${n1(c.gdpUsdBn)} bn` : "—"], ["Coordinates", `${c.lat.toFixed(2)}°N, ${c.lon.toFixed(2)}°E`],

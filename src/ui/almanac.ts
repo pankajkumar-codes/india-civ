@@ -110,7 +110,7 @@ const SECTIONS: Sec[] = [
       <li><i class="yico" style="background:#9b59b6">C</i><b>Culture</b> — heritage: UNESCO sites, wonders, film and arts districts.</li>
       <li><i class="yico" style="background:#efe6cc;color:#6a4a22">✦</i><b>Faith</b> — holy cities, temple wonders and pilgrimage sites.</li>
     </ul>
-    <p>Each city's six yields (1–30) were scored by hand from its size, economy, institutions and heritage — read them as a game designer's summary, not a measurement.</p>
+    <p>Each city's six yields (1–30) come from one formula applied to every city: a base from its population, its state's farm output (Food), metro GDP (Gold), and fixed bonuses for each city district (a university adds Science, a holy site adds Faith, and so on). A handful of cities are adjusted by hand where the formula under-rates them. Tap any yield in a city's panel to see its exact breakdown. Read them as a game designer's summary, not a measurement.</p>
     <h3>Per-hex food · production · gold (yield pips at the closest zoom)</h3>
     <table class="atable"><thead><tr><th>Terrain</th><th class="num">Food</th><th class="num">Prod</th><th class="num">Gold</th></tr></thead><tbody>${rows}</tbody></table>`;
   } },

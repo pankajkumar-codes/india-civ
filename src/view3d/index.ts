@@ -6,6 +6,7 @@ import { cities as allCities, wonders as allWonders, infra, resources, military,
 import { COLS, ROWS, HW, RS, OX, OY, MAP_X0, MAP_Y0, MAP_W, MAP_H, cellX, cellY } from "../core/world";
 import { buildTerrain, buildCoastTexture, heightAt, cellIndexAt, hUnit, isLand, LAND_BASE } from "./terrain";
 import { buildProps } from "./props";
+import { badgeURL, DISTRICT_COLOR } from "../render/icons";
 import { buildLandmarks, type Landmarks } from "./landmarks";
 import { buildObjects, type Objects } from "./objects";
 import { makeShared, waterMaterial, skyMaterial } from "./shaders";
@@ -234,7 +235,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   }
 
   // ---------- labels ----------
-  interface Lbl { el: HTMLDivElement; x: number; z: number; i: number; top: number; pri: number; w: number; minTier: number; kind: "city" | "wonder"; id: string; shown: boolean; rx: number; ry: number }
+  interface Lbl { el: HTMLDivElement; x: number; z: number; i: number; top: number; pri: number; w: number; minTier: number; kind: "city" | "wonder" | "district"; id: string; shown: boolean; rx: number; ry: number }
   const labels: Lbl[] = [];
   for (const p of P.cityPts) {
     const c = p.city; if (c.tier > 3 && !c.capital) continue;
@@ -250,6 +251,14 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     labelLayer.appendChild(el);
     labels.push({ el, x: p.cx, z: p.cz, i: p.i, top: p.top + 0.6, pri: 25, w: el.textContent.length * 6.3 + 14, minTier: 3, kind: "wonder", id: p.w.id, shown: false, rx: 0, ry: 0 });
   }
+  // city districts (IIT, secretariat, holy sites, ports...): the same badges as the 2D map, shown when zoomed in
+  for (const d of P.districtPts) {
+    const el = document.createElement("div"); el.className = "v3d-lbl v3d-dist";
+    const img = document.createElement("img"); img.src = badgeURL(d.type, DISTRICT_COLOR[d.type] ?? "#777", 22, "hex"); img.alt = "";
+    const sp = document.createElement("span"); sp.textContent = d.name;
+    el.append(img, sp); el.title = `${d.name} (${d.type} district)`; labelLayer.appendChild(el);
+    labels.push({ el, x: d.x, z: d.z, i: d.i, top: 0.8, pri: 30, w: d.name.length * 6 + 40, minTier: 4, kind: "district", id: d.city, shown: false, rx: 0, ry: 0 });
+  }
   labels.sort((a, b) => a.pri - b.pri);
   const proj = new THREE.Vector3();
   let showLabels = true;
@@ -258,7 +267,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     const placed: number[] = [];
     const maxTier = dist < 420 ? 4 : dist < 1100 ? 3 : dist < 5200 ? 2 : 1;
     for (const L of labels) {
-      let vis = showLabels && (L.kind === "wonder" ? dist < 1400 && P.cities.visible : L.minTier <= maxTier && P.cities.visible);
+      let vis = showLabels && (L.kind === "wonder" ? dist < 1400 && P.cities.visible : L.kind === "district" ? dist < 560 && P.cities.visible : L.minTier <= maxTier && P.cities.visible);
       let sx = 0, sy = 0;
       if (vis) {
         const y = !isLand(L.i) ? 0 : LAND_BASE + hUnit[L.i] * ex;
@@ -311,7 +320,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     if (!P.cities.visible) return null;
     // labels first (they sit above their anchor: rect = [rx - w/2, rx + w/2] x [ry - 22, ry])
     for (const L of labels) {
-      if (!L.shown || L.kind !== "city") continue;
+      if (!L.shown || L.kind === "wonder") continue;
       const lx = cx - r.left, ly = cy - r.top;
       if (lx > L.rx - L.w / 2 && lx < L.rx + L.w / 2 && ly > L.ry - 22 && ly < L.ry) return L.id;
     }
