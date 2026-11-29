@@ -11,7 +11,7 @@ S = [
      "https://github.com/datameet/maps", "CC BY 4.0"),
     ("District boundaries (map, district borders, per-hex district)",
      "OpenStreetMap admin_level=5 districts, packaged with GoI-depiction border patches by the vardhan-maps npm package v0.21.0",
-     "Nov 2026 snapshot (787 districts with polygons; 791 districts listed incl. 4 point-only)", "https://www.npmjs.com/package/vardhan-maps",
+     "Nov 2026 snapshot (787 districts with polygons; 792 districts listed incl. 5 point-only)", "https://www.npmjs.com/package/vardhan-maps",
      "ODbL 1.0, (c) OpenStreetMap contributors"),
     ("Rivers, lakes, coastline, neighbouring countries, minor islands",
      "Natural Earth 1:10m (nvkelso/natural-earth-vector)", "v5.1.2 data (repository master 5.2.0-pre, accessed Nov 2026)",
@@ -25,7 +25,7 @@ S = [
     # ---------------- districts (data/districts.json)
     ("District list, current names, formation year and parent district",
      "OSM district set (above), state gazette notifications, and FLAME University 'India State Stories' district change tables (via yashveeeeeeer/india-geodata)",
-     "Changes through 2025 (Rajasthan Dec 2024, Karnataka/Goa/Gujarat/AP 2025, Delhi 2025); list as of Nov 2026",
+     "Changes through Apr 2026 (Rajasthan Dec 2024; Assam restorations Aug 2023; Karnataka/Goa/Gujarat/AP/Haryana (Hansi) 2025; Delhi 2025; Ladakh Apr 2026); list as of Nov 2026",
      "https://github.com/yashveeeeeeer/india-geodata", "CC0 (change tables)"),
     ("District headquarters coordinates", "datta07/INDIAN-SHAPEFILES district and sub-district HQ points; manual gazetteer coordinates for newer HQs",
      "2011-2019 HQ layer; manual points 2026", "https://github.com/datta07/INDIAN-SHAPEFILES", None),

@@ -18,18 +18,19 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 from build_world import STATE_IDS  # noqa: E402  (DataMeet name -> (id, name))
 
-# Expected number of current districts per state/UT (official counts as of late 2025, from state notifications).
+# Expected number of current districts per state/UT (as of Nov 2026, from state notifications; boundaries frozen for
+# Census 2027 since 31 Dec 2025). Total 792 on the repo's counting.
 # Differences from the boundary source are explained in EXPECTED_NOTE.
 EXPECTED = {
-    "AN": 3, "AP": 28, "AR": 28, "AS": 31, "BR": 38, "CH": 1, "CT": 33, "DH": 3, "DL": 13, "GA": 3, "GJ": 34,
-    "HR": 22, "HP": 12, "JK": 20, "JH": 24, "KA": 31, "KL": 14, "LA": 7, "LD": 1, "MP": 55, "MH": 36, "MN": 16,
+    "AN": 3, "AP": 28, "AR": 28, "AS": 35, "BR": 38, "CH": 1, "CT": 33, "DH": 3, "DL": 13, "GA": 3, "GJ": 34,
+    "HR": 23, "HP": 12, "JK": 20, "JH": 24, "KA": 31, "KL": 14, "LA": 7, "LD": 1, "MP": 55, "MH": 36, "MN": 16,
     "ML": 12, "MZ": 11, "NL": 17, "OR": 30, "PY": 4, "PB": 23, "RJ": 41, "SK": 6, "TN": 38, "TG": 33, "TR": 8,
     "UP": 75, "UT": 13, "WB": 23,
 }
 EXPECTED_NOTE = {
-    "AS": "35 as mapped (OSM); the Assam cabinet re-merged Bajali, Biswanath, Hojai and Tamulpur into their parents on "
-          "31 Dec 2023 (31 districts) - flagged in their dataNote",
-    "LA": "Changthang (announced Aug 2024) is point-only",
+    "AS": "Bajali, Biswanath, Hojai and Tamulpur were merged on 31 Dec 2022 and restored on 25 Aug 2023",
+    "HR": "Hansi (effective 22 Dec 2025) is point-only",
+    "LA": "five districts notified 29 Apr 2026; Changthang is point-only",
     "AR": "Itanagar Capital Complex is point-only",
     "PY": "Mahe and Yanam are point-only (no OSM polygon)",
 }

@@ -237,6 +237,7 @@ HR bhiwani|'Mini Cuba' of Indian boxing|bajra, mustard|textiles
 HR charkhi-dadri|Wrestling heartland; Haryana's 22nd district|bajra, mustard|agriculture
 HR faridabad|Industrial city of the NCR; Surajkund crafts fair|vegetables|engineering, auto parts
 HR fatehabad|Rakhigarhi-Banawali Harappan region|cotton, wheat|agriculture
+HR hansi|Haryana's 23rd district (Dec 2025), carved from Hisar||
 HR gurugram|Millennium city of corporate towers; Sultanpur bird sanctuary||IT, services, automobiles
 HR hisar|Rakhigarhi Harappan site; Haryana agricultural university; Murrah buffalo|cotton, wheat|steel (Jindal), agriculture
 HR jhajjar|Ayurvedic heritage; Bhindawas lake|wheat, bajra|power

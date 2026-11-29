@@ -38,6 +38,8 @@ EXTRA = [
     {"state": "PY", "name": "Yanam", "hq": "Yanam", "lat": 16.73, "lon": 82.21},
     {"state": "LA", "name": "Changthang", "hq": "Nyoma", "lat": 33.20, "lon": 78.65},
     {"state": "AR", "name": "Itanagar Capital Complex", "hq": "Itanagar", "lat": 27.10, "lon": 93.62},
+    # Hansi (Haryana, effective 22 Dec 2025): point from datta07 Haryana sub-district HQ layer (Hansi, SDTCODE11 00396)
+    {"state": "HR", "name": "Hansi", "hq": "Hansi", "lat": 29.098, "lon": 75.967},
 ]
 
 

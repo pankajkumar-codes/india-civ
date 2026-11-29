@@ -2,7 +2,7 @@
 (year formed, parent district's current name, HQ town, optional extra note).
 
 Years and parents follow the FLAME University "India State Stories" district change tables
-(as mirrored in yashveeeeeeer/india-geodata, 1951-2024) and state gazette notifications for 2023-25 changes.
+(as mirrored in yashveeeeeeer/india-geodata, 1951-2024) and state gazette notifications for 2023-26 changes.
 When a district was carved from several, the parent is the one that gave the largest share / the HQ.
 """
 
@@ -37,13 +37,13 @@ NEW = {
     ("AR", "Shi Yomi"): ("2018", "West Siang", "Tato", None),
     ("AR", "Siang"): ("2015", "West Siang", "Pangin", "Also took parts of East Siang."),
     # Assam
-    ("AS", "Bajali"): ("2020", "Barpeta", "Pathsala", "NOT A CURRENT DISTRICT: the Assam cabinet merged it back into Barpeta on 31 Dec 2023, ahead of the delimitation boundary freeze, and Assam has had 31 districts since; no restoration had been notified as of our latest information. The record is kept only because OSM still maps it as a separate polygon; treat its area as part of Barpeta."),
-    ("AS", "Biswanath"): ("2015", "Sonitpur", "Biswanath Chariali", "NOT A CURRENT DISTRICT: the Assam cabinet merged it back into Sonitpur on 31 Dec 2023, ahead of the delimitation boundary freeze, and Assam has had 31 districts since; no restoration had been notified as of our latest information. The record is kept only because OSM still maps it as a separate polygon; treat its area as part of Sonitpur."),
+    ("AS", "Bajali"): ("2020", "Barpeta", "Pathsala", "Merged back into Barpeta on 31 Dec 2022 and restored as a full district by the Assam cabinet on 25 Aug 2023 (Business Standard, 26 Aug 2023)."),
+    ("AS", "Biswanath"): ("2015", "Sonitpur", "Biswanath Chariali", "Merged back into Sonitpur on 31 Dec 2022 and restored as a full district by the Assam cabinet on 25 Aug 2023 (Business Standard, 26 Aug 2023)."),
     ("AS", "Charaideo"): ("2015", "Sivasagar", "Sonari", None),
-    ("AS", "Hojai"): ("2015", "Nagaon", "Hojai", "NOT A CURRENT DISTRICT: the Assam cabinet merged it back into Nagaon on 31 Dec 2023, ahead of the delimitation boundary freeze, and Assam has had 31 districts since; no restoration had been notified as of our latest information. The record is kept only because OSM still maps it as a separate polygon; treat its area as part of Nagaon."),
+    ("AS", "Hojai"): ("2015", "Nagaon", "Hojai", "Merged back into Nagaon on 31 Dec 2022 and restored as a full district by the Assam cabinet on 25 Aug 2023 (Business Standard, 26 Aug 2023)."),
     ("AS", "Majuli"): ("2016", "Jorhat", "Garamur", "India's first river-island district."),
     ("AS", "South Salmara-Mankachar"): ("2015", "Dhubri", "Hatsingimari", None),
-    ("AS", "Tamulpur"): ("2022", "Baksa", "Tamulpur", "NOT A CURRENT DISTRICT: the Assam cabinet merged it back into Baksa on 31 Dec 2023, ahead of the delimitation boundary freeze, and Assam has had 31 districts since; no restoration had been notified as of our latest information. The record is kept only because OSM still maps it as a separate polygon; treat its area as part of Baksa."),
+    ("AS", "Tamulpur"): ("2022", "Baksa", "Tamulpur", "Merged back into Baksa on 31 Dec 2022 and restored as a full district by the Assam cabinet on 25 Aug 2023 (Business Standard, 26 Aug 2023)."),
     ("AS", "West Karbi Anglong"): ("2015", "Karbi Anglong", "Hamren", None),
     # Chhattisgarh
     ("CT", "Balod"): ("2012", "Durg", "Balod", None),
@@ -79,14 +79,15 @@ NEW = {
     ("GJ", "Vav-Tharad"): ("2025", "Banaskantha", "Tharad", None),
     # Haryana
     ("HR", "Charkhi Dadri"): ("2016", "Bhiwani", "Charkhi Dadri", None),
+    ("HR", "Hansi"): ("2025", "Hisar", "Hansi", "Haryana's 23rd district, effective 22 Dec 2025 (The Tribune); no separate boundary in OSM yet (shown as a point)."),
     # Karnataka
     ("KA", "Vijayanagara"): ("2021", "Ballari", "Hosapete", None),
-    # Ladakh (five districts announced by the MHA in Aug 2024)
-    ("LA", "Changthang"): ("2024", "Leh", "Nyoma", "Announced Aug 2024; no separate boundary in OSM yet (shown as a point)."),
-    ("LA", "Drass"): ("2024", "Kargil", "Drass", "Announced Aug 2024."),
-    ("LA", "Nubra"): ("2024", "Leh", "Diskit", "Announced Aug 2024."),
-    ("LA", "Sham"): ("2024", "Leh", "Khalsi", "Announced Aug 2024."),
-    ("LA", "Zanskar"): ("2024", "Kargil", "Padum", "Announced Aug 2024."),
+    # Ladakh (five districts announced by the MHA in Aug 2024; notified and inaugurated 29 Apr 2026, ladakh.gov.in)
+    ("LA", "Changthang"): ("2026", "Leh", "Nyoma", "Announced Aug 2024, notified and inaugurated 29 Apr 2026; no separate boundary in OSM yet (shown as a point)."),
+    ("LA", "Drass"): ("2026", "Kargil", "Drass", "Announced Aug 2024, notified and inaugurated 29 Apr 2026."),
+    ("LA", "Nubra"): ("2026", "Leh", "Diskit", "Announced Aug 2024, notified and inaugurated 29 Apr 2026."),
+    ("LA", "Sham"): ("2026", "Leh", "Khalsi", "Announced Aug 2024, notified and inaugurated 29 Apr 2026."),
+    ("LA", "Zanskar"): ("2026", "Kargil", "Padum", "Announced Aug 2024, notified and inaugurated 29 Apr 2026."),
     # Maharashtra
     ("MH", "Palghar"): ("2014", "Thane", "Palghar", None),
     # Meghalaya

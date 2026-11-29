@@ -163,7 +163,7 @@ export function buildProps(U: SharedUniforms, cities: City[], pads: Pad[]): Prop
   bordersGroup.add(mkLine(intl, 1.3, lineMat("#ffd166", 0.95, "bintl"), 6));
   group.add(bordersGroup);
 
-  // ---- admin district borders (all 791 districts): the same hex edges the 2D map draws, faint
+  // ---- admin district borders (all 792 districts): the same hex edges the 2D map draws, faint
   const adminBorders = new THREE.Mesh(ribbons(districtEdges().map((pts) => ({ pts, hw: 0.0008, minPx: 0.6 })), 4), lineMat("#fff8e6", 0.42, "bdist"));
   adminBorders.frustumCulled = false; adminBorders.renderOrder = 4; adminBorders.name = "districtBorders";
   bordersGroup.add(adminBorders);
