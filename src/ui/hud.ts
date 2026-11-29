@@ -72,7 +72,7 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
   const groups: [string, [keyof Layers, string][]][] = [
     ["Map", [["cities", "Cities"], ["districts", "City districts (badges)"], ["wonders", "Wonders"], ["resources", "Resources"], ["infra", "Infrastructure"], ["labels", "Labels"]]],
     ["Administrative", [["admin", "District borders & names"], ["territory", "City territories"]]],
-    ["Routes", [["rail", "Railways"], ["expressway", "Expressways"], ["air", "Air routes"]]],
+    ["Routes", [["rail", "Railways"], ["expressway", "Expressways"], ["air", "Air routes"], ["sea", "Sea routes"]]],
     ["Nature & risk", [["rivers", "Rivers"], ["nature", "Parks & reserves"], ["peaks", "Peaks & passes"], ["hazards", "Disaster events"]]],
     ["Defence", [["defence", "Defence establishments"]]],
     ["History mode", [["empires", "Empires"], ["sites", "Historic sites"]]],
@@ -80,6 +80,7 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
   ];
   const layerNote: Partial<Record<keyof Layers, string>> = {
     air: "OpenFlights 2014 plus curated additions (curated: amber dashes, unverified)",
+    sea: "coastal shipping between the major and listed ports, drawn as sea lanes (schematic, not charted shipping lanes)",
     empires: "schematic extents, not surveyed borders",
   };
   $("layers").innerHTML = groups.map(([g, items]) => `<h4>${g}</h4>` + items.map(([k, label]) => `<label><input type="checkbox" data-layer="${k}" ${app.layers[k] ? "checked" : ""}/> ${label}${layerNote[k] ? `<br><span class="muted small">${layerNote[k]}</span>` : ""}</label>`).join("")).join("");

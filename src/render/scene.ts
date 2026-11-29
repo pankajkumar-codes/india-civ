@@ -6,6 +6,7 @@ import { COLS, ROWS, stateIdx, cellAt, cellX, cellY, inGrid, idx, terrain, isWat
 import { badge, wonderLook, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, MIL_COLOR, star } from "./icons";
 import { lensById, HAZARD_COLOR, hazardZonePts } from "./lens";
 import { hexYields } from "../core/territory";
+import { seaLanes } from "./anim";
 import type { City, Empire } from "../core/types";
 
 export const SERIF = 'Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif';
@@ -268,6 +269,15 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
         if (hexPx >= 6 && k >= 1) { ctx.setLineDash([Math.max(3, hexPx * 0.12) / s, Math.max(3, hexPx * 0.1) / s]); ctx.strokeStyle = "rgba(235,225,200,0.9)"; ctx.lineWidth = (w * 0.42) / s; ctx.stroke(rp[k]); ctx.setLineDash([]); }
       }
     });
+  }
+  if (!hist && L.sea) {
+    const sl = seaLanes();
+    if (sl.length) {
+      ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = "rgba(230,244,255,0.75)"; ctx.lineWidth = Math.max(1.4, Math.min(2.4, hexPx * 0.06));
+      for (const l of sl) { polyline(ctx, l.path, tx); ctx.stroke(); }
+      ctx.restore();
+    }
   }
   if (!hist && L.air) {
     ctx.lineCap = "round";

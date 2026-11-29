@@ -39,6 +39,8 @@ function smooth(pts: Pt[]): Pt[] {
   for (let it = 0; it < 2; it++) { const o: Pt[] = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const [ax, ay] = p[i], [bx, by] = p[i + 1]; o.push([ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25], [ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75]); } o.push(p[p.length - 1]); p = o; }
   return p;
 }
+/** the sea lanes as drawn paths (empty until buildLanes has run) */
+export function seaLanes(): readonly Lane[] { return lanes ?? []; }
 export function buildLanes() {
   if (lanes) return;
   lanes = [];
@@ -86,7 +88,7 @@ function train(ctx: C, x: number, y: number, a: number, sz: number) {
   const h = sz * 0.42;
   for (let k = 2; k >= 0; k--) {
     const ox = -k * sz * 0.62;
-    ctx.fillStyle = k === 0 ? "#8e2b1e" : "#2f4f7a"; ctx.strokeStyle = "rgba(10,8,5,0.8)"; ctx.lineWidth = 1;
+    ctx.fillStyle = k === 0 ? "#c8402a" : "#3f74b8"; ctx.strokeStyle = "rgba(255,248,230,0.95)"; ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(ox - sz * 0.28, -h / 2, sz * 0.56, h, h * 0.3) : ctx.rect(ox - sz * 0.28, -h / 2, sz * 0.56, h); ctx.fill(); ctx.stroke();
     if (k === 0) { ctx.fillStyle = "#ffd75e"; ctx.beginPath(); ctx.arc(ox + sz * 0.26, 0, h * 0.18, 0, Math.PI * 2); ctx.fill(); }
   }
@@ -143,7 +145,7 @@ export function drawAnim(ctx: C, now: number) {
   if (!L.units || app.mode !== "map") return;
   // trains
   if (L.rail) {
-    const sz = Math.max(7, Math.min(24, hexPx * 0.3));
+    const sz = Math.max(isSmall() ? 7 : 11, Math.min(26, hexPx * 0.4));
     for (const r of routeGeo as RouteGeo[]) {
       if (r.kind !== "rail" || (!r.trunk && hexPx < 6)) continue;
       const n = Math.max(1, Math.round(r.len / (isSmall() ? 1400 : 700))), cyc = r.len * 2;
@@ -164,8 +166,8 @@ export function drawAnim(ctx: C, now: number) {
       plane(ctx, sx, sy, back ? a + Math.PI : a, sz);
     }
   }
-  if (lanes) {
-    const sz = Math.max(7, Math.min(22, hexPx * 0.3));
+  if (lanes && L.sea) {
+    const sz = Math.max(isSmall() ? 7 : 10, Math.min(22, hexPx * 0.3));
     lanes.forEach((l, i) => {
       const cyc = l.len * 2; let d = (t * 30 + hash2(i, 4) * cyc) % cyc; let back = false; if (d > l.len) { d = cyc - d; back = true; }
       const [x, y, a] = at(l, d); if (!vis(x, y)) return; const [sx, sy] = tx(x, y);

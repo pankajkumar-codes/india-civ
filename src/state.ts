@@ -3,7 +3,7 @@
 export type Mode = "map" | "history";
 export interface Layers {
   cities: boolean; districts: boolean; wonders: boolean; resources: boolean; infra: boolean;
-  rail: boolean; expressway: boolean; air: boolean; rivers: boolean; grid: boolean;
+  rail: boolean; expressway: boolean; air: boolean; sea: boolean; rivers: boolean; grid: boolean;
   nature: boolean; peaks: boolean; sites: boolean; empires: boolean; labels: boolean;
   territory: boolean; yields: boolean; units: boolean; weather: boolean;
   admin: boolean; defence: boolean; hazards: boolean;
@@ -31,7 +31,7 @@ export const app = {
   year: 1600,
   playing: false,
   layers: {
-    cities: true, districts: true, wonders: true, resources: true, infra: true, rail: true, expressway: true, air: false,
+    cities: true, districts: true, wonders: true, resources: true, infra: true, rail: true, expressway: true, air: false, sea: true,
     rivers: true, grid: false, nature: true, peaks: true, sites: true, empires: true, labels: true,
     territory: true, yields: false, units: true, weather: true,
     admin: true, defence: false, hazards: false,
