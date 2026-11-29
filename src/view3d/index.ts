@@ -27,10 +27,15 @@ export interface View3DOptions {
   initialFocus?: { x: number; y: number; zoom?: number };
   /** a city selected in 2D: opening 3D dives into it */
   focusCity?: string;
+  /** reopen exactly where the 3D camera was last time (the 2D map was not moved in between) */
+  restoreView?: View3DCamera;
   /** start time of day, 0 dawn .. 1 noon .. 2 dusk .. 3 night (default 0.75) */
   timeOfDay?: number;
 }
+export interface View3DCamera { x: number; y: number; dist: number; polar: number; azim: number }
 export interface View3DHandle {
+  /** the camera now, plus the 2D zoom (px per km) that shows the same ground height */
+  getView(): View3DCamera & { s: number };
   dispose(): void;
   flyTo(x: number, y: number, dist?: number): void;
   setLens?(colorFn: ((cellIndex: number) => string | null) | null): void;
@@ -46,6 +51,8 @@ export interface View3DHandle {
 }
 
 const DEFAULT = { x: 60, y: 120, dist: 4300, polar: 0.82, azim: 0 };
+/** 2D <-> 3D zoom match: 3D camera distance = this × the straight-down distance that shows the 2D map's height */
+const V2D_K = 0.6;
 
 export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3DHandle {
   const tBuild0 = performance.now();
@@ -165,9 +172,11 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (w / hh);
     return Math.max(DEFAULT.dist, 1500 / tanH);
   };
-  if (opts.initialFocus) {
+  if (opts.restoreView) { const v = opts.restoreView; setView(v.x, v.y, v.dist, v.polar, v.azim); }
+  else if (opts.initialFocus) {
     const f = opts.initialFocus, hgt = root.clientHeight || 700;
-    const d = f.zoom ? (hgt / f.zoom) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) : 900;
+    // the camera is tilted, so it sits a bit closer than the straight-down distance: places near the centre then look the size they did in 2D
+    const d = f.zoom ? (V2D_K * hgt / f.zoom) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) : 900;
     setView(f.x, f.y, THREE.MathUtils.clamp(d, 0.3, 6000));
   } else setView(DEFAULT.x, DEFAULT.y, fitDist());
   controls.update();
@@ -469,7 +478,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     if (zh.hidden === show) zh.hidden = !show;
   }
   // opened from a regional / city zoom: dive straight into the nearest city at street-block scale
-  if (opts.initialFocus) {
+  if (opts.initialFocus && !opts.restoreView) {
     const d0 = camera.position.distanceTo(controls.target);
     // opened while zoomed into a city in 2D: tilt down into that city's streets; otherwise keep the user's view as it is
     if (d0 > 6 && d0 < 700) {
@@ -569,8 +578,13 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     root.remove();
   }
 
+  const getView = () => {
+    const off = camera.position.clone().sub(controls.target), sp = new THREE.Spherical().setFromVector3(off);
+    const s = (V2D_K * (root.clientHeight || 700)) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(0.05, sp.radius));
+    return { x: controls.target.x, y: controls.target.z, dist: sp.radius, polar: sp.phi, azim: sp.theta, s };
+  };
   return {
-    dispose, flyTo, setLens, resize,
+    getView, dispose, flyTo, setLens, resize,
     setTimeOfDay: setTod, setExaggeration: setEx,
     setCamera: (x, y, dist, polarDeg, azimDeg) => { anim = null; setView(x, y, dist, polarDeg === undefined ? DEFAULT.polar : THREE.MathUtils.degToRad(polarDeg), THREE.MathUtils.degToRad(azimDeg ?? 0)); controls.update(); },
     _debug: { scene, camera, controls, L, O, D, X, flush: () => { L.buildAll(); D.buildAll(); X.flush(); } },

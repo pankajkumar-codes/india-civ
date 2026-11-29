@@ -4,9 +4,12 @@ import { districtIdOf, districtIdx, idx, stateIdx, isWater, terrain } from "../c
 import { lensById } from "../render/lens";
 import type { View3DHandle } from "../view3d/index";
 import { $ } from "./hud";
+import { minScale, maxScale } from "../view";
 
 let handle: View3DHandle | null = null, loading = false;
 let saved: { cx: number; cy: number; s: number } | null = null;
+// where the 3D camera was when 3D was closed, and the 2D view it handed back; reused if the 2D map was not moved since
+let last3D: { cam: import("../view3d/index").View3DCamera; cx: number; cy: number; s: number } | null = null;
 let colorsOf: (() => { css: string[] }) | null = null;
 let selectFn: ((sel: { kind: string; id: string } | null) => void) | null = null;
 
@@ -40,6 +43,7 @@ export async function enter3D() {
     handle = mod.mount3D(box, {
       initialFocus: { x: app.cx, y: app.cy, zoom: app.s },
       focusCity: app.selection?.kind === "city" ? app.selection.id : undefined,
+      restoreView: last3D && Math.hypot(last3D.cx - app.cx, last3D.cy - app.cy) < 0.5 && Math.abs(last3D.s / app.s - 1) < 0.01 ? last3D.cam : undefined,
       onSelectCity: (id) => selectFn?.({ kind: "city", id }),
       onSelectHex: (c, r) => { const i = idx(c, r); const d = districtIdOf(districtIdx[i]); if (d) selectFn?.({ kind: "district", id: d }); },
       onExit: () => exit3D(),
@@ -57,11 +61,18 @@ export async function enter3D() {
 }
 export function exit3D() {
   if (!app.view3d) return;
+  // hand the 3D view back to the 2D map: same centre, same zoom (as close as the 2D map allows)
+  let v: ReturnType<View3DHandle["getView"]> | null = null;
+  try { v = handle?.getView() ?? null; } catch { v = null; }
   handle?.dispose(); handle = null; app.view3d = false;
   const box = $("view3d"); box.hidden = true; box.innerHTML = "";
   document.body.classList.remove("v3d");
   const btn = $("btn3d"); btn.textContent = "3D"; btn.setAttribute("aria-pressed", "false"); btn.title = "Switch to the 3D diorama view";
-  if (saved) { app.cx = saved.cx; app.cy = saved.cy; app.s = saved.s; saved = null; emit("camera"); }
+  if (v && isFinite(v.x) && isFinite(v.y) && isFinite(v.s)) {
+    app.cx = v.x; app.cy = v.y; app.s = Math.max(minScale(), Math.min(maxScale(), v.s)); saved = null;
+    last3D = { cam: { x: v.x, y: v.y, dist: v.dist, polar: v.polar, azim: v.azim }, cx: app.cx, cy: app.cy, s: app.s };
+    emit("camera");
+  } else if (saved) { app.cx = saved.cx; app.cy = saved.cy; app.s = saved.s; saved = null; emit("camera"); }
   app.dirty = true; emit("view3d");
 }
 /** called by select(): keep the 3D camera following selections */
