@@ -1,6 +1,7 @@
 // Almanac: the reference book — how the map is built, yields, states, terrain, lenses, resources, sources & credits, help.
 import { states, cities, districts, sources, worldFile, wonders } from "../core/data";
 import provRaw from "../../data/provenance.json";
+import { OFFICIAL_DISTRICTS as OD } from "../core/official";
 
 // source proof: the raw files each dataset was built from (URL, retrieval date, size, SHA-256)
 interface ProvFile { file: string; url?: string; retrieved?: string; bytes?: number; sha256?: string; note?: string }
@@ -91,7 +92,7 @@ const SECTIONS: Sec[] = [
       <li><b>Hex grid.</b> Pointy-top hexes in an odd-r offset layout, <b>${R} km corner radius</b> (${n1(HW)} km across the flats, ≈${n0(HW * HW * 0.866)} km² each), ${COLS} × ${ROWS} = ${n0(COLS * ROWS)} cells.</li>
       <li><b>Terrain.</b> Each hex samples the elevation model (SRTM / GMTED2010 / ETOPO1 via Terrarium terrain tiles), then rule-based classification by height, relief and hand-drawn climate regions (desert, jungle, farmland belts, cold desert…). Relief shading is lit from the north-west.</li>
       <li><b>States.</b> Each hex takes the state or UT covering its centre (DataMeet boundaries, post-2020: 36 states & UTs).</li>
-      <li><b>Districts.</b> ${n0(worldDistricts.length)} districts from OpenStreetMap boundaries; each hex is assigned the district covering its centre, giving ${n0(districtGeo.length)} districts with hexes. Small ones (${pointDistricts.length}) are shown as point markers. ${n0(districts.length)} districts carry Census 2011 and/or NFHS-5 figures; districts created after 2011 are hatched on census lenses and say which parent they were carved from.</li>
+      <li><b>Districts.</b> India officially has ${n0(OD.count)} districts (${esc(OD.source)}, ${esc(OD.asOf)}). ${esc(OD.note)} The map draws ${n0(worldDistricts.length)} districts from OpenStreetMap boundaries; each hex is assigned the district covering its centre, giving ${n0(districtGeo.length)} districts with hexes. Small ones (${pointDistricts.length}) are shown as point markers. ${n0(districts.length)} districts carry Census 2011 and/or NFHS-5 figures; districts created after 2011 are hatched on census lenses and say which parent they were carved from.</li>
       <li><b>Exact positions.</b> Every point marker — the ${cities.length} cities, ${wonders.length} wonders, resources, infrastructure (ports, airports, plants), parks, peaks and passes, historic sites, defence sites and disaster events — is drawn at its own projected latitude/longitude, not snapped to a hex centre. Selecting one rings its hex and marks the exact spot inside it.</li>
       <li><b>City "districts" are industries, by rule.</b> The badges around a city are the industries where its Census 2011 district(s) have at least 1.25× India's share of workers (up to 5). They sit on neighbouring hexes to keep them readable and are not surveyed sites. Administrative districts (borders, names, the district panel) are real boundaries.</li>
       <li><b>Wonder badges</b> use each monument's own silhouette and material colour — white marble for the Taj Mahal and Victoria Memorial, red sandstone for the Red Fort, Qutub Minar and Agra Fort, gold for the Golden Temple, Jaipur pink for the Hawa Mahal, bronze for the Statue of Unity.</li>

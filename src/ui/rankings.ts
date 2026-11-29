@@ -4,6 +4,7 @@ import { states, cities, wonders, history, culture, nature, infra, routes, railn
 import { worldStates } from "../core/world";
 import { $, esc, fmtBig, nationalTotals, srcCap, srcOf } from "./hud";
 import { select } from "./panel";
+import { OFFICIAL_DISTRICTS as OD } from "../core/official";
 
 type Tab = "cities" | "states" | "districts" | "india";
 let tab: Tab = "india", metric = "", lowFirst = false;
@@ -67,7 +68,7 @@ function national() {
     ${card("Airports", String(ik("airport")))}${card("IITs · IIMs", `${ik("iit")} · ${ik("iim")}`)}
     ${card("Nuclear stations", String(ik("power-nuclear")))}${card("Rail network shown", railnet.km ? Math.round(railnet.km / 1000) + "k km" : String(routes.filter((r) => r.kind === "rail").length))}${card("Domestic air routes", String(routes.filter((r) => r.kind === "air").length))}
     ${card("Resource sites", String(resources.length))}${card("Empires in history", String(history.empires.length))}
-    ${card("Districts", String(districts.length), "incl. post-2011")}${card("Defence sites", String(military.length), "publicly listed")}
+    ${card("Districts", String(OD.count), `official, LGD ${OD.asOf} · ${districts.length} on the map`)}${card("Defence sites", String(military.length), "publicly listed")}
     ${card("Food (agri GVA)", "$" + fmtBig(t.agri), "approx.")}${card("Production (industry GVA)", "$" + fmtBig(t.ind), "approx.")}
     ${card("Disasters catalogued", String(hazards.events.length))}${card("Hazard zones", String(hazards.zones.length))}
   </div>${srcCap("States: " + srcOf("State population, literacy") + " · GDP: " + srcOf("State GSDP"), true)}`;
