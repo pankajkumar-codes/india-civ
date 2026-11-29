@@ -36,6 +36,7 @@ python3 pipeline/preview.py [px_per_km] [lon0 lat0 lon1 lat1]   # QA render -> p
 | Terrain classes, hand-traced river courses (Damodar, Hooghly, Sabarmati, Luni) | This project (rule-based, see `classify()` and `regions.py`) | Project license |
 
 ## Method notes
+- **Election history.** Results stay per state as it was then; `UNITS` in `build_elhist.py` lists which of today's states each former state is drawn on and for which years (e.g. Bombay → Maharashtra and Gujarat to 1957, undivided Bihar, Madhya Pradesh and Uttar Pradesh to 2000, Andhra Pradesh → Telangana to 2014). 2009-2019 winners are placed on the 2024 constituency outlines (same 2008 delimitation) by name, then seat number, then the closest spelling in the same state; Assam and J&K, redrawn in 2022-23, stay at state level. ECI reused some party codes for different parties (SP was the Socialist Party in 1951 and the Samajwadi Party from 1996), so a code whose name changes completely gets its own entry. Assembly turnout above 100% in ECI's report (Kerala 1960) is not shown.
 
 - **State.** A cell gets the state whose polygon contains the cell centre. Any state polygon part of at least 2 km² that has no cell (for example Lakshadweep atolls, Puducherry, Chandigarh or islands) is given its nearest non-India cell, so every one of the 36 states/UTs has at least one cell.
 - **Land and sea.** A cell is India land if its centre is in a state polygon. It is OutsideLand if its centre is in a Natural Earth country other than India. Every other cell is water. Coast means water within 1 hex of land, or water within 3 hexes of land that is shallower than 60 m. Lake comes from Natural Earth lakes.
@@ -79,6 +80,7 @@ upsert, run-length encoding) are in `pipeline/layer_common.py`. Each script prin
 ```sh
 pip install numpy shapely netCDF4 pyreadr
 python3 pipeline/build_lok_sabha.py       # data/elections.json   (+ per-hex constituency, run-length encoded)
+python3 pipeline/build_elhist.py         # data/elhist.json      (every Lok Sabha 1951-2024 and state assembly election; run after build_lok_sabha.py)
 python3 pipeline/build_monsoon.py         # data/monsoon.json     (latest IMD season; also refreshed monthly, see refresh/)
 python3 pipeline/build_pm25.py            # data/layers.json pm25
 python3 pipeline/build_crops.py           # data/layers.json crops
@@ -90,6 +92,7 @@ python3 data/validate_layers.py           # checks the three files, sources.json
 | Layer | Script | Source (vintage) | Licence |
 | --- | --- | --- | --- |
 | Lok Sabha 2024: winner, party, vote share, margin per constituency; hexes assigned to constituencies | `build_lok_sabha.py` | ECI results declared 4 Jun 2024, candidate-wise CSV scraped by [arjunswaj/elections](https://github.com/arjunswaj/elections); PC outlines: [DataMeet `india_pc_2019_simplified`](https://github.com/datameet/maps/tree/master/parliamentary-constituencies) (2008 delimitation) | ECI public results; outlines CC0 |
+| Election history: every Lok Sabha (1951-2024) and state assembly election (1951-2026), party seats and vote shares per state as it was then; 2009-2019 winners per constituency | `build_elhist.py` | ECI statistical reports, constituency-wise CSV compiled by [sameerumralkar/india-lok-sabha-results](https://github.com/sameerumralkar/india-lok-sabha-results) (pinned commit). Checked here: candidate votes add up to the valid votes in every Lok Sabha constituency that has a valid-vote figure (26 of 9,352 have none), and all 543 2024 winners match `elections.json` (by name, or by seat number when the spelling differs); the build stops otherwise. No results for 7 elections whose ECI report is a scanned document | ECI public results; compilation MIT |
 | Monsoon rainfall departure from normal, by district and state | `build_monsoon.py` | IMD District Rainfall Distribution (season to date from 1 June), parsed daily by [sayantan-aquacarta/rainfall-pipeline](https://github.com/sayantan-aquacarta/rainfall-pipeline); 2026 season, report of 29 Sep 2026 | IMD public data; parser MIT |
 | PM2.5 annual mean by district (area mean over map hexes) and state (population-weighted) | `build_pm25.py` | ACAG / WashU SatPM V6.GL.03, 2024, 0.1° global grid and India region summary, from the public bucket `s3://satpmdata` | CC BY 4.0 |
 | Foodgrain, rice, wheat, pulses production by district | `build_crops.py` | DES Crops APY report (district, all seasons), 2022-23, CSV compiled by [Bharatnomy-in/BN-DATA](https://github.com/Bharatnomy-in/BN-DATA) | GODL-India |

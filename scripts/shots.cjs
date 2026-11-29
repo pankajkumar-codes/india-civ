@@ -55,6 +55,11 @@ const views = [
   { name: "46-advisors", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnAdvisors"); await p.waitForTimeout(1200); } },
   { name: "47-mobile-district", hash: "#x=-880&y=380&z=2.5&sel=district:mh-pune" },
   { name: "48-mobile-lenses", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnLenses"); } },
+  { name: "65-lok-sabha-1977", hash: "#x=0&y=-50&z=0.32&lens=elhist:ls&ey=1977" },
+  { name: "66-lok-sabha-2014-seats", hash: "#x=0&y=-50&z=0.32&lens=elhist:ls&ey=2014" },
+  { name: "67-assemblies-1990", hash: "#x=0&y=-50&z=0.32&lens=elhist:ae&ey=1990" },
+  { name: "68-state-election-history", hash: "#x=-300&y=-350&z=0.6&lens=elhist:ae&sel=state:UP", act: async (p) => { await p.evaluate(() => { const d = document.querySelector(".ehist"); d.open = true; d.scrollIntoView(); }); } },
+  { name: "69-mobile-election-picker", hash: "#x=0&y=-50&z=0.2&lens=elhist:ls&ey=1984", act: async (p) => { await p.click("#legend"); } },
   { name: "49-indicator-lens", hash: "#x=0&y=-50&z=0.32&lens=ind:nsdp_per_capita" },
 ];
 (async () => {

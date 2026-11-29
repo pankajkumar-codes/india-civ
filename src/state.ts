@@ -29,6 +29,8 @@ export const app = {
   highlight: null as null | { kind: HighlightKind; ids: Set<string>; v: number },
   mode: "map" as Mode,
   year: 1600,
+  /** election lenses: show the latest election held on or before this year (9999 = latest) */
+  elYear: 9999,
   playing: false,
   layers: {
     cities: true, districts: true, wonders: true, resources: true, infra: true, rail: true, expressway: true, air: false, sea: true,

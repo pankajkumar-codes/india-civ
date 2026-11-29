@@ -21,6 +21,76 @@
     "digital"
    ]
   },
+  "elhist/ae_load_report.csv": {
+   "source": "Election Commission of India statistical reports, restructured by github.com/sameerumralkar/india-lok-sabha-results (MIT)",
+   "url": "https://raw.githubusercontent.com/sameerumralkar/india-lok-sabha-results/b757b70c199fcdc8b79aef36585600688421dd1d/data/ae_load_report.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "6be5aabd4c186f23cdb17ab38901dd6e48c61d7e8427ecc646542dcc0c32c74c",
+   "bytes": 16429,
+   "usedBy": [
+    "data/elhist.json"
+   ]
+  },
+  "elhist/ae_party_trends.csv": {
+   "source": "Election Commission of India statistical reports, restructured by github.com/sameerumralkar/india-lok-sabha-results (MIT)",
+   "url": "https://raw.githubusercontent.com/sameerumralkar/india-lok-sabha-results/b757b70c199fcdc8b79aef36585600688421dd1d/data/ae_party_trends.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "3b8c1e82838bdd50b5121c73d4db90964a66912796bda7967e18b21f0fa42352",
+   "bytes": 594000,
+   "usedBy": [
+    "data/elhist.json"
+   ]
+  },
+  "elhist/ae_summary.csv": {
+   "source": "Election Commission of India statistical reports, restructured by github.com/sameerumralkar/india-lok-sabha-results (MIT)",
+   "url": "https://raw.githubusercontent.com/sameerumralkar/india-lok-sabha-results/b757b70c199fcdc8b79aef36585600688421dd1d/data/ae_summary.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "374d626bd150017e44b97aab0e9926df4c1fa596cb5fa36e582ecb9850bfc67c",
+   "bytes": 25528,
+   "usedBy": [
+    "data/elhist.json"
+   ]
+  },
+  "elhist/candidates.csv": {
+   "source": "Election Commission of India statistical reports, restructured by github.com/sameerumralkar/india-lok-sabha-results (MIT)",
+   "url": "https://raw.githubusercontent.com/sameerumralkar/india-lok-sabha-results/b757b70c199fcdc8b79aef36585600688421dd1d/data/candidates.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "680091773662310dc93d59977ebd7f62cd70df2efa9e5d7c5588e641079de37b",
+   "bytes": 17666090,
+   "usedBy": [
+    "data/elhist.json"
+   ]
+  },
+  "elhist/constituencies.csv": {
+   "source": "Election Commission of India statistical reports, restructured by github.com/sameerumralkar/india-lok-sabha-results (MIT)",
+   "url": "https://raw.githubusercontent.com/sameerumralkar/india-lok-sabha-results/b757b70c199fcdc8b79aef36585600688421dd1d/data/constituencies.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "ff4562c3bd2140bfc4bd949481ab92c68dca3f1c6f5712b9f32f2ae3254a0ca0",
+   "bytes": 1398133,
+   "usedBy": [
+    "data/elhist.json"
+   ]
+  },
+  "elhist/election_summary.csv": {
+   "source": "Election Commission of India statistical reports, restructured by github.com/sameerumralkar/india-lok-sabha-results (MIT)",
+   "url": "https://raw.githubusercontent.com/sameerumralkar/india-lok-sabha-results/b757b70c199fcdc8b79aef36585600688421dd1d/data/election_summary.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "640cc621d01c5546c9ff66b66337b8de5211eb8715d0e2d5b29736e90b82d91b",
+   "bytes": 1118,
+   "usedBy": [
+    "data/elhist.json"
+   ]
+  },
+  "elhist/parties.csv": {
+   "source": "Election Commission of India statistical reports, restructured by github.com/sameerumralkar/india-lok-sabha-results (MIT)",
+   "url": "https://raw.githubusercontent.com/sameerumralkar/india-lok-sabha-results/b757b70c199fcdc8b79aef36585600688421dd1d/data/parties.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "27e4c870d4cd3155a9c2c95e4a1e5349f981dd035bfdbcf5cae4c54f30600316",
+   "bytes": 213217,
+   "usedBy": [
+    "data/elhist.json"
+   ]
+  },
   "ls2024/eci_2024_candidates.csv": {
    "source": "ECI General Election 2024 results (results.eci.gov.in), candidate-wise, scraped by arjunswaj/elections",
    "url": "https://raw.githubusercontent.com/arjunswaj/elections/main/election_results.csv",

@@ -162,6 +162,19 @@ export interface ElectionsFile {
   approx: number[];     // pc indexes drawn with pre-delimitation (2019) outlines (Assam, J&K)
   noPolygon: number[];  // pc indexes with no outline on the map
 }
+/** data/elhist.json (pipeline/build_elhist.py): every Lok Sabha and state assembly election since 1951, from ECI's statistical reports */
+export type ElPartyRow = [string, string, string, string]; // [code, name, colour, family]
+export type ElSeatRow = [number, number, number | null];   // [party index, seats won, vote %]
+export interface ElLs { y: number; n: number; seats: number; turnout: number | null; nat: ElSeatRow[]; u: Record<string, ElSeatRow[]> }
+export type ElAe = [number, number | null, number | null, ElSeatRow[], string]; // [year, seats, turnout %, parties by seats, note]
+export interface ElhistFile {
+  source: string; commit: string; url: string; noData: string[];
+  parties: ElPartyRow[];
+  units: Record<string, [string, number, number][]>; // state as it was then -> [[today's state, first year, last year]]
+  ls: ElLs[];
+  pcs: Record<string, ([number, string, number | null, number | null] | null)[]>; // year -> per elections.json pc: [party, winner, vote %, margin pts]
+  ae: Record<string, ElAe[]>;
+}
 /** data/monsoon.json (refreshed monthly by refresh/fetchers/imd_monsoon.py): [actual mm, normal mm, departure %, IMD category LE|E|N|D|LD|NR] */
 export type MonsoonRow = [number, number, number, string];
 export interface MonsoonFile { feed?: string; fetchedAt?: string; data: { season: string; periodStart: string; periodEnd: string; d: Record<string, MonsoonRow>; s: Record<string, MonsoonRow> } }

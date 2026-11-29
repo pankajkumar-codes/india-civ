@@ -15,6 +15,8 @@ export interface Legend {
   note?: string; source?: string; approx?: boolean; hatch?: boolean; hatchLabel?: string;
   /** value at a position (0..1) on the ramp, formatted: used to label the legend range filter */
   at?: (t: number) => string;
+  /** election lenses: year picker (sets app.elYear) */
+  years?: { list: number[]; value: number; label: string };
 }
 export interface LensDef {
   id: string; name: string; short: string; group: LensGroup; desc?: string;
@@ -24,6 +26,8 @@ export interface LensDef {
   base?: "terrain" | "elevation" | "muted";
   stateColor?: (k: number) => RGB | null;
   value?: (k: number) => string;
+  /** short text drawn on the map under the state name (defaults to value) */
+  label?: (k: number) => string;
   /** per-cell colour (district lenses, hazards): RGB, or null = "no data" hatch, undefined = plain base */
   cellColor?: (i: number) => RGB | null | undefined;
   cellValue?: (i: number) => string;
