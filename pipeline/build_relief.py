@@ -1,4 +1,4 @@
-"""Build data/relief.bin: the real-world relief raster for the 3D view (src/view3d/relief.ts decodes it).
+"""Build data/relief.b64 (base64 of the binary described below): the real-world relief raster for the 3D view (src/view3d/relief.ts decodes it).
 
   python3 pipeline/build_relief.py        (needs pipeline/cache from fetch.py / build_world.py and data/world.json)
 
@@ -31,7 +31,7 @@ import regions as RG  # noqa: E402
 
 CACHE = os.path.join(HERE, "cache")
 ROOT = os.path.join(HERE, "..")
-OUT = os.path.join(ROOT, "data", "relief.bin")
+OUT = os.path.join(ROOT, "data", "relief.b64")   # base64 text: imported with Vite `?raw` (sync, both builds)
 PX = 1.5            # km per pixel
 OFF = 11000         # height offset (m)
 Q = 4               # height step (m): stored value = round((m + OFF) / Q)
@@ -165,13 +165,13 @@ def cover_layer(land, elev):
         for k in range(4):
             ch[k][m] = w[k]
         known[m] = 1
-    # outside India: regions
+    # outside India: hand-drawn regions, painted on their own layer and blurred wide (~20 km) so no polygon
+    # outline survives, then merged where the hex class is OutsideLand
     out = (t == OUTSIDE) | ((land > 127) & (cell < 0))
+    och = np.zeros((4, H, W), np.float32)
     def put(mask, w, kw=1.0):
-        m = mask & out
         for k in range(4):
-            ch[k][m] = w[k]
-        known[m] = kw
+            och[k][mask] = w[k]
     put(np.ones_like(out), (0.45, 0.25, 0.35, 0), 0.25)                  # generic fallback (weak)
     put(inr(PAK_ARID), (0.02, 0.85, 0.05, 0))
     put(inr(INDUS), (0.06, 0.25, 0.75, 0))
@@ -185,6 +185,9 @@ def cover_layer(land, elev):
     put(inr(MYANMAR_DRY), (0.20, 0.45, 0.55, 0))
     put(inr(SRI_LANKA), (0.40, 0.15, 0.55, 0))
     put(inr(SRI_LANKA_WET), (0.90, 0.0, 0.25, 0))
+    for k in range(4):
+        ch[k][out] = ndimage.gaussian_filter(och[k], 20 / PX)[out]
+    known[out] = 1
     # Hills / Mountains / Snow / water: unknown -> filled from the surroundings (normalized convolution)
     sig = 3.5 / PX * 2  # ~7 km
     wk = ndimage.gaussian_filter(known, sig)
@@ -273,10 +276,10 @@ def main():
     hj += b" " * ((4 - len(hj) % 4) % 4)
     data = len(hj).to_bytes(4, "little") + hj + body
     with open(OUT, "wb") as f:
-        f.write(data)
+        f.write(base64.b64encode(data))
     for k, b in blobs.items():
         log(f"  {k}: {len(b)/1e6:.2f} MB")
-    log(f"wrote {OUT} {len(data)/1e6:.2f} MB ({time.time()-t0:.1f}s); max elev {e.max():.0f} m")
+    log(f"wrote {OUT} {len(data)/1e6:.2f} MB binary, {os.path.getsize(OUT)/1e6:.2f} MB base64 ({time.time()-t0:.1f}s); max elev {e.max():.0f} m")
     if "--preview" in sys.argv:
         prev = os.path.join(CACHE, "relief_preview.png")
         sh = np.clip((e - np.roll(e, 1, 1)) / 60 + 0.5, 0, 1)

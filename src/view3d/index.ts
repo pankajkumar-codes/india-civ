@@ -2,11 +2,13 @@
 //   const v = mount3D(div, { onSelectCity, onSelectHex, onExit }); ... v.dispose();
 import * as THREE from "three";
 import { MapControls } from "three/examples/jsm/controls/MapControls.js";
-import { cities as allCities, wonders as allWonders } from "../core/data";
+import { cities as allCities, wonders as allWonders, infra, resources, military, nature, history, commerce } from "../core/data";
 import { COLS, ROWS, HW, RS, OX, OY, MAP_X0, MAP_Y0, MAP_W, MAP_H, cellX, cellY } from "../core/world";
 import { buildTerrain, buildCoastTexture, heightAt, cellIndexAt, hUnit, isLand, LAND_BASE } from "./terrain";
 import { buildProps } from "./props";
-import { makeShared, patch, depthMat, waterMaterial, skyMaterial } from "./shaders";
+import { buildLandmarks, type Landmarks } from "./landmarks";
+import { buildObjects, type Objects } from "./objects";
+import { makeShared, waterMaterial, skyMaterial } from "./shaders";
 import { sampleTod, TOD_LABEL } from "./tod";
 import { CSS } from "./style";
 import type { RGB } from "../render/palette";
@@ -31,6 +33,8 @@ export interface View3DHandle {
   /** jump (no animation) to look at world km (x,y) from dist km; polar/azimuth in degrees (0 = from south) */
   setCamera(x: number, y: number, dist: number, polarDeg?: number, azimDeg?: number): void;
   stats(): { timings: Record<string, number>; buildMs: number; frameMs: number; calls: number; triangles: number };
+  /** diagnostics: scene graph pieces */
+  _debug?: { scene: THREE.Scene; L: Landmarks; O: Objects };
 }
 
 const DEFAULT = { x: 60, y: 120, dist: 4300, polar: 0.82, azim: 0 };
@@ -38,28 +42,52 @@ const DEFAULT = { x: 60, y: 120, dist: 4300, polar: 0.82, azim: 0 };
 export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3DHandle {
   const tBuild0 = performance.now();
   const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  const narrow = typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
+  const mobile = coarse || narrow;
+  /** LOD distance factor: lighter on phones */
+  const lodK = coarse ? 0.6 : 1;
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let shadowsOn = !coarse;
 
   // ---------- DOM ----------
   const root = document.createElement("div");
-  root.className = "v3d-root";
+  root.className = "v3d-root" + (mobile ? " v3d-mobile" : "");
   const style = document.createElement("style"); style.textContent = CSS;
   root.appendChild(style);
   if (getComputedStyle(container).position === "static") container.style.position = "relative";
   container.appendChild(root);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.className = "v3d-canvas";
   root.appendChild(renderer.domElement);
+  // iOS: keep pinch / double-tap from zooming the page
+  const noGesture = (e: Event) => e.preventDefault();
+  for (const ev of ["gesturestart", "gesturechange", "gestureend"]) root.addEventListener(ev, noGesture, { passive: false } as AddEventListenerOptions);
+  const noTouchScroll = (e: TouchEvent) => { if (e.target === renderer.domElement) e.preventDefault(); };
+  renderer.domElement.addEventListener("touchmove", noTouchScroll, { passive: false });
+  // WebGL context loss (common on iOS when backgrounded / memory pressure)
+  const lost = document.createElement("div"); lost.className = "v3d-lost"; lost.hidden = true;
+  lost.innerHTML = '<button type="button">Tap to reload 3D</button>';
+  root.appendChild(lost);
+  let contextLost = false;
+  const onLost = (e: Event) => { e.preventDefault(); contextLost = true; lost.hidden = false; };
+  const onRestored = () => { contextLost = false; lost.hidden = true; };
+  renderer.domElement.addEventListener("webglcontextlost", onLost, false);
+  renderer.domElement.addEventListener("webglcontextrestored", onRestored, false);
+  lost.querySelector("button")!.addEventListener("click", () => {
+    const ext = renderer.getContext().getExtension("WEBGL_lose_context");
+    if (ext && contextLost) { try { ext.restoreContext(); return; } catch { /* fall through */ } }
+    location.reload();
+  });
   const labelLayer = document.createElement("div"); labelLayer.className = "v3d-labels"; root.appendChild(labelLayer);
 
   // ---------- scene ----------
   const U = makeShared();
+  U.uEx.value = 2; // [relief] heights are real km: default 2x vertical exaggeration (diorama readability)
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xcfe0ee, 3000, 12000);
   const camera = new THREE.PerspectiveCamera(40, 1, 2, 60000);
@@ -79,12 +107,9 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   const tm: Record<string, number> = {}; let tl = performance.now();
   const lap = (k: string) => { const n = performance.now(); tm[k] = Math.round(n - tl); tl = n; };
   lap("setup");
-  const T = buildTerrain(); lap("terrain");
-  const terrainMat = patch(new THREE.MeshLambertMaterial({ color: 0xffffff }), U, { key: "terrain", vcol: true });
-  const terrainMesh = new THREE.Mesh(T.geometry, terrainMat);
-  terrainMesh.receiveShadow = true; terrainMesh.castShadow = true;
-  terrainMesh.customDepthMaterial = depthMat(U, "terrain");
-  scene.add(terrainMesh);
+  // [relief] continuous real-DEM terrain (terrain.ts): LOD chunks culled / re-levelled every frame by T.update()
+  const T = buildTerrain(U, { mobile: coarse, shadows: shadowsOn }); lap("terrain");
+  scene.add(T.object);
 
   const coastTex = buildCoastTexture(); lap("coast");
   const waterMat = waterMaterial(U, coastTex, { ox: OX, oy: OY, hw: HW, rs: RS, cols: COLS, rows: ROWS });
@@ -92,12 +117,16 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   water.position.set(MAP_X0 + MAP_W / 2, 0, MAP_Y0 + MAP_H / 2);
   scene.add(water);
 
-  const P = buildProps(U, allCities, allWonders, true); lap("props");
-  scene.add(P.group);
+  const L = buildLandmarks(U, renderer, allWonders, true); lap("landmarks");
+  const O = buildObjects({ infra, resources, military, parks: nature.parks, peaks: nature.peaks, passes: nature.passes, sites: history.sites, traffic: commerce.traffic, cities: allCities },
+    L.mats, L.sites, true); lap("objects");
+  const clear = [...L.sites.map((s) => ({ x: s.cx, z: s.cz, r: s.rc, lm: true })), ...O.points];
+  const P = buildProps(U, allCities, clear, true); lap("props");
+  scene.add(P.group, L.group, L.icons, O.group);
 
-  // selection ring
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0xfff1b8, transparent: true, opacity: 0.95, depthTest: false, toneMapped: false });
-  const ring = new THREE.Mesh(new THREE.RingGeometry(6.6, 8.4, 6, 1, Math.PI / 6).rotateX(-Math.PI / 2), ringMat);
+  // selection ring: thin, translucent, occluded by models so it never hides them
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xfff1b8, transparent: true, opacity: 0.55, depthTest: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(7.55, 8.0, 6, 1, Math.PI / 6).rotateX(-Math.PI / 2), ringMat);
   ring.visible = false; ring.renderOrder = 10; scene.add(ring);
   let ringCell = -1;
 
@@ -106,7 +135,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   // ---------- controls ----------
   const controls = new MapControls(camera, renderer.domElement);
   controls.enableDamping = !reduced; controls.dampingFactor = 0.09;
-  controls.minDistance = 18; controls.maxDistance = 11000;
+  controls.minDistance = 2.5; controls.maxDistance = 11000;
   controls.maxPolarAngle = 1.32; controls.minPolarAngle = 0.02;
   controls.zoomToCursor = true; controls.zoomSpeed = 1.3; controls.panSpeed = 1.1;
   controls.screenSpacePanning = false;
@@ -216,10 +245,10 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     const fs = [0, 15, 13, 11.5, 11][c.tier];
     labels.push({ el, x: p.x, z: p.z, i: p.i, top: p.top + 1, pri: c.tier * 10 - (c.capital ? 5 : 0), w: el.textContent.length * fs * 0.58 + 14, minTier: c.tier, kind: "city", id: c.id, shown: false, rx: 0, ry: 0 });
   }
-  for (const p of P.wonderPts) {
+  for (const p of L.sites) {
     const el = document.createElement("div"); el.className = "v3d-lbl v3d-wonder"; el.textContent = "◆ " + p.w.name;
     labelLayer.appendChild(el);
-    labels.push({ el, x: p.x, z: p.z, i: p.i, top: 6, pri: 25, w: el.textContent.length * 6.3 + 14, minTier: 3, kind: "wonder", id: p.w.id, shown: false, rx: 0, ry: 0 });
+    labels.push({ el, x: p.cx, z: p.cz, i: p.i, top: p.top + 0.6, pri: 25, w: el.textContent.length * 6.3 + 14, minTier: 3, kind: "wonder", id: p.w.id, shown: false, rx: 0, ry: 0 });
   }
   labels.sort((a, b) => a.pri - b.pri);
   const proj = new THREE.Vector3();
@@ -229,7 +258,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     const placed: number[] = [];
     const maxTier = dist < 420 ? 4 : dist < 1100 ? 3 : dist < 5200 ? 2 : 1;
     for (const L of labels) {
-      let vis = showLabels && (L.kind === "wonder" ? dist < 1400 && P.wonders.visible : L.minTier <= maxTier && P.cities.visible);
+      let vis = showLabels && (L.kind === "wonder" ? dist < 1400 && P.cities.visible : L.minTier <= maxTier && P.cities.visible);
       let sx = 0, sy = 0;
       if (vis) {
         const y = !isLand(L.i) ? 0 : LAND_BASE + hUnit[L.i] * ex;
@@ -321,8 +350,8 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   const panel = document.createElement("div");
   panel.className = "v3d-panel";
   panel.innerHTML = `
-    <div class="v3d-row v3d-head"><button class="v3d-fold" aria-expanded="true" title="Show or hide 3D settings">▾ <b>3D Diorama</b></button>${opts.onExit ? '<button class="v3d-btn v3d-exit" title="Return to the 2D map">⬅ Back to 2D</button>' : ""}</div>
-    <label class="v3d-row"><span>Relief</span><input type="range" class="v3d-ex" min="0" max="3" step="0.05" value="1" aria-label="Vertical exaggeration"><output class="v3d-exv">1.0×</output></label>
+    <div class="v3d-row v3d-head"><button class="v3d-fold" aria-expanded="true" title="Show or hide 3D settings">▾ <b>${mobile ? "3D" : "3D Diorama"}</b></button>${opts.onExit ? '<button class="v3d-btn v3d-exit" title="Return to the 2D map">⬅ Back to 2D</button>' : ""}</div>
+    <label class="v3d-row"><span>Relief</span><input type="range" class="v3d-ex" min="0" max="5" step="0.1" value="${U.uEx.value}" aria-label="Vertical exaggeration"><output class="v3d-exv">${U.uEx.value.toFixed(1)}×</output></label>
     <label class="v3d-row"><span>Time</span><input type="range" class="v3d-tod" min="0" max="3" step="0.01" value="${tod}" aria-label="Time of day"><output class="v3d-todv"></output></label>
     <div class="v3d-row v3d-toggles">
       <label><input type="checkbox" data-t="trees" checked> Trees</label>
@@ -331,6 +360,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
       <label><input type="checkbox" data-t="borders" checked> Borders</label>
       <label><input type="checkbox" data-t="rivers" checked> Rivers</label>
       <label><input type="checkbox" data-t="shadows" ${shadowsOn ? "checked" : ""}> Shadows</label>
+      <label><input type="checkbox" data-t="hexgrid"> Hex grid</label>
     </div>
     <div class="v3d-row v3d-hint">Drag to pan · right-drag / two fingers to rotate & tilt · scroll to zoom <button class="v3d-btn v3d-home" title="Whole India">⌂</button></div>`;
   root.appendChild(panel);
@@ -347,11 +377,12 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     const on = cb.checked;
     switch (cb.dataset.t) {
       case "trees": showTrees = on; break;
-      case "cities": P.cities.visible = on; P.wonders.visible = on; break;
+      case "cities": P.cities.visible = on; break;
       case "labels": showLabels = on; break;
       case "borders": P.borders.visible = on; break;
       case "rivers": P.rivers.visible = on; break;
-      case "shadows": shadowsOn = on; sun.castShadow = on; break;
+      case "shadows": shadowsOn = on; sun.castShadow = on; T.setShadows(on); break;
+      case "hexgrid": T.setHexGrid(on); break; // [relief]
     }
   }));
   q<HTMLButtonElement>(".v3d-exit")?.addEventListener("click", () => opts.onExit?.());
@@ -362,8 +393,9 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   fold.addEventListener("click", () => {
     const open = !panel.classList.toggle("v3d-folded"); fold.setAttribute("aria-expanded", String(open));
     fold.firstChild!.textContent = open ? "▾ " : "▸ ";
+    root.style.setProperty("--v3d-panel-h", panel.offsetHeight + "px");
   });
-  if (coarse && (root.clientWidth || 999) < 520) fold.click();
+  if (mobile) fold.click();
   // keep keyboard/pointer events in the panel from reaching the map
   panel.addEventListener("pointerdown", (e) => e.stopPropagation());
 
@@ -394,6 +426,8 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     P.treesNear.visible = showTrees && dist < 1100;
     const fog = scene.fog as THREE.Fog;
     fog.near = dist * 1.05; fog.far = dist * 4.2 + 1500;
+    // near plane follows the zoom so small (shrunk) landmarks can be inspected up close without clipping
+    const nr = THREE.MathUtils.clamp(dist * 0.2, 0.4, 2); if (Math.abs(camera.near - nr) > 0.05) { camera.near = nr; camera.updateProjectionMatrix(); }
     sky.position.copy(camera.position);
     // shadow frustum hugs the view for crisp shadows when zoomed in
     if (sun.castShadow) {
@@ -404,8 +438,12 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     }
     if (ring.visible && ringCell >= 0) {
       const c = ringCell % COLS, r = (ringCell / COLS) | 0;
-      ring.position.set(cellX(c, r), (!isLand(ringCell) ? 0 : LAND_BASE + hUnit[ringCell] * U.uEx.value) + 0.3, cellY(r));
+      ring.position.set(cellX(c, r), (!isLand(ringCell) ? 0 : LAND_BASE + hUnit[ringCell] * U.uEx.value) + 0.36, cellY(r));
     }
+    L.update(camera, dist, P.cities.visible, renderer.getPixelRatio(), lodK);
+    O.update(camera, P.cities.visible, reduced ? 0 : now / 1000, U.uEx.value, lodK);
+    if (contextLost) return;
+    T.update(camera); // [relief] terrain LOD + culling
     renderer.render(scene, camera);
     updateLabels(dist);
     const ft = performance.now() - f0; frameMs = frameMs * 0.9 + ft * 0.1;
@@ -421,6 +459,10 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     renderer.domElement.removeEventListener("pointerdown", onDown);
     renderer.domElement.removeEventListener("pointerup", onUp);
     renderer.domElement.removeEventListener("wheel", onWheel);
+    renderer.domElement.removeEventListener("touchmove", noTouchScroll);
+    renderer.domElement.removeEventListener("webglcontextlost", onLost);
+    renderer.domElement.removeEventListener("webglcontextrestored", onRestored);
+    for (const ev of ["gesturestart", "gesturechange", "gestureend"]) root.removeEventListener(ev, noGesture);
     controls.dispose();
     const mats = new Set<THREE.Material>(), geos = new Set<THREE.BufferGeometry>(), texs = new Set<THREE.Texture>();
     scene.traverse((o) => {
@@ -432,7 +474,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
       if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
     });
     geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); texs.forEach((t) => t.dispose());
-    coastTex.dispose();
+    coastTex.dispose(); T.dispose();
     sun.shadow.map?.dispose();
     renderer.dispose(); renderer.forceContextLoss();
     root.remove();
@@ -442,6 +484,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     dispose, flyTo, setLens, resize,
     setTimeOfDay: setTod, setExaggeration: setEx,
     setCamera: (x, y, dist, polarDeg, azimDeg) => { anim = null; setView(x, y, dist, polarDeg === undefined ? DEFAULT.polar : THREE.MathUtils.degToRad(polarDeg), THREE.MathUtils.degToRad(azimDeg ?? 0)); controls.update(); },
+    _debug: { scene, L, O },
     stats: () => ({ timings: tm, buildMs, frameMs, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
   };
 }

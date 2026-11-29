@@ -3,6 +3,7 @@
 // instance for InstancedMesh); the vertex shader lifts it by `aH * uEx`, so the relief slider is a uniform
 // change only (no geometry rebuild).
 import * as THREE from "three";
+import { heightTexture, maskTexture, RASTER_UV } from "./relief";
 
 export interface SharedUniforms {
   uEx: { value: number }; uNight: { value: number }; uLineW: { value: number }; uTime: { value: number };
@@ -16,6 +17,8 @@ export interface PatchOpts {
   vcol?: boolean;    // terrain: aCol (sRGB rgba8, a = hex-edge factor) multiplies diffuse, darkened at hex edges
   windows?: boolean; // city buildings: procedural lit windows at night + aGlow towers
   grow?: boolean;    // footprint grows with camera distance (uLineW), e.g. night glow pools
+  night?: number;    // floodlit at night: emissive += diffuse * uNight * night
+  lamp?: boolean;    // self-lit lamps: dim by day, bright at night
 }
 
 const PROJECT = /* glsl */`
@@ -77,6 +80,11 @@ export function patch<M extends THREE.Material>(m: M, U: SharedUniforms, o: Patc
           totalEmissiveRadiance += mix(vec3(0.9, 0.62, 0.2), vec3(0.35, 0.85, 1.0), uNight) * vGlow * (0.18 + 0.7 * uNight) * (1.0 - sideF * 0.5);
         }`);
     }
+    if (o.night || o.lamp) {
+      const k = o.lamp ? "(0.12 + 2.2 * uNight)" : `(uNight * ${(o.night ?? 0).toFixed(3)})`;
+      sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        totalEmissiveRadiance += diffuseColor.rgb * ${k};`);
+    }
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + fdecl);
   };
   m.customProgramCacheKey = () => "v3d-" + o.key;
@@ -90,16 +98,17 @@ export function depthMat(U: SharedUniforms, key: string, side = false) {
 
 // ---------- water ----------
 export interface GridInfo { ox: number; oy: number; hw: number; rs: number; cols: number; rows: number }
-export function waterMaterial(U: SharedUniforms, coast: THREE.Texture, g: GridInfo) {
+export function waterMaterial(U: SharedUniforms, _coast: THREE.Texture, _g?: GridInfo) {
+  // sea surface at y = 0; colour from the real bathymetry / shoreline raster (relief.ts): turquoise over shelves and
+  // reefs, deep blue offshore, a faint surf line along the anti-aliased Natural Earth coast
   const uniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
     uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) },
     uDeep: { value: new THREE.Color("#163f66") }, uShallow: { value: new THREE.Color("#3f9cb5") },
     uSky: { value: new THREE.Color("#9cc4e4") }, uFoam: { value: new THREE.Color("#e8f2f2") },
-    uGrid: { value: new THREE.Vector4(g.ox, g.oy, g.hw, g.rs) }, uDims: { value: new THREE.Vector2(g.cols, g.rows) },
-    uCoast: { value: coast },
+    uRUV: { value: RASTER_UV.clone() }, tH: { value: null }, tM: { value: null },
   }]);
   uniforms.uTime = U.uTime; uniforms.uNight = U.uNight;
-  uniforms.uCoast.value = coast;
+  uniforms.tH.value = heightTexture(); uniforms.tM.value = maskTexture();
   const m = new THREE.ShaderMaterial({
     uniforms, fog: true,
     vertexShader: /* glsl */`
@@ -116,31 +125,37 @@ export function waterMaterial(U: SharedUniforms, coast: THREE.Texture, g: GridIn
       #include <common>
       #include <fog_pars_fragment>
       uniform vec3 uSunDir, uSunCol, uDeep, uShallow, uSky, uFoam;
-      uniform vec4 uGrid; uniform vec2 uDims; uniform sampler2D uCoast; uniform float uTime, uNight;
+      uniform vec4 uRUV; uniform sampler2D tH; uniform sampler2D tM; uniform float uTime, uNight;
       varying vec3 vW;
       vec2 wave(vec2 p, vec2 d, float k, float sp, float a) {
         float ph = dot(p, d) * k + uTime * sp; return d * cos(ph) * a * k;
       }
       void main() {
-        vec2 uv = vec2(((vW.x - uGrid.x) / uGrid.z + 0.5) / uDims.x, ((vW.z - uGrid.y) / uGrid.w + 0.5) / uDims.y);
+        vec2 uv = (vW.xz - uRUV.xy) * uRUV.zw;
         float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
-        vec4 c = texture2D(uCoast, uv);
-        float sh = c.r * inside;
+        float depth = max(-texture2D(tH, uv).r, 0.0) * inside + (1.0 - inside) * 1.0; // km
+        float land = texture2D(tM, uv).r * inside;
+        if (land > 0.5) discard; // land (terrain draws the exact shoreline)
+        float sh = 1.0 - smoothstep(0.003, 0.05, depth);           // reef flats, lagoons, river mouths
+        float shelf = 1.0 - smoothstep(0.06, 0.4, depth);          // continental shelf: a little lighter than the deep
         float dist = length(cameraPosition - vW);
-        float fade = 1.0 - smoothstep(250.0, 2200.0, dist);
+        float fade = 1.0 - smoothstep(150.0, 2200.0, dist);
         vec2 p = vW.xz;
-        vec2 s = wave(p, normalize(vec2(1.0, 0.4)), 0.9, 1.6, 0.35) + wave(p, normalize(vec2(-0.3, 1.0)), 1.7, 2.1, 0.22)
-               + wave(p, normalize(vec2(0.7, -0.8)), 0.31, 0.9, 0.6) + wave(p, normalize(vec2(-1.0, -0.2)), 0.13, 0.6, 0.9);
-        vec3 n = normalize(vec3(-s.x * 0.3 * fade, 1.0, -s.y * 0.3 * fade));
+        vec2 s = wave(p, normalize(vec2(1.0, 0.37)), 0.93, 1.6, 0.3) + wave(p, normalize(vec2(-0.31, 1.0)), 1.71, 2.1, 0.2)
+               + wave(p, normalize(vec2(0.69, -0.83)), 0.317, 0.9, 0.5) + wave(p, normalize(vec2(-1.0, -0.23)), 0.131, 0.6, 0.8)
+               + wave(p, normalize(vec2(0.45, 0.89)), 2.93, 2.7, 0.12) + wave(p, normalize(vec2(-0.86, 0.5)), 4.1, 3.1, 0.08);
+        vec3 n = normalize(vec3(-s.x * 0.18 * fade, 1.0, -s.y * 0.18 * fade));
         vec3 V = normalize(cameraPosition - vW);
         float fres = pow(1.0 - max(dot(n, V), 0.0), 4.0);
-        vec3 base = mix(uDeep, uShallow, smoothstep(0.1, 1.0, sh) * 0.9);
-        // shore foam band, gently pulsing
-        float foam = smoothstep(0.9, 0.99, sh) * (0.55 + 0.45 * sin(uTime * 1.3 + (p.x + p.y) * 0.21));
-        base = mix(base, uFoam * (1.0 - 0.75 * uNight), foam * 0.2);
+        vec3 base = mix(uDeep, mix(uDeep, uShallow, 0.45), shelf);
+        base = mix(base, uShallow, sh * 0.8);
+        base = mix(base, uShallow * vec3(1.05, 1.12, 1.0), smoothstep(0.75, 1.0, sh) * 0.35); // turquoise lagoons / reefs
+        // surf line along the real shoreline, gently pulsing
+        float foam = smoothstep(0.2, 0.48, land) * (0.6 + 0.4 * sin(uTime * 1.3 + (p.x + p.y) * 0.21));
+        base = mix(base, uFoam * (1.0 - 0.75 * uNight), foam * 0.35);
         vec3 col = mix(base, uSky, fres * 0.22);
         vec3 H = normalize(uSunDir + V);
-        float spec = pow(max(dot(n, H), 0.0), 300.0) * 1.4 + pow(max(dot(n, H), 0.0), 30.0) * 0.06;
+        float spec = pow(max(dot(n, H), 0.0), 160.0) * 0.5 + pow(max(dot(n, H), 0.0), 24.0) * 0.06;
         col += uSunCol * spec * smoothstep(-0.05, 0.1, uSunDir.y);
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>

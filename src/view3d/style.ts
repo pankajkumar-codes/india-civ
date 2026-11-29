@@ -27,5 +27,21 @@ export const CSS = `
 .v3d-btn{font:inherit;color:#142238;background:#e8c36a;border:0;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
 .v3d-btn:hover{background:#f3d68c}
 .v3d-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media (max-width:520px){.v3d-panel{width:auto;right:12px;bottom:8px;padding:8px 10px}.v3d-hint{display:none}}
+.v3d-canvas{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.v3d-lost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,16,28,.82);z-index:5}
+.v3d-lost[hidden]{display:none}
+.v3d-lost button{font:600 16px system-ui,sans-serif;min-height:48px;padding:0 22px;border-radius:24px;border:0;background:#e8c36a;color:#142238}
+/* mobile / touch: compact pill top-left under the app HUD, sheet when expanded, never over bottom UI */
+.v3d-mobile .v3d-panel{top:calc(env(safe-area-inset-top, 0px) + var(--v3d-top, 60px));left:calc(env(safe-area-inset-left, 0px) + 8px);bottom:auto;right:auto;width:min(340px, calc(100% - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));max-height:calc(100% - var(--v3d-top, 60px) - var(--v3d-bottom, 96px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));overflow:auto;padding:6px 10px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.v3d-mobile .v3d-panel.v3d-folded{width:auto;padding:4px 6px;border-radius:24px}
+.v3d-mobile .v3d-fold,.v3d-mobile .v3d-btn{min-height:44px;min-width:44px;padding:0 12px}
+.v3d-mobile .v3d-fold{font-size:15px}
+.v3d-mobile .v3d-head{gap:6px;margin:0}
+.v3d-mobile .v3d-row{min-height:44px;margin:2px 0}
+.v3d-mobile .v3d-row input[type=range]{height:44px}
+.v3d-mobile .v3d-toggles label{min-height:44px;padding-right:6px;font-size:14px}
+.v3d-mobile .v3d-toggles input{width:22px;height:22px}
+.v3d-mobile .v3d-hint{display:none}
+.v3d-mobile .v3d-folded .v3d-fold b::after{content:""}
+
 `;

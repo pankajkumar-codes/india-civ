@@ -1,10 +1,10 @@
-// Decorations: trees, peaks, hills, crop fields, city skylines, wonders, rivers and border ribbons.
+// Decorations: trees, crop fields, city skylines (regional character), rivers and border ribbons. Landmarks: landmarks.ts; map objects: objects.ts.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Terrain, type City, type Wonder } from "../core/types";
+import { Terrain, type City } from "../core/types";
 import { COLS, ROWS, R, neighbor, inGrid, terrain, elevation, cellX, cellY, hash2, rivers, borders } from "../core/world";
 import { projectLonLat } from "../core/geo";
-import { hUnit, isLand, cellIndexAt, hMaxAround, LAND_BASE } from "./terrain";
+import { hUnit, isLand, cellIndexAt, hMaxAround, LAND_BASE, surfaceH } from "./terrain";
 import { patch, depthMat, type SharedUniforms } from "./shaders";
 
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), UPV = new THREE.Vector3(0, 1, 0);
@@ -43,13 +43,27 @@ const lin = (hex: string): [number, number, number] => { const c = new THREE.Col
 // ---------------------------------------------------------------------------------------------------------
 export interface Props {
   group: THREE.Group;
-  treesNear: THREE.Object3D; treesFar: THREE.Object3D; cities: THREE.Group; wonders: THREE.Group;
+  treesNear: THREE.Object3D; treesFar: THREE.Object3D; cities: THREE.Group;
   borders: THREE.Group; rivers: THREE.Object3D; cityGlow: THREE.Mesh;
   cityPts: { city: City; x: number; z: number; i: number; top: number }[];
-  wonderPts: { w: Wonder; x: number; z: number; i: number }[];
 }
+/** footprint circle of a landmark / map object that city buildings, trees and fields keep clear of */
+export interface Clear { x: number; z: number; r: number; lm?: boolean }
 
-export function buildProps(U: SharedUniforms, cities: City[], wonders: Wonder[], shadows: boolean): Props {
+// regional skyline character: palette + height factor
+const REGION: Record<string, { pal?: string[]; hk?: number }> = {
+  jaipur: { pal: ["#e0957a", "#d98468", "#e8a68c", "#cf7a60", "#efb59a"], hk: 0.55 },
+  jodhpur: { pal: ["#7aa6d8", "#8fb6e0", "#6b98cc", "#a8c6e8", "#e8dcc4"], hk: 0.5 },
+  udaipur: { pal: ["#f2eee6", "#ebe4d6", "#f6f2ea", "#e2d8c4"], hk: 0.55 },
+  varanasi: { pal: ["#e0b070", "#d89a5a", "#ecc890", "#c98a4a", "#f0dcb0"], hk: 0.6 },
+  "new-delhi": { pal: ["#e8dcc8", "#d8c4a4", "#c9a888", "#e6d6bc", "#b88a6a"], hk: 0.62 },
+  delhi: { pal: ["#e8dcc8", "#d8c4a4", "#c9a888", "#e6d6bc", "#b88a6a"], hk: 0.62 },
+  mumbai: { pal: ["#cfd8de", "#bfcad2", "#e8e6e0", "#a8b8c4", "#dcdcd8", "#9fb2c0"], hk: 1.3 },
+  kolkata: { pal: ["#e2c9a8", "#d8b894", "#c9a888", "#e8d8bc", "#b9a080"], hk: 0.8 },
+  jaisalmer: { pal: ["#d9b26a", "#e0bd78", "#cfa65c"], hk: 0.5 },
+};
+
+export function buildProps(U: SharedUniforms, cities: City[], clear: Clear[], shadows: boolean): Props {
   const group = new THREE.Group();
   // ---- city footprints first (to keep trees/fields off them)
   const cityPts: Props["cityPts"] = [];
@@ -62,6 +76,14 @@ export function buildProps(U: SharedUniforms, cities: City[], wonders: Wonder[],
     const rad = RAD[city.tier] + R;
     for (let dz = -rad; dz <= rad; dz += R) for (let dx = -rad; dx <= rad; dx += R) {
       const j = cellIndexAt(x + dx, z + dz); if (j >= 0) blocked[j] = 1;
+    }
+  }
+
+  for (const c of clear) {
+    const rr = c.r * 0.9;
+    for (let dz = -rr; dz <= rr; dz += R * 0.6) for (let dx = -rr; dx <= rr; dx += R * 0.6) {
+      if (dx * dx + dz * dz > rr * rr) continue;
+      const j = cellIndexAt(c.x + dx, c.z + dz); if (j >= 0) blocked[j] = 1;
     }
   }
 
@@ -89,7 +111,9 @@ export function buildProps(U: SharedUniforms, cities: City[], wonders: Wonder[],
     for (let k = 0; k < n; k++) {
       const a = hash2(c * 31 + k, r * 17) * Math.PI * 2, d = (k === 0 ? 0.15 : 0.35 + 0.3 * hash2(c + k * 7, r * 3)) * R;
       const s = (0.75 + 0.6 * hash2(c * 11 + k, r * 23)) * (t === Terrain.Jungle ? 1.25 : 1);
-      const p: Inst = { x: cellX(c, r) + Math.cos(a) * d, y: LAND_BASE, z: cellY(r) + Math.sin(a) * d, sx: s, sy: s * (0.85 + 0.4 * hash2(c, r + k)), sz: s, rot: a, col: pal[(c + r + k) % pal.length], h: hUnit[i] };
+      const tx = cellX(c, r) + Math.cos(a) * d, tz = cellY(r) + Math.sin(a) * d, th = surfaceH(tx, tz);
+      if (th < 0 || th > 4.0) continue; // in water or above the treeline
+      const p: Inst = { x: tx, y: LAND_BASE, z: tz, sx: s, sy: s * (0.85 + 0.4 * hash2(c, r + k)), sz: s, rot: a, col: pal[(c + r + k) % pal.length], h: th };
       ((k === 0 ? far : near)[kind]).push(p);
     }
   }
@@ -103,58 +127,40 @@ export function buildProps(U: SharedUniforms, cities: City[], wonders: Wonder[],
   coneG.dispose(); roundG.dispose();
   group.add(treesFar, treesNear);
 
-  // ---- mountain peaks + hills
-  const peakSnowG = vcolor(new THREE.ConeGeometry(1, 1, 5, 2).translate(0, 0.5, 0).toNonIndexed(), (y) => (y > 0.5 ? [1, 1, 1] : lin("#8a7e70")));
-  const peakRockG = vcolor(new THREE.ConeGeometry(1, 1, 5, 2).translate(0, 0.5, 0).toNonIndexed(), (y) => (y > 0.75 ? lin("#c9c2b8") : lin("#857a6c")));
-  const hillG = vcolor(new THREE.SphereGeometry(1, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(), () => [1, 1, 1]);
-  const snowP: Inst[] = [], rockP: Inst[] = [], hillP: Inst[] = [];
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const i = r * COLS + c, t = terrain[i], e = elevation[i];
-    if (blocked[i] || !isLand(i)) continue;
-    let isMtn = t === Terrain.Mountains || t === Terrain.Snow;
-    if (t === Terrain.OutsideLand && e > 1800) {
-      let lo = e; for (let k = 0; k < 6; k++) { const [nc, nr] = neighbor(c, r, k); if (inGrid(nc, nr)) lo = Math.min(lo, elevation[nr * COLS + nc]); }
-      const relief = e - lo;
-      isMtn = (e > 5800 && relief > 200) || (relief > 550 && hash2(c * 13, r * 7) < 0.7);
-    }
-    const rot = hash2(c, r * 3) * 6.28;
-    if (isMtn) {
-      const jx = (hash2(c * 3, r) - 0.5) * R * 0.5, jz = (hash2(c, r * 5) - 0.5) * R * 0.5;
-      const hgt = 3 + Math.max(0, e) / 650 * (0.8 + 0.4 * hash2(c * 7, r * 7)), rad = R * (0.62 + 0.2 * hash2(c * 2, r * 9));
-      const snowy = t === Terrain.Snow || e > 4300;
-      (snowy ? snowP : rockP).push({ x: cellX(c, r) + jx, y: LAND_BASE - 0.2, z: cellY(r) + jz, sx: rad, sy: hgt, sz: rad, rot, col: t === Terrain.OutsideLand ? "#d8d2c8" : "#ffffff", h: hUnit[i] });
-      if (e > 3000 && hash2(c * 17, r * 3) < 0.5) {
-        (snowy ? snowP : rockP).push({ x: cellX(c, r) - jx * 1.4 + 2, y: LAND_BASE - 0.2, z: cellY(r) - jz * 1.2 + 1.5, sx: rad * 0.6, sy: hgt * 0.62, sz: rad * 0.6, rot: rot + 1, col: "#f2eee8", h: hUnit[i] });
-      }
-    } else if (t === Terrain.Hills) {
-      const rad = R * (0.34 + 0.12 * hash2(c * 3, r * 11));
-      hillP.push({ x: cellX(c, r) + (hash2(c, r) - 0.5) * 4, y: LAND_BASE - 0.1, z: cellY(r) + (hash2(r, c) - 0.5) * 4, sx: rad, sy: 1.1 + hash2(c * 5, r) * 1.3, sz: rad, rot, col: "#8f9358", h: hUnit[i] });
-    }
-  }
-  const peakMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), U, { key: "peak" });
-  const hillMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), U, { key: "hill" });
-  group.add(instanced(peakSnowG, peakMat, snowP, U, "peak", { cast: shadows }), instanced(peakRockG, peakMat, rockP, U, "peak", { cast: shadows }),
-    instanced(hillG, hillMat, hillP, U, "hill", { cast: shadows }));
+  // (mountain relief is drawn by the terrain itself; no generic peak / hill cones)
 
-  // ---- crop fields
-  const fieldP: Inst[] = [];
-  const CROPS = ["#c8c25a", "#8fb04a", "#d6b55a", "#6f9a3c", "#b9c86a"];
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const i = r * COLS + c; if (terrain[i] !== Terrain.Farmland || blocked[i]) continue;
-    const rot = Math.floor(hash2(c * 5, r * 7) * 3) * (Math.PI / 3) + Math.PI / 6;
-    const ux = Math.cos(rot), uz = -Math.sin(rot);
-    for (let k = -1; k <= 1; k++) {
-      fieldP.push({ x: cellX(c, r) + uz * k * 3.5, y: LAND_BASE, z: cellY(r) - ux * k * 3.5, sx: 9.6 - Math.abs(k) * 2.6, sy: 0.14, sz: 3.1, rot, col: CROPS[(c * 3 + r * 7 + k + 5) % CROPS.length], h: hUnit[i] });
-    }
-  }
-  const fieldMat = patch(new THREE.MeshLambertMaterial(), U, { key: "field" });
-  group.add(instanced(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), fieldMat, fieldP, U, "field"));
+  // (crop fields: the terrain shader draws the real field patchwork up close)
 
   // ---- cities
   const bP: Inst[] = [], plinthP: Inst[] = [], glowP: Inst[] = [];
   const STONE = ["#efe4d0", "#e2d3b8", "#d4c3a6", "#c6ced4", "#dcd6cc", "#bfc9cf", "#e9d9bf"];
+  // push a building out of every landmark / object footprint it falls into
+  const nudge = (bx: number, bz: number, k: number): [number, number] => {
+    for (let it = 0; it < 3; it++) {
+      let moved = false;
+      for (const c of clear) {
+        const dx = bx - c.x, dz = bz - c.z, d = Math.hypot(dx, dz), need = c.r + (c.lm ? 1.6 : 0.9);
+        if (d >= need) continue;
+        const a = d > 1e-3 ? Math.atan2(dz, dx) : k * 2.4;
+        const to = need + 0.3 + hash2(k, 77) * 1.2;
+        bx = c.x + Math.cos(a) * to; bz = c.z + Math.sin(a) * to; moved = true;
+      }
+      if (!moved) break;
+    }
+    return [bx, bz];
+  };
   cityPts.forEach(({ city, x, z, i }, ci) => {
-    const tier = city.tier, rad = RAD[tier], hm = HMAX[tier], h = hUnit[i];
+    const tier = city.tier, h = hUnit[i];
+    const reg = REGION[city.id] ?? REGION[city.name.toLowerCase()] ?? {};
+    const pal = reg.pal ?? STONE, hk = reg.hk ?? 1;
+    // slightly smaller clusters where a landmark shares the city's ground
+    const lms = clear.filter((c) => c.lm && Math.hypot(c.x - x, c.z - z) < RAD[tier] + c.r + 6);
+    const crowded = lms.length > 0;
+    // buildings near a landmark stay low so the monument reads (diorama "protected zone")
+    const lowK = (bx: number, bz: number) => { let k = 1; for (const c of lms) { const d = Math.hypot(bx - c.x, bz - c.z) - c.r; k = Math.min(k, 0.22 + 0.78 * THREE.MathUtils.smoothstep(d, 1, 9)); } return k; };
+    // ...and smaller in plan, so landmarks that were shrunk to fit their exact coordinates are not dwarfed
+    const fpK = (bx: number, bz: number) => { let k = 1; for (const c of lms) { const d = Math.hypot(bx - c.x, bz - c.z) - c.r; k = Math.min(k, 0.4 + 0.6 * THREE.MathUtils.smoothstep(d, 0.5, 8)); } return k; };
+    const rad = RAD[tier] * (crowded ? 0.85 : 1), hm = HMAX[tier] * hk;
     plinthP.push({ x, y: LAND_BASE - 0.15, z, sx: rad * 1.18, sy: 0.4, sz: rad * 1.18, rot: Math.PI / 6, col: "#a39c90", h });
     glowP.push({ x, y: LAND_BASE + 0.45, z, sx: rad * 4.5 + 10, sy: 1, sz: rad * 4.5 + 10, rot: 0, col: "#ffffff", h });
     const nb = NB[tier];
@@ -164,14 +170,18 @@ export function buildProps(U: SharedUniforms, cities: City[], wonders: Wonder[],
       const fall = Math.pow(1 - d / rad, 1.4);
       const fp = (tier === 1 ? 1.5 : tier === 2 ? 1.25 : 0.95) * (0.7 + 0.6 * hash2(k, ci));
       const hh = hm * (0.28 + 0.72 * fall) * (0.55 + 0.75 * hash2(ci + k * 5, k));
-      bP.push({ x: x + Math.cos(a) * d, y: LAND_BASE, z: z + Math.sin(a) * d, sx: fp, sy: Math.max(0.5, hh), sz: fp * (0.7 + 0.6 * hash2(ci, k * 3)), rot: Math.round(a * 2) * 0.3, col: STONE[(ci + k) % STONE.length], h });
+      const [bx, bz] = nudge(x + Math.cos(a) * d, z + Math.sin(a) * d, ci * 131 + k);
+      const fk = fpK(bx, bz);
+      bP.push({ x: bx, y: LAND_BASE, z: bz, sx: fp * fk, sy: Math.max(0.35, hh * lowK(bx, bz)), sz: fp * fk * (0.7 + 0.6 * hash2(ci, k * 3)), rot: Math.round(a * 2) * 0.3, col: pal[(ci + k) % pal.length], h });
     }
     if (tier <= 2) {
       const nt = tier === 1 ? 4 : 1;
       for (let k = 0; k < nt; k++) {
         const a = k * 1.7 + ci, d = k === 0 ? 0 : rad * 0.25;
         const fp = tier === 1 ? 1.5 : 1.1;
-        bP.push({ x: x + Math.cos(a) * d, y: LAND_BASE, z: z + Math.sin(a) * d, sx: fp, sy: hm * (tier === 1 ? 1.75 - k * 0.18 : 1.3), sz: fp, rot: a, col: "#cfe0ea", h, glow: tier === 1 ? 1 : 0.6 });
+        const [bx, bz] = nudge(x + Math.cos(a) * d, z + Math.sin(a) * d, ci * 17 + k + 900);
+        if (hk < 0.7 && k > 0) continue; // low-rise historic cities: no glass towers
+        bP.push({ x: bx, y: LAND_BASE, z: bz, sx: fp * fpK(bx, bz), sy: hm * (tier === 1 ? 1.75 - k * 0.18 : 1.3) * lowK(bx, bz), sz: fp * fpK(bx, bz), rot: a, col: "#cfe0ea", h, glow: tier === 1 ? 1 : 0.6 });
       }
     }
   });
@@ -187,27 +197,6 @@ export function buildProps(U: SharedUniforms, cities: City[], wonders: Wonder[],
   cityGlow.renderOrder = 3;
   cityGroup.add(cityGlow);
   group.add(cityGroup);
-
-  // ---- wonders: golden low-poly monument (plinth + hall + dome + spire)
-  const wonderPts: Props["wonderPts"] = [];
-  const wP: Inst[] = [];
-  for (const w of wonders) {
-    const [x, z] = projectLonLat(w.lon, w.lat);
-    const i = cellIndexAt(x, z); if (i < 0 || !isLand(i)) continue;
-    wonderPts.push({ w, x, z, i });
-    wP.push({ x, y: LAND_BASE, z, sx: 1, sy: 1, sz: 1, rot: hash2(i, 3) * 6.28, col: w.kind === "natural" ? "#9fd0a0" : "#f1c45a", h: hUnit[i] });
-  }
-  const wG = mergeGeometries([
-    new THREE.BoxGeometry(4.2, 0.6, 4.2).translate(0, 0.3, 0),
-    new THREE.BoxGeometry(2.6, 1.6, 2.6).translate(0, 1.4, 0),
-    new THREE.SphereGeometry(1.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 2.2, 0),
-    new THREE.ConeGeometry(0.25, 1.6, 6).translate(0, 4.0, 0),
-    ...[[-1.8, -1.8], [1.8, -1.8], [-1.8, 1.8], [1.8, 1.8]].map(([a, b]) => new THREE.CylinderGeometry(0.22, 0.28, 3.0, 6).translate(a, 2.1, b)),
-  ].map(ni))!;
-  const wMat = patch(new THREE.MeshStandardMaterial({ color: "#ffffff", metalness: 0.35, roughness: 0.35, emissive: new THREE.Color("#4a3008") }), U, { key: "wonder" });
-  const wonderGroup = new THREE.Group();
-  wonderGroup.add(instanced(wG, wMat, wP, U, "wonder", { cast: shadows }));
-  group.add(wonderGroup);
 
   // ---- rivers (ribbons, width grows with camera distance via uLineW)
   const riverGroup = ribbons(rivers.map((rv) => ({ pts: rv.points, w: [0, 1.0, 1.5, 2.2][rv.size] ?? 1, lift: 0.3 })), 2.5);
@@ -227,7 +216,7 @@ export function buildProps(U: SharedUniforms, cities: City[], wonders: Wonder[],
   bordersGroup.add(mkLine(intl, 0.85, 0.4, lineMat("#ffd166", 0.95, "bintl"), 6));
   group.add(bordersGroup);
 
-  return { group, treesNear, treesFar, cities: cityGroup, wonders: wonderGroup, borders: bordersGroup, rivers: riverMesh, cityGlow, cityPts, wonderPts };
+  return { group, treesNear, treesFar, cities: cityGroup, borders: bordersGroup, rivers: riverMesh, cityGlow, cityPts };
 }
 
 /** polylines -> ribbon geometry with aSide (perpendicular * halfwidth) and aH draped on hex tops */
