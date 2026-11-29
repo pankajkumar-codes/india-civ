@@ -1,6 +1,6 @@
 // Right-side panel (bottom sheet on phones) for selections + hex tooltip.
 import { app, emit, type Selection } from "../state";
-import { cities, wonders, resources, infra, history, nature, culture, stateById, cityById, cultureByState, districts, districtById, military, hazards, indicatorById } from "../core/data";
+import { cities, wonders, resources, infra, history, nature, culture, stateById, cityById, cultureByState, districts, districtById, military, hazards, indicatorById, commerce } from "../core/data";
 import { yieldBreakdown, type YKey } from "../core/yieldcalc";
 import { fmt } from "./advisors/format";
 import { projectLonLat } from "../core/geo";
@@ -273,8 +273,14 @@ function miscPanel(sel: NonNullable<Selection>) {
   if (sel.kind === "infra") {
     const f = infra.find((x) => x.id === sel.id); if (!f) return "";
     const nc = nearestCity(f.lon, f.lat);
+    // passengers / cargo from the commerce layer (matched to this point within ~6 km), with its rank
+    let tr: [string, string] | null = null;
+    { let best: (typeof commerce.traffic)[number] | null = null, bd = 0.06;
+      for (const t of commerce.traffic) { if (t.kind !== f.kind) continue; const d = Math.hypot(t.lat - f.lat, (t.lon - f.lon) * 0.92); if (d < bd) { bd = d; best = t; } }
+      if (best) { const same = commerce.traffic.filter((t) => t.kind === best!.kind), rk = 1 + same.filter((t) => t.value > best!.value).length;
+        tr = [f.kind === "airport" ? "Passengers" : "Cargo", `${best.value.toLocaleString("en-IN")} ${esc(best.unit)} · #${rk} of ${same.length} on the map <span class="muted">(${esc(best.vintage)})</span>`]; } }
     return header(f.name, INFRA_LABEL[f.kind] ?? cap(f.kind), stateNameLL(f.lon, f.lat), badgeURL(f.kind, INFRA_COLOR[f.kind] ?? "#556", 26, "diamond")) +
-      `<div class="pb"><p class="blurb">${esc(INFRA_INFO[f.kind] ?? "")}</p>${kv([["Type", esc(INFRA_LABEL[f.kind] ?? cap(f.kind))], ["Capacity", f.capacity ? esc(f.capacity) : "—"], ["State", stateNameLL(f.lon, f.lat) || "—"], ["Nearest city", nc ? `<a data-sel="city:${esc(nc.c.id)}" style="cursor:pointer;color:#6a3a10">${esc(nc.c.name)}</a> (${Math.round(nc.d)} km)` : "—"], ["Coordinates", `${f.lat.toFixed(2)}°N, ${f.lon.toFixed(2)}°E`]])}
+      `<div class="pb"><p class="blurb">${esc(INFRA_INFO[f.kind] ?? "")}</p>${kv([["Type", esc(INFRA_LABEL[f.kind] ?? cap(f.kind))], ...(tr ? [tr] : []), ["Capacity", f.capacity ? esc(f.capacity) : "—"], ["State", stateNameLL(f.lon, f.lat) || "—"], ["Nearest city", nc ? `<a data-sel="city:${esc(nc.c.id)}" style="cursor:pointer;color:#6a3a10">${esc(nc.c.name)}</a> (${Math.round(nc.d)} km)` : "—"], ["Coordinates", `${f.lat.toFixed(2)}°N, ${f.lon.toFixed(2)}°E`]])}
       <h3>Other ${esc(INFRA_LABEL[f.kind] ?? f.kind)}s</h3><ul class="list">${infra.filter((x) => x.kind === f.kind && x.id !== f.id).slice(0, 12).map((x) => `<li class="link" data-sel="infra:${esc(x.id)}">${esc(x.name)}<span class="r">${stateNameLL(x.lon, x.lat)}</span></li>`).join("") || "<li class='muted'>—</li>"}</ul></div>`;
   }
   if (sel.kind === "resource") {

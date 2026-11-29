@@ -1,6 +1,6 @@
 // Per-frame vector overlays: routes, cities, districts, markers, history, labels, selection.
 import { app, type Selection } from "../state";
-import { cities, wonders, resources, infra, routes, railnet, history, nature, stateById, military, hazards, districtById } from "../core/data";
+import { cities, wonders, resources, infra, routes, railnet, history, nature, stateById, military, hazards, districtById, commerce } from "../core/data";
 import { projectLonLat } from "../core/geo";
 import { COLS, ROWS, stateIdx, cellAt, cellX, cellY, inGrid, idx, terrain, isWater, hexRing, HW, R, CORNER, stateGeo, hash2, neighbor, districtIdx, districtGeo, districtGeoById, pointDistricts, worldStates } from "../core/world";
 import { badge, wonderLook, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, MIL_COLOR, star } from "./icons";
@@ -37,7 +37,19 @@ const P = (lon: number, lat: number) => projectLonLat(lon, lat);
 const wonderGeo = wonders.map((w) => ({ w, p: P(w.lon, w.lat) }));
 // every point marker sits at its true projected lat/lon (only city "district" badges are placed on neighbouring hexes)
 const resGeo = resources.map((r) => ({ r, p: P(r.lon, r.lat) }));
-const infraGeo = infra.map((f) => ({ f, p: P(f.lon, f.lat) }));
+// airports sized by passengers and ports by cargo (commerce.json traffic, matched to the infra point within ~6 km)
+const trafficK = (() => {
+  const m = new Map<string, number>(), mx: Record<string, number> = {};
+  for (const t of commerce.traffic) mx[t.kind] = Math.max(mx[t.kind] ?? 0, t.value);
+  for (const f of infra) {
+    if (f.kind !== "airport" && f.kind !== "port") continue;
+    let best: (typeof commerce.traffic)[number] | null = null, bd = 0.06;
+    for (const t of commerce.traffic) { if (t.kind !== f.kind) continue; const d = Math.hypot(t.lat - f.lat, (t.lon - f.lon) * 0.92); if (d < bd) { bd = d; best = t; } }
+    if (best && mx[f.kind]) m.set(f.id, 0.78 + 0.55 * Math.sqrt(best.value / mx[f.kind]));
+  }
+  return m;
+})();
+const infraGeo = infra.map((f) => ({ f, p: P(f.lon, f.lat), k: trafficK.get(f.id) ?? 1 }));
 const parkGeo = nature.parks.map((p) => ({ p, xy: P(p.lon, p.lat) }));
 const peakGeo = nature.peaks.map((p) => ({ p, xy: P(p.lon, p.lat), pass: false })).concat(nature.passes.map((p) => ({ p, xy: P(p.lon, p.lat), pass: true })));
 const siteGeo = history.sites.map((s) => ({ s, xy: P(s.lon, s.lat) }));
@@ -397,7 +409,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   if (!hist) {
     const resLens = lensDef.overlay === "resources";
     if ((L.resources && hexPx >= 13) || (resLens && hexPx >= 2.5)) { const sz = resLens ? Math.min(30, 15 + hexPx * 0.14) : Math.min(26, 12 + hexPx * 0.12); for (const g of resGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.r.kind, RESOURCE_COLOR[g.r.kind] ?? "#777", g.p[0], g.p[1], sz, { kind: "resource", id: g.r.id }, "circle", 1, 1, true); }
-    if (L.infra && hexPx >= 18) { const sz = Math.min(24, 12 + hexPx * 0.1); for (const g of infraGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.f.kind, INFRA_COLOR[g.f.kind] ?? "#556", g.p[0], g.p[1], sz, { kind: "infra", id: g.f.id }, "diamond", 1, 1, true); }
+    if (L.infra && hexPx >= 18) { const sz = Math.min(24, 12 + hexPx * 0.1); for (const g of infraGeo) if (vis(g.p[0], g.p[1])) drawBadge(g.f.kind, INFRA_COLOR[g.f.kind] ?? "#556", g.p[0], g.p[1], sz * g.k, { kind: "infra", id: g.f.id }, "diamond", 1, 1, true); }
     if (L.nature) {
       const sz = Math.min(26, 10 + hexPx * 0.14);
       if (hexPx >= 6) for (const g of parkGeo) if (vis(g.xy[0], g.xy[1])) {
