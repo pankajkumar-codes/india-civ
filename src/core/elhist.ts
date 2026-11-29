@@ -11,6 +11,7 @@ export const lsYears = lsElections.map((e) => e.y);
 export const aeYears = [...new Set(Object.values(elhist?.ae ?? {}).flatMap((l) => l.map((e) => e[0])))].sort((a, b) => a - b);
 export const ehLatest = Math.max(lsYears[lsYears.length - 1] ?? 0, aeYears[aeYears.length - 1] ?? 0);
 const units = elhist?.units ?? {};
+const seatsOf = (rows: ElSeatRow[]) => rows.reduce((a, r) => a + r[1], 0);
 
 /** latest year in `list` on or before y (the first one if y is earlier than all) */
 export function snapYear(list: number[], y: number): number {
@@ -20,40 +21,51 @@ export function snapYear(list: number[], y: number): number {
 }
 export const lsAt = (y: number): ElLs | undefined => { const s = snapYear(lsYears, y); return lsElections.find((e) => e.y === s); };
 
-/** does historical unit u cover today's state st in year y? (own = st is the unit's main state) */
-function covers(u: string, st: string, y: number): { own: boolean } | null {
-  const r = units[u]; if (!r) return null;
-  const i = r.findIndex(([s, a, b]) => s === st && a <= y && y <= b);
-  return i < 0 ? null : { own: i === 0 };
+/** the year range in which historical unit u is drawn on today's state st, if any */
+const rangeOf = (u: string, st: string) => units[u]?.find(([s]) => s === st);
+const covers = (u: string, st: string, y: number) => { const r = rangeOf(u, st); return !!r && r[1] <= y && y <= r[2]; };
+
+export interface LsHit { unit: string; rows: ElSeatRow[]; seats: number; also: string[] }
+/** Lok Sabha result for today's state st in election e. Where several states of the time cover it (Gujarat 1951:
+ *  Bombay, Saurashtra, Kutch), the one with the most seats is used and the others are listed in `also`. */
+export function lsState(st: string, e: ElLs): LsHit | null {
+  const hits = Object.keys(e.u).filter((u) => covers(u, st, e.y)).map((u) => ({ unit: u, rows: e.u[u], seats: seatsOf(e.u[u]) }));
+  if (!hits.length) return null;
+  hits.sort((a, b) => b.seats - a.seats || a.unit.localeCompare(b.unit));
+  return { ...hits[0], also: hits.slice(1).map((h) => h.unit) };
 }
 
-/** Lok Sabha result for today's state st in election e: the then-state's party rows */
-export function lsState(st: string, e: ElLs): { unit: string; rows: ElSeatRow[]; seats: number } | null {
-  let best: { unit: string; own: boolean } | null = null;
-  for (const u of Object.keys(e.u)) { const c = covers(u, st, e.y); if (c && (!best || (c.own && !best.own))) best = { unit: u, own: c.own }; }
-  if (!best) return null;
-  const rows = e.u[best.unit];
-  return { unit: best.unit, rows, seats: rows.reduce((a, r) => a + r[1], 0) };
+export interface AeHit { unit: string; e: ElAe; also: string[] }
+/** every assembly election that covered today's state st, oldest first (built once; the data is static) */
+const aeByState = new Map<string, { unit: string; e: ElAe }[]>();
+for (const [u, list] of Object.entries(elhist?.ae ?? {})) for (const e of list) {
+  for (const [st] of units[u] ?? []) if (covers(u, st, e[0])) { const a = aeByState.get(st) ?? []; a.push({ unit: u, e }); aeByState.set(st, a); }
 }
-
-export interface AeHit { unit: string; e: ElAe }
-/** every assembly election that covered today's state st, oldest first */
+for (const a of aeByState.values()) a.sort((x, y) => x.e[0] - y.e[0] || (y.e[1] ?? 0) - (x.e[1] ?? 0));
 export function aeHistory(st: string): AeHit[] {
-  const out: AeHit[] = [];
-  for (const [u, list] of Object.entries(elhist?.ae ?? {})) for (const e of list) if (covers(u, st, e[0])) out.push({ unit: u, e });
-  return out.sort((a, b) => a.e[0] - b.e[0] || (covers(b.unit, st, b.e[0])!.own ? 1 : 0) - (covers(a.unit, st, a.e[0])!.own ? 1 : 0));
+  // same-year elections in several states of the time (MP 1951: Madhya Pradesh, Bhopal, Madhya Bharat, Vindhya Pradesh)
+  // collapse into one row led by the largest, newest first
+  const byYear = new Map<number, { unit: string; e: ElAe }[]>();
+  for (const h of aeByState.get(st) ?? []) (byYear.get(h.e[0]) ?? byYear.set(h.e[0], []).get(h.e[0])!).push(h);
+  return [...byYear.values()].map((hs) => ({ ...hs[0], also: hs.slice(1).map((h) => h.unit) }));
 }
-/** the most recent assembly election held on or before year y that covered today's state st */
+const aeHistCache = new Map<string, AeHit[]>();
+const aeHist = (st: string) => aeHistCache.get(st) ?? aeHistCache.set(st, aeHistory(st)).get(st)!;
+/** the most recent assembly election held on or before year y that covered today's state st. A state of the time stops
+ *  counting after its last year here (Ladakh after 2019) unless today's state has not had its own election yet
+ *  (Jharkhand kept the members elected in Bihar in 2000 until its own election in 2005). */
 export function aeAsOf(st: string, y: number): AeHit | null {
-  const h = aeHistory(st).filter((x) => x.e[0] <= y);
-  if (!h.length) return null;
-  const top = h[h.length - 1].e[0];
-  const same = h.filter((x) => x.e[0] === top);
-  return same.find((x) => covers(x.unit, st, top)!.own) ?? same[0];
+  const h = aeHist(st);
+  let best: AeHit | null = null;
+  for (const x of h) if (x.e[0] <= y) best = x;
+  if (!best) return null;
+  const r = rangeOf(best.unit, st)!;
+  if (y > r[2] && !h.some((x) => x.e[0] > r[2])) return null;
+  return best;
 }
 /** Lok Sabha results over time for today's state st */
-export function lsHistory(st: string): { e: ElLs; unit: string; rows: ElSeatRow[]; seats: number }[] {
-  const out: { e: ElLs; unit: string; rows: ElSeatRow[]; seats: number }[] = [];
+export function lsHistory(st: string): (LsHit & { e: ElLs })[] {
+  const out: (LsHit & { e: ElLs })[] = [];
   for (const e of lsElections) { const r = lsState(st, e); if (r) out.push({ e, ...r }); }
   return out;
 }

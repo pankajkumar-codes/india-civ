@@ -30,7 +30,8 @@ export function readHash(): boolean {
     const x = parseFloat(p.get("x") ?? ""), y = parseFloat(p.get("y") ?? ""), z = parseFloat(p.get("z") ?? "");
     if (isFinite(x) && isFinite(y)) { app.cx = x; app.cy = y; }
     if (isFinite(z) && z > 0) app.s = z;
-    const ey = parseInt(p.get("ey") ?? "", 10); if (ey >= 1951 && ey <= 9999) app.elYear = ey;
+    const ey = parseInt(p.get("ey") ?? "", 10), ey2 = ey >= 1951 && ey <= 9999 ? ey : 9999;
+    if (ey2 !== app.elYear) { app.elYear = ey2; emit("elYear"); }
     const lens = p.get("lens"); if (lens && hasLens(lens)) { app.lens = lens; emit("lens"); }
     const mode = p.get("mode"); if (mode === "history") { app.mode = "history"; const yr = parseInt(p.get("year") ?? "", 10); if (isFinite(yr)) { app.year = yr; app.yearTouched = true; } emit("mode"); emit("year"); }
     const sel = p.get("sel"); if (sel && sel.includes(":")) { const i = sel.indexOf(":"); select({ kind: sel.slice(0, i), id: sel.slice(i + 1) } as Selection, !(isFinite(x) && isFinite(y))); } // keep an explicit camera from the link

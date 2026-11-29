@@ -244,7 +244,16 @@ function wireYears(el: HTMLElement, list: number[]) {
   const set = (y: number, final: boolean) => {
     lab.textContent = String(y); inp.setAttribute("aria-valuetext", String(y));
     if (app.elYear !== y) { app.elYear = y; if (!raf) raf = requestAnimationFrame(() => { raf = 0; emit("elYear"); }); }
-    if (final) setTimeout(() => { renderLegend(); el.querySelector<HTMLElement>("#elYear")?.focus({ preventScroll: true }); }, 0);
+    if (final) {
+      // keep focus on the control that was used (a disabled step button hands it to the slider)
+      const was = document.activeElement as HTMLElement | null, d = was?.classList.contains("ly-step") ? was.dataset.d : null;
+      const hadFocus = !!was && el.contains(was);
+      setTimeout(() => {
+        renderLegend(); if (!hadFocus) return;
+        const b = d ? el.querySelector<HTMLButtonElement>(`.ly-step[data-d="${d}"]`) : null;
+        (b && !b.disabled ? b : el.querySelector<HTMLElement>("#elYear"))?.focus({ preventScroll: true });
+      }, 0);
+    }
   };
   for (const ev of ["pointerdown", "click", "wheel", "touchstart"]) inp.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
   inp.addEventListener("input", () => set(list[+inp.value], false));

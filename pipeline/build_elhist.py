@@ -77,7 +77,7 @@ def unit_states(unit):
 
 # ---- parties: names from ECI's party lists, colours: today's map colours where the party is in 2024, else by family ----
 el = load_json("elections.json")
-ALIAS_2024 = {"United People’s Party Liberal": "UPPL", "CPI(M)": "CPM", "SS(UBT)": "SHSUBT", "NCP(SP)": "NCPSP", "LJP(RV)": "LJPRV", "JKNC": "JKN", "HAM(S)": "HAMS",
+ALIAS_2024 = {"United People’s Party Liberal": "UPPL", "CPI(ML)L": "CPI(ML)(L)", "CPI(M)": "CPM", "SS(UBT)": "SHSUBT", "NCP(SP)": "NCPSP", "LJP(RV)": "LJPRV", "JKNC": "JKN", "HAM(S)": "HAMS",
               "ASP(KR)": "ASPKR", "AD(S)": "ADAL", "AJSU": "AJSUP", "BAP": "BHRTADVSIP"}
 COL_2024 = {ALIAS_2024.get(p[0], p[0]): p[2] for p in el["parties"] if p[2] != "#a89f91"}
 FAMILY_COL = {"Congress": "#2f8fce", "BJS / BJP": "#f2862e", "Left": "#c0392b", "Janata parivar": "#3f9e4d",
@@ -165,22 +165,35 @@ for r in rows("candidates.csv"):
     cands[(r["year"], r["state"], r["pc_no"])].append(r)
 
 # reconciliation (our own check)
-bad = 0
+bad = novv = 0
 for k, c in cons.items():
     cs = [x for x in cands[k] if x["party"] != "NOTA" and x["candidate"].upper() != "NOTA"]
     nota = sum(int(float(x["votes"] or 0)) for x in cands[k] if x not in cs)
     tot = sum(int(float(x["votes"] or 0)) for x in cs)
     vv = int(float(c["valid_votes"] or 0))
-    if vv and tot != vv and tot + nota != vv:
+    if not vv:
+        novv += 1
+    elif tot != vv and tot + nota != vv:
         bad += 1
-log(f"  {len(cons)} constituencies, {bad} do not reconcile")
-if bad > len(cons) * 0.001:
+log(f"  {len(cons)} constituencies, {bad} do not reconcile, {novv} have no valid-vote figure to check against")
+if bad:
     raise SystemExit("Lok Sabha reconciliation failed")
 
 # seat-by-seat 2024 check against data/elections.json
 norm = lambda s: re.sub(r"[^a-z]", "", s.lower().replace("&", "and"))
 ours = {(p[0], norm(p[2])): el["parties"][p[4]][0] for p in el["pcs"]}
-diff = 0; n24 = 0
+by_no_2024 = {(p[0], p[1]): p for p in el["pcs"]}
+
+
+def same_seat_2024(st, no, name):
+    """the elections.json seat with this number, if its name is a spelling of the same place (Joynagar / Jaynagar)"""
+    p = by_no_2024.get((st, no))
+    bare_ = lambda t: norm(re.sub(r"\((sc|st)\)", "", t, flags=re.I))
+    return el["parties"][p[4]][0] if p and difflib.SequenceMatcher(None, bare_(name), bare_(p[2])).ratio() >= 0.6 else None
+
+
+
+diff = miss24 = n24 = 0
 for k, cs in cands.items():
     if k[0] != "2024":
         continue
@@ -188,11 +201,13 @@ for k, cs in cands.items():
     for x in cs:
         if won(x):
             n24 += 1
-            o = ours.get((st, norm(x["pc_name"])))
-            if o is not None and ALIAS_2024.get(o, o) != x["party"] and not (o.startswith(x["party"][:3])):
+            o = ours.get((st, norm(x["pc_name"]))) or same_seat_2024(st, int(k[2]), x["pc_name"])
+            if o is None:
+                miss24 += 1; log("  2024 seat not in elections.json:", k, x["pc_name"])
+            elif ALIAS_2024.get(o, o) != x["party"]:
                 diff += 1; log("  2024 differs:", k, x["party"], o)
-log(f"  2024 check: {n24} winners compared with elections.json, {diff} differ")
-if diff:
+log(f"  2024 check: {n24} winners, {n24 - miss24} found in elections.json, {diff} differ")
+if diff or miss24 or n24 != 543:
     raise SystemExit("2024 results disagree with elections.json")
 
 summ = {r["year"]: r for r in rows("election_summary.csv")}
@@ -218,11 +233,11 @@ for y in years:
             continue
         uv = valid_unit[(yy, unit)] or 1
         lst = sorted(((p, a[0], a[1]) for p, a in ps.items() if a[0] > 0 or a[1] / uv >= 0.05), key=lambda t: (-t[1], -t[2]))
-        units[unit] = [[pid(p, y), sw, round(100 * v / uv, 1)] for p, sw, v in lst[:8]]
+        units[unit] = [[pid(p, y), sw, round(100 * v / uv, 1)] for p, sw, v in lst]
         for p, a in ps.items():
             nat[p][0] += a[0]; nat[p][1] += a[1]
     natl = sorted(((p, a[0], a[1]) for p, a in nat.items()), key=lambda t: (-t[1], -t[2]))
-    natl = [[pid(p, y), sw, round(100 * v / (vt or 1), 2)] for p, sw, v in natl if sw > 0][:14]
+    natl = [[pid(p, y), sw, round(100 * v / (vt or 1), 2)] for p, sw, v in natl if sw > 0]
     LS.append({"y": int(y), "n": int(s["lok_sabha"]), "seats": int(s["seats"]), "turnout": f2(s["turnout"]), "nat": natl, "u": units})
 
 # 2009-2019 seats on the 2024 outlines
@@ -303,7 +318,7 @@ out = {
              "seats, turnout %, nat = [[party, seats, vote %]] all-India, u = {state as it was then: [[party, seats, vote %]]}. "
              "pcs[year] = per 2024 constituency outline (index into elections.json pcs): [party, winner, vote %, margin pts] or null. "
              "ae = {state as it was then: [[year, seats, turnout %, [[party, seats, vote %]], note]]}. units = {state as it was then: "
-             "[[today's state, first year, last year]]}: which of today's states each historical unit is drawn on. Vote % over valid votes (NOTA excluded)."),
+             "[[today's state, first year, last year]]}: which of today's states each historical unit is drawn on. Vote % = party votes over the valid votes in ECI's constituency table."),
     "source": SRC, "commit": COMMIT, "url": f"https://github.com/{REPO}/tree/{COMMIT}",
     "noData": NO_DATA,
     "parties": PARTIES, "units": {u: unit_states(u) for u in sorted(set(list(AE) + [u for e in LS for u in e["u"]]))},
@@ -311,6 +326,6 @@ out = {
 }
 write_json("elhist.json", out)
 upsert_source([{"dataset": "Election history: Lok Sabha 1951-2024 and state assemblies (elhist.json)",
-                "source": "Election Commission of India statistical reports (eci.gov.in), constituency-wise results compiled as CSV by " + REPO + " (GitHub, MIT); checked here: votes add up in every constituency, 2024 winners match elections.json",
+                "source": "Election Commission of India statistical reports (eci.gov.in), constituency-wise results compiled as CSV by " + REPO + " (GitHub, MIT); checked here: candidate votes add up to valid votes in every Lok Sabha constituency that has a valid-vote figure (" + str(len(cons) - novv) + " of " + str(len(cons)) + "), and all 543 2024 winners match elections.json",
                 "vintage": f"{len(LS)} Lok Sabha elections {LS[0]['y']}-{LS[-1]['y']}; {sum(len(v) for v in AE.values())} assembly elections {min(e[0] for v in AE.values() for e in v)}-{max(e[0] for v in AE.values() for e in v)}; no results where ECI's report is a scanned document ({', '.join(NO_DATA)})",
                 "url": f"https://github.com/{REPO}/tree/{COMMIT}", "license": "ECI public results (Government of India); compilation MIT"}])

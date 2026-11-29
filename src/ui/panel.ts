@@ -396,11 +396,11 @@ function electionHistory(id: string): string {
   const name = stateById.get(id)?.name ?? id;
   const ae = aeHistory(id).reverse(), ls = lsHistory(id).reverse();
   if (!ae.length && !ls.length) return "";
-  const then = (u: string) => (u === name ? "" : ` <span class="muted">(${esc(u)})</span>`);
+  const then = (u: string, also: string[] = []) => (u === name && !also.length ? "" : ` <span class="muted">(${esc([u, ...also].filter((x) => x !== name || also.length).join(", "))})</span>`);
   let h = `<details class="ehist"><summary><h3 style="display:inline">Election history since 1951</h3> <span class="muted">${ae.length} assembly · ${ls.length} Lok Sabha</span></summary>`;
-  if (ae.length) h += `<h4>State assembly (most seats first)</h4><table class="ydt eht"><tbody>${ae.map(({ unit, e }) => `<tr><td>${e[0]}${then(unit)}${e[1] ? `<br><span class="muted">${e[1]} seats</span>` : ""}</td><td>${e[3].length ? ehRows(e[3]) : `<span class="muted">${esc(e[4] || "no results")}</span>`}</td></tr>`).join("")}</tbody></table>`;
-  if (ls.length) h += `<h4>Lok Sabha seats won here</h4><table class="ydt eht"><tbody>${ls.map(({ e, unit, rows, seats }) => `<tr><td>${e.y}${then(unit)}<br><span class="muted">${seats} seat${seats === 1 ? "" : "s"}</span></td><td>${ehRows(rows)}</td></tr>`).join("")}</tbody></table>`;
-  h += `<p class="muted" style="margin:6px 0 0">Most seats is not always who formed the government. Before a state was created, its area voted as part of the state named in brackets.</p>`;
+  if (ae.length) h += `<h4>State assembly (most seats first)</h4><table class="ydt eht"><tbody>${ae.map(({ unit, e, also }) => `<tr><td>${e[0]}${then(unit, also)}${e[1] ? `<br><span class="muted">${e[1]} seats</span>` : ""}</td><td>${e[3].length ? ehRows(e[3]) : `<span class="muted">${esc(e[4] || "no results")}</span>`}</td></tr>`).join("")}</tbody></table>`;
+  if (ls.length) h += `<h4>Lok Sabha seats won here</h4><table class="ydt eht"><tbody>${ls.map(({ e, unit, rows, seats, also }) => `<tr><td>${e.y}${then(unit, also)}<br><span class="muted">${seats} seat${seats === 1 ? "" : "s"}</span></td><td>${ehRows(rows)}</td></tr>`).join("")}</tbody></table>`;
+  h += `<p class="muted" style="margin:6px 0 0">Most seats is not always who formed the government. Before a state was created, its area voted as part of the state named in brackets; where several are named, the results shown are for the first, the largest.</p>`;
   return h + srcCap(srcOf("Election history")) + `</details>`;
 }
 function stateLayers(id: string): string {

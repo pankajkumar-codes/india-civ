@@ -96,6 +96,7 @@ const rowsText = (rows: [number, number, number | null][], seats: number | null,
   return (s || "no seats recorded") + (won.length > max ? ", others" : "") + (seats ? ` (of ${seats})` : "");
 };
 const STATE_TINT: RGB = [240, 236, 226];
+const alsoText = (also: string[]) => (also.length ? `; this area also voted in ${also.join(", ")}` : "");
 function electionHistoryLenses(src?: string): LensDef[] {
   const out: LensDef[] = [];
   const cur = () => lsAt(app.elYear)!;
@@ -108,7 +109,7 @@ function electionHistoryLenses(src?: string): LensDef[] {
     const u = lsState(st, e); if (!u || !u.rows.length) return null;
     const top = u.rows[0];
     const seatLevel = e.y >= 2009;
-    return { color: seatLevel ? mix(ehColor(top[0]), STATE_TINT, 0.3) : ehColor(top[0]), text: `${e.y} · ${u.unit}${u.unit === worldStates[k - 1]?.name ? "" : " (state as it was then)"}: ${rowsText(u.rows, u.seats)}${seatLevel ? " · state total (constituencies redrawn since)" : ""}` };
+    return { color: seatLevel ? mix(ehColor(top[0]), STATE_TINT, 0.3) : ehColor(top[0]), text: `${e.y} · ${u.unit}${u.unit === worldStates[k - 1]?.name ? "" : " (state as it was then)"}: ${rowsText(u.rows, u.seats)}${alsoText(u.also)}${seatLevel ? " · state total (constituencies redrawn since)" : ""}` };
   };
   out.push({
     id: "elhist:ls", name: "Lok Sabha 1951–2024: winning party", short: "Lok Sabha by year", group: "Elections", level: "district", source: src,
@@ -140,8 +141,8 @@ function electionHistoryLenses(src?: string): LensDef[] {
     value: (k) => {
       const a = aeOf(k); if (!a) return "no assembly by then";
       const [y, seats, to, rows, note] = a.e;
-      if (!rows.length) return `${a.unit} ${y}: ${note || "no results"}`;
-      return `${a.unit} ${y}: ${rowsText(rows, seats)}${to !== null ? ` · turnout ${fmtN(to, 1)}%` : ""}${note ? ` · ${note}` : ""}`;
+      if (!rows.length) return `${a.unit} ${y}: ${note || "no results"}${alsoText(a.also)}`;
+      return `${a.unit} ${y}: ${rowsText(rows, seats)}${to !== null ? ` · turnout ${fmtN(to, 1)}%` : ""}${note ? ` · ${note}` : ""}${alsoText(a.also)}`;
     },
     label: (k) => { const a = aeOf(k); const top = a?.e[3][0]; return a && top ? `${ehCode(top[0])} ${top[1]}/${a.e[1]} · ${a.e[0]}` : ""; },
     legend: () => {

@@ -66,9 +66,14 @@ def run(err, warn):
         if len(ls) < 18 or ls[0]["y"] != 1951:
             err(f"elhist: {len(ls)} Lok Sabha elections from {ls[0]['y'] if ls else '?'}, expected 18+ from 1951")
         for le in ls:
+            if bad_p(le["nat"]):
+                err(f"elhist: Lok Sabha {le['y']}: bad national party row")
             won = sum(r[1] for r in le["nat"])
             if won > le["seats"]:
                 err(f"elhist: Lok Sabha {le['y']} parties win {won} of {le['seats']} seats")
+            us = sum(r[1] for rows in le["u"].values() for r in rows)
+            if us != won:
+                err(f"elhist: Lok Sabha {le['y']}: state rows sum to {us} seats, national rows to {won}")
             for u, rows in le["u"].items():
                 if u not in U:
                     err(f"elhist: Lok Sabha {le['y']} unit {u} has no map units")
@@ -77,6 +82,9 @@ def run(err, warn):
         for y, arr in h.get("pcs", {}).items():
             if n_pcs and len(arr) != n_pcs:
                 err(f"elhist: pcs[{y}] has {len(arr)} entries, elections.json {n_pcs}")
+            for x in arr:
+                if x and (not (0 <= x[0] < len(P)) or not x[1] or (x[2] is not None and not (0 < x[2] <= 100)) or (x[3] is not None and not (0 <= x[3] <= 100))):
+                    err(f"elhist: pcs[{y}] bad entry {x}")
             if sum(1 for x in arr if x) < 480:
                 err(f"elhist: pcs[{y}] only {sum(1 for x in arr if x)} seats matched to outlines")
         n = 0
