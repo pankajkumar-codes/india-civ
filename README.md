@@ -55,7 +55,7 @@ npm run build:web  # type-check + multi-file web build -> dist-web/ (what Vercel
 npm run preview:web  # serve dist-web/ at http://localhost:4173
 ```
 
-You can also open `dist/index.html` directly in a browser. Add `?debug` to the URL to expose the debug globals that the helper scripts use (`window.__app`, `__frames`).
+You can also open `dist/index.html` directly in a browser. Add `?debug` to the URL to expose the debug globals that the helper scripts use (`window.__app`, `__frames`, `__hooks`).
 
 Dev helpers (they need Playwright):
 
