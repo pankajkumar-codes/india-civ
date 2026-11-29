@@ -1,7 +1,7 @@
 import shapefile, json
 from shapely.geometry import shape, Point
 from shapely.strtree import STRtree
-r = shapefile.Reader("/home/claude/india-civ/pipeline/cache/datameet/Admin2")
+r = shapefile.Reader(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "..", "pipeline", "cache", "datameet", "Admin2"))
 geoms, names = [], []
 for sr in r.shapeRecords():
     geoms.append(shape(sr.shape.__geo_interface__).buffer(0)); names.append(sr.record["ST_NM"])

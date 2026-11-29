@@ -71,10 +71,10 @@ All blurbs are original writing for this project. Figures are rounded and approx
 - **UNESCO Intangible Cultural Heritage:** UNESCO ICH Lists (ich.unesco.org), entries for India through the December 2025 session (Deepavali). Multinational entries such as Nowruz have no state.
 
 ### Nature (`nature.json`)
-- **Tiger reserves:** National Tiger Conservation Authority (NTCA) list of 58 tiger reserves up to Madhav (March 2025). Areas are core plus buffer (km², rounded). Points mark approximate reserve centres.
+- **Tiger reserves:** National Tiger Conservation Authority (NTCA) list of 58 tiger reserves up to Madhav (March 2025). Areas are core plus buffer (km², rounded). Nagarjunasagar-Srisailam (3,296 km², Andhra Pradesh only), Amrabad (2,611 km², its former Telangana part, listed separately with no overlap), Bor (816), Kaziranga (1,174) and Manas (2,837) were corrected in Nov 2026 from the Wikipedia "Tiger reserves of India" table (citing NTCA). Madhav is shown at 1,751 km²; published totals range from about 1,650 to 1,751 km². Points mark approximate reserve centres.
 - **National parks:** Wildlife Institute of India ENVIS / National Wildlife Database. Major parks that are not already listed as tiger reserves.
 - **Biosphere reserves:** MoEFCC list of 18 biosphere reserves. "UNESCO MAB" marks those in UNESCO's World Network of Biosphere Reserves (Cold Desert was added in 2025).
-- **Ramsar sites:** Ramsar Sites Information Service. This is a selection of about 28 notable sites; India has more than 90.
+- **Ramsar sites:** Ramsar Sites Information Service. This is a selection of about 28 notable sites; India has 103 as of 15 October 2026 (per aggregators such as Vajiram; not yet confirmed on RSIS).
 - **Peaks and passes:** Survey of India heights where available, otherwise commonly cited figures (Himalayan Index / standard references), rounded to the metre. Some pass heights (e.g. Khardung La) are often quoted higher on road signs. Here the surveyed figure is used. Saltoro Kangri, Rimo and Mamostong Kangri lie in the Siachen / Karakoram region that India administers.
 
 ## Districts (`districts.json`, district layer of `world.json`)

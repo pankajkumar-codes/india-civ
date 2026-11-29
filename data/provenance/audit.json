@@ -1,0 +1,100 @@
+{
+ "note": "Download the source files used by the Nov 2026 data-audit fixes into pipeline/cache/audit/ and record each one in",
+ "entries": [
+  {
+   "source": "FLAME University India State Stories district timeseries (via yashveeeeeeer/india-geodata)",
+   "url": "https://raw.githubusercontent.com/yashveeeeeeer/india-geodata/main/data/census/historical/District_Timeseries_1951-2024.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "d71f2bd06468ca008289137425111cb37c0203dabc211daa17f2f56dac917b2b",
+   "bytes": 133745,
+   "file": "pipeline/cache/audit/flame_district_timeseries_1951-2024.csv",
+   "method": "download",
+   "status": "ok",
+   "usedBy": [
+    "data/gen/districts_new.py (Assam: Bajali, Biswanath, Hojai, Tamulpur listed as 2024 districts)"
+   ]
+  },
+  {
+   "source": "india-geodata census/historical metadata (licence of the FLAME tables)",
+   "url": "https://raw.githubusercontent.com/yashveeeeeeer/india-geodata/main/data/census/historical/metadata.json",
+   "retrieved": "2026-11-29",
+   "sha256": "ed9db28b25541aafa0f103a8855d46d9bcd957a7bd51ebbe58dd1b4759755216",
+   "bytes": 2288,
+   "file": "pipeline/cache/audit/flame_metadata.json",
+   "method": "download",
+   "status": "ok",
+   "usedBy": [
+    "data/gen/build_sources.py (FLAME licence: CC BY 4.0 repository, source terms unverified)"
+   ]
+  },
+  {
+   "source": "datta07/INDIAN-SHAPEFILES licence",
+   "url": "https://raw.githubusercontent.com/datta07/INDIAN-SHAPEFILES/master/LICENSE",
+   "retrieved": "2026-11-29",
+   "sha256": "76cc745652593f90c8eb8ada9cfa13750b8398dbeb00123d40d9be3dcb4c98ce",
+   "bytes": 1055,
+   "file": "pipeline/cache/audit/datta07_LICENSE.txt",
+   "method": "download",
+   "status": "ok",
+   "usedBy": [
+    "data/gen/build_sources.py (district HQ points: MIT)",
+    "pipeline/district_names.py (Hansi HQ point)"
+   ]
+  },
+  {
+   "source": "DataMeet maps README (licence)",
+   "url": "https://raw.githubusercontent.com/datameet/maps/master/README.md",
+   "retrieved": "2026-11-29",
+   "sha256": "df68fecbf99ada95b370494c3c94fa1faf8f0893bf138c9f3b49fb1c6b9735e4",
+   "bytes": 1487,
+   "file": "pipeline/cache/audit/datameet_maps_README.md",
+   "method": "download",
+   "status": "ok",
+   "usedBy": [
+    "data/gen/build_sources.py (state boundaries: CC BY 4.0)"
+   ]
+  },
+  {
+   "source": "Tilezen joerd attribution requirements for terrain tiles",
+   "url": "https://raw.githubusercontent.com/tilezen/joerd/master/docs/attribution.md",
+   "retrieved": "2026-11-29",
+   "sha256": "2ce4d3414b4592d17ad56a5af57feb480686ddcfb0a3e4ea0b566d28cde13567",
+   "bytes": 12300,
+   "file": "pipeline/cache/audit/tilezen_attribution.md",
+   "method": "download",
+   "status": "ok",
+   "usedBy": [
+    "src/ui/almanac.ts (terrain credit)",
+    "data/gen/build_sources.py (elevation entry)"
+   ]
+  },
+  {
+   "source": "npm registry metadata for vardhan-maps (README: ODbL 1.0, not an official map)",
+   "url": "https://registry.npmjs.org/vardhan-maps",
+   "retrieved": "2026-11-29",
+   "sha256": "b7007b62b57409f72f59cec1e974685413485bcb0c736981b3bd1f2519155e72",
+   "bytes": 90578,
+   "file": "pipeline/cache/audit/vardhan-maps_registry.json",
+   "method": "download",
+   "status": "ok",
+   "usedBy": [
+    "README.md (ODbL statement)",
+    "data/gen/build_sources.py"
+   ]
+  },
+  {
+   "source": "OpenFlights airlines.dat (active flags of carriers)",
+   "url": "https://raw.githubusercontent.com/jpatokal/openflights/master/data/airlines.dat",
+   "retrieved": "2026-11-29",
+   "sha256": "39be1a432e8b04ebc12860c29281c974a9cb52169c82b2456a835d66ab1548a1",
+   "bytes": 396896,
+   "file": "pipeline/cache/audit/openflights_airlines.dat",
+   "method": "download",
+   "status": "ok",
+   "usedBy": [
+    "pipeline/build_routes.py (DEFUNCT, inactive carriers)",
+    "data/routes.json"
+   ]
+  }
+ ]
+}

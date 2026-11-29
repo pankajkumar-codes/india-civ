@@ -4,7 +4,7 @@ PARKS = r"""
 bandipur-tr|Bandipur Tiger Reserve|tiger-reserve|11.66|76.63|1456|Bengal tiger;Asian elephant;Gaur|One of the first nine Project Tiger reserves (1973), a dry-deciduous corridor between the Nilgiris and Mysuru plateau.
 corbett-tr|Corbett Tiger Reserve|tiger-reserve|29.55|78.77|1288|Bengal tiger;Asian elephant;Gharial|India's first national park (1936) on the Ramganga, where Project Tiger was launched in 1973.
 kanha-tr|Kanha Tiger Reserve|tiger-reserve|22.28|80.61|2052|Bengal tiger;Hard-ground barasingha|Sal-and-meadow Maikal country that saved the hard-ground swamp deer from extinction.
-manas-tr|Manas Tiger Reserve|tiger-reserve|26.72|91.00|3151|Bengal tiger;Golden langur;Pygmy hog;Bengal florican|Foothill grasslands on the Bhutan border; a World Heritage Site rich in rare species.
+manas-tr|Manas Tiger Reserve|tiger-reserve|26.72|91.00|2837|Bengal tiger;Golden langur;Pygmy hog;Bengal florican|Foothill grasslands on the Bhutan border; a World Heritage Site rich in rare species.
 melghat-tr|Melghat Tiger Reserve|tiger-reserve|21.45|77.18|2768|Bengal tiger;Forest owlet|Rugged Satpura teak forests in Amravati district, among the original Project Tiger reserves.
 palamau-tr|Palamau Tiger Reserve|tiger-reserve|23.88|84.17|1130|Bengal tiger;Asian elephant;Wolf|Chota Nagpur reserve around Betla, site of the world's first pugmark tiger census in 1932.
 ranthambore-tr|Ranthambore Tiger Reserve|tiger-reserve|26.02|76.50|1411|Bengal tiger;Sloth bear;Mugger crocodile|Tigers prowl among lakes and a 10th-century fort where Aravalli meets Vindhya.
@@ -31,7 +31,7 @@ satpura-tr|Satpura Tiger Reserve|tiger-reserve|22.50|78.20|2133|Bengal tiger;Ind
 anamalai-tr|Anamalai Tiger Reserve|tiger-reserve|10.40|77.00|1479|Lion-tailed macaque;Nilgiri tahr;Bengal tiger|Ghats rainforest and shola with Kadar and Malasar forest communities.
 udanti-sitanadi-tr|Udanti-Sitanadi Tiger Reserve|tiger-reserve|20.15|82.25|1842|Wild water buffalo;Bengal tiger|Twin sanctuaries in Chhattisgarh protecting the state animal, the wild buffalo.
 satkosia-tr|Satkosia Tiger Reserve|tiger-reserve|20.60|84.85|964|Gharial;Mugger;Bengal tiger|The Mahanadi's 22-km gorge, a gharial breeding site.
-kaziranga-tr|Kaziranga National Park & Tiger Reserve|tiger-reserve|26.66|93.36|1302|Greater one-horned rhinoceros;Wild water buffalo;Eastern swamp deer;Bengal tiger|Brahmaputra floodplain holding about two-thirds of the world's one-horned rhinos; a World Heritage Site.
+kaziranga-tr|Kaziranga National Park & Tiger Reserve|tiger-reserve|26.66|93.36|1174|Greater one-horned rhinoceros;Wild water buffalo;Eastern swamp deer;Bengal tiger|Brahmaputra floodplain holding about two-thirds of the world's one-horned rhinos; a World Heritage Site.
 achanakmar-tr|Achanakmar Tiger Reserve|tiger-reserve|22.50|81.75|914|Bengal tiger;Gaur;Sloth bear|Maikal sal forests forming part of the Achanakmar-Amarkantak biosphere.
 kali-tr|Kali (Dandeli-Anshi) Tiger Reserve|tiger-reserve|15.10|74.50|1345|Black panther;Great hornbill;Bengal tiger|Kali river forests of Uttara Kannada, a hornbill and black panther haven.
 sanjay-dubri-tr|Sanjay-Dubri Tiger Reserve|tiger-reserve|24.10|81.90|1675|Bengal tiger;Leopard|Sidhi district forests linked to Guru Ghasidas in Chhattisgarh.
@@ -44,10 +44,10 @@ kawal-tr|Kawal Tiger Reserve|tiger-reserve|19.15|78.95|2016|Bengal tiger;Sloth b
 sathyamangalam-tr|Sathyamangalam Tiger Reserve|tiger-reserve|11.60|77.25|1408|Asian elephant;Bengal tiger;Striped hyena|Moyar valley forests once roamed by the brigand Veerappan.
 mukundra-tr|Mukundra Hills Tiger Reserve|tiger-reserve|24.85|75.85|760|Bengal tiger;Leopard|Twin parallel ridges near Kota along the Chambal.
 nawegaon-nagzira-tr|Nawegaon-Nagzira Tiger Reserve|tiger-reserve|21.10|80.10|657|Bengal tiger;Indian wild dog|Lakes and teak forests of the eastern Vidarbha landscape.
-nstr|Nagarjunasagar-Srisailam Tiger Reserve|tiger-reserve|16.10|78.95|3728|Bengal tiger;Indian pangolin;Mugger|India's largest tiger reserve, straddling the Krishna gorge in the Nallamala hills.
-amrabad-tr|Amrabad Tiger Reserve|tiger-reserve|16.35|78.75|2611|Bengal tiger;Leopard;Sloth bear|Telangana's half of the Nallamala, with Chenchu forest communities.
+nstr|Nagarjunasagar-Srisailam Tiger Reserve|tiger-reserve|16.10|78.95|3296|Bengal tiger;Indian pangolin;Mugger|Andhra Pradesh's Nallamala reserve on the Krishna gorge; its Telangana part became Amrabad Tiger Reserve after the 2014 split, so the two areas do not overlap.
+amrabad-tr|Amrabad Tiger Reserve|tiger-reserve|16.35|78.75|2611|Bengal tiger;Leopard;Sloth bear|Telangana's half of the Nallamala (formerly part of Nagarjunasagar-Srisailam), with Chenchu forest communities.
 pilibhit-tr|Pilibhit Tiger Reserve|tiger-reserve|28.70|80.05|730|Bengal tiger;Swamp deer|Terai reserve that won the TX2 award for doubling its tigers.
-bor-tr|Bor Tiger Reserve|tiger-reserve|21.00|78.62|139|Bengal tiger;Leopard|One of India's smallest tiger reserves, near Wardha.
+bor-tr|Bor Tiger Reserve|tiger-reserve|21.00|78.62|816|Bengal tiger;Leopard|Compact reserve near Wardha; its core is only about 138 km² of the 816 km² total.
 rajaji-tr|Rajaji Tiger Reserve|tiger-reserve|30.05|78.15|1075|Asian elephant;Bengal tiger;King cobra|Shivalik forests between Haridwar and Dehradun, the north-western limit of Asian elephants.
 orang-tr|Orang Tiger Reserve|tiger-reserve|26.55|92.30|492|Greater one-horned rhinoceros;Bengal tiger;Pygmy hog|Often called 'mini Kaziranga' on the Brahmaputra's north bank.
 kamlang-tr|Kamlang Tiger Reserve|tiger-reserve|27.70|96.45|783|Clouded leopard;Snow leopard;Mishmi takin|Lohit district reserve with the Glow lake and all four big cats.
@@ -58,7 +58,7 @@ veerangana-durgavati-tr|Veerangana Durgavati Tiger Reserve|tiger-reserve|23.40|7
 dholpur-karauli-tr|Dholpur-Karauli Tiger Reserve|tiger-reserve|26.55|77.25|1058|Bengal tiger;Gharial|Chambal ravine country notified in 2023.
 ggtp-tr|Guru Ghasidas-Tamor Pingla Tiger Reserve|tiger-reserve|23.55|82.45|2829|Bengal tiger;Asian elephant|Northern Chhattisgarh's expansive reserve notified in 2024.
 ratapani-tr|Ratapani Tiger Reserve|tiger-reserve|23.00|77.70|1271|Bengal tiger;Leopard|Teak forest at Bhopal's doorstep, includes the Bhimbetka shelters, notified in 2024.
-madhav-tr|Madhav Tiger Reserve|tiger-reserve|25.45|77.75|375|Bengal tiger;Mugger|Shivpuri lakeside forest declared India's 58th tiger reserve in 2025.
+madhav-tr|Madhav Tiger Reserve|tiger-reserve|25.45|77.75|1751|Bengal tiger;Mugger|Shivpuri lakeside forest declared India's 58th tiger reserve in 2025. Published totals range from about 1,650 to 1,751 km² (core about 355 km²).
 gir-np|Gir National Park & Sanctuary|national-park|21.13|70.80|1412|Asiatic lion;Leopard;Chital|The last wild home of the Asiatic lion, whose numbers have grown to several hundred.
 kuno-np|Kuno National Park|national-park|25.65|77.30|748|Cheetah;Leopard|Site of the world's first intercontinental cheetah translocation in 2022.
 keoladeo-np|Keoladeo National Park|national-park|27.16|77.52|29|Sarus crane;Painted stork;Siberian crane (historic)|Former royal duck-shooting reserve at Bharatpur, now a World Heritage bird haven.
@@ -211,6 +211,6 @@ for line in PARKS.strip().splitlines():
     parks.append({"id":i,"name":n,"kind":k,"lat":float(la),"lon":float(lo),"areaKm2":float(a),"flagship":[x.strip() for x in f.split(";")],"blurb":b})
 def pk(s): return [{"name":n,"lat":float(a),"lon":float(b),"elevationM":int(e)} for n,a,b,e in (l.split("|") for l in s.splitlines())]
 d={"parks":parks,"peaks":pk(PEAKS),"passes":pk(PASSES)}
-json.dump(d,open('/home/claude/india-civ/data/nature.json','w'),indent=1,ensure_ascii=False)
+json.dump(d,open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','nature.json'),'w'),indent=1,ensure_ascii=False)
 from collections import Counter
 print(Counter(p["kind"] for p in parks), len(d["peaks"]), len(d["passes"]))

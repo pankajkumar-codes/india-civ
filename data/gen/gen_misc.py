@@ -1,5 +1,6 @@
 import json, re
-D = "/home/claude/india-civ/data/"
+import os
+D = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "")
 def slug(s): return re.sub(r"[^a-z0-9]+","-",s.lower()).strip("-")
 
 # ---------------- WONDERS ----------------

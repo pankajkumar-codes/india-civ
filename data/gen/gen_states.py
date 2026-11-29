@@ -1,5 +1,6 @@
 import json
-OUT = "/home/claude/india-civ/data/states.json"
+import os
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "states.json")
 # id, name, capital, type, pop2011, popEst2024, area, gsdp INR lakh crore (2023-24, approx), literacy, sexRatio, rain mm, languages, urban%, motto
 S = [
  ("AP","Andhra Pradesh","Amaravati","state",49577103,53500000,162968,14.4,67.4,997,950,["Telugu","Urdu"],29.4,"Rice deltas, chilli yards and a new capital rising."),
