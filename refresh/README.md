@@ -15,6 +15,7 @@ Only you (repo owner/collaborators) can see or trigger it. API keys live in **Se
 |---|---|---|---|
 | worldbank-national | World Bank WDI API | no | on |
 | datagovin-resources | data.gov.in OGD API | `DATA_GOV_IN_API_KEY` | off until configured |
+| imd-monsoon-districts | IMD District Rainfall Distribution, via the open sayantan-aquacarta/rainfall-pipeline CSVs on GitHub (parser: `pipeline/build_monsoon.py`) → `data/monsoon.json` | no | on (Jun-Sep: latest report; Oct-May: keeps the season's final report) |
 
 To enable data.gov.in: get a free key at data.gov.in (My Account → API key), add it as the `DATA_GOV_IN_API_KEY` secret, add resource ids under `params.resources` in `registry.json`, set `"enabled": true`.
 

@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Validate the data-layer files (elections.json, monsoon.json, layers.json) and their provenance.
+
+Usage: python3 data/validate_layers.py   (also run from data/validate.py). Exit code 1 on errors.
+"""
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def run(err, warn):
+    def load(name, required=True):
+        p = os.path.join(HERE, name)
+        if not os.path.exists(p):
+            (err if required else warn)(f"{name}: missing")
+            return None
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+
+    states = {s["id"] for s in load("states.json")}
+    dids = {d["id"] for d in load("districts.json")}
+    world = load("world.json")
+    import base64
+    n_india = sum(1 for b in base64.b64decode(world["state"]) if b)
+    srcs = {s["dataset"] for s in load("sources.json")}
+    for ds in ["Lok Sabha 2024 results (elections.json)", "Monsoon rainfall departure (monsoon.json)", "Air quality: PM2.5 annual mean (layers.json pm25)",
+               "Crop production by district (layers.json crops)", "Mother tongue by district (layers.json motherTongue)", "Digital inclusion by state (layers.json digital)"]:
+        if ds not in srcs:
+            err(f"sources.json: no entry '{ds}'")
+
+    e = load("elections.json")
+    if e:
+        pcs, parties = e.get("pcs", []), e.get("parties", [])
+        if len(pcs) != 543:
+            err(f"elections: {len(pcs)} constituencies, expected 543")
+        seats = sum(p[3] for p in parties)
+        if seats != len(pcs):
+            err(f"elections: party seat counts sum to {seats}, not {len(pcs)}")
+        for p in pcs:
+            if p[0] not in states:
+                err(f"elections: unknown state {p[0]}")
+            if not (0 <= p[4] < len(parties)):
+                err(f"elections: bad party index in {p[2]}")
+            if p[5] is not None and not (0 < p[5] <= 100):
+                err(f"elections: vote share {p[5]} in {p[2]}")
+            if p[6] is not None and p[6] < 0:
+                err(f"elections: negative margin in {p[2]}")
+        cells = e.get("cells", [])
+        tot = sum(cells[1::2])
+        if tot != n_india:
+            err(f"elections: run lengths cover {tot} hexes, world.json has {n_india} India hexes")
+        if any(not (0 <= v <= len(pcs)) for v in cells[0::2]):
+            err("elections: cell value out of range")
+
+    m = load("monsoon.json")
+    if m:
+        d = m.get("data", {})
+        rows = d.get("d", {})
+        if len(rows) < 560:
+            err(f"monsoon: only {len(rows)} districts")
+        for k, v in rows.items():
+            if k not in dids:
+                warn(f"monsoon: district id {k} not in districts.json")
+            if len(v) < 3 or v[0] < 0 or v[1] < 0 or not (-100 <= v[2] <= 2000):
+                err(f"monsoon: implausible {k} {v}")
+        for k in d.get("s", {}):
+            if k not in states:
+                err(f"monsoon: unknown state {k}")
+
+    L = load("layers.json")
+    if L:
+        pm = L.get("pm25", {})
+        for k, v in pm.get("d", {}).items():
+            if not (0 < v < 300):
+                err(f"pm25: implausible {k}={v}")
+        if len(pm.get("d", {})) < 700:
+            err(f"pm25: only {len(pm.get('d', {}))} districts")
+        for k, v in L.get("crops", {}).get("d", {}).items():
+            if any(x < 0 for x in v) or v[1] > v[0] + 1 or v[2] > v[0] + 1:
+                err(f"crops: inconsistent {k} {v}")
+        mt = L.get("motherTongue", {})
+        nl = len(mt.get("langs", []))
+        for k, v in mt.get("d", {}).items():
+            if not (0 <= v[0] < nl) or not (0 < v[1] <= 100) or v[3] > v[1]:
+                err(f"motherTongue: bad row {k} {v}")
+        for k, v in L.get("digital", {}).get("s", {}).items():
+            if k not in states:
+                err(f"digital: unknown state {k}")
+            if any(x is not None and not (0 <= x <= 100) for x in v):
+                err(f"digital: out of range {k} {v}")
+        for sec in ("pm25", "crops", "motherTongue"):
+            for k in L.get(sec, {}).get("d", {}):
+                if k not in dids:
+                    warn(f"{sec}: district id {k} not in districts.json")
+
+    prov = load("provenance/layers.json")
+    if prov:
+        for rel, rec in prov.get("files", {}).items():
+            for key in ("source", "url", "retrieved", "sha256", "bytes", "usedBy"):
+                if key not in rec:
+                    err(f"provenance {rel}: missing {key}")
+
+
+if __name__ == "__main__":
+    errors, warnings = [], []
+    run(errors.append, warnings.append)
+    for w in warnings:
+        print("WARN ", w)
+    for x in errors:
+        print("ERROR", x)
+    print(f"layers: {len(errors)} errors, {len(warnings)} warnings")
+    sys.exit(1 if errors else 0)

@@ -4,12 +4,13 @@
 import type {
   WorldFile, StateInfo, City, Wonder, Resource, Infra, Route, HistoryFile, CultureFile, NatureFile,
   DistrictInfo, SourceInfo, RailNet, Indicator, Breakdown, MilitarySite, HazardZone, HazardEvent, FreightFlow, Traffic,
+  ElectionsFile, MonsoonFile, LayersFile,
 } from "./types";
 import { inlineRaw } from "@databoot";
 
 /** data/<name>.json files the app reads (world.stub.json and generated folders are excluded) */
 export const DATA_FILES = ["world", "states", "cities", "wonders", "resources", "infra", "routes", "history", "culture", "nature",
-  "districts", "sources", "indicators", "military", "hazards", "commerce", "railnet"] as const;
+  "districts", "sources", "indicators", "military", "hazards", "commerce", "railnet", "elections", "monsoon", "layers"] as const;
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : d);
@@ -33,6 +34,9 @@ export let breakdowns: Breakdown[] = [];
 export let military: MilitarySite[] = [];
 export let hazards: { zones: HazardZone[]; events: HazardEvent[] } = { zones: [], events: [] };
 export let commerce: { freight: FreightFlow[]; traffic: Traffic[] } = { freight: [], traffic: [] };
+export let elections: ElectionsFile | null = null;
+export let monsoon: MonsoonFile["data"] | null = null;
+export let layers: LayersFile = {};
 export let stateById = new Map<string, StateInfo>();
 export let cityById = new Map<string, City>();
 export let cultureByState = new Map<string, CultureFile["states"][number]>();
@@ -82,6 +86,12 @@ export function initData(files: Record<string, unknown>) {
   hazards = { zones: arr<HazardZone>(hz.zones).filter((z) => Array.isArray(z.polygon) && z.polygon.length > 2), events: arr<HazardEvent>(hz.events).filter(okLL) };
   const cm = (get<{ freight?: FreightFlow[]; traffic?: Traffic[] }>("commerce") || {});
   commerce = { freight: arr(cm.freight), traffic: arr<Traffic>(cm.traffic).filter(okLL) };
+  const el = get<ElectionsFile>("elections");
+  elections = el && Array.isArray(el.pcs) && Array.isArray(el.parties) && Array.isArray(el.cells) ? { ...el, approx: arr(el.approx), noPolygon: arr(el.noPolygon) } : null;
+  const mo = get<MonsoonFile>("monsoon");
+  monsoon = mo && mo.data && typeof mo.data.d === "object" ? { ...mo.data, s: mo.data.s || {} } : null;
+  const ly = get<LayersFile>("layers");
+  layers = ly && typeof ly === "object" ? ly : {};
   stateById = new Map(states.map((s) => [s.id, s]));
   cityById = new Map(cities.map((c) => [c.id, c]));
   cultureByState = new Map(culture.states.map((s) => [s.state, s]));

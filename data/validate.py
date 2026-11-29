@@ -162,6 +162,11 @@ for o in routes:
     if len(set(cs)) != len(cs): err(f"{w}: repeated city in route")
 check_ids(routes, "routes")
 
+# ---- data layers (elections.json, monsoon.json, layers.json) ----
+sys.path.insert(0, HERE)
+import validate_layers  # noqa: E402
+validate_layers.run(err, warn)
+
 # ---- report ----
 counts = dict(states=len(states), cities=len(cities), wonders=len(wonders), resources=len(resources), infra=len(infra), routes=len(routes))
 print("counts:", counts)

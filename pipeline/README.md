@@ -45,3 +45,44 @@ python3 pipeline/preview.py [px_per_km] [lon0 lat0 lon1 lat1]   # QA render -> p
 - **Borders.** These are made from the DataMeet coverage after topology-preserving simplification. The India outline is classed as `international` where it is within about 5 km of a Natural Earth neighbour, and as `coast` everywhere else. Internal state boundaries are `state`. Coastlines of neighbouring countries are also emitted as `coast`. All coordinates are projected km, rounded to 0.1 km.
 - **Districts.** Newer district boundaries than DataMeet's Census 2011 set (640) are not available from DataMeet; the current set comes from OpenStreetMap (787 polygons; 4 more official districts without a polygon are listed as points: Mahe, Yanam, Changthang, Itanagar Capital Complex). A cell gets the district (of its own state) whose polygon contains the cell centre; the `state` array is never changed. Cells left over at coasts and edges (OSM and DataMeet outlines differ slightly) take the nearest same-state district polygon. In J&K and Ladakh this is limited to ~10 km, so about 700 cells in the parts of Ladakh/J&K shown in India's official map but without OSM district polygons (Gilgit-Baltistan, Aksai Chin) keep district 0. A district too small to contain a cell centre takes the cell nearest its interior point if that cell's owner keeps at least one cell; otherwise it is point-only (currently Diu, Karaikal and 5 Delhi districts, since Delhi has 8 cells for 13 districts). District border polylines are the shared edges between districts of the same state: OSM polygons are not a perfect coverage, so each district (largest first) contributes only the parts of its outline more than ~400 m from its state's outline and from edges already emitted; they are simplified at 1 km and rounded to 0.1 km (about 1,440 polylines, +0.7 MB). `world.json` stays about 1.5 MB.
 
+
+## Data layers (elections, monsoon, air, crops, languages, digital)
+
+Each layer is one reproducible script. Raw downloads go to `pipeline/cache/layers/<layer>/` (git-ignored) and every
+file is recorded in `data/provenance/layers.json` as `{source, url, retrieved, sha256, bytes, usedBy}` by
+`pipeline/layer_fetch.py`. A cached file is reused; pass `--refresh` to download again. Shared helpers (state-name
+normalisation, district-name matching against `data/districts.json` + `data/gen/districts_aliases.py`, sources.json
+upsert, run-length encoding) are in `pipeline/layer_common.py`. Each script prints its district match rate.
+
+```sh
+pip install numpy shapely netCDF4 pyreadr
+python3 pipeline/build_lok_sabha.py       # data/elections.json   (+ per-hex constituency, run-length encoded)
+python3 pipeline/build_monsoon.py         # data/monsoon.json     (latest IMD season; also refreshed monthly, see refresh/)
+python3 pipeline/build_pm25.py            # data/layers.json pm25
+python3 pipeline/build_crops.py           # data/layers.json crops
+python3 pipeline/build_mother_tongue.py   # data/layers.json motherTongue
+python3 pipeline/build_digital.py         # data/layers.json digital
+python3 data/validate_layers.py           # checks the three files, sources.json entries and provenance records
+```
+
+| Layer | Script | Source (vintage) | Licence |
+| --- | --- | --- | --- |
+| Lok Sabha 2024: winner, party, vote share, margin per constituency; hexes assigned to constituencies | `build_lok_sabha.py` | ECI results declared 4 Jun 2024, candidate-wise CSV scraped by [arjunswaj/elections](https://github.com/arjunswaj/elections); PC outlines: [DataMeet `india_pc_2019_simplified`](https://github.com/datameet/maps/tree/master/parliamentary-constituencies) (2008 delimitation) | ECI public results; outlines CC0 |
+| Monsoon rainfall departure from normal, by district and state | `build_monsoon.py` | IMD District Rainfall Distribution (season to date from 1 June), parsed daily by [sayantan-aquacarta/rainfall-pipeline](https://github.com/sayantan-aquacarta/rainfall-pipeline); 2026 season, report of 29 Sep 2026 | IMD public data; parser MIT |
+| PM2.5 annual mean by district (area mean over map hexes) and state (population-weighted) | `build_pm25.py` | ACAG / WashU SatPM V6.GL.03, 2024, 0.1° global grid and India region summary, from the public bucket `s3://satpmdata` | CC BY 4.0 |
+| Foodgrain, rice, wheat, pulses production by district | `build_crops.py` | DES Crops APY report (district, all seasons), 2022-23, CSV compiled by [Bharatnomy-in/BN-DATA](https://github.com/Bharatnomy-in/BN-DATA) | GODL-India |
+| Largest mother tongue by district | `build_mother_tongue.py` | Census 2011 C-16 (district), from the [saketlab/censusindia](https://github.com/saketlab/censusindia) R package v0.4.0 data | Census of India; package MIT |
+| Internet use (women, men), women's own phone and bank account, by state | `build_digital.py` | NFHS-5 (2019-21) state fact sheets, CSV by [pratapvardhan/NFHS-5](https://github.com/pratapvardhan/NFHS-5) | CC BY 4.0 |
+
+Method notes
+- **Constituency hexes.** A hex takes the 2019-outline constituency containing its centre; leftovers take the nearest
+  outline of the same state (< 25 km); 8 small constituencies (city seats, Lakshadweep, Chandigarh...) borrow their
+  nearest hex. 2024 results are matched to outlines by name within the state (J&K and Ladakh pooled), with the PC
+  number as a tiebreak. Assam (2023 delimitation) and J&K (2022) were redrawn: outlines whose name survives carry the
+  2024 result (marked as old outlines); Kaliabor, Tezpur, Nowgong, Mangaldoi and Autonomous District have no 2024
+  successor by name, so 218 Assam hexes are left blank and Kaziranga, Sonitpur, Nagaon, Darrang-Udalguri and Diphu are
+  listed in the state panel only. The DataMeet file names PC 30 of Maharashtra "Mumbai South"; it is matched to
+  Mumbai South Central by number.
+- **Not built** (sources not reachable from the build environment, Nov 2026): Census 2011 D-series migration tables
+  (censusindia.gov.in only), CGWB Dynamic Ground Water Resources (cgwb.gov.in / INGRES PDFs only), TRAI
+  state/circle internet subscriptions (trai.gov.in PDFs only), NFHS-6 fact sheets (no reachable machine-readable copy).

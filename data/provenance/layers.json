@@ -1,0 +1,85 @@
+{
+ "_doc": "Raw inputs of the data layers (pipeline/build_*.py). Key = path under pipeline/cache/layers/.",
+ "files": {
+  "crops/AGR_crop-area-production-yield_2010-11-to-2022-23_STATES_MOAFW_DIST.csv": {
+   "source": "DES (MoA&FW) Crops APY report, district level, all crops and seasons 2010-11 to 2022-23, compiled by Bharatnomy-in/BN-DATA",
+   "url": "https://raw.githubusercontent.com/Bharatnomy-in/BN-DATA/main/AGR_crop-area-production-yield_2010-11-to-2022-23_STATES_MOAFW_DIST/AGR_crop-area-production-yield_2010-11-to-2022-23_STATES_MOAFW_DIST.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "8dcac9f575750ffb0c3141511e195fefc028ac4897c282b4357e18a1d3910a30",
+   "bytes": 20607310,
+   "usedBy": [
+    "crops"
+   ]
+  },
+  "digital/NFHS-5-States.csv": {
+   "source": "NFHS-5 (2019-21) state fact sheets, CSV by pratapvardhan/NFHS-5 (CC BY 4.0)",
+   "url": "https://raw.githubusercontent.com/pratapvardhan/NFHS-5/master/NFHS-5-States.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "9fcbce9a9230c50b35b0655232077d74da11167e5184dfe498d6ec712228b4a8",
+   "bytes": 501651,
+   "usedBy": [
+    "digital"
+   ]
+  },
+  "ls2024/eci_2024_candidates.csv": {
+   "source": "ECI General Election 2024 results (results.eci.gov.in), candidate-wise, scraped by arjunswaj/elections",
+   "url": "https://raw.githubusercontent.com/arjunswaj/elections/main/election_results.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "d3a4d46941450ac9b4690f9f37c87849ab737c2cadd435ca7d9c9c40bf6922fc",
+   "bytes": 783380,
+   "usedBy": [
+    "lok_sabha"
+   ]
+  },
+  "ls2024/india_pc_2019_simplified.geojson": {
+   "source": "DataMeet maps: parliamentary constituency boundaries 2019, simplified (Arun Ganesh, CC0)",
+   "url": "https://raw.githubusercontent.com/datameet/maps/master/parliamentary-constituencies/india_pc_2019_simplified.geojson",
+   "retrieved": "2026-11-29",
+   "sha256": "54840686c3c5ceabb223940127f3067d921d052abd312e2eb4c6784c323ffc41",
+   "bytes": 1925484,
+   "usedBy": [
+    "lok_sabha"
+   ]
+  },
+  "monsoon/imd_district_rainfall_2026-09-29.csv": {
+   "source": "IMD District Rainfall Distribution (mausam.imd.gov.in), parsed daily by sayantan-aquacarta/rainfall-pipeline (MIT)",
+   "url": "https://raw.githubusercontent.com/sayantan-aquacarta/rainfall-pipeline/main/data/raw/rainfall_2026-09-29.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "dbb1a88618c3021bab116240fc1a96afd89b0b87adf5fc58087248ec960f56ee",
+   "bytes": 112570,
+   "usedBy": [
+    "monsoon"
+   ]
+  },
+  "mothertongue/census_2011_district_languages.rda": {
+   "source": "Census of India 2011 C-16 (district), digitised in saketlab/censusindia R package v0.4.0",
+   "url": "https://raw.githubusercontent.com/saketlab/censusindia/main/data/census_2011_district_languages.rda",
+   "retrieved": "2026-11-29",
+   "sha256": "76f3be4939aa542ad0b21a8b93f5440ff21d11a095629198fba6e6b10639b599",
+   "bytes": 296236,
+   "usedBy": [
+    "mother_tongue"
+   ]
+  },
+  "pm25/IndiaPM25-V6GL03-Annual-REGIONAL-1998-2024-wThresFrac.csv": {
+   "source": "ACAG / Washington University in St. Louis, SatPM V6.GL.03 (CNN hybrid PM2.5), India state population-weighted means 1998-2024 (CC BY 4.0)",
+   "url": "https://satpmdata.s3.amazonaws.com/V6GL03/RegionSummaries/IndiaPM25-V6GL03-Annual-REGIONAL-1998-2024-wThresFrac.csv",
+   "retrieved": "2026-11-29",
+   "sha256": "ccd3e13c888145ca7f434d55b71880374bf0e6acfda046694c866a11799d31df",
+   "bytes": 96780,
+   "usedBy": [
+    "pm25"
+   ]
+  },
+  "pm25/V6GL03.CNNPM25.0p10.GL.202401-202412.nc": {
+   "source": "ACAG / Washington University in St. Louis, SatPM V6.GL.03 (CNN hybrid PM2.5), annual 2024, 0.10 deg, global (CC BY 4.0)",
+   "url": "https://satpmdata.s3.amazonaws.com/V6GL03/CNNPM25c0p10/Annual/GL/V6GL03.CNNPM25.0p10.GL.202401-202412.nc",
+   "retrieved": "2026-11-29",
+   "sha256": "2362887e8838315338574da9a149e85bf56fd09c34597f99424f3735387e5a11",
+   "bytes": 5215968,
+   "usedBy": [
+    "pm25"
+   ]
+  }
+ }
+}

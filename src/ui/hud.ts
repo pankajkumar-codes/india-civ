@@ -171,7 +171,7 @@ export function renderLegend() {
   let h = `<h5>${esc(L.title)}<button class="lmore" data-more title="Show more / less" aria-label="Toggle legend details">⋯</button></h5>`;
   if (L.kind === "ramp" && L.stops) h += `<div class="ramp" style="background:linear-gradient(90deg,${L.stops.join(",")})"></div><div class="rl"><span>${esc(L.min)}</span><span>${esc(L.max)}</span></div>`;
   if (L.cats?.length) h += `<div class="cats">${L.cats.map((c) => `<div class="cat" title="${esc(c.label)}"><i style="background:${c.color}"></i>${esc(c.label)}</div>`).join("")}</div>`;
-  if (L.hatch) h += `<div class="note hatchnote"><i class="hatchsw"></i> no data (newer district)</div>`;
+  if (L.hatch) h += `<div class="note hatchnote"><i class="hatchsw"></i> ${esc(L.hatchLabel ?? "no data (newer district)")}</div>`;
   // a legend with no ramp or swatches (e.g. Political) keeps its note visible even when compact
   if (L.note) h += `<div class="note${!(L.kind === "ramp" && L.stops) && !L.cats?.length ? " hatchnote" : ""}">${esc(L.note)}</div>`;
   h += srcCap(L.source, L.approx);
