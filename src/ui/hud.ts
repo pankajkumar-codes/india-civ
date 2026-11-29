@@ -101,7 +101,7 @@ export function setLens(id: string) {
   id = resolveLensId(id);
   if (!hasLens(id)) { console.warn("unknown lens", id); return; }
   if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
-  app.lens = id; emit("lens");
+  app.legendRange = null; app.lens = id; emit("lens");
 }
 
 // ---------------- quick bar ----------------
@@ -169,11 +169,60 @@ export function renderLegend() {
   }
   const l = lensById(app.lens); const L = l.legend();
   let h = `<h5>${esc(L.title)}<button class="lmore" data-more title="Show more / less" aria-label="Toggle legend details">⋯</button></h5>`;
-  if (L.kind === "ramp" && L.stops) h += `<div class="ramp" style="background:linear-gradient(90deg,${L.stops.join(",")})"></div><div class="rl"><span>${esc(L.min)}</span><span>${esc(L.max)}</span></div>`;
+  const filterable = L.kind === "ramp" && !!L.stops && !!l.cellT && !!L.at;
+  if (L.kind === "ramp" && L.stops) {
+    const r = app.legendRange;
+    h += `<div class="ramp${filterable ? " lfilt" : ""}" style="background:linear-gradient(90deg,${L.stops.join(",")})"${filterable ? ` role="slider" tabindex="0" aria-label="Filter the map by ${esc(L.title)}: drag across the scale to keep only that range" aria-valuetext="${r ? esc(L.at!(r[0]) + " to " + L.at!(r[1])) : "all values"}"` : ""}>${filterable ? `<b class="lsel"${r ? ` style="left:${r[0] * 100}%;width:${(r[1] - r[0]) * 100}%"` : " hidden"}></b>` : ""}</div><div class="rl"><span>${esc(L.min)}</span><span>${esc(L.max)}</span></div>`;
+    if (filterable) h += `<div class="lfr">${r ? `Showing ${esc(L.at!(r[0]))} – ${esc(L.at!(r[1]))} <button type="button" class="lclear">Show all</button>` : `<span class="lhint">Drag across the scale to filter</span>`}</div>`;
+  }
   if (L.cats?.length) h += `<div class="cats">${L.cats.map((c) => `<div class="cat" title="${esc(c.label)}"><i style="background:${c.color}"></i>${esc(c.label)}</div>`).join("")}</div>`;
   if (L.hatch) h += `<div class="note hatchnote"><i class="hatchsw"></i> no data (newer district)</div>`;
   // a legend with no ramp or swatches (e.g. Political) keeps its note visible even when compact
   if (L.note) h += `<div class="note${!(L.kind === "ramp" && L.stops) && !L.cats?.length ? " hatchnote" : ""}">${esc(L.note)}</div>`;
   h += srcCap(L.source, L.approx);
   el.innerHTML = h;
+  if (filterable) wireLegendFilter(el, L.at!);
+}
+
+// legend range filter (usaciv-style): drag across the ramp to keep only places in that range; hover previews a band
+let lfPending: null | [number, number] | "none" = null, lfRaf = 0;
+function applyRange(r: null | [number, number]) {
+  lfPending = r ?? "none";
+  if (lfRaf) return;
+  lfRaf = requestAnimationFrame(() => { lfRaf = 0; const v = lfPending === "none" ? null : lfPending; lfPending = null; app.previewRange = v; emit("legendRange"); });
+}
+function wireLegendFilter(el: HTMLElement, at: (t: number) => string) {
+  const ramp = el.querySelector<HTMLElement>(".ramp.lfilt")!, sel = ramp.querySelector<HTMLElement>(".lsel")!, lab = el.querySelector<HTMLElement>(".lfr")!;
+  const tOf = (e: PointerEvent) => { const b = ramp.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - b.left) / Math.max(1, b.width))); };
+  const show = (r: null | [number, number]) => {
+    if (!r) { sel.hidden = true; return; }
+    sel.hidden = false; sel.style.left = r[0] * 100 + "%"; sel.style.width = Math.max(0.5, (r[1] - r[0]) * 100) + "%";
+    lab.innerHTML = `Showing ${esc(at(r[0]))} – ${esc(at(r[1]))}`;
+  };
+  let drag: number | null = null, moved = false;
+  ramp.addEventListener("click", (e) => e.stopPropagation());
+  ramp.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); ramp.setPointerCapture(e.pointerId); drag = tOf(e); moved = false; });
+  ramp.addEventListener("pointermove", (e) => {
+    const t = tOf(e);
+    if (drag !== null) { if (Math.abs(t - drag) > 0.01) moved = true; const r: [number, number] = [Math.min(drag, t), Math.max(drag, t)]; show(r); applyRange(r); }
+    else if (e.pointerType === "mouse" && !app.legendRange) { const r: [number, number] = [Math.max(0, t - 0.08), Math.min(1, t + 0.08)]; show(r); applyRange(r); }
+  });
+  const end = (e: PointerEvent) => {
+    if (drag === null) return;
+    const t = tOf(e);
+    // a tap (no drag) keeps a band around the tapped value; tapping inside an active filter clears it
+    let r: null | [number, number] = moved ? [Math.min(drag, t), Math.max(drag, t)] : [Math.max(0, t - 0.1), Math.min(1, t + 0.1)];
+    if (!moved && app.legendRange && t >= app.legendRange[0] && t <= app.legendRange[1]) r = null;
+    drag = null; app.legendRange = r; app.previewRange = null; emit("legendRange"); renderLegend();
+  };
+  ramp.addEventListener("pointerup", end); ramp.addEventListener("pointercancel", end);
+  ramp.addEventListener("pointerleave", (e) => { if (drag === null && e.pointerType === "mouse" && !app.legendRange) { show(null); applyRange(null); lab.innerHTML = `<span class="lhint">Drag across the scale to filter</span>`; } });
+  ramp.addEventListener("keydown", (e) => {
+    const r = app.legendRange ?? [0, 1]; const w = r[1] - r[0];
+    if (e.key === "Escape" || e.key === "Delete" || e.key === "Backspace") { app.legendRange = null; }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const d = e.key === "ArrowLeft" ? -0.05 : 0.05, ww = app.legendRange ? w : 0.2, lo = Math.max(0, Math.min(1 - ww, (app.legendRange ? r[0] : 0.4) + d)); app.legendRange = [lo, lo + ww]; }
+    else return;
+    e.preventDefault(); emit("legendRange"); renderLegend(); el.querySelector<HTMLElement>(".ramp.lfilt")?.focus();
+  });
+  el.querySelector(".lclear")?.addEventListener("click", (e) => { e.stopPropagation(); app.legendRange = null; emit("legendRange"); renderLegend(); });
 }

@@ -43,8 +43,9 @@ export class CellColors {
   /** 1 = "no data" cell (district formed after the source survey): drawn with a hatch */
   hatch = new Uint8Array(N);
   terrainLike: boolean;
-  constructor(public lens: string) {
+  constructor(public lens: string, public range: null | [number, number] = null) {
     const L = lensById(lens);
+    const filt = range && L.cellT ? L.cellT : null;
     this.terrainLike = !!L.terrainLike;
     const base = L.base ?? (L.terrainLike ? "terrain" : undefined);
     const stateCol: (RGB | null)[] = [];
@@ -69,6 +70,7 @@ export class CellColors {
           const sc = stateCol[k];
           c = sc ? mix(sc, tc, 0.18) : tc;
         }
+        if (filt) { const tv = filt(i); if (tv === undefined || tv < range![0] - 1e-6 || tv > range![1] + 1e-6) { const g = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) * 0.55 + 205 * 0.45; c = mix(c, [g, g * 0.98, g * 0.93], 0.85); } }
         const rf = relief[i] * (base === "terrain" || base === "elevation" ? 0.3 : 0.15);
         c = mix(c, rf > 0 ? [255, 250, 230] : [20, 15, 10], Math.abs(rf));
         c = mix(c, h > 0 ? [255, 255, 255] : [0, 0, 0], Math.abs(h) * 0.07);
@@ -280,7 +282,10 @@ export class TerrainLayer {
   stats = { total: 1, missing: 1 };
   version = 0;
   constructor(lens: string) { this.colors = new CellColors(lens); this.buildOverview(); }
-  setLens(lens: string) { if (lens === this.colors.lens) return; this.colors = new CellColors(lens); this.reset(); }
+  setLens(lens: string, range: null | [number, number] = null) {
+    const same = (a: null | [number, number], b: null | [number, number]) => a === b || (!!a && !!b && a[0] === b[0] && a[1] === b[1]);
+    if (lens === this.colors.lens && same(range, this.colors.range)) return; this.colors = new CellColors(lens, range); this.reset();
+  }
   setFlags(f: Partial<LayerFlags>) { Object.assign(this.flags, f); this.reset(); }
   reset() { this.cache.clear(); this.buildOverview(); this.version++; }
   buildOverview() {

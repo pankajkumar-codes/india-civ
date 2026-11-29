@@ -185,7 +185,8 @@ cv.addEventListener("wheel", () => setTimeout(hideHint, 1500), { once: true });
 setTimeout(hideHint, 20000);
 on("mode", hideHint);
 
-on("lens", () => terrainLayer.setLens(app.lens));
+on("lens", () => terrainLayer.setLens(app.lens, app.previewRange ?? app.legendRange));
+on("legendRange", () => { terrainLayer.setLens(app.lens, app.previewRange ?? app.legendRange); app.dirty = true; });
 on("layers", () => {
   app.dirty = true;
   const f = terrainLayer.flags, L = app.layers;
@@ -210,6 +211,7 @@ const hadHash = readHash();
 { const adv = hashAdvisor(); if (adv !== null) void openAdvisorsPanel(adv); }
 setTimeout(measureUi, 0);
 initIntro(!hadHash);
+let prevLens = "terrain";
 window.addEventListener("keydown", (e) => {
   const tgt = e.target as HTMLElement;
   if (e.key === "Escape") {
@@ -222,6 +224,14 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     const load = advisorModule["./ui/advisors/index.ts"];
     if (load) void load().then((m) => { const mm = m as { isAdvisorsOpen?: () => boolean; closeAdvisors?: () => void }; if (mm.isAdvisorsOpen?.()) mm.closeAdvisors?.(); else void openAdvisorsPanel(); });
+  }
+  // usaciv-style shortcuts: L cycles the quick-bar lenses (Shift+L backwards), R toggles the resources map
+  if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "l" || e.key === "L")) {
+    const ids = Array.from(document.querySelectorAll<HTMLElement>("#quickbar [data-lens]")).map((b) => b.dataset.lens!).filter((x) => x && !x.startsWith("mode:"));
+    if (ids.length) { const k = ids.indexOf(app.lens), n = ids.length; setLens(ids[(k < 0 ? 0 : k + (e.shiftKey ? n - 1 : 1)) % n]); }
+  }
+  if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "r" || e.key === "R")) {
+    if (app.lens === "resources") setLens(prevLens && prevLens !== "resources" ? prevLens : "terrain"); else { prevLens = app.lens; setLens("resources"); }
   }
   if (e.key === "/" && tgt.tagName !== "INPUT") { e.preventDefault(); (document.getElementById("search") as HTMLInputElement).focus(); }
 });

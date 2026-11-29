@@ -19,6 +19,10 @@ export const app = {
   cx: 0, cy: 0, s: 0.3, // camera centre km, css px per km
   W: 800, H: 600, dpr: 1,
   lens: "terrain" as string,
+  /** legend range filter: only places whose value falls in [lo, hi] (0..1 along the legend ramp) keep their colour */
+  legendRange: null as null | [number, number],
+  /** live hover / drag preview of the legend filter (not saved) */
+  previewRange: null as null | [number, number],
   view3d: false,
   /** open advisor ("" = council list, null = drawer closed); mirrored into the URL hash */
   advisor: null as string | null,

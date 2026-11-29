@@ -12,6 +12,8 @@ export type LensGroup = (typeof LENS_GROUPS)[number];
 export interface Legend {
   title: string; kind: "ramp" | "cats"; stops?: string[]; min?: string; max?: string; cats?: { color: string; label: string }[];
   note?: string; source?: string; approx?: boolean; hatch?: boolean;
+  /** value at a position (0..1) on the ramp, formatted: used to label the legend range filter */
+  at?: (t: number) => string;
 }
 export interface LensDef {
   id: string; name: string; short: string; group: LensGroup; desc?: string;
@@ -27,6 +29,8 @@ export interface LensDef {
   overlay?: "hazards" | "military" | "resources";
   stops?: string[];
   source?: string; approx?: boolean;
+  /** position of a cell's value on the legend ramp (0..1), for the legend range filter */
+  cellT?: (i: number) => number | undefined;
   legend: () => Legend;
 }
 
@@ -75,6 +79,11 @@ function rangeOf(vals: number[], log: boolean) {
   const q = (p: number) => v[Math.min(v.length - 1, Math.max(0, Math.round(p * (v.length - 1))))];
   return v.length > 40 ? { min: q(0.02), max: q(0.98) } : { min: v[0], max: v[v.length - 1] };
 }
+export function denormer(min: number, max: number, scale: "lin" | "log" | "sqrt") {
+  if (scale === "log" && min > 0) { const a = Math.log(min), b = Math.log(max); return (t: number) => Math.exp(a + t * (b - a)); }
+  if (scale === "sqrt") { const a = Math.sqrt(Math.max(0, min)), b = Math.sqrt(Math.max(0, max)); return (t: number) => (a + t * (b - a)) ** 2; }
+  return (t: number) => min + t * (max - min);
+}
 function normer(min: number, max: number, scale: "lin" | "log" | "sqrt") {
   if (scale === "log" && min > 0) { const a = Math.log(min), b = Math.log(max); return (v: number) => (Math.log(Math.max(v, 1e-9)) - a) / (b - a || 1); }
   if (scale === "sqrt") { const a = Math.sqrt(Math.max(0, min)), b = Math.sqrt(Math.max(0, max)); return (v: number) => (Math.sqrt(Math.max(0, v)) - a) / (b - a || 1); }
@@ -88,7 +97,7 @@ const skewScale = (vals: number[]): "lin" | "log" | "sqrt" => {
 
 interface StateLensOpts { id: string; name: string; short: string; group: LensGroup; get: (stateId: string) => number | undefined; stops: string[]; fmt: (v: number) => string; scale?: "lin" | "log" | "sqrt" | "auto"; note?: string; source?: string; approx?: boolean; desc?: string; allowZero?: boolean }
 function stateLens(o: StateLensOpts): LensDef {
-  let cache: { norm: (v: number) => number; min: number; max: number } | null = null;
+  let cache: { norm: (v: number) => number; min: number; max: number; inv: (t: number) => number } | null = null;
   const ok = (v: number | undefined): v is number => v !== undefined && isFinite(v) && (o.allowZero ? v >= 0 : v > 0);
   const get = (k: number) => { const v = o.get(sid(k)); return ok(v) ? v : undefined; };
   const R = () => {
@@ -96,15 +105,16 @@ function stateLens(o: StateLensOpts): LensDef {
       const vals = worldStates.map((_, i) => get(i + 1)).filter((x): x is number => x !== undefined);
       const scale = o.scale === "auto" || !o.scale ? skewScale(vals) : o.scale;
       const { min, max } = vals.length ? { min: Math.min(...vals), max: Math.max(...vals) } : { min: 0, max: 1 };
-      cache = { norm: normer(min, max, scale), min, max };
+      cache = { norm: normer(min, max, scale), min, max, inv: denormer(min, max, scale) };
     }
     return cache;
   };
   return {
     id: o.id, name: o.name, short: o.short, group: o.group, level: "state", stops: o.stops, source: o.source, approx: o.approx, desc: o.desc,
     stateColor: (k) => { const v = get(k); return v === undefined ? NODATA : ramp(o.stops, R().norm(v)); },
+    cellT: (i) => { const k = stateIdx[i]; if (!k) return undefined; const v = get(k); return v === undefined ? undefined : R().norm(v); },
     value: (k) => { const v = get(k); return v === undefined ? "no data" : o.fmt(v); },
-    legend: () => { const { min, max } = R(); return { title: o.name, kind: "ramp", stops: o.stops, min: o.fmt(min), max: o.fmt(max), note: o.note, source: o.source, approx: o.approx }; },
+    legend: () => { const { min, max, inv } = R(); return { title: o.name, kind: "ramp", stops: o.stops, min: o.fmt(min), max: o.fmt(max), note: o.note, source: o.source, approx: o.approx, at: (t) => o.fmt(inv(t)) }; },
   };
 }
 
@@ -112,11 +122,11 @@ function stateLens(o: StateLensOpts): LensDef {
 type DGet = (k: number) => number | undefined;
 interface DistLensOpts { id: string; name: string; short: string; group: LensGroup; get: DGet; stops: string[]; fmt: (v: number) => string; scale?: "lin" | "log" | "sqrt"; source?: string; note?: string; desc?: string }
 function districtLens(o: DistLensOpts): LensDef {
-  let cache: { norm: (v: number) => number; min: number; max: number } | null = null;
+  let cache: { norm: (v: number) => number; min: number; max: number; inv: (t: number) => number } | null = null;
   const R = () => {
     if (!cache) {
       const vals: number[] = []; for (let k = 1; k < districtInfoAt.length; k++) { const v = o.get(k); if (v !== undefined && isFinite(v)) vals.push(v); }
-      const { min, max } = rangeOf(vals, o.scale === "log"); cache = { norm: normer(min, max, o.scale ?? "lin"), min, max };
+      const { min, max } = rangeOf(vals, o.scale === "log"); cache = { norm: normer(min, max, o.scale ?? "lin"), min, max, inv: denormer(min, max, o.scale ?? "lin") };
     }
     return cache;
   };
@@ -124,8 +134,9 @@ function districtLens(o: DistLensOpts): LensDef {
   return {
     id: o.id, name: o.name, short: o.short, group: o.group, level: "district", stops: o.stops, source: o.source, desc: o.desc,
     cellColor: (i) => { if (!stateIdx[i]) return undefined; const v = at(i); return v === undefined || !isFinite(v) ? null : ramp(o.stops, R().norm(v)); },
+    cellT: (i) => { if (!stateIdx[i]) return undefined; const v = at(i); return v === undefined || !isFinite(v) ? undefined : R().norm(v); },
     cellValue: (i) => { const v = at(i); return v === undefined || !isFinite(v) ? "no data" : o.fmt(v); },
-    legend: () => { const { min, max } = R(); return { title: o.name, kind: "ramp", stops: o.stops, min: o.fmt(min), max: o.fmt(max), source: o.source, hatch: true, note: o.note }; },
+    legend: () => { const { min, max, inv } = R(); return { title: o.name, kind: "ramp", stops: o.stops, min: o.fmt(min), max: o.fmt(max), source: o.source, hatch: true, note: o.note, at: (t) => o.fmt(inv(t)) }; },
   };
 }
 const c11 = (key: keyof NonNullable<NonNullable<(typeof districtInfoAt)[number]>["census2011"]>): DGet => (k) => {
