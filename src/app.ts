@@ -186,13 +186,14 @@ setTimeout(hideHint, 20000);
 on("mode", hideHint);
 
 on("lens", () => terrainLayer.setLens(app.lens, app.previewRange ?? app.legendRange));
+on("elYear", () => { terrainLayer.refresh(); app.dirty = true; });
 on("legendRange", () => { terrainLayer.setLens(app.lens, app.previewRange ?? app.legendRange); app.dirty = true; });
 on("layers", () => {
   app.dirty = true;
   const f = terrainLayer.flags, L = app.layers;
   if (f.rivers !== L.rivers || f.grid !== L.grid || f.territory !== L.territory || f.districts !== L.admin) terrainLayer.setFlags({ rivers: L.rivers, grid: L.grid, territory: L.territory, districts: L.admin });
 });
-on("camera", writeHashSoon); on("lens", writeHashSoon); on("select", writeHashSoon); on("mode", writeHashSoon); on("year", writeHashSoon);
+on("camera", writeHashSoon); on("lens", writeHashSoon); on("select", writeHashSoon); on("mode", writeHashSoon); on("year", writeHashSoon); on("elYear", writeHashSoon);
 document.addEventListener("visibilitychange", () => (app.dirty = true));
 
 initHud({ zoomIn: () => zoomBy(1.8), zoomOut: () => zoomBy(1 / 1.8), home: () => { const s0 = app.s; homeView(); const t = { x: app.cx, y: app.cy, s: app.s }; app.s = s0; flyTo(t.x, t.y, t.s); } });

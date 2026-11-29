@@ -286,6 +286,8 @@ export class TerrainLayer {
     const same = (a: null | [number, number], b: null | [number, number]) => a === b || (!!a && !!b && a[0] === b[0] && a[1] === b[1]);
     if (lens === this.colors.lens && same(range, this.colors.range)) return; this.colors = new CellColors(lens, range); this.reset();
   }
+  /** recompute colours for the same lens (its data changed, e.g. the election year) */
+  refresh() { this.colors = new CellColors(this.colors.lens, this.colors.range); this.reset(); }
   setFlags(f: Partial<LayerFlags>) { Object.assign(this.flags, f); this.reset(); }
   reset() { this.cache.clear(); this.buildOverview(); this.version++; }
   buildOverview() {

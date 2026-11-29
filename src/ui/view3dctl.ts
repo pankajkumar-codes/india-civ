@@ -17,7 +17,7 @@ export function init3D(opts: { colors: () => { css: string[] }; select: (sel: { 
   colorsOf = opts.colors; selectFn = opts.select;
   $("btn3d").addEventListener("click", () => (app.view3d ? exit3D() : enter3D()));
   document.getElementById("z3d")?.addEventListener("click", () => { if (!app.view3d) void enter3D(); });
-  on("lens", () => applyLens()); on("legendRange", () => applyLens());
+  on("lens", () => applyLens()); on("legendRange", () => applyLens()); on("elYear", () => applyLens());
   window.addEventListener("resize", () => handle?.resize());
 }
 export const is3D = () => app.view3d;

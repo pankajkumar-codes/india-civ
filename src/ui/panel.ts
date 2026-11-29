@@ -16,6 +16,7 @@ import { openCompare } from "./compare";
 import { follow3D } from "./view3dctl";
 import { panelInsets } from "./mobile";
 import { isPhone } from "./device";
+import { ehParties, aeHistory, lsHistory } from "../core/elhist";
 import { pcAtCell, pcsInCells, parties, seatsBy, monsoonAt, monsoonState, monsoonInfo, pm25At, pm25State, pm25Info, cropsAt, cropsState, cropsInfo, motherTongueAt, digitalState, type Pc } from "../core/layers";
 import { N } from "../core/world";
 
@@ -385,6 +386,23 @@ function districtLayers(id: string, k: number): string {
   }
   return h;
 }
+// every Lok Sabha and assembly election that covered this state, newest first (state as it was then where it differs)
+const ehDot = (k: number) => `<span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${ehParties[k]?.color ?? "#a89f91"};margin-right:4px"></span>`;
+function ehRows(rows: [number, number, number | null][], max = 3) {
+  const won = rows.filter((r) => r[1] > 0);
+  return won.slice(0, max).map((r, j) => `${j === 0 ? ehDot(r[0]) : ""}<span title="${esc(ehParties[r[0]]?.name ?? "")}">${esc(ehParties[r[0]]?.code ?? "?")} ${r[1]}</span>`).join(", ");
+}
+function electionHistory(id: string): string {
+  const name = stateById.get(id)?.name ?? id;
+  const ae = aeHistory(id).reverse(), ls = lsHistory(id).reverse();
+  if (!ae.length && !ls.length) return "";
+  const then = (u: string, also: string[] = []) => (u === name && !also.length ? "" : ` <span class="muted">(${esc([u, ...also].filter((x) => x !== name || also.length).join(", "))})</span>`);
+  let h = `<details class="ehist"><summary><h3 style="display:inline">Election history since 1951</h3> <span class="muted">${ae.length} assembly · ${ls.length} Lok Sabha</span></summary>`;
+  if (ae.length) h += `<h4>State assembly (most seats first)</h4><table class="ydt eht"><tbody>${ae.map(({ unit, e, also }) => `<tr><td>${e[0]}${then(unit, also)}${e[1] ? `<br><span class="muted">${e[1]} seats</span>` : ""}</td><td>${e[3].length ? ehRows(e[3]) : `<span class="muted">${esc(e[4] || "no results")}</span>`}</td></tr>`).join("")}</tbody></table>`;
+  if (ls.length) h += `<h4>Lok Sabha seats won here</h4><table class="ydt eht"><tbody>${ls.map(({ e, unit, rows, seats, also }) => `<tr><td>${e.y}${then(unit, also)}<br><span class="muted">${seats} seat${seats === 1 ? "" : "s"}</span></td><td>${ehRows(rows)}</td></tr>`).join("")}</tbody></table>`;
+  h += `<p class="muted" style="margin:6px 0 0">Most seats is not always who formed the government. Before a state was created, its area voted as part of the state named in brackets; where several are named, the results shown are for the first, the largest.</p>`;
+  return h + srcCap(srcOf("Election history")) + `</details>`;
+}
 function stateLayers(id: string): string {
   let h = "";
   const seats = seatsBy(id);
@@ -393,6 +411,7 @@ function stateLayers(id: string): string {
     h += `<h3>Lok Sabha 2024 · ${tot} seat${tot > 1 ? "s" : ""}</h3>` + bars(seats.map((x) => ({ label: `${pShort(x.party)} · ${parties[x.party]?.name ?? ""}`, v: x.seats, color: pColor(x.party) })), "", Math.max(...seats.map((x) => x.seats)));
     h += srcCap(srcOf("Lok Sabha 2024 results"));
   }
+  h += electionHistory(id);
   const rows: [string, string][] = [];
   const mo = monsoonState(id);
   if (mo && monsoonInfo) rows.push([`Monsoon ${monsoonInfo.season} rain`, `${mo[2] > 0 ? "+" : ""}${mo[2]}% vs normal <span class="muted">(${n0(mo[0])} of ${n0(mo[1])} mm)</span>`]);

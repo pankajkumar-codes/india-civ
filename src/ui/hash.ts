@@ -11,6 +11,7 @@ export function writeHashSoon() {
     const p = new URLSearchParams();
     p.set("x", app.cx.toFixed(1)); p.set("y", app.cy.toFixed(1)); p.set("z", app.s.toFixed(4));
     if (app.lens !== "terrain") p.set("lens", app.lens);
+    if (app.lens.startsWith("elhist") && app.elYear !== 9999) p.set("ey", String(app.elYear));
     if (app.mode !== "map") { p.set("mode", app.mode); p.set("year", String(app.year)); }
     if (app.selection) p.set("sel", `${app.selection.kind}:${app.selection.id}`);
     if (app.advisor !== null) p.set("adv", app.advisor || "council");
@@ -29,7 +30,14 @@ export function readHash(): boolean {
     const x = parseFloat(p.get("x") ?? ""), y = parseFloat(p.get("y") ?? ""), z = parseFloat(p.get("z") ?? "");
     if (isFinite(x) && isFinite(y)) { app.cx = x; app.cy = y; }
     if (isFinite(z) && z > 0) app.s = z;
-    const lens = p.get("lens"); if (lens && hasLens(lens)) { app.lens = lens; emit("lens"); }
+    // election year first, so a new lens is built once with it; "lens" also re-renders the legend (setLens is a no-op
+    // when the lens id is unchanged, so a year change on the same lens recolours through "elYear")
+    const ey = parseInt(p.get("ey") ?? "", 10), ey2 = ey >= 1951 && ey <= 9999 ? ey : 9999;
+    const yearChanged = ey2 !== app.elYear; app.elYear = ey2;
+    const lens = p.get("lens"), lensOk = !!lens && hasLens(lens), lensChanged = lensOk && lens !== app.lens;
+    if (lensOk) app.lens = lens!;
+    if (yearChanged && !lensChanged) emit("elYear");
+    if (lensOk || yearChanged) emit("lens");
     const mode = p.get("mode"); if (mode === "history") { app.mode = "history"; const yr = parseInt(p.get("year") ?? "", 10); if (isFinite(yr)) { app.year = yr; app.yearTouched = true; } emit("mode"); emit("year"); }
     const sel = p.get("sel"); if (sel && sel.includes(":")) { const i = sel.indexOf(":"); select({ kind: sel.slice(0, i), id: sel.slice(i + 1) } as Selection, !(isFinite(x) && isFinite(y))); } // keep an explicit camera from the link
     emit("camera");

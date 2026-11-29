@@ -495,7 +495,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
     const name = (stateById.get(sg.id)?.name ?? sg.name).toUpperCase();
     const spaced = fs > 12 ? name.split("").join("\u2009") : name;
     ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(20,15,10,0.55)"; ctx.strokeText(spaced, sx, sy); ctx.fillStyle = "rgba(255,250,235,0.95)"; ctx.fillText(spaced, sx, sy);
-    if (lens.value && fs >= 10) { ctx.font = `600 ${Math.max(10, fs * 0.65)}px ${SANS}`; const v = lens.value(sg.k); ctx.strokeText(v, sx, sy + fs * 0.95); ctx.fillStyle = "#ffe9a8"; ctx.fillText(v, sx, sy + fs * 0.95); }
+    if (lens.value && fs >= 10) { ctx.font = `600 ${Math.max(10, fs * 0.65)}px ${SANS}`; const v = (lens.label ?? lens.value)(sg.k); ctx.strokeText(v, sx, sy + fs * 0.95); ctx.fillStyle = "#ffe9a8"; ctx.fillText(v, sx, sy + fs * 0.95); }
     ctx.textBaseline = "alphabetic";
   }
   // ---- district names (admin layer, mid/close zoom) ----
