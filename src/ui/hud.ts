@@ -142,7 +142,7 @@ export function openLensPicker() { const m = $("lensPicker"); m.hidden = false; 
 let pickerQ = "";
 function renderPicker() {
   const q = pickerQ.trim().toLowerCase();
-  const match = (l: LensDef) => !q || `${l.name} ${l.short} ${l.group} ${l.desc ?? ""} ${LEVEL_TAG[l.level]}`.toLowerCase().includes(q);
+  const match = (l: LensDef) => !q || `${l.name} ${l.short} ${l.group} ${l.id} ${l.desc ?? ""} ${l.source ?? ""} ${LEVEL_TAG[l.level]}`.toLowerCase().includes(q);
   let h = "";
   for (const g of LENS_GROUPS) {
     const ls = LENSES.filter((l) => l.group === g && match(l));

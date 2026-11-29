@@ -396,7 +396,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   const panel = document.createElement("div");
   panel.className = "v3d-panel";
   panel.innerHTML = `
-    <div class="v3d-row v3d-head"><button class="v3d-fold" aria-expanded="true" title="Show or hide 3D settings">▾ <b>${mobile ? "3D" : "3D View"}</b></button>${opts.onExit ? '<button class="v3d-btn v3d-exit" title="Return to the 2D map">⬅ Back to 2D</button>' : ""}</div>
+    <div class="v3d-row v3d-head"><button class="v3d-fold" aria-expanded="true" title="Show or hide 3D settings">▾ <b>${mobile ? "3D" : "3D View"}</b></button>${mobile ? '<button class="v3d-btn v3d-home v3d-home-m" title="Whole India" aria-label="Show the whole of India">⌂ India</button>' : ""}${opts.onExit ? '<button class="v3d-btn v3d-exit" title="Return to the 2D map">⬅ Back to 2D</button>' : ""}</div>
     <label class="v3d-row"><span>Relief</span><input type="range" class="v3d-ex" min="0" max="5" step="0.1" value="${U.uEx.value}" aria-label="Vertical exaggeration"><output class="v3d-exv">${U.uEx.value.toFixed(1)}×</output></label>
     <label class="v3d-row"><span>Time</span><input type="range" class="v3d-tod" min="0" max="3" step="0.01" value="${tod}" aria-label="Time of day"><output class="v3d-todv"></output></label>
     <div class="v3d-row v3d-toggles">
@@ -434,9 +434,9 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     }
   }));
   q<HTMLButtonElement>(".v3d-exit")?.addEventListener("click", () => opts.onExit?.());
-  q<HTMLButtonElement>(".v3d-home").addEventListener("click", () => {
+  panel.querySelectorAll<HTMLButtonElement>(".v3d-home").forEach((b) => b.addEventListener("click", () => {
     anim = null; flyTo(DEFAULT.x, DEFAULT.y, fitDist());
-  });
+  }));
   const fold = q<HTMLButtonElement>(".v3d-fold");
   fold.addEventListener("click", () => {
     const open = !panel.classList.toggle("v3d-folded"); fold.setAttribute("aria-expanded", String(open));

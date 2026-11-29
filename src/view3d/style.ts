@@ -43,6 +43,7 @@ export const CSS = `
 .v3d-mobile .v3d-toggles label{min-height:44px;padding-right:6px;font-size:14px}
 .v3d-mobile .v3d-toggles input{width:22px;height:22px}
 .v3d-mobile .v3d-hint{display:none}
+.v3d-mobile .v3d-home-m{margin-left:auto;white-space:nowrap}
 .v3d-mobile .v3d-folded .v3d-fold b::after{content:""}
 
 `;

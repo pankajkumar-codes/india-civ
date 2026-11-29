@@ -764,3 +764,7 @@ details.rule { font-size: 12px; margin: 2px 0 8px; color: var(--ink2); }
 details.rule summary { cursor: pointer; font-weight: 600; color: #7a4a12; }
 details.rule p { margin: 4px 0 0; line-height: 1.45; }
 .pb p.small a, .ytop a { cursor: pointer; }
+
+/* phone: keep the zoom stack (and its 3D button) tappable above an open place sheet */
+html.phone #app:has(> #panel:not([hidden])) #zoomctl { bottom: calc(min(52dvh, var(--panel-h, 52dvh)) + 8px); }
+html.phone #app:has(> #panel.full:not([hidden])) #zoomctl { display: none; }

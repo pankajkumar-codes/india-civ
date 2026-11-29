@@ -100,6 +100,7 @@ export function attachInput(cv: HTMLCanvasElement, onClick: (x: number, y: numbe
     emit("camera");
   });
   const up = (e: PointerEvent) => {
+    if (!pointers.has(e.pointerId)) return;
     const p = rel(e); pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
     if (pointers.size === 0) {
