@@ -55,14 +55,17 @@ npm run build:web  # type-check + multi-file web build -> dist-web/ (what Vercel
 npm run preview:web  # serve dist-web/ at http://localhost:4173
 ```
 
-You can also open `dist/index.html` directly in a browser. Add `?debug` to the URL to expose the debug globals that the helper scripts use (`window.__app`, `__frames`).
+You can also open `dist/index.html` directly in a browser. Add `?debug` to the URL to expose the debug globals that the helper scripts use (`window.__app`, `__frames`, `__hooks`).
 
 Dev helpers (they need Playwright):
 
 ```sh
-node scripts/shots.cjs [outdir] [name-filter…]   # regenerate docs/screens/*.png from dist/index.html
-node scripts/perf.cjs                            # pan frame-time benchmark at three zoom levels
+node scripts/shots.cjs [outdir] [name-filter…]           # docs/screens views 01-49 and 65-69, from dist/index.html
+node scripts/shots-devices.cjs [outdir] [name-filter…]   # views 50-64, city-yield-breakdown, 3d-mobile-iphone, m-* devices, adv-* dashboards
+node scripts/perf.cjs                                    # pan frame-time benchmark at three zoom levels
 ```
+
+The other `3d-*` images and `adv-linking.png` come from the standalone dev harnesses, not the app: `src/view3d/dev.html` (`?cam=x,y,dist,pitch,azimuth`, `?t=` time of day) and `src/ui/advisors/dev.html` (`?adv=`). Open them with `npm run dev` and capture by hand. Both scripts exit non-zero and keep the committed file when a view fails.
 
 ## Data pipeline
 

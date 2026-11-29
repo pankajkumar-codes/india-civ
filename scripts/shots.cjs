@@ -3,6 +3,8 @@ const { chromium } = require("playwright");
 const path = require("path");
 const out = process.argv[2] || path.join(__dirname, "../docs/screens");
 const only = process.argv.slice(3);
+// software-GL performance notes from headless Chromium, not page problems
+const GPU_NOISE = /GL Driver Message/;
 const url = process.env.SHOT_URL || "file://" + path.join(__dirname, "../dist/index.html");
 const views = [
   { name: "01-india-terrain", hash: "" },
@@ -36,7 +38,7 @@ const views = [
   { name: "29-units-air", hash: "#x=-300&y=-200&z=0.6", act: async (p) => { await p.click("#btnLayers"); await p.click("[data-layer=air]"); await p.click("#btnLayers"); } },
   { name: "30-history-1000", hash: "#x=-200&y=-300&z=0.35&mode=history&year=1000" },
   { name: "31-resource-panel", hash: "#x=-300&y=1000&z=0.6&sel=resource:spices-malabar-pepper" },
-  { name: "32-mobile-pedia", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnPedia"); } },
+  { name: "32-mobile-pedia", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnMenu"); await p.click("#btnPedia"); } }, // phones keep the tools in the menu sheet
   { name: "33-districts-close", hash: "#x=-900&y=280&z=3&lens=d:density" },
   { name: "34-district-panel", hash: "#x=-880&y=380&z=2.5&sel=district:mh-pune" },
   { name: "35-lens-picker", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnLenses"); } },
@@ -58,7 +60,7 @@ const views = [
   { name: "67-assemblies-1990", hash: "#x=0&y=-50&z=0.32&lens=elhist:ae&ey=1990" },
   { name: "68-state-election-history", hash: "#x=-300&y=-350&z=0.6&lens=elhist:ae&sel=state:UP", act: async (p) => { await p.evaluate(() => { const d = document.querySelector(".ehist"); d.open = true; d.scrollIntoView(); }); } },
   { name: "69-mobile-election-picker", hash: "#x=0&y=-50&z=0.2&lens=elhist:ls&ey=1984", act: async (p) => { await p.click("#legend"); } },
-  { name: "49-indicator-lens", hash: "#x=0&y=-50&z=0.32&lens=ind:" + "IND_PLACEHOLDER" },
+  { name: "49-indicator-lens", hash: "#x=0&y=-50&z=0.32&lens=ind:nsdp_per_capita" },
 ];
 (async () => {
   const browser = await chromium.launch();
@@ -67,16 +69,24 @@ const views = [
     if (only.length && !only.some((o) => v.name.includes(o))) continue;
     const mobile = v.name.includes("mobile");
     const page = await browser.newPage({ viewport: mobile ? { width: 390, height: 800 } : { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-    page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(`${v.name}: ${m.text()}`); });
+    page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !GPU_NOISE.test(m.text())) errors.push(`${v.name}: ${m.text()}`); });
     page.on("pageerror", (e) => errors.push(`${v.name}: PAGEERROR ${e.message}`));
     await page.goto(url + v.hash);
     if (v.early) { await page.waitForTimeout(60); await page.screenshot({ path: path.join(out, v.name + ".png") }); await page.close(); continue; }
-    if (!v.hash && !v.noclick) { await page.waitForTimeout(1200); await page.click("#btnExplore"); }
-    await page.waitForTimeout(2500); await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => {}); await page.waitForTimeout(300);
-    if (v.act) { await v.act(page); await page.waitForTimeout(700); }
+    try {
+      if (!v.hash && !v.noclick) { await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 }); }
+      await page.waitForTimeout(2500);
+      await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => { throw new Error("loading screen still up"); });
+      await page.waitForTimeout(300);
+      if (v.act) { await v.act(page); await page.waitForTimeout(700); }
+    } catch (e) {
+      // keep the committed file rather than overwrite it with the wrong state
+      errors.push(`${v.name}: SKIPPED ${e.message.split("\n")[0]}`); await page.close(); continue;
+    }
     await page.screenshot({ path: path.join(out, v.name + ".png") });
     await page.close();
   }
   console.log(errors.length ? errors.join("\n") : "no console errors");
+  if (errors.length) process.exitCode = 1;
   await browser.close();
 })();
