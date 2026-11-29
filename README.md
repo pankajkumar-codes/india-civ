@@ -108,11 +108,13 @@ Every pull request to `main` runs `.github/workflows/ci.yml`, three jobs that br
 
 - **build**: `npm ci`, `npm run build:web` (TypeScript check + web build) and `npm run build` (offline single file)
 - **data-validation**: `data/validate.py`, `validate_history.py`, `validate_advisors.py`, `validate_layers.py`
-- **ui-smoke**: `npm run smoke` serves the built site and checks, at desktop and phone sizes, that the map draws, search opens a city panel and no page errors occur
+- **ui-smoke**: `npm run smoke` serves the built site and checks, at desktop and phone sizes, that the map is painted, search opens a city panel and no page errors occur
+
+Ruleset for `main` (Settings → Rules): require a pull request; require status checks `build`, `data-validation`, `ui-smoke` with source **GitHub Actions** (so no other app's check of the same name counts); require branches to be up to date; block force pushes; no bypass list.
 
 ## Data refresh (owner only)
 
-A monthly GitHub Action re-fetches open feeds (World Bank national figures, optionally data.gov.in), validates them, keeps the last good data if anything fails, and opens a pull request with any real changes; merging it redeploys the site. The status appears in the Almanac. Setup, feeds and API-key secrets are described in [`refresh/README.md`](refresh/README.md).
+A monthly GitHub Action re-fetches open feeds (World Bank national figures, optionally data.gov.in), validates them, keeps the last good data if anything fails, and opens (or updates) one pull request from the `data-refresh` branch; merging it redeploys the site. The status appears in the Almanac. Setup, feeds and API-key secrets are described in [`refresh/README.md`](refresh/README.md).
 
 ## Data sources and licenses
 

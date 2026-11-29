@@ -15,7 +15,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # PR and refresh runs are superseded by newer pushes; runs on main are not cancelled mid-run.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   build:
@@ -48,8 +49,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q shapely pyshp
-      # validate_districts.py is left out: it needs the raw district shapefiles, which are not in the repo.
+      # These four validators use only the Python standard library, so nothing is installed.
+      # validate_districts.py is left out: it needs the raw district shapefiles (not in the repo)
+      # plus shapely and pyshp.
       - run: python3 data/validate.py
       - run: python3 data/validate_history.py
       - run: python3 data/validate_advisors.py
@@ -71,6 +73,16 @@ jobs:
         with:
           name: dist-web
           path: dist-web
-      - run: npx playwright install --with-deps chromium
+      - id: img
+        run: echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.img.outputs.os }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - name: Open the built site on desktop and phone sizes, check it boots and search works
         run: npm run smoke

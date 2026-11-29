@@ -26,7 +26,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # The token is not stored in git config, so install scripts (pip, npm) cannot pick it up;
+      # it is handed only to the final step. ref: main means every run, re-runs included, starts
+      # from the latest main, so the tree that is validated and built is exactly the one pushed.
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -37,31 +43,48 @@ jobs:
       - name: Fetch, validate, keep last good
         env:
           DATA_GOV_IN_API_KEY: ${{ secrets.DATA_GOV_IN_API_KEY }}
-        run: python3 refresh/run.py ${{ github.event.inputs.feeds }}
+          FEEDS: ${{ github.event.inputs.feeds }}
+        run: python3 refresh/run.py $FEEDS
       - name: Validate all data (revert data on failure)
         run: |
-          pip install -q shapely pyshp
-          if ! (python3 data/validate.py && python3 data/validate_history.py && python3 data/validate_advisors.py); then
+          if ! (python3 data/validate.py && python3 data/validate_history.py && python3 data/validate_advisors.py && python3 data/validate_layers.py); then
             echo "Validation failed: restoring last good data"; git checkout -- data/ ':!data/refresh-status.json'
           fi
       - name: Check the site still builds
         run: npm ci && npm run build:web
-      # main is protected (required checks, PRs only), so the refresh goes to its own branch and PR.
-      # PRs opened with the built-in token do not start pull_request workflows, so CI is started
-      # explicitly on the branch; the PR then waits for the usual review and merge.
-      - name: Open a pull request with the refreshed data
+      # main is protected (required checks, PRs only), so the refresh goes to one fixed branch,
+      # data-refresh, built on the latest main (see checkout) and force-pushed on every run.
+      # There is at most one open refresh PR: a later run updates it instead of opening another, so
+      # PRs never pile up or conflict. If the push is rejected (for example the built-in token may
+      # not push a branch whose diff touches .github/workflows), the old branch is deleted, which
+      # closes its PR, and a fresh branch and PR are created. PRs opened with the built-in token do
+      # not start pull_request workflows, so CI is started explicitly on the branch.
+      - name: Open or update the data refresh pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          set -e
           git config user.name "india-civ-refresh"
           git config user.email "actions@users.noreply.github.com"
           git add data/
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           day=$(date -u +%F)
-          branch="data-refresh/$day-${{ github.run_id }}"
-          git checkout -b "$branch"
+          branch=data-refresh
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git checkout -B "$branch"
           git commit -m "Data refresh $day"
-          git push -u origin "$branch"
-          gh pr create --base main --head "$branch" --title "Data refresh $day" \
-            --body "Monthly data refresh (workflow run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Feed status is in data/refresh-status.json."
-          gh workflow run ci.yml --ref "$branch"
+          if ! git push --force "$remote" "HEAD:refs/heads/$branch"; then
+            echo "Push rejected: deleting the old $branch branch and pushing a fresh one"
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$branch" || true
+            git push "$remote" "HEAD:refs/heads/$branch"
+          fi
+          body="Monthly data refresh, last updated $day (workflow run $RUN_URL). Feed status is in data/refresh-status.json. Each later run replaces this branch, so merge the latest one."
+          pr=$(gh pr list --repo "$REPO" --head "$branch" --state open --json number -q '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --repo "$REPO" --title "Data refresh $day" --body "$body"
+          else
+            gh pr create --repo "$REPO" --base main --head "$branch" --title "Data refresh $day" --body "$body"
+          fi
+          gh workflow run ci.yml --repo "$REPO" --ref "$branch"
