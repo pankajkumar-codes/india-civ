@@ -13,6 +13,7 @@ let selectFn: ((sel: { kind: string; id: string } | null) => void) | null = null
 export function init3D(opts: { colors: () => { css: string[] }; select: (sel: { kind: string; id: string } | null) => void }) {
   colorsOf = opts.colors; selectFn = opts.select;
   $("btn3d").addEventListener("click", () => (app.view3d ? exit3D() : enter3D()));
+  document.getElementById("z3d")?.addEventListener("click", () => { if (!app.view3d) void enter3D(); });
   on("lens", () => applyLens()); on("legendRange", () => applyLens());
   window.addEventListener("resize", () => handle?.resize());
 }

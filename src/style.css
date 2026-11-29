@@ -756,3 +756,7 @@ html.touch #app { touch-action: pan-x pan-y; }
 .src-table .pf code { display: block; font-size: 10px; word-break: break-all; color: #5a3a12; background: rgba(255,255,255,.45); padding: 1px 3px; border-radius: 3px; }
 .src-table .pf i { display: block; color: var(--ink2); font-size: 10.5px; }
 .src-table .noproof { color: var(--ink2); font-style: italic; font-size: 11.5px; }
+
+/* phones: the 3D view one tap away, next to Home */
+#z3d { display: none; font: 700 13px system-ui, sans-serif; letter-spacing: .02em; }
+html.phone #z3d { display: block; }
