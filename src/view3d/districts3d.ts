@@ -265,6 +265,10 @@ function modelFor(type: string, name: string, seed: number, lat: number): Model 
     case "port": return { r: 240, water: true, build: P.pPort, fix: [1.2, 1, 1.2] };
     case "fishing": return harbour(seed);
     case "industry": return factory(seed);
+    case "construction": return factory(seed, { sheds: 2, chimneys: 0, tanks: 2, col: "#d8c8a8", roof: "#b07a2a", w: 300 });
+    case "transport": return factory(seed, { sheds: 5, chimneys: 0, tanks: 0, col: "#c8ccd4", roof: "#4f5f8a", w: 460 });
+    case "trade": return oldQuarter(seed);
+    case "services": return plaza(seed, false);
     case "textile": return factory(seed, { sheds: 6, chimneys: 1, col: "#e2d8c4", roof: "#a8b0b4", w: 380 });
     case "steel": return steelPlant(seed);
     case "petro": return { r: 190 * 2, build: P.pRefinery, fix: [2, 1, 2] };
@@ -296,8 +300,8 @@ function modelFor(type: string, name: string, seed: number, lat: number): Model 
 }
 
 // ---------------------------------------------------------------------------------------------------------
-const CENTRAL = new Set(["finance", "government", "holy", "heritage", "tourism", "diamond"]);
-const EDGE = new Set(["industry", "steel", "petro", "auto", "port", "aviation", "space", "military", "mining", "energy", "agri", "tea", "fishing", "textile"]);
+const CENTRAL = new Set(["finance", "government", "holy", "heritage", "tourism", "diamond", "trade", "services"]);
+const EDGE = new Set(["industry", "steel", "petro", "auto", "port", "aviation", "space", "military", "mining", "energy", "agri", "tea", "fishing", "textile", "construction", "transport"]);
 /** map-object kinds that ARE a district of this type when one lies in / by the city (the true-position model wins);
  * NAMED kinds need the names to agree as well (an IIM is not "Indian Institute of Science") */
 const ANCHOR: Record<string, string[]> = {

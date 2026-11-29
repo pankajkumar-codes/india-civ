@@ -22,16 +22,16 @@ export const economy: Dash = (root) => {
   const natUsdTn = (natLakhCr * 1e12) / rate / 1e12;
   const gs = rankInd("gsdp_usd_bn");
   const top5 = rankInd("gdp_share_pct").slice(0, 5).reduce((a, b) => a + b.v, 0);
-  const metros = cities.filter((c) => c.gdpUsdBn).sort((a, b) => (b.gdpUsdBn ?? 0) - (a.gdpUsdBn ?? 0));
+  const metros = cities.filter((c) => c.counts?.gold && c.tier <= 2).sort((a, b) => (b.counts?.gold ?? 0) - (a.counts?.gold ?? 0));
   const top = gs[0];
   const kp = card({
     title: "The Treasury at a glance", wide: true,
-    cap: [indCap(share, "national GDP from the share-of-GDP note"), { source: "Metro GDP estimates (cities.json)", vintage: "various", approx: true }],
+    cap: [indCap(share, "national GDP from the share-of-GDP note"), { source: "City economy estimates: RBI state GSDP × Census 2011 population share of the city's district(s)", vintage: "2023-24", approx: true }],
     render: () => kpis([
       { label: "India's GDP, 2023-24", value: isFinite(natLakhCr) ? `₹${num(natLakhCr, 1)} lakh cr` : "—", sub: isFinite(natUsdTn) ? `≈ $${num(natUsdTn, 2)} trillion` : undefined },
       { label: "Largest state economy", value: top ? stateShort(top.id) : "—", sub: top ? fmt(top.v, "USD bn") : undefined, link: top ? stateLink(top.id) : undefined },
       { label: "Top-5 states' share", value: `${num(top5, 0)}%`, sub: "of national GDP" },
-      { label: "Metros with GDP estimates", value: String(metros.length), sub: `$${num(metros.reduce((a, c) => a + (c.gdpUsdBn ?? 0), 0), 0)} bn combined` },
+      { label: "Million-plus cities, economy est.", value: String(metros.length), sub: `₹${num(metros.reduce((a, c) => a + (c.counts?.gold ?? 0), 0) / 1e5, 1)} lakh cr combined (est.)` },
     ]),
   });
   const usd = indById.get("gsdp_usd_bn"), inr = indById.get("gsdp_lakh_cr");
@@ -71,9 +71,9 @@ export const economy: Dash = (root) => {
     });
   }
   const metroCard = card({
-    title: "Richest metros", sub: "Estimated metro-area GDP, US $ bn", limit: 12, total: metros.length,
-    cap: { source: "Metro GDP estimates compiled in cities.json (various studies)", vintage: "mixed years", approx: true },
-    render: (c) => hbar((c.expanded ? metros : metros.slice(0, 12)).map((ct) => ({ label: ct.name, value: ct.gdpUsdBn!, link: cityLink(ct.id, ct.name) })), { title: "Metro GDP", fmt: (v) => fmt(v, "USD bn"), rank: true }),
+    title: "Largest city economies (estimate)", sub: "State GSDP 2023-24 × the city district(s)' share of state population (Census 2011), ₹ lakh crore. Assumes state-average output per person.", limit: 12, total: metros.length,
+    cap: { source: "RBI Handbook of Statistics on Indian States (GSDP); Census 2011 district population", vintage: "2023-24 / 2011", approx: true },
+    render: (c) => hbar((c.expanded ? metros : metros.slice(0, 12)).map((ct) => ({ label: ct.name, value: (ct.counts?.gold ?? 0) / 1e5, link: cityLink(ct.id, ct.name) })), { title: "City economy (est.)", fmt: (v) => "₹" + num(v, 2) + " lakh cr", rank: true }),
   });
   add(root, kp, gsdp, sectors, metroCard,
     indBars("nsdp_per_capita", { title: "Income per person (NSDP per capita)" }),

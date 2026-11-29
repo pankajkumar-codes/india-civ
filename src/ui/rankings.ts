@@ -12,8 +12,8 @@ const n0 = (v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 0 }
 const n1 = (v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 1 });
 type CityT = (typeof cities)[number]; type StateT = (typeof states)[number]; type DistT = (typeof districts)[number];
 const CM: Metric[] = [
-  { k: "pop", label: "Population", get: (c: CityT) => c.populationEst || c.population, fmt: fmtBig, color: "#c4553a" },
-  { k: "gdp", label: "Gold (GDP)", get: (c: CityT) => c.gdpUsdBn, fmt: (v: number) => "$" + n1(v) + " bn", color: "#d4a017" },
+  { k: "pop", label: "Population", get: (c: CityT) => c.population, fmt: fmtBig, color: "#c4553a" },
+  { k: "gdp", label: "Economy est. (₹ cr)", get: (c: CityT) => c.counts?.gold ?? undefined, fmt: (v: number) => "₹" + n0(v) + " cr", color: "#d4a017" },
   { k: "gold", label: "Gold yield", get: (c: CityT) => c.yields.gold, fmt: n0, color: "#d4a017" },
   { k: "science", label: "Science", get: (c: CityT) => c.yields.science, fmt: n0, color: "#3d7fc4" },
   { k: "culture", label: "Culture", get: (c: CityT) => c.yields.culture, fmt: n0, color: "#9b59b6" },

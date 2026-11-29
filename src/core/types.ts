@@ -53,19 +53,41 @@ export interface StateInfo {
 export type DistrictType =
   | "tech" | "film" | "finance" | "port" | "industry" | "auto" | "textile" | "pharma"
   | "university" | "space" | "military" | "holy" | "heritage" | "government" | "tourism"
-  | "agri" | "mining" | "energy" | "steel" | "petro" | "diamond" | "tea" | "fishing" | "aviation";
+  | "agri" | "mining" | "energy" | "steel" | "petro" | "diamond" | "tea" | "fishing" | "aviation"
+  // Census 2011 industrial sections with no older badge (pipeline/build_city_yields.py)
+  | "construction" | "trade" | "transport" | "services";
+
+/** Census 2011 industrial-category worker counts for a city's district(s) (main + marginal workers) */
+export interface CityWorkers {
+  total: number; agri: number; livestock: number; mining: number; hhi: number; mfg: number; utilities: number;
+  construction: number; trade: number; transport: number; hotels: number; infocomm: number; finpro: number;
+  govt: number; eduhealth: number; services: number;
+}
+export type CityYields = { food: number; production: number; gold: number; science: number; culture: number; faith: number };
+/** a city "district" = an industry where the city's share of workers is >= 1.25x India's share (location quotient) */
+export interface CityDistrict { type: DistrictType; name: string; sector?: keyof CityWorkers; lq?: number; share?: number; natShare?: number; workers?: number }
 
 export interface City {
   id: string; name: string; state: string; // state id
   lat: number; lon: number;
   population: number;          // urban agglomeration, 2011 census
-  populationEst?: number;      // recent estimate
-  gdpUsdBn?: number;           // metro GDP estimate if known
   tier: 1 | 2 | 3 | 4;         // 1 megacity ... 4 small
   capital?: "national" | "state";
-  title?: string;              // flavour e.g. "Silicon Plateau" (original wording)
-  districts: { type: DistrictType; name: string }[];
-  yields: { food: number; production: number; gold: number; science: number; culture: number; faith: number }; // 1-30 game-style
+  title?: string;              // by rule: the title of the strongest district (highest location quotient)
+  districts: CityDistrict[];
+  /** 1-30 display scale (log of the count between the smallest and largest city); 0 = no data */
+  yields: CityYields;
+  /** the raw counts behind each yield (gold: Rs crore estimate; null = no data) */
+  counts?: { [K in keyof CityYields]: number | null };
+  /** which Census 2011 districts the counts cover, and why */
+  area?: { rule: "home" | "metro"; districts: { code: string; name: string; state: string }[]; pop2011: number; sharedWith: string[]; why?: string };
+  workers?: CityWorkers;
+  /** state GSDP x (city districts' 2011 population / state 2011 population), Rs crore */
+  gsdpEst?: { value: number; year: string; stateGsdpCr: number; districtPop2011: number; statePop2011: number };
+  /** [rank, of n] among all cities on each measure */
+  ranks?: Record<string, [number, number] | null>;
+  /** 5 most similar cities (z-scored size + industry-mix vector), d = distance */
+  peers?: { id: string; d: number }[];
   facts?: string[];            // 1-3 short facts
 }
 

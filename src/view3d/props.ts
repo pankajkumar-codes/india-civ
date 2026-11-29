@@ -68,7 +68,7 @@ export function buildProps(U: SharedUniforms, cities: City[], pads: Pad[]): Prop
   for (const city of cities) {
     const [x, z] = projectLonLat(city.lon, city.lat);
     const i = cellIndexAt(x, z); if (i < 0) continue;
-    const pop = Math.max(city.population || 0, (city.populationEst || 0) * 0.6, 20000);
+    const pop = Math.max(city.population || 0, 20000);
     const r0 = Math.sqrt(urbanArea(pop) / Math.PI);
     const seed = hashS(city.id);
     const reg = REGION[city.id] ?? REGION[city.name.toLowerCase()] ?? {};

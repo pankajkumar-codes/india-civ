@@ -46,11 +46,11 @@ function colsFor(l: Level): Col[] {
   } else {
     const c = (id: string) => cityMap.get(id);
     out.push({ key: "population", label: "Population (2011 UA)", unit: "persons", group: "City", src: "Census 2011 urban agglomerations", get: (id) => c(id)?.population || undefined });
-    out.push({ key: "populationEst", label: "Population (recent est.)", unit: "persons", group: "City", src: "UN WUP / recent estimates", approx: true, get: (id) => c(id)?.populationEst });
-    out.push({ key: "gdpUsdBn", label: "Metro GDP", unit: "USD bn", group: "City", src: "Metro GDP estimates (various)", approx: true, get: (id) => c(id)?.gdpUsdBn });
+    out.push({ key: "districtPop2011", label: "Population of the city's district(s), 2011", unit: "persons", group: "City", src: "Census 2011 (district tables)", get: (id) => c(id)?.area?.pop2011 });
+    out.push({ key: "gsdpEst", label: "Economy of the city's district(s), est.", unit: "₹ crore", group: "City", src: "RBI state GSDP 2023-24 × Census 2011 population share", approx: true, get: (id) => c(id)?.counts?.gold ?? undefined });
     out.push({ key: "tier", label: "Tier (1 = megacity)", unit: "", group: "City", src: "India Civ", get: (id) => c(id)?.tier });
     for (const y of ["food", "production", "gold", "science", "culture", "faith"] as const)
-      out.push({ key: "y:" + y, label: `Yield: ${y}`, unit: "", group: "Game yields (1–30)", src: "India Civ game yields (stylised)", get: (id) => c(id)?.yields[y] });
+      out.push({ key: "y:" + y, label: `Yield: ${y}`, unit: "", group: "Yields (1–30, log of a real count)", src: "Census 2011 workers / RBI GSDP / Overture places; rules in the Almanac", get: (id) => c(id)?.yields[y] });
   }
   colCache.set(l, out);
   return out;
@@ -59,7 +59,7 @@ function colsFor(l: Level): Col[] {
 const DEFAULTS: Record<Level, string[]> = {
   state: ["i:population_2025_proj", "i:gsdp_usd_bn", "i:nsdp_per_capita", "i:literacy_2011", "i:tfr"],
   district: ["population", "density", "literacy", "nfhs:stunted_u5_pct", "nfhs:clean_cooking_fuel_pct"],
-  city: ["population", "populationEst", "gdpUsdBn", "tier"],
+  city: ["population", "districtPop2011", "gsdpEst", "tier"],
 };
 
 interface XState { level: Level; cols: Record<Level, string[]>; filter: string; q: string; sort: string; asc: boolean; view: "table" | "bar" | "scatter" | "map"; bar: string; x: string; y: string; r: string; topN: number; logX: boolean; logY: boolean; barAsc: boolean }

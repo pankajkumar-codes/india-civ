@@ -15,6 +15,11 @@ export function glyph(ctx: C, name: string, fg: string) {
   const P = () => ctx.beginPath();
   switch (name) {
     // ---- districts ----
+    // Census industrial sections with no older badge: trade (shop awning), construction (crane), transport (truck), services (two hands)
+    case "trade": P(); ctx.moveTo(-0.7, -0.15); ctx.lineTo(-0.55, -0.6); ctx.lineTo(0.55, -0.6); ctx.lineTo(0.7, -0.15); ctx.closePath(); ctx.fill(); P(); ctx.rect(-0.55, -0.05, 1.1, 0.65); ctx.stroke(); P(); ctx.rect(-0.15, 0.2, 0.3, 0.4); ctx.fill(); break;
+    case "construction": P(); ctx.moveTo(-0.35, 0.7); ctx.lineTo(-0.35, -0.6); ctx.lineTo(0.7, -0.6); ctx.moveTo(-0.7, -0.6); ctx.lineTo(-0.35, -0.6); ctx.moveTo(-0.35, -0.3); ctx.lineTo(0.05, -0.6); ctx.moveTo(0.5, -0.6); ctx.lineTo(0.5, -0.1); ctx.stroke(); P(); ctx.rect(0.38, -0.1, 0.24, 0.2); ctx.fill(); P(); ctx.rect(-0.6, 0.6, 0.5, 0.14); ctx.fill(); break;
+    case "transport": P(); ctx.rect(-0.7, -0.4, 0.85, 0.65); ctx.fill(); P(); ctx.moveTo(0.2, -0.2); ctx.lineTo(0.5, -0.2); ctx.lineTo(0.72, 0.05); ctx.lineTo(0.72, 0.25); ctx.lineTo(0.2, 0.25); ctx.closePath(); ctx.fill(); for (const x of [-0.45, 0.45]) { P(); ctx.arc(x, 0.42, 0.16, 0, TAU); ctx.fill(); } break;
+    case "services": P(); ctx.arc(0, -0.4, 0.22, 0, TAU); ctx.fill(); P(); ctx.moveTo(-0.6, 0.65); ctx.quadraticCurveTo(-0.55, -0.05, 0, -0.05); ctx.quadraticCurveTo(0.55, -0.05, 0.6, 0.65); ctx.closePath(); ctx.fill(); break;
     case "tech": case "chip": P(); ctx.rect(-0.45, -0.45, 0.9, 0.9); ctx.stroke(); P(); ctx.rect(-0.2, -0.2, 0.4, 0.4); ctx.fill();
       P(); for (const d of [-0.25, 0, 0.25]) { ctx.moveTo(d, -0.45); ctx.lineTo(d, -0.7); ctx.moveTo(d, 0.45); ctx.lineTo(d, 0.7); ctx.moveTo(-0.45, d); ctx.lineTo(-0.7, d); ctx.moveTo(0.45, d); ctx.lineTo(0.7, d); } ctx.stroke(); break;
     case "film": P(); ctx.arc(0, 0, 0.62, 0, TAU); ctx.stroke(); for (let k = 0; k < 5; k++) { const a = (k * TAU) / 5; P(); ctx.arc(Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0.13, 0, TAU); ctx.fill(); } P(); ctx.arc(0, 0, 0.08, 0, TAU); ctx.fill(); break;
@@ -126,6 +131,7 @@ export const DISTRICT_COLOR: Record<string, string> = {
   pharma: "#2f9e8f", university: "#3d5aa8", space: "#3b3f8f", military: "#5b6b3a", holy: "#d9822b", heritage: "#a0703c", government: "#7a2f3a",
   tourism: "#d1497a", agri: "#6f9a2e", mining: "#5b4a3a", energy: "#d4a017", steel: "#55606e", petro: "#333a44", diamond: "#4aa3c0",
   tea: "#3f7f3a", fishing: "#2e8bb0", aviation: "#4a6d8c",
+  construction: "#b07a2a", trade: "#a8402a", transport: "#4f5f8a", services: "#8a4f8a",
 };
 export const RESOURCE_COLOR: Record<string, string> = {
   coal: "#3a3a3a", iron: "#8a4b3a", oil: "#222831", gas: "#4a6fa5", tea: "#3f8f3a", coffee: "#6b4226", spices: "#b8322a", cotton: "#7c8fa8",
