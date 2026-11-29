@@ -3,6 +3,8 @@ const { chromium } = require("playwright");
 const path = require("path");
 const out = process.argv[2] || path.join(__dirname, "../docs/screens");
 const only = process.argv.slice(3);
+// software-GL performance notes from headless Chromium, not page problems
+const GPU_NOISE = /GL Driver Message/;
 const url = process.env.SHOT_URL || "file://" + path.join(__dirname, "../dist/index.html");
 const views = [
   { name: "01-india-terrain", hash: "" },
@@ -62,16 +64,18 @@ const views = [
     if (only.length && !only.some((o) => v.name.includes(o))) continue;
     const mobile = v.name.includes("mobile");
     const page = await browser.newPage({ viewport: mobile ? { width: 390, height: 800 } : { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-    page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(`${v.name}: ${m.text()}`); });
+    page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !GPU_NOISE.test(m.text())) errors.push(`${v.name}: ${m.text()}`); });
     page.on("pageerror", (e) => errors.push(`${v.name}: PAGEERROR ${e.message}`));
     await page.goto(url + v.hash);
     if (v.early) { await page.waitForTimeout(60); await page.screenshot({ path: path.join(out, v.name + ".png") }); await page.close(); continue; }
     if (!v.hash && !v.noclick) { await page.waitForTimeout(1200); await page.click("#btnExplore"); }
     await page.waitForTimeout(2500); await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => {}); await page.waitForTimeout(300);
-    if (v.act) { await v.act(page); await page.waitForTimeout(700); }
+    try { if (v.act) { await v.act(page); await page.waitForTimeout(700); } }
+    catch (e) { errors.push(`${v.name}: SKIPPED ${e.message.split("\n")[0]}`); await page.close(); continue; } // keep the committed file
     await page.screenshot({ path: path.join(out, v.name + ".png") });
     await page.close();
   }
   console.log(errors.length ? errors.join("\n") : "no console errors");
+  if (errors.length) process.exitCode = 1;
   await browser.close();
 })();

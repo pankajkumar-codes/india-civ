@@ -58,10 +58,12 @@ You can also open `dist/index.html` directly in a browser. Add `?debug` to the U
 Dev helpers (they need Playwright):
 
 ```sh
-node scripts/shots.cjs [outdir] [name-filter…]           # regenerate docs/screens/*.png from dist/index.html
-node scripts/shots-devices.cjs [outdir] [name-filter…]   # data layers, phone/tablet views and advisor dashboards
+node scripts/shots.cjs [outdir] [name-filter…]           # docs/screens views 01-49, from dist/index.html
+node scripts/shots-devices.cjs [outdir] [name-filter…]   # views 50-64, city-yield-breakdown, 3d-mobile-iphone, m-* devices, adv-* dashboards
 node scripts/perf.cjs                                    # pan frame-time benchmark at three zoom levels
 ```
+
+The other `3d-*` images and `adv-linking.png` come from the standalone dev harnesses, not the app: `src/view3d/dev.html` (`?cam=x,y,dist,pitch,azimuth`, `?t=` time of day) and `src/ui/advisors/dev.html` (`?adv=`). Open them with `npm run dev` and capture by hand. Both scripts exit non-zero and keep the committed file when a view fails.
 
 ## Data pipeline
 

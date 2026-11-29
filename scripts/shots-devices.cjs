@@ -4,6 +4,8 @@ const { chromium, devices } = require("playwright");
 const path = require("path");
 const out = process.argv[2] || path.join(__dirname, "../docs/screens");
 const only = process.argv.slice(3);
+// software-GL performance notes from headless Chromium, not page problems
+const GPU_NOISE = /GL Driver Message/;
 const url = process.env.SHOT_URL || "file://" + path.join(__dirname, "../dist/index.html");
 
 const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
@@ -30,6 +32,7 @@ async function layer(p, key) {
   await p.click(`input[data-layer=${key}]`); await p.waitForTimeout(300);
   await p.click("#btnLayers");
 }
+// a selection in the hash makes 3D open close in on it
 const to3d = async (p) => { await tool(p, "btn3d"); await p.waitForTimeout(6000); };
 const lenses = async (p) => { await p.click("#btnLenses"); };
 
@@ -38,15 +41,17 @@ const views = [
   { name: "51-rail-network", hash: "#x=-400&y=-300&z=0.55" },
   { name: "52-air-routes", hash: INDIA, act: (p) => layer(p, "air") },
   { name: "53-3d-rail-roads", hash: "#x=-500&y=-400&z=1.6", act: to3d },
-  { name: "57-yield-breakdown", hash: "#x=-150&y=-430&z=1.6&sel=city:patna", act: (p) => p.click("[data-yield=food]") },
+  { name: "57-yield-breakdown", hash: "#sel=city:patna", act: (p) => p.click("[data-yield=food]") },
+  { name: "54-3d-taj-yamuna", dev: { viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1 }, hash: "#z=20&sel=wonder:taj-mahal", act: to3d },
+  { name: "55-3d-city-districts", dev: { viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1 }, hash: "#sel=city:patna", act: to3d },
   { name: "60-lok-sabha-2024", hash: INDIA + "&lens=ls2024" },
   { name: "61-monsoon-2026", hash: INDIA + "&lens=monsoon" },
   { name: "63-mother-tongue-2011", hash: INDIA + "&lens=mothertongue" },
   { name: "64-ls-district-panel", hash: "#x=-430&y=-560&z=1.3&lens=ls2024&sel=district:up-lucknow" },
-  { name: "city-yield-breakdown", dev: { viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 1 }, hash: "#x=150&y=-200&z=1.2&sel=city:kolkata", act: (p) => p.click("[data-yield=production]") },
+  { name: "city-yield-breakdown", dev: { viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 1 }, hash: "#sel=city:kolkata", act: (p) => p.click("[data-yield=production]") },
   // phone (1x) data layers
   { name: "50-rail-network-mobile", dev: DEVICE.phone, hash: "#x=-400&y=-300&z=0.55" },
-  { name: "56-yield-breakdown-mobile", dev: DEVICE.phone, hash: "#x=-150&y=-430&z=1.6&sel=city:patna", act: (p) => p.click("[data-yield=food]") },
+  { name: "56-yield-breakdown-mobile", dev: DEVICE.phone, hash: "#sel=city:patna", act: (p) => p.click("[data-yield=food]") },
   { name: "3d-mobile-iphone", dev: DEVICE.iphone14, hash: HIMALAYA, act: to3d },
 ];
 const per = {
@@ -60,6 +65,7 @@ const per = {
 const STATE = {
   map: { hash: "" },
   city: { hash: "#x=-440&y=900&z=2.5&sel=city:bengaluru" },
+  // city labels are drawn on the canvas, so there is nothing to tap by selector: open the same panel through the URL
   "tap-city": { hash: "#x=-440&y=900&z=2.5&sel=city:bengaluru" },
   district: { hash: "#x=-880&y=380&z=2.5&sel=district:mh-pune" },
   "3d": { hash: HIMALAYA, act: to3d },
@@ -97,16 +103,23 @@ for (const [dev, states] of Object.entries(per)) for (const s of states) views.p
     if (only.length && !only.some((o) => v.name.includes(o))) continue;
     const ctx = await browser.newContext(v.dev || DESKTOP);
     const page = await ctx.newPage();
-    page.on("console", (m) => { if (m.type() === "error") errors.push(`${v.name}: ${m.text()}`); });
+    page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !GPU_NOISE.test(m.text())) errors.push(`${v.name}: ${m.text()}`); });
     page.on("pageerror", (e) => errors.push(`${v.name}: PAGEERROR ${e.message}`));
     await page.goto(url + v.hash);
-    if (!v.hash) { await page.waitForTimeout(1200); await page.click("#btnExplore").catch(() => {}); }
-    await page.waitForTimeout(2500); await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => {}); await page.waitForTimeout(300);
-    try { if (v.act) { await v.act(page); await page.waitForTimeout(800); } }
-    catch (e) { errors.push(`${v.name}: ACTION ${e.message.split("\n")[0]}`); }
+    try {
+      if (!v.hash) { await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 }); }
+      await page.waitForTimeout(2500);
+      await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => { throw new Error("loading screen still up"); });
+      await page.waitForTimeout(300);
+      if (v.act) { await v.act(page); await page.waitForTimeout(800); }
+    } catch (e) {
+      // keep the committed file rather than overwrite it with the wrong state
+      errors.push(`${v.name}: SKIPPED ${e.message.split("\n")[0]}`); await ctx.close(); continue;
+    }
     await page.screenshot({ path: path.join(out, v.name + ".png") });
     await ctx.close();
   }
   console.log(errors.length ? errors.join("\n") : "no console errors");
+  if (errors.length) process.exitCode = 1;
   await browser.close();
 })();
