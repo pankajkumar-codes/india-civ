@@ -78,7 +78,11 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
     ["History mode", [["empires", "Empires"], ["sites", "Historic sites"]]],
     ["Display", [["yields", "Yield pips (close zoom)"], ["units", "Animated trains, ships & planes"], ["weather", "Water shimmer & clouds"], ["grid", "Hex grid lines"]]],
   ];
-  $("layers").innerHTML = groups.map(([g, items]) => `<h4>${g}</h4>` + items.map(([k, label]) => `<label><input type="checkbox" data-layer="${k}" ${app.layers[k] ? "checked" : ""}/> ${label}</label>`).join("")).join("");
+  const layerNote: Partial<Record<keyof Layers, string>> = {
+    air: "OpenFlights 2014 plus curated additions (curated: amber dashes, unverified)",
+    empires: "schematic extents, not surveyed borders",
+  };
+  $("layers").innerHTML = groups.map(([g, items]) => `<h4>${g}</h4>` + items.map(([k, label]) => `<label><input type="checkbox" data-layer="${k}" ${app.layers[k] ? "checked" : ""}/> ${label}${layerNote[k] ? `<br><span class="muted small">${layerNote[k]}</span>` : ""}</label>`).join("")).join("");
   $("layers").addEventListener("change", (e) => { const i = e.target as HTMLInputElement; const k = i.dataset.layer as keyof Layers; if (k) { app.layers[k] = i.checked; emit("layers"); } });
   on("layers", () => $("layers").querySelectorAll<HTMLInputElement>("input[data-layer]").forEach((i) => (i.checked = !!app.layers[i.dataset.layer as keyof Layers])));
   $("btnLayers").addEventListener("click", (e) => { e.stopPropagation(); $("layers").hidden = !$("layers").hidden; $("btnLayers").setAttribute("aria-expanded", String(!$("layers").hidden)); });

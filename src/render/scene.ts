@@ -74,7 +74,7 @@ const empireGeo = history.empires.map((e) => {
   const cap = e.capitalLatLon ? P(...llOf(e.capitalLatLon)) : null;
   return { e, pts, lx, ly, cap };
 });
-export interface RouteGeo { id: string; name: string; kind: string; pts: [number, number][]; trunk: boolean; path: [number, number][]; cum: number[]; len: number; t: number; status: string; real: boolean }
+export interface RouteGeo { id: string; name: string; kind: string; pts: [number, number][]; trunk: boolean; path: [number, number][]; cum: number[]; len: number; t: number; status: string; real: boolean; src?: string }
 const BEND: Record<string, number> = { rail: 0.06, expressway: 0.03, air: 0.18 };
 function samplePath(pts: [number, number][], bend: number): [number, number][] {
   const out: [number, number][] = [pts[0]];
@@ -92,7 +92,7 @@ export const routeGeo: RouteGeo[] = routes.map((rt) => {
   // real alignments are drawn as traced; air routes (2 airports) get a gentle great-circle-like arc
   const path = pts.length > 1 ? (real && rt.kind !== "air" ? pts : samplePath(pts, BEND[rt.kind] ?? 0.05)) : pts;
   const cum = [0]; for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
-  return { id: rt.id, name: rt.name ?? "", kind: rt.kind, pts, trunk: real || rt.kind !== "rail" || pts.length >= 7, path, cum, len: cum[cum.length - 1], t: rt.t ?? 1, status: rt.status ?? "open", real };
+  return { id: rt.id, name: rt.name ?? "", kind: rt.kind, pts, trunk: real || rt.kind !== "rail" || pts.length >= 7, path, cum, len: cum[cum.length - 1], t: rt.t ?? 1, status: rt.status ?? "open", real, src: rt.src };
 }).filter((r) => r.pts.length > 1);
 
 // ---- rail network (data/railnet.json), one cached world-space Path2D per traffic class ----
@@ -262,8 +262,10 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
     for (const r of routeGeo) {
       if (r.kind !== "air") continue;
       const busy = r.t >= 4; if (hexPx < 3 && r.t < 2) continue;
-      polyline(ctx, r.path, tx); ctx.setLineDash(busy ? [2, 5] : [1.5, 5]);
-      ctx.strokeStyle = busy ? "rgba(230,245,255,0.85)" : "rgba(220,238,255,0.5)"; ctx.lineWidth = busy ? 2 : 1.2; ctx.stroke(); ctx.setLineDash([]);
+      // curated routes (hand-added since the 2014 OpenFlights snapshot, not verified against a schedule): long amber dashes
+      const cur = r.src === "curated";
+      polyline(ctx, r.path, tx); ctx.setLineDash(cur ? [6, 4] : busy ? [2, 5] : [1.5, 5]);
+      ctx.strokeStyle = cur ? "rgba(255,214,150,0.55)" : busy ? "rgba(230,245,255,0.85)" : "rgba(220,238,255,0.5)"; ctx.lineWidth = busy ? 2 : 1.2; ctx.stroke(); ctx.setLineDash([]);
     }
   }
   if (!hist) for (const r of routeGeo) {

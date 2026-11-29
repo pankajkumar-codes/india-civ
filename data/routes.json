@@ -14112,7 +14112,7 @@
   "id": "exp-ganga-expressway",
   "kind": "expressway",
   "name": "Ganga Expressway (Meerut–Prayagraj)",
-  "status": "opening 2025-26",
+  "status": "open",
   "cities": [],
   "path": [
    [
@@ -14469,7 +14469,7 @@
   "id": "exp-delhi-dehradun-expressway",
   "kind": "expressway",
   "name": "Delhi–Dehradun Expressway",
-  "status": "partly open",
+  "status": "open",
   "cities": [],
   "path": [
    [
@@ -14697,7 +14697,7 @@
   ]
  },
  {
-  "id": "exp-chennai-bengaluru-link--chennai-peripheral-ring-road",
+  "id": "exp-chennai-bengaluru-link-chennai-peripheral-ring-road",
   "kind": "expressway",
   "name": "Chennai–Bengaluru link: Chennai Peripheral Ring Road",
   "status": "under construction",
@@ -14772,11 +14772,33 @@
   ]
  },
  {
+  "id": "air-blr-maa",
+  "kind": "air",
+  "name": "Bengaluru – Chennai",
+  "cities": [],
+  "t": 4,
+  "path": [
+   [
+    77.706,
+    13.198
+   ],
+   [
+    80.169,
+    12.99
+   ]
+  ],
+  "airports": [
+   "BLR",
+   "MAA"
+  ],
+  "src": "openflights"
+ },
+ {
   "id": "air-bom-cok",
   "kind": "air",
   "name": "Mumbai – Kochi",
   "cities": [],
-  "t": 7,
+  "t": 4,
   "path": [
    [
     72.868,
@@ -14790,14 +14812,15 @@
   "airports": [
    "BOM",
    "COK"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-maa",
   "kind": "air",
   "name": "Mumbai – Chennai",
   "cities": [],
-  "t": 7,
+  "t": 4,
   "path": [
    [
     72.868,
@@ -14811,161 +14834,15 @@
   "airports": [
    "BOM",
    "MAA"
-  ]
- },
- {
-  "id": "air-amd-bom",
-  "kind": "air",
-  "name": "Ahmedabad – Mumbai",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    72.635,
-    23.077
-   ],
-   [
-    72.868,
-    19.089
-   ]
   ],
-  "airports": [
-   "AMD",
-   "BOM"
-  ]
- },
- {
-  "id": "air-amd-del",
-  "kind": "air",
-  "name": "Ahmedabad – Delhi",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    72.635,
-    23.077
-   ],
-   [
-    77.103,
-    28.567
-   ]
-  ],
-  "airports": [
-   "AMD",
-   "DEL"
-  ]
- },
- {
-  "id": "air-blr-bom",
-  "kind": "air",
-  "name": "Bengaluru – Mumbai",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    72.868,
-    19.089
-   ]
-  ],
-  "airports": [
-   "BLR",
-   "BOM"
-  ]
- },
- {
-  "id": "air-blr-del",
-  "kind": "air",
-  "name": "Bengaluru – Delhi",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    77.103,
-    28.567
-   ]
-  ],
-  "airports": [
-   "BLR",
-   "DEL"
-  ]
- },
- {
-  "id": "air-blr-goi",
-  "kind": "air",
-  "name": "Bengaluru – Goa",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    73.831,
-    15.381
-   ]
-  ],
-  "airports": [
-   "BLR",
-   "GOI"
-  ]
- },
- {
-  "id": "air-bom-del",
-  "kind": "air",
-  "name": "Mumbai – Delhi",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    77.103,
-    28.567
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "DEL"
-  ]
- },
- {
-  "id": "air-bom-goi",
-  "kind": "air",
-  "name": "Mumbai – Goa",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    73.831,
-    15.381
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "GOI"
-  ]
+  "src": "openflights"
  },
  {
   "id": "air-bom-trv",
   "kind": "air",
   "name": "Mumbai – Trivandrum",
   "cities": [],
-  "t": 6,
+  "t": 4,
   "path": [
    [
     72.868,
@@ -14979,868 +14856,8 @@
   "airports": [
    "BOM",
    "TRV"
-  ]
- },
- {
-  "id": "air-ccu-del",
-  "kind": "air",
-  "name": "Kolkata – Delhi",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    88.447,
-    22.655
-   ],
-   [
-    77.103,
-    28.567
-   ]
   ],
-  "airports": [
-   "CCU",
-   "DEL"
-  ]
- },
- {
-  "id": "air-ccu-gau",
-  "kind": "air",
-  "name": "Kolkata – Guwahati",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    88.447,
-    22.655
-   ],
-   [
-    91.586,
-    26.106
-   ]
-  ],
-  "airports": [
-   "CCU",
-   "GAU"
-  ]
- },
- {
-  "id": "air-ccu-ixb",
-  "kind": "air",
-  "name": "Kolkata – Baghdogra",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    88.447,
-    22.655
-   ],
-   [
-    88.329,
-    26.681
-   ]
-  ],
-  "airports": [
-   "CCU",
-   "IXB"
-  ]
- },
- {
-  "id": "air-del-gau",
-  "kind": "air",
-  "name": "Delhi – Guwahati",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    91.586,
-    26.106
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "GAU"
-  ]
- },
- {
-  "id": "air-del-ixb",
-  "kind": "air",
-  "name": "Delhi – Baghdogra",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    88.329,
-    26.681
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "IXB"
-  ]
- },
- {
-  "id": "air-del-ixj",
-  "kind": "air",
-  "name": "Delhi – Jammu",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    74.837,
-    32.689
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "IXJ"
-  ]
- },
- {
-  "id": "air-del-lko",
-  "kind": "air",
-  "name": "Delhi – Lucknow",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    80.889,
-    26.761
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "LKO"
-  ]
- },
- {
-  "id": "air-del-pnq",
-  "kind": "air",
-  "name": "Delhi – Pune",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    73.92,
-    18.582
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "PNQ"
-  ]
- },
- {
-  "id": "air-del-sxr",
-  "kind": "air",
-  "name": "Delhi – Srinagar",
-  "cities": [],
-  "t": 6,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    74.774,
-    33.987
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "SXR"
-  ]
- },
- {
-  "id": "air-blr-ccu",
-  "kind": "air",
-  "name": "Bengaluru – Kolkata",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    88.447,
-    22.655
-   ]
-  ],
-  "airports": [
-   "BLR",
-   "CCU"
-  ]
- },
- {
-  "id": "air-blr-cok",
-  "kind": "air",
-  "name": "Bengaluru – Kochi",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    76.402,
-    10.152
-   ]
-  ],
-  "airports": [
-   "BLR",
-   "COK"
-  ]
- },
- {
-  "id": "air-blr-hyd",
-  "kind": "air",
-  "name": "Bengaluru – Hyderabad",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    78.43,
-    17.231
-   ]
-  ],
-  "airports": [
-   "BLR",
-   "HYD"
-  ]
- },
- {
-  "id": "air-blr-maa",
-  "kind": "air",
-  "name": "Bengaluru – Chennai",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    80.169,
-    12.99
-   ]
-  ],
-  "airports": [
-   "BLR",
-   "MAA"
-  ]
- },
- {
-  "id": "air-blr-pnq",
-  "kind": "air",
-  "name": "Bengaluru – Pune",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    73.92,
-    18.582
-   ]
-  ],
-  "airports": [
-   "BLR",
-   "PNQ"
-  ]
- },
- {
-  "id": "air-bom-ccu",
-  "kind": "air",
-  "name": "Mumbai – Kolkata",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    88.447,
-    22.655
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "CCU"
-  ]
- },
- {
-  "id": "air-bom-cjb",
-  "kind": "air",
-  "name": "Mumbai – Coimbatore",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    77.043,
-    11.03
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "CJB"
-  ]
- },
- {
-  "id": "air-bom-hyd",
-  "kind": "air",
-  "name": "Mumbai – Hyderabad",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    78.43,
-    17.231
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "HYD"
-  ]
- },
- {
-  "id": "air-bom-jai",
-  "kind": "air",
-  "name": "Mumbai – Jaipur",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    75.812,
-    26.824
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "JAI"
-  ]
- },
- {
-  "id": "air-bom-lko",
-  "kind": "air",
-  "name": "Mumbai – Lucknow",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    80.889,
-    26.761
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "LKO"
-  ]
- },
- {
-  "id": "air-bom-nag",
-  "kind": "air",
-  "name": "Mumbai – Nagpur",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    79.047,
-    21.092
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "NAG"
-  ]
- },
- {
-  "id": "air-ccu-ixa",
-  "kind": "air",
-  "name": "Kolkata – Agartala",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    88.447,
-    22.655
-   ],
-   [
-    91.24,
-    23.887
-   ]
-  ],
-  "airports": [
-   "CCU",
-   "IXA"
-  ]
- },
- {
-  "id": "air-cok-maa",
-  "kind": "air",
-  "name": "Kochi – Chennai",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    76.402,
-    10.152
-   ],
-   [
-    80.169,
-    12.99
-   ]
-  ],
-  "airports": [
-   "COK",
-   "MAA"
-  ]
- },
- {
-  "id": "air-del-hyd",
-  "kind": "air",
-  "name": "Delhi – Hyderabad",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    78.43,
-    17.231
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "HYD"
-  ]
- },
- {
-  "id": "air-del-idr",
-  "kind": "air",
-  "name": "Delhi – Indore",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    75.801,
-    22.722
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "IDR"
-  ]
- },
- {
-  "id": "air-del-ixr",
-  "kind": "air",
-  "name": "Delhi – Ranchi",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    85.322,
-    23.314
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "IXR"
-  ]
- },
- {
-  "id": "air-del-maa",
-  "kind": "air",
-  "name": "Delhi – Chennai",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    80.169,
-    12.99
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "MAA"
-  ]
- },
- {
-  "id": "air-del-pat",
-  "kind": "air",
-  "name": "Delhi – Patna",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    85.088,
-    25.591
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "PAT"
-  ]
- },
- {
-  "id": "air-del-vns",
-  "kind": "air",
-  "name": "Delhi – Varanasi",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    82.859,
-    25.452
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "VNS"
-  ]
- },
- {
-  "id": "air-hyd-maa",
-  "kind": "air",
-  "name": "Hyderabad – Chennai",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    78.43,
-    17.231
-   ],
-   [
-    80.169,
-    12.99
-   ]
-  ],
-  "airports": [
-   "HYD",
-   "MAA"
-  ]
- },
- {
-  "id": "air-hyd-pnq",
-  "kind": "air",
-  "name": "Hyderabad – Pune",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    78.43,
-    17.231
-   ],
-   [
-    73.92,
-    18.582
-   ]
-  ],
-  "airports": [
-   "HYD",
-   "PNQ"
-  ]
- },
- {
-  "id": "air-bom-ixe",
-  "kind": "air",
-  "name": "Mumbai – Mangalore",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    74.89,
-    12.961
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "IXE"
-  ]
- },
- {
-  "id": "air-ccu-ixz",
-  "kind": "air",
-  "name": "Kolkata – Port Blair",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    88.447,
-    22.655
-   ],
-   [
-    92.73,
-    11.641
-   ]
-  ],
-  "airports": [
-   "CCU",
-   "IXZ"
-  ]
- },
- {
-  "id": "air-ixz-maa",
-  "kind": "air",
-  "name": "Port Blair – Chennai",
-  "cities": [],
-  "t": 5,
-  "path": [
-   [
-    92.73,
-    11.641
-   ],
-   [
-    80.169,
-    12.99
-   ]
-  ],
-  "airports": [
-   "IXZ",
-   "MAA"
-  ]
- },
- {
-  "id": "air-blr-trv",
-  "kind": "air",
-  "name": "Bengaluru – Trivandrum",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    76.92,
-    8.482
-   ]
-  ],
-  "airports": [
-   "BLR",
-   "TRV"
-  ]
- },
- {
-  "id": "air-blr-vtz",
-  "kind": "air",
-  "name": "Bengaluru – Visakhapatnam",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    83.225,
-    17.721
-   ]
-  ],
-  "airports": [
-   "BLR",
-   "VTZ"
-  ]
- },
- {
-  "id": "air-bom-idr",
-  "kind": "air",
-  "name": "Mumbai – Indore",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    75.801,
-    22.722
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "IDR"
-  ]
- },
- {
-  "id": "air-bom-ixc",
-  "kind": "air",
-  "name": "Mumbai – Chandigarh",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    76.788,
-    30.674
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "IXC"
-  ]
- },
- {
-  "id": "air-ccu-pat",
-  "kind": "air",
-  "name": "Kolkata – Patna",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    88.447,
-    22.655
-   ],
-   [
-    85.088,
-    25.591
-   ]
-  ],
-  "airports": [
-   "CCU",
-   "PAT"
-  ]
- },
- {
-  "id": "air-cjb-maa",
-  "kind": "air",
-  "name": "Coimbatore – Chennai",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    77.043,
-    11.03
-   ],
-   [
-    80.169,
-    12.99
-   ]
-  ],
-  "airports": [
-   "CJB",
-   "MAA"
-  ]
- },
- {
-  "id": "air-gau-imf",
-  "kind": "air",
-  "name": "Guwahati – Imphal",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    91.586,
-    26.106
-   ],
-   [
-    93.897,
-    24.76
-   ]
-  ],
-  "airports": [
-   "GAU",
-   "IMF"
-  ]
- },
- {
-  "id": "air-ixj-sxr",
-  "kind": "air",
-  "name": "Jammu – Srinagar",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    74.837,
-    32.689
-   ],
-   [
-    74.774,
-    33.987
-   ]
-  ],
-  "airports": [
-   "IXJ",
-   "SXR"
-  ]
+  "src": "openflights"
  },
  {
   "id": "air-maa-trv",
@@ -15861,18 +14878,41 @@
   "airports": [
    "MAA",
    "TRV"
-  ]
+  ],
+  "src": "openflights"
  },
  {
-  "id": "air-atq-del",
+  "id": "air-amd-bom",
   "kind": "air",
-  "name": "Amritsar – Delhi",
+  "name": "Ahmedabad – Mumbai",
   "cities": [],
-  "t": 4,
+  "t": 3,
   "path": [
    [
-    74.797,
-    31.71
+    72.635,
+    23.077
+   ],
+   [
+    72.868,
+    19.089
+   ]
+  ],
+  "airports": [
+   "AMD",
+   "BOM"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-amd-del",
+  "kind": "air",
+  "name": "Ahmedabad – Delhi",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    72.635,
+    23.077
    ],
    [
     77.103,
@@ -15880,177 +14920,10 @@
    ]
   ],
   "airports": [
-   "ATQ",
+   "AMD",
    "DEL"
-  ]
- },
- {
-  "id": "air-blr-ixe",
-  "kind": "air",
-  "name": "Bengaluru – Mangalore",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    74.89,
-    12.961
-   ]
   ],
-  "airports": [
-   "BLR",
-   "IXE"
-  ]
- },
- {
-  "id": "air-ded-del",
-  "kind": "air",
-  "name": "Dehradun – Delhi",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    78.18,
-    30.19
-   ],
-   [
-    77.103,
-    28.567
-   ]
-  ],
-  "airports": [
-   "DED",
-   "DEL"
-  ]
- },
- {
-  "id": "air-del-ixc",
-  "kind": "air",
-  "name": "Delhi – Chandigarh",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    76.788,
-    30.674
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "IXC"
-  ]
- },
- {
-  "id": "air-del-ixl",
-  "kind": "air",
-  "name": "Delhi – Leh",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    77.547,
-    34.136
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "IXL"
-  ]
- },
- {
-  "id": "air-del-jai",
-  "kind": "air",
-  "name": "Delhi – Jaipur",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    75.812,
-    26.824
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "JAI"
-  ]
- },
- {
-  "id": "air-del-udr",
-  "kind": "air",
-  "name": "Delhi – Udaipur",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    73.896,
-    24.618
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "UDR"
-  ]
- },
- {
-  "id": "air-goi-maa",
-  "kind": "air",
-  "name": "Goa – Chennai",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    73.831,
-    15.381
-   ],
-   [
-    80.169,
-    12.99
-   ]
-  ],
-  "airports": [
-   "GOI",
-   "MAA"
-  ]
- },
- {
-  "id": "air-ixm-maa",
-  "kind": "air",
-  "name": "Madurai – Chennai",
-  "cities": [],
-  "t": 4,
-  "path": [
-   [
-    78.093,
-    9.835
-   ],
-   [
-    80.169,
-    12.99
-   ]
-  ],
-  "airports": [
-   "IXM",
-   "MAA"
-  ]
+  "src": "openflights"
  },
  {
   "id": "air-amd-hyd",
@@ -16071,18 +14944,19 @@
   "airports": [
    "AMD",
    "HYD"
-  ]
+  ],
+  "src": "openflights"
  },
  {
-  "id": "air-bdq-bom",
+  "id": "air-blr-bom",
   "kind": "air",
-  "name": "Vadodara – Mumbai",
+  "name": "Bengaluru – Mumbai",
   "cities": [],
   "t": 3,
   "path": [
    [
-    73.226,
-    22.336
+    77.706,
+    13.198
    ],
    [
     72.868,
@@ -16090,9 +14964,274 @@
    ]
   ],
   "airports": [
-   "BDQ",
+   "BLR",
    "BOM"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-blr-ccu",
+  "kind": "air",
+  "name": "Bengaluru – Kolkata",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.706,
+    13.198
+   ],
+   [
+    88.447,
+    22.655
+   ]
+  ],
+  "airports": [
+   "BLR",
+   "CCU"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-blr-cok",
+  "kind": "air",
+  "name": "Bengaluru – Kochi",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.706,
+    13.198
+   ],
+   [
+    76.402,
+    10.152
+   ]
+  ],
+  "airports": [
+   "BLR",
+   "COK"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-blr-del",
+  "kind": "air",
+  "name": "Bengaluru – Delhi",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.706,
+    13.198
+   ],
+   [
+    77.103,
+    28.567
+   ]
+  ],
+  "airports": [
+   "BLR",
+   "DEL"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-blr-goi",
+  "kind": "air",
+  "name": "Bengaluru – Goa",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.706,
+    13.198
+   ],
+   [
+    73.831,
+    15.381
+   ]
+  ],
+  "airports": [
+   "BLR",
+   "GOI"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-blr-hyd",
+  "kind": "air",
+  "name": "Bengaluru – Hyderabad",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.706,
+    13.198
+   ],
+   [
+    78.43,
+    17.231
+   ]
+  ],
+  "airports": [
+   "BLR",
+   "HYD"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-ccu",
+  "kind": "air",
+  "name": "Mumbai – Kolkata",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    88.447,
+    22.655
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "CCU"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-cjb",
+  "kind": "air",
+  "name": "Mumbai – Coimbatore",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    77.043,
+    11.03
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "CJB"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-del",
+  "kind": "air",
+  "name": "Mumbai – Delhi",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    77.103,
+    28.567
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "DEL"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-goi",
+  "kind": "air",
+  "name": "Mumbai – Goa",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    73.831,
+    15.381
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "GOI"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-hyd",
+  "kind": "air",
+  "name": "Mumbai – Hyderabad",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    78.43,
+    17.231
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "HYD"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-ccu-del",
+  "kind": "air",
+  "name": "Kolkata – Delhi",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    88.447,
+    22.655
+   ],
+   [
+    77.103,
+    28.567
+   ]
+  ],
+  "airports": [
+   "CCU",
+   "DEL"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-ccu-gau",
+  "kind": "air",
+  "name": "Kolkata – Guwahati",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    88.447,
+    22.655
+   ],
+   [
+    91.586,
+    26.106
+   ]
+  ],
+  "airports": [
+   "CCU",
+   "GAU"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccu-hyd",
@@ -16113,12 +15252,13 @@
   "airports": [
    "CCU",
    "HYD"
-  ]
+  ],
+  "src": "openflights"
  },
  {
-  "id": "air-ccu-ixr",
+  "id": "air-ccu-ixa",
   "kind": "air",
-  "name": "Kolkata – Ranchi",
+  "name": "Kolkata – Agartala",
   "cities": [],
   "t": 3,
   "path": [
@@ -16127,14 +15267,37 @@
     22.655
    ],
    [
-    85.322,
-    23.314
+    91.24,
+    23.887
    ]
   ],
   "airports": [
    "CCU",
-   "IXR"
-  ]
+   "IXA"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-ccu-ixb",
+  "kind": "air",
+  "name": "Kolkata – Baghdogra",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    88.447,
+    22.655
+   ],
+   [
+    88.329,
+    26.681
+   ]
+  ],
+  "airports": [
+   "CCU",
+   "IXB"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccu-maa",
@@ -16155,7 +15318,30 @@
   "airports": [
    "CCU",
    "MAA"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-cok-maa",
+  "kind": "air",
+  "name": "Kochi – Chennai",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    76.402,
+    10.152
+   ],
+   [
+    80.169,
+    12.99
+   ]
+  ],
+  "airports": [
+   "COK",
+   "MAA"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-cok-trv",
@@ -16176,12 +15362,13 @@
   "airports": [
    "COK",
    "TRV"
-  ]
+  ],
+  "src": "openflights"
  },
  {
-  "id": "air-del-goi",
+  "id": "air-del-gau",
   "kind": "air",
-  "name": "Delhi – Goa",
+  "name": "Delhi – Guwahati",
   "cities": [],
   "t": 3,
   "path": [
@@ -16190,19 +15377,20 @@
     28.567
    ],
    [
-    73.831,
-    15.381
+    91.586,
+    26.106
    ]
   ],
   "airports": [
    "DEL",
-   "GOI"
-  ]
+   "GAU"
+  ],
+  "src": "openflights"
  },
  {
-  "id": "air-del-rpr",
+  "id": "air-del-hyd",
   "kind": "air",
-  "name": "Delhi – Raipur",
+  "name": "Delhi – Hyderabad",
   "cities": [],
   "t": 3,
   "path": [
@@ -16211,14 +15399,235 @@
     28.567
    ],
    [
-    81.739,
-    21.18
+    78.43,
+    17.231
    ]
   ],
   "airports": [
    "DEL",
-   "RPR"
-  ]
+   "HYD"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-idr",
+  "kind": "air",
+  "name": "Delhi – Indore",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    75.801,
+    22.722
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "IDR"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-ixb",
+  "kind": "air",
+  "name": "Delhi – Baghdogra",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    88.329,
+    26.681
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "IXB"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-ixj",
+  "kind": "air",
+  "name": "Delhi – Jammu",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    74.837,
+    32.689
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "IXJ"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-lko",
+  "kind": "air",
+  "name": "Delhi – Lucknow",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    80.889,
+    26.761
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "LKO"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-maa",
+  "kind": "air",
+  "name": "Delhi – Chennai",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    80.169,
+    12.99
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "MAA"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-pnq",
+  "kind": "air",
+  "name": "Delhi – Pune",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    73.92,
+    18.582
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "PNQ"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-sxr",
+  "kind": "air",
+  "name": "Delhi – Srinagar",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    74.774,
+    33.987
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "SXR"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-vns",
+  "kind": "air",
+  "name": "Delhi – Varanasi",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    82.859,
+    25.452
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "VNS"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-hyd-maa",
+  "kind": "air",
+  "name": "Hyderabad – Chennai",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    78.43,
+    17.231
+   ],
+   [
+    80.169,
+    12.99
+   ]
+  ],
+  "airports": [
+   "HYD",
+   "MAA"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-hyd-pnq",
+  "kind": "air",
+  "name": "Hyderabad – Pune",
+  "cities": [],
+  "t": 3,
+  "path": [
+   [
+    78.43,
+    17.231
+   ],
+   [
+    73.92,
+    18.582
+   ]
+  ],
+  "airports": [
+   "HYD",
+   "PNQ"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-hyd-vtz",
@@ -16239,96 +15648,35 @@
   "airports": [
    "HYD",
    "VTZ"
-  ]
+  ],
+  "src": "openflights"
  },
  {
-  "id": "air-maa-pnq",
+  "id": "air-ixj-sxr",
   "kind": "air",
-  "name": "Chennai – Pune",
+  "name": "Jammu – Srinagar",
   "cities": [],
   "t": 3,
   "path": [
    [
-    80.169,
-    12.99
+    74.837,
+    32.689
    ],
    [
-    73.92,
-    18.582
+    74.774,
+    33.987
    ]
   ],
   "airports": [
-   "MAA",
-   "PNQ"
-  ]
- },
- {
-  "id": "air-ajl-ccu",
-  "kind": "air",
-  "name": "Aizawl – Kolkata",
-  "cities": [],
-  "t": 3,
-  "path": [
-   [
-    92.62,
-    23.841
-   ],
-   [
-    88.447,
-    22.655
-   ]
+   "IXJ",
+   "SXR"
   ],
-  "airports": [
-   "AJL",
-   "CCU"
-  ]
+  "src": "openflights"
  },
  {
-  "id": "air-bho-bom",
+  "id": "air-bom-ixe",
   "kind": "air",
-  "name": "Bhopal – Mumbai",
-  "cities": [],
-  "t": 3,
-  "path": [
-   [
-    77.337,
-    23.288
-   ],
-   [
-    72.868,
-    19.089
-   ]
-  ],
-  "airports": [
-   "BHO",
-   "BOM"
-  ]
- },
- {
-  "id": "air-bho-del",
-  "kind": "air",
-  "name": "Bhopal – Delhi",
-  "cities": [],
-  "t": 3,
-  "path": [
-   [
-    77.337,
-    23.288
-   ],
-   [
-    77.103,
-    28.567
-   ]
-  ],
-  "airports": [
-   "BHO",
-   "DEL"
-  ]
- },
- {
-  "id": "air-bom-ccj",
-  "kind": "air",
-  "name": "Mumbai – Kozhikode",
+  "name": "Mumbai – Mangalore",
   "cities": [],
   "t": 3,
   "path": [
@@ -16337,224 +15685,15 @@
     19.089
    ],
    [
-    75.955,
-    11.137
+    74.89,
+    12.961
    ]
   ],
   "airports": [
    "BOM",
-   "CCJ"
-  ]
- },
- {
-  "id": "air-bom-ixu",
-  "kind": "air",
-  "name": "Mumbai – Chh. Sambhajinagar",
-  "cities": [],
-  "t": 3,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    75.398,
-    19.863
-   ]
+   "IXE"
   ],
-  "airports": [
-   "BOM",
-   "IXU"
-  ]
- },
- {
-  "id": "air-bom-jdh",
-  "kind": "air",
-  "name": "Mumbai – Jodhpur",
-  "cities": [],
-  "t": 3,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    73.049,
-    26.251
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "JDH"
-  ]
- },
- {
-  "id": "air-bom-raj",
-  "kind": "air",
-  "name": "Mumbai – Rajkot",
-  "cities": [],
-  "t": 3,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    70.78,
-    22.309
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "RAJ"
-  ]
- },
- {
-  "id": "air-bom-udr",
-  "kind": "air",
-  "name": "Mumbai – Udaipur",
-  "cities": [],
-  "t": 3,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    73.896,
-    24.618
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "UDR"
-  ]
- },
- {
-  "id": "air-ccu-ixs",
-  "kind": "air",
-  "name": "Kolkata – Silchar",
-  "cities": [],
-  "t": 3,
-  "path": [
-   [
-    88.447,
-    22.655
-   ],
-   [
-    92.979,
-    24.913
-   ]
-  ],
-  "airports": [
-   "CCU",
-   "IXS"
-  ]
- },
- {
-  "id": "air-del-jdh",
-  "kind": "air",
-  "name": "Delhi – Jodhpur",
-  "cities": [],
-  "t": 3,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    73.049,
-    26.251
-   ]
-  ],
-  "airports": [
-   "DEL",
-   "JDH"
-  ]
- },
- {
-  "id": "air-gau-ixs",
-  "kind": "air",
-  "name": "Guwahati – Silchar",
-  "cities": [],
-  "t": 3,
-  "path": [
-   [
-    91.586,
-    26.106
-   ],
-   [
-    92.979,
-    24.913
-   ]
-  ],
-  "airports": [
-   "GAU",
-   "IXS"
-  ]
- },
- {
-  "id": "air-hyd-rja",
-  "kind": "air",
-  "name": "Hyderabad – Rajahmundry",
-  "cities": [],
-  "t": 3,
-  "path": [
-   [
-    78.43,
-    17.231
-   ],
-   [
-    81.818,
-    17.11
-   ]
-  ],
-  "airports": [
-   "HYD",
-   "RJA"
-  ]
- },
- {
-  "id": "air-maa-trz",
-  "kind": "air",
-  "name": "Chennai – Tiruchirappalli",
-  "cities": [],
-  "t": 3,
-  "path": [
-   [
-    80.169,
-    12.99
-   ],
-   [
-    78.71,
-    10.765
-   ]
-  ],
-  "airports": [
-   "MAA",
-   "TRZ"
-  ]
- },
- {
-  "id": "air-amd-ccu",
-  "kind": "air",
-  "name": "Ahmedabad – Kolkata",
-  "cities": [],
-  "t": 2,
-  "path": [
-   [
-    72.635,
-    23.077
-   ],
-   [
-    88.447,
-    22.655
-   ]
-  ],
-  "airports": [
-   "AMD",
-   "CCU"
-  ]
+  "src": "openflights"
  },
  {
   "id": "air-amd-maa",
@@ -16575,7 +15714,8 @@
   "airports": [
    "AMD",
    "MAA"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-amd-pnq",
@@ -16596,7 +15736,8 @@
   "airports": [
    "AMD",
    "PNQ"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bbi-bom",
@@ -16617,7 +15758,8 @@
   "airports": [
    "BBI",
    "BOM"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bbi-del",
@@ -16638,7 +15780,8 @@
   "airports": [
    "BBI",
    "DEL"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bdq-del",
@@ -16659,7 +15802,162 @@
   "airports": [
    "BDQ",
    "DEL"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-blr-pnq",
+  "kind": "air",
+  "name": "Bengaluru – Pune",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    77.706,
+    13.198
+   ],
+   [
+    73.92,
+    18.582
+   ]
+  ],
+  "airports": [
+   "BLR",
+   "PNQ"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-blr-trv",
+  "kind": "air",
+  "name": "Bengaluru – Trivandrum",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    77.706,
+    13.198
+   ],
+   [
+    76.92,
+    8.482
+   ]
+  ],
+  "airports": [
+   "BLR",
+   "TRV"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-blr-vtz",
+  "kind": "air",
+  "name": "Bengaluru – Visakhapatnam",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    77.706,
+    13.198
+   ],
+   [
+    83.225,
+    17.721
+   ]
+  ],
+  "airports": [
+   "BLR",
+   "VTZ"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-idr",
+  "kind": "air",
+  "name": "Mumbai – Indore",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    75.801,
+    22.722
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "IDR"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-jai",
+  "kind": "air",
+  "name": "Mumbai – Jaipur",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    75.812,
+    26.824
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "JAI"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-lko",
+  "kind": "air",
+  "name": "Mumbai – Lucknow",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    80.889,
+    26.761
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "LKO"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-nag",
+  "kind": "air",
+  "name": "Mumbai – Nagpur",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    79.047,
+    21.092
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "NAG"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccu-dib",
@@ -16680,7 +15978,8 @@
   "airports": [
    "CCU",
    "DIB"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccu-imf",
@@ -16701,28 +16000,30 @@
   "airports": [
    "CCU",
    "IMF"
-  ]
+  ],
+  "src": "openflights"
  },
  {
-  "id": "air-ccu-nag",
+  "id": "air-cjb-maa",
   "kind": "air",
-  "name": "Kolkata – Nagpur",
+  "name": "Coimbatore – Chennai",
   "cities": [],
   "t": 2,
   "path": [
    [
-    88.447,
-    22.655
+    77.043,
+    11.03
    ],
    [
-    79.047,
-    21.092
+    80.169,
+    12.99
    ]
   ],
   "airports": [
-   "CCU",
-   "NAG"
-  ]
+   "CJB",
+   "MAA"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-cok-del",
@@ -16743,7 +16044,8 @@
   "airports": [
    "COK",
    "DEL"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-cok-hyd",
@@ -16764,7 +16066,52 @@
   "airports": [
    "COK",
    "HYD"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-goi",
+  "kind": "air",
+  "name": "Delhi – Goa",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    73.831,
+    15.381
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "GOI"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-ixr",
+  "kind": "air",
+  "name": "Delhi – Ranchi",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    85.322,
+    23.314
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "IXR"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-nag",
@@ -16785,28 +16132,74 @@
   "airports": [
    "DEL",
    "NAG"
-  ]
+  ],
+  "src": "openflights"
  },
  {
-  "id": "air-dib-gau",
+  "id": "air-del-pat",
   "kind": "air",
-  "name": "Dibrugarh – Guwahati",
+  "name": "Delhi – Patna",
   "cities": [],
   "t": 2,
   "path": [
    [
-    95.017,
-    27.484
+    77.103,
+    28.567
    ],
    [
-    91.586,
-    26.106
+    85.088,
+    25.591
    ]
   ],
   "airports": [
-   "DIB",
-   "GAU"
-  ]
+   "DEL",
+   "PAT"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-rpr",
+  "kind": "air",
+  "name": "Delhi – Raipur",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    81.739,
+    21.18
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "RPR"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-gau-imf",
+  "kind": "air",
+  "name": "Guwahati – Imphal",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    91.586,
+    26.106
+   ],
+   [
+    93.897,
+    24.76
+   ]
+  ],
+  "airports": [
+   "GAU",
+   "IMF"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-gau-ixa",
@@ -16827,7 +16220,8 @@
   "airports": [
    "GAU",
    "IXA"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-gau-ixb",
@@ -16848,7 +16242,8 @@
   "airports": [
    "GAU",
    "IXB"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-goi-hyd",
@@ -16869,7 +16264,30 @@
   "airports": [
    "GOI",
    "HYD"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-maa-pnq",
+  "kind": "air",
+  "name": "Chennai – Pune",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    80.169,
+    12.99
+   ],
+   [
+    73.92,
+    18.582
+   ]
+  ],
+  "airports": [
+   "MAA",
+   "PNQ"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-maa-vtz",
@@ -16890,280 +16308,52 @@
   "airports": [
    "MAA",
    "VTZ"
-  ]
- },
- {
-  "id": "air-nag-pnq",
-  "kind": "air",
-  "name": "Nagpur – Pune",
-  "cities": [],
-  "t": 2,
-  "path": [
-   [
-    79.047,
-    21.092
-   ],
-   [
-    73.92,
-    18.582
-   ]
   ],
-  "airports": [
-   "NAG",
-   "PNQ"
-  ]
+  "src": "openflights"
  },
  {
-  "id": "air-ajl-gau",
+  "id": "air-atq-del",
   "kind": "air",
-  "name": "Aizawl – Guwahati",
+  "name": "Amritsar – Delhi",
   "cities": [],
   "t": 2,
   "path": [
    [
-    92.62,
-    23.841
+    74.797,
+    31.71
    ],
-   [
-    91.586,
-    26.106
-   ]
-  ],
-  "airports": [
-   "AJL",
-   "GAU"
-  ]
- },
- {
-  "id": "air-bhj-bom",
-  "kind": "air",
-  "name": "Bhuj – Mumbai",
-  "cities": [],
-  "t": 2,
-  "path": [
-   [
-    69.67,
-    23.288
-   ],
-   [
-    72.868,
-    19.089
-   ]
-  ],
-  "airports": [
-   "BHJ",
-   "BOM"
-  ]
- },
- {
-  "id": "air-bhu-bom",
-  "kind": "air",
-  "name": "Bhavnagar – Mumbai",
-  "cities": [],
-  "t": 2,
-  "path": [
-   [
-    72.185,
-    21.752
-   ],
-   [
-    72.868,
-    19.089
-   ]
-  ],
-  "airports": [
-   "BHU",
-   "BOM"
-  ]
- },
- {
-  "id": "air-blr-cjb",
-  "kind": "air",
-  "name": "Bengaluru – Coimbatore",
-  "cities": [],
-  "t": 2,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    77.043,
-    11.03
-   ]
-  ],
-  "airports": [
-   "BLR",
-   "CJB"
-  ]
- },
- {
-  "id": "air-blr-idr",
-  "kind": "air",
-  "name": "Bengaluru – Indore",
-  "cities": [],
-  "t": 2,
-  "path": [
-   [
-    77.706,
-    13.198
-   ],
-   [
-    75.801,
-    22.722
-   ]
-  ],
-  "airports": [
-   "BLR",
-   "IDR"
-  ]
- },
- {
-  "id": "air-bom-pnq",
-  "kind": "air",
-  "name": "Mumbai – Pune",
-  "cities": [],
-  "t": 2,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    73.92,
-    18.582
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "PNQ"
-  ]
- },
- {
-  "id": "air-bom-rpr",
-  "kind": "air",
-  "name": "Mumbai – Raipur",
-  "cities": [],
-  "t": 2,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    81.739,
-    21.18
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "RPR"
-  ]
- },
- {
-  "id": "air-bom-vtz",
-  "kind": "air",
-  "name": "Mumbai – Visakhapatnam",
-  "cities": [],
-  "t": 2,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    83.225,
-    17.721
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "VTZ"
-  ]
- },
- {
-  "id": "air-ccu-vns",
-  "kind": "air",
-  "name": "Kolkata – Varanasi",
-  "cities": [],
-  "t": 2,
-  "path": [
-   [
-    88.447,
-    22.655
-   ],
-   [
-    82.859,
-    25.452
-   ]
-  ],
-  "airports": [
-   "CCU",
-   "VNS"
-  ]
- },
- {
-  "id": "air-ccu-vtz",
-  "kind": "air",
-  "name": "Kolkata – Visakhapatnam",
-  "cities": [],
-  "t": 2,
-  "path": [
-   [
-    88.447,
-    22.655
-   ],
-   [
-    83.225,
-    17.721
-   ]
-  ],
-  "airports": [
-   "CCU",
-   "VTZ"
-  ]
- },
- {
-  "id": "air-del-gop",
-  "kind": "air",
-  "name": "Delhi – Gorakhpur",
-  "cities": [],
-  "t": 2,
-  "path": [
    [
     77.103,
     28.567
-   ],
-   [
-    83.45,
-    26.74
    ]
   ],
   "airports": [
-   "DEL",
-   "GOP"
-  ]
+   "ATQ",
+   "DEL"
+  ],
+  "src": "openflights"
  },
  {
-  "id": "air-idr-pnq",
+  "id": "air-blr-ixe",
   "kind": "air",
-  "name": "Indore – Pune",
+  "name": "Bengaluru – Mangalore",
   "cities": [],
   "t": 2,
   "path": [
    [
-    75.801,
-    22.722
+    77.706,
+    13.198
    ],
    [
-    73.92,
-    18.582
+    74.89,
+    12.961
    ]
   ],
   "airports": [
-   "IDR",
-   "PNQ"
-  ]
+   "BLR",
+   "IXE"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccj-cok",
@@ -17184,7 +16374,52 @@
   "airports": [
    "CCJ",
    "COK"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-ccu-ixz",
+  "kind": "air",
+  "name": "Kolkata – Port Blair",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    88.447,
+    22.655
+   ],
+   [
+    92.73,
+    11.641
+   ]
+  ],
+  "airports": [
+   "CCU",
+   "IXZ"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-ded-del",
+  "kind": "air",
+  "name": "Dehradun – Delhi",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    78.18,
+    30.19
+   ],
+   [
+    77.103,
+    28.567
+   ]
+  ],
+  "airports": [
+   "DED",
+   "DEL"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-dhm",
@@ -17205,7 +16440,30 @@
   "airports": [
    "DEL",
    "DHM"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-ixc",
+  "kind": "air",
+  "name": "Delhi – Chandigarh",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    76.788,
+    30.674
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "IXC"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-ixu",
@@ -17226,7 +16484,30 @@
   "airports": [
    "DEL",
    "IXU"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-jai",
+  "kind": "air",
+  "name": "Delhi – Jaipur",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    75.812,
+    26.824
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "JAI"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-jlr",
@@ -17247,7 +16528,8 @@
   "airports": [
    "DEL",
    "JLR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-stv",
@@ -17268,7 +16550,52 @@
   "airports": [
    "DEL",
    "STV"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-udr",
+  "kind": "air",
+  "name": "Delhi – Udaipur",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    73.896,
+    24.618
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "UDR"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-goi-maa",
+  "kind": "air",
+  "name": "Goa – Chennai",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    73.831,
+    15.381
+   ],
+   [
+    80.169,
+    12.99
+   ]
+  ],
+  "airports": [
+   "GOI",
+   "MAA"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-goi-pnq",
@@ -17289,7 +16616,8 @@
   "airports": [
    "GOI",
    "PNQ"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-hyd-tir",
@@ -17310,7 +16638,8 @@
   "airports": [
    "HYD",
    "TIR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-hyd-vga",
@@ -17331,7 +16660,52 @@
   "airports": [
    "HYD",
    "VGA"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-ixm-maa",
+  "kind": "air",
+  "name": "Madurai – Chennai",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    78.093,
+    9.835
+   ],
+   [
+    80.169,
+    12.99
+   ]
+  ],
+  "airports": [
+   "IXM",
+   "MAA"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-ixz-maa",
+  "kind": "air",
+  "name": "Port Blair – Chennai",
+  "cities": [],
+  "t": 2,
+  "path": [
+   [
+    92.73,
+    11.641
+   ],
+   [
+    80.169,
+    12.99
+   ]
+  ],
+  "airports": [
+   "IXZ",
+   "MAA"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-amd-blr",
@@ -17352,7 +16726,30 @@
   "airports": [
    "AMD",
    "BLR"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-amd-ccu",
+  "kind": "air",
+  "name": "Ahmedabad – Kolkata",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    72.635,
+    23.077
+   ],
+   [
+    88.447,
+    22.655
+   ]
+  ],
+  "airports": [
+   "AMD",
+   "CCU"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-amd-goi",
@@ -17373,7 +16770,8 @@
   "airports": [
    "AMD",
    "GOI"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-amd-jai",
@@ -17394,7 +16792,8 @@
   "airports": [
    "AMD",
    "JAI"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bbi-blr",
@@ -17415,7 +16814,8 @@
   "airports": [
    "BBI",
    "BLR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bbi-ccu",
@@ -17436,7 +16836,8 @@
   "airports": [
    "BBI",
    "CCU"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bbi-hyd",
@@ -17457,7 +16858,8 @@
   "airports": [
    "BBI",
    "HYD"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bbi-vtz",
@@ -17478,7 +16880,30 @@
   "airports": [
    "BBI",
    "VTZ"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bdq-bom",
+  "kind": "air",
+  "name": "Vadodara – Mumbai",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    73.226,
+    22.336
+   ],
+   [
+    72.868,
+    19.089
+   ]
+  ],
+  "airports": [
+   "BDQ",
+   "BOM"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-blr-gau",
@@ -17499,7 +16924,8 @@
   "airports": [
    "BLR",
    "GAU"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-blr-jai",
@@ -17520,7 +16946,8 @@
   "airports": [
    "BLR",
    "JAI"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-blr-lko",
@@ -17541,7 +16968,8 @@
   "airports": [
    "BLR",
    "LKO"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-blr-nag",
@@ -17562,7 +16990,8 @@
   "airports": [
    "BLR",
    "NAG"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-gau",
@@ -17583,7 +17012,30 @@
   "airports": [
    "BOM",
    "GAU"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-ixc",
+  "kind": "air",
+  "name": "Mumbai – Chandigarh",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    76.788,
+    30.674
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "IXC"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-ixj",
@@ -17604,7 +17056,8 @@
   "airports": [
    "BOM",
    "IXJ"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-pat",
@@ -17625,7 +17078,8 @@
   "airports": [
    "BOM",
    "PAT"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-sxr",
@@ -17646,7 +17100,30 @@
   "airports": [
    "BOM",
    "SXR"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-ccu-ixr",
+  "kind": "air",
+  "name": "Kolkata – Ranchi",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    88.447,
+    22.655
+   ],
+   [
+    85.322,
+    23.314
+   ]
+  ],
+  "airports": [
+   "CCU",
+   "IXR"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccu-jai",
@@ -17667,7 +17144,52 @@
   "airports": [
    "CCU",
    "JAI"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-ccu-nag",
+  "kind": "air",
+  "name": "Kolkata – Nagpur",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    88.447,
+    22.655
+   ],
+   [
+    79.047,
+    21.092
+   ]
+  ],
+  "airports": [
+   "CCU",
+   "NAG"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-ccu-pat",
+  "kind": "air",
+  "name": "Kolkata – Patna",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    88.447,
+    22.655
+   ],
+   [
+    85.088,
+    25.591
+   ]
+  ],
+  "airports": [
+   "CCU",
+   "PAT"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccu-pnq",
@@ -17688,7 +17210,8 @@
   "airports": [
    "CCU",
    "PNQ"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccu-rpr",
@@ -17709,7 +17232,8 @@
   "airports": [
    "CCU",
    "RPR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-cjb-del",
@@ -17730,7 +17254,8 @@
   "airports": [
    "CJB",
    "DEL"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-dib",
@@ -17751,7 +17276,30 @@
   "airports": [
    "DEL",
    "DIB"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-dib-gau",
+  "kind": "air",
+  "name": "Dibrugarh – Guwahati",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    95.017,
+    27.484
+   ],
+   [
+    91.586,
+    26.106
+   ]
+  ],
+  "airports": [
+   "DIB",
+   "GAU"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-hyd-jai",
@@ -17772,7 +17320,8 @@
   "airports": [
    "HYD",
    "JAI"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-hyd-rpr",
@@ -17793,7 +17342,8 @@
   "airports": [
    "HYD",
    "RPR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-idr-nag",
@@ -17814,7 +17364,8 @@
   "airports": [
    "IDR",
    "NAG"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-idr-rpr",
@@ -17835,7 +17386,8 @@
   "airports": [
    "IDR",
    "RPR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-imf-ixa",
@@ -17856,7 +17408,8 @@
   "airports": [
    "IMF",
    "IXA"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-ixr",
@@ -17877,7 +17430,8 @@
   "airports": [
    "BOM",
    "IXR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ixr-pat",
@@ -17898,7 +17452,8 @@
   "airports": [
    "IXR",
    "PAT"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-lko-pat",
@@ -17919,91 +17474,30 @@
   "airports": [
    "LKO",
    "PAT"
-  ]
+  ],
+  "src": "openflights"
  },
  {
-  "id": "air-bom-diu",
+  "id": "air-nag-pnq",
   "kind": "air",
-  "name": "Mumbai – Diu",
+  "name": "Nagpur – Pune",
   "cities": [],
   "t": 1,
   "path": [
    [
-    72.868,
-    19.089
+    79.047,
+    21.092
    ],
    [
-    70.921,
-    20.713
+    73.92,
+    18.582
    ]
   ],
   "airports": [
-   "BOM",
-   "DIU"
-  ]
- },
- {
-  "id": "air-diu-pbd",
-  "kind": "air",
-  "name": "Diu – Porbandar",
-  "cities": [],
-  "t": 1,
-  "path": [
-   [
-    70.921,
-    20.713
-   ],
-   [
-    69.657,
-    21.649
-   ]
+   "NAG",
+   "PNQ"
   ],
-  "airports": [
-   "DIU",
-   "PBD"
-  ]
- },
- {
-  "id": "air-bom-pbd",
-  "kind": "air",
-  "name": "Mumbai – Porbandar",
-  "cities": [],
-  "t": 1,
-  "path": [
-   [
-    72.868,
-    19.089
-   ],
-   [
-    69.657,
-    21.649
-   ]
-  ],
-  "airports": [
-   "BOM",
-   "PBD"
-  ]
- },
- {
-  "id": "air-bho-rpr",
-  "kind": "air",
-  "name": "Bhopal – Raipur",
-  "cities": [],
-  "t": 1,
-  "path": [
-   [
-    77.337,
-    23.288
-   ],
-   [
-    81.739,
-    21.18
-   ]
-  ],
-  "airports": [
-   "BHO",
-   "RPR"
-  ]
+  "src": "openflights"
  },
  {
   "id": "air-agr-bom",
@@ -18024,7 +17518,8 @@
   "airports": [
    "AGR",
    "BOM"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-agr-hjr",
@@ -18045,7 +17540,8 @@
   "airports": [
    "AGR",
    "HJR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-agx-cok",
@@ -18066,7 +17562,30 @@
   "airports": [
    "AGX",
    "COK"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-ajl-ccu",
+  "kind": "air",
+  "name": "Aizawl – Kolkata",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    92.62,
+    23.841
+   ],
+   [
+    88.447,
+    22.655
+   ]
+  ],
+  "airports": [
+   "AJL",
+   "CCU"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ajl-imf",
@@ -18087,7 +17606,8 @@
   "airports": [
    "AJL",
    "IMF"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bbi-ixz",
@@ -18108,7 +17628,52 @@
   "airports": [
    "BBI",
    "IXZ"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bho-bom",
+  "kind": "air",
+  "name": "Bhopal – Mumbai",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    77.337,
+    23.288
+   ],
+   [
+    72.868,
+    19.089
+   ]
+  ],
+  "airports": [
+   "BHO",
+   "BOM"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bho-del",
+  "kind": "air",
+  "name": "Bhopal – Delhi",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    77.337,
+    23.288
+   ],
+   [
+    77.103,
+    28.567
+   ]
+  ],
+  "airports": [
+   "BHO",
+   "DEL"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-gwl",
@@ -18129,7 +17694,8 @@
   "airports": [
    "BOM",
    "GWL"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-ixd",
@@ -18150,7 +17716,52 @@
   "airports": [
    "BOM",
    "IXD"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-ixu",
+  "kind": "air",
+  "name": "Mumbai – Chh. Sambhajinagar",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    75.398,
+    19.863
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "IXU"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-jdh",
+  "kind": "air",
+  "name": "Mumbai – Jodhpur",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    73.049,
+    26.251
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "JDH"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-jga",
@@ -18171,7 +17782,52 @@
   "airports": [
    "BOM",
    "JGA"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-rpr",
+  "kind": "air",
+  "name": "Mumbai – Raipur",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    81.739,
+    21.18
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "RPR"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-udr",
+  "kind": "air",
+  "name": "Mumbai – Udaipur",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    73.896,
+    24.618
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "UDR"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-vns",
@@ -18192,7 +17848,8 @@
   "airports": [
    "BOM",
    "VNS"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccj-cjb",
@@ -18213,7 +17870,8 @@
   "airports": [
    "CCJ",
    "CJB"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccu-dmu",
@@ -18234,7 +17892,30 @@
   "airports": [
    "CCU",
    "DMU"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-ccu-ixs",
+  "kind": "air",
+  "name": "Kolkata – Silchar",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    88.447,
+    22.655
+   ],
+   [
+    92.979,
+    24.913
+   ]
+  ],
+  "airports": [
+   "CCU",
+   "IXS"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccu-shl",
@@ -18255,7 +17936,8 @@
   "airports": [
    "CCU",
    "SHL"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ded-lko",
@@ -18276,7 +17958,8 @@
   "airports": [
    "DED",
    "LKO"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-ixd",
@@ -18297,7 +17980,52 @@
   "airports": [
    "DEL",
    "IXD"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-ixl",
+  "kind": "air",
+  "name": "Delhi – Leh",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    77.547,
+    34.136
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "IXL"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-del-jdh",
+  "kind": "air",
+  "name": "Delhi – Jodhpur",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    73.049,
+    26.251
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "JDH"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-knu",
@@ -18318,7 +18046,8 @@
   "airports": [
    "DEL",
    "KNU"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-kuu",
@@ -18339,7 +18068,8 @@
   "airports": [
    "DEL",
    "KUU"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-luh",
@@ -18360,7 +18090,8 @@
   "airports": [
    "DEL",
    "LUH"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-vtz",
@@ -18381,7 +18112,8 @@
   "airports": [
    "DEL",
    "VTZ"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-dib-dmu",
@@ -18402,7 +18134,30 @@
   "airports": [
    "DIB",
    "DMU"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-gau-ixs",
+  "kind": "air",
+  "name": "Guwahati – Silchar",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    91.586,
+    26.106
+   ],
+   [
+    92.979,
+    24.913
+   ]
+  ],
+  "airports": [
+   "GAU",
+   "IXS"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-hjr-vns",
@@ -18423,7 +18178,8 @@
   "airports": [
    "HJR",
    "VNS"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-imf-ixs",
@@ -18444,7 +18200,8 @@
   "airports": [
    "IMF",
    "IXS"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ixj-ixl",
@@ -18465,7 +18222,8 @@
   "airports": [
    "IXJ",
    "IXL"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ixl-sxr",
@@ -18486,7 +18244,8 @@
   "airports": [
    "IXL",
    "SXR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-ixz",
@@ -18507,7 +18266,8 @@
   "airports": [
    "DEL",
    "IXZ"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-nag-rpr",
@@ -18528,7 +18288,8 @@
   "airports": [
    "NAG",
    "RPR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-rpr-vtz",
@@ -18549,7 +18310,8 @@
   "airports": [
    "RPR",
    "VTZ"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-agr-vns",
@@ -18570,7 +18332,52 @@
   "airports": [
    "AGR",
    "VNS"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-vtz",
+  "kind": "air",
+  "name": "Mumbai – Visakhapatnam",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    83.225,
+    17.721
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "VTZ"
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-bom-ccj",
+  "kind": "air",
+  "name": "Mumbai – Kozhikode",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    72.868,
+    19.089
+   ],
+   [
+    75.955,
+    11.137
+   ]
+  ],
+  "airports": [
+   "BOM",
+   "CCJ"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccj-ixe",
@@ -18591,7 +18398,30 @@
   "airports": [
    "CCJ",
    "IXE"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-maa-trz",
+  "kind": "air",
+  "name": "Chennai – Tiruchirappalli",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    80.169,
+    12.99
+   ],
+   [
+    78.71,
+    10.765
+   ]
+  ],
+  "airports": [
+   "MAA",
+   "TRZ"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-atq-bom",
@@ -18612,7 +18442,8 @@
   "airports": [
    "ATQ",
    "BOM"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-atq-sxr",
@@ -18633,7 +18464,8 @@
   "airports": [
    "ATQ",
    "SXR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-blr-ccj",
@@ -18654,7 +18486,8 @@
   "airports": [
    "BLR",
    "CCJ"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-blr-hbx",
@@ -18675,7 +18508,8 @@
   "airports": [
    "BLR",
    "HBX"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-blr-ixg",
@@ -18696,7 +18530,8 @@
   "airports": [
    "BLR",
    "IXG"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-blr-myq",
@@ -18717,7 +18552,8 @@
   "airports": [
    "BLR",
    "MYQ"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-blr-vga",
@@ -18738,7 +18574,8 @@
   "airports": [
    "BLR",
    "VGA"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-hbx",
@@ -18759,7 +18596,8 @@
   "airports": [
    "BOM",
    "HBX"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-jlr",
@@ -18780,7 +18618,8 @@
   "airports": [
    "BOM",
    "JLR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-bom-stv",
@@ -18801,7 +18640,8 @@
   "airports": [
    "BOM",
    "STV"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ccj-maa",
@@ -18822,7 +18662,8 @@
   "airports": [
    "CCJ",
    "MAA"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-cjb-hyd",
@@ -18843,7 +18684,8 @@
   "airports": [
    "CJB",
    "HYD"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-cok-pnq",
@@ -18864,7 +18706,8 @@
   "airports": [
    "COK",
    "PNQ"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-hyd-idr",
@@ -18885,7 +18728,8 @@
   "airports": [
    "HYD",
    "IDR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-hyd-ixm",
@@ -18906,7 +18750,30 @@
   "airports": [
    "HYD",
    "IXM"
-  ]
+  ],
+  "src": "openflights"
+ },
+ {
+  "id": "air-hyd-rja",
+  "kind": "air",
+  "name": "Hyderabad – Rajahmundry",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    78.43,
+    17.231
+   ],
+   [
+    81.818,
+    17.11
+   ]
+  ],
+  "airports": [
+   "HYD",
+   "RJA"
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-ixc-sxr",
@@ -18927,7 +18794,8 @@
   "airports": [
    "IXC",
    "SXR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-maa-tcr",
@@ -18948,7 +18816,8 @@
   "airports": [
    "MAA",
    "TCR"
-  ]
+  ],
+  "src": "openflights"
  },
  {
   "id": "air-del-gox",
@@ -18969,7 +18838,8 @@
   "airports": [
    "DEL",
    "GOX"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bom-gox",
@@ -18990,7 +18860,8 @@
   "airports": [
    "BOM",
    "GOX"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-gox",
@@ -19011,7 +18882,8 @@
   "airports": [
    "BLR",
    "GOX"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-gox-hyd",
@@ -19032,7 +18904,8 @@
   "airports": [
    "GOX",
    "HYD"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-amd-gox",
@@ -19053,7 +18926,8 @@
   "airports": [
    "AMD",
    "GOX"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-gox-pnq",
@@ -19074,7 +18948,8 @@
   "airports": [
    "GOX",
    "PNQ"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ayj-del",
@@ -19095,7 +18970,8 @@
   "airports": [
    "AYJ",
    "DEL"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ayj-bom",
@@ -19116,7 +18992,8 @@
   "airports": [
    "AYJ",
    "BOM"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-amd-ayj",
@@ -19137,7 +19014,8 @@
   "airports": [
    "AMD",
    "AYJ"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ayj-blr",
@@ -19158,7 +19036,8 @@
   "airports": [
    "AYJ",
    "BLR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-dgh",
@@ -19179,7 +19058,8 @@
   "airports": [
    "DEL",
    "DGH"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ccu-dgh",
@@ -19200,7 +19080,8 @@
   "airports": [
    "CCU",
    "DGH"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-dgh",
@@ -19221,28 +19102,8 @@
   "airports": [
    "BLR",
    "DGH"
-  ]
- },
- {
-  "id": "air-del-kbk",
-  "kind": "air",
-  "name": "Delhi – Kushinagar",
-  "cities": [],
-  "t": 1,
-  "path": [
-   [
-    77.103,
-    28.567
-   ],
-   [
-    83.954,
-    26.776
-   ]
   ],
-  "airports": [
-   "DEL",
-   "KBK"
-  ]
+  "src": "curated"
  },
  {
   "id": "air-blr-rqy",
@@ -19263,7 +19124,8 @@
   "airports": [
    "BLR",
    "RQY"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-rqy",
@@ -19284,7 +19146,8 @@
   "airports": [
    "HYD",
    "RQY"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-goi-rqy",
@@ -19305,7 +19168,8 @@
   "airports": [
    "GOI",
    "RQY"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-hsr",
@@ -19326,7 +19190,8 @@
   "airports": [
    "DEL",
    "HSR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bom-hsr",
@@ -19347,7 +19212,8 @@
   "airports": [
    "BOM",
    "HSR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-hsr",
@@ -19368,7 +19234,8 @@
   "airports": [
    "BLR",
    "HSR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hsr-hyd",
@@ -19389,7 +19256,8 @@
   "airports": [
    "HSR",
    "HYD"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hsr-pnq",
@@ -19410,7 +19278,8 @@
   "airports": [
    "HSR",
    "PNQ"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-hgi",
@@ -19431,7 +19300,8 @@
   "airports": [
    "DEL",
    "HGI"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ccu-hgi",
@@ -19452,7 +19322,8 @@
   "airports": [
    "CCU",
    "HGI"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-gau-hgi",
@@ -19473,7 +19344,8 @@
   "airports": [
    "GAU",
    "HGI"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-dbr-del",
@@ -19494,7 +19366,8 @@
   "airports": [
    "DBR",
    "DEL"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bom-dbr",
@@ -19515,7 +19388,8 @@
   "airports": [
    "BOM",
    "DBR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-dbr",
@@ -19536,7 +19410,8 @@
   "airports": [
    "BLR",
    "DBR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-dbr-hyd",
@@ -19557,7 +19432,8 @@
   "airports": [
    "DBR",
    "HYD"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ccu-dbr",
@@ -19578,7 +19454,8 @@
   "airports": [
    "CCU",
    "DBR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-jrg",
@@ -19599,7 +19476,8 @@
   "airports": [
    "DEL",
    "JRG"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-jrg",
@@ -19620,7 +19498,8 @@
   "airports": [
    "BLR",
    "JRG"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-jrg",
@@ -19641,7 +19520,8 @@
   "airports": [
    "HYD",
    "JRG"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ccu-jrg",
@@ -19662,7 +19542,8 @@
   "airports": [
    "CCU",
    "JRG"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bek-bom",
@@ -19683,7 +19564,8 @@
   "airports": [
    "BEK",
    "BOM"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bek-blr",
@@ -19704,7 +19586,8 @@
   "airports": [
    "BEK",
    "BLR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-gbi",
@@ -19725,7 +19608,8 @@
   "airports": [
    "BLR",
    "GBI"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-kjb",
@@ -19746,7 +19630,8 @@
   "airports": [
    "BLR",
    "KJB"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-kjb-maa",
@@ -19767,7 +19652,8 @@
   "airports": [
    "KJB",
    "MAA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-aip-del",
@@ -19788,7 +19674,8 @@
   "airports": [
    "AIP",
    "DEL"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-aip-bom",
@@ -19809,7 +19696,8 @@
   "airports": [
    "AIP",
    "BOM"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-gay",
@@ -19830,7 +19718,8 @@
   "airports": [
    "DEL",
    "GAY"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ccu-gay",
@@ -19851,7 +19740,8 @@
   "airports": [
    "CCU",
    "GAY"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-pgh",
@@ -19872,7 +19762,8 @@
   "airports": [
    "DEL",
    "PGH"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ccu-jrh",
@@ -19893,7 +19784,8 @@
   "airports": [
    "CCU",
    "JRH"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-jrh",
@@ -19914,7 +19806,8 @@
   "airports": [
    "DEL",
    "JRH"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ccu-ixi",
@@ -19935,7 +19828,8 @@
   "airports": [
    "CCU",
    "IXI"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-gau-ixi",
@@ -19956,7 +19850,8 @@
   "airports": [
    "GAU",
    "IXI"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-sag",
@@ -19977,7 +19872,8 @@
   "airports": [
    "DEL",
    "SAG"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-sag",
@@ -19998,7 +19894,8 @@
   "airports": [
    "BLR",
    "SAG"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-sag",
@@ -20019,7 +19916,8 @@
   "airports": [
    "HYD",
    "SAG"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-maa-sag",
@@ -20040,7 +19938,8 @@
   "airports": [
    "MAA",
    "SAG"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-jsa",
@@ -20061,7 +19960,8 @@
   "airports": [
    "DEL",
    "JSA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bom-jsa",
@@ -20082,7 +19982,8 @@
   "airports": [
    "BOM",
    "JSA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-tcr",
@@ -20103,7 +20004,8 @@
   "airports": [
    "BLR",
    "TCR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bom-ixk",
@@ -20124,7 +20026,8 @@
   "airports": [
    "BOM",
    "IXK"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-sxv",
@@ -20145,7 +20048,8 @@
   "airports": [
    "BLR",
    "SXV"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-sxv",
@@ -20166,7 +20070,8 @@
   "airports": [
    "HYD",
    "SXV"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-cdp-hyd",
@@ -20187,7 +20092,8 @@
   "airports": [
    "CDP",
    "HYD"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-cdp-maa",
@@ -20208,7 +20114,8 @@
   "airports": [
    "CDP",
    "MAA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-rdp",
@@ -20229,7 +20136,8 @@
   "airports": [
    "DEL",
    "RDP"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-rdp",
@@ -20250,7 +20158,8 @@
   "airports": [
    "BLR",
    "RDP"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-kqh",
@@ -20271,7 +20180,8 @@
   "airports": [
    "HYD",
    "KQH"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bom-kqh",
@@ -20292,7 +20202,8 @@
   "airports": [
    "BOM",
    "KQH"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-jgb-rpr",
@@ -20313,7 +20224,8 @@
   "airports": [
    "JGB",
    "RPR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-jgb",
@@ -20334,7 +20246,8 @@
   "airports": [
    "HYD",
    "JGB"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-ixu",
@@ -20355,7 +20268,8 @@
   "airports": [
    "HYD",
    "IXU"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-ixu",
@@ -20376,7 +20290,8 @@
   "airports": [
    "BLR",
    "IXU"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-nmi",
@@ -20397,7 +20312,8 @@
   "airports": [
    "DEL",
    "NMI"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-nmi",
@@ -20418,7 +20334,8 @@
   "airports": [
    "BLR",
    "NMI"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-nmi",
@@ -20439,7 +20356,8 @@
   "airports": [
    "HYD",
    "NMI"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-goi-nmi",
@@ -20460,7 +20378,8 @@
   "airports": [
    "GOI",
    "NMI"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-hdo",
@@ -20481,7 +20400,8 @@
   "airports": [
    "BLR",
    "HDO"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-goi-hdo",
@@ -20502,28 +20422,8 @@
   "airports": [
    "GOI",
    "HDO"
-  ]
- },
- {
-  "id": "air-hdo-kbk",
-  "kind": "air",
-  "name": "Ghaziabad (Hindon) – Kushinagar",
-  "cities": [],
-  "t": 1,
-  "path": [
-   [
-    77.346,
-    28.704
-   ],
-   [
-    83.954,
-    26.776
-   ]
   ],
-  "airports": [
-   "HDO",
-   "KBK"
-  ]
+  "src": "curated"
  },
  {
   "id": "air-blr-pat",
@@ -20544,7 +20444,8 @@
   "airports": [
    "BLR",
    "PAT"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-vns",
@@ -20565,7 +20466,8 @@
   "airports": [
    "BLR",
    "VNS"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-ixr",
@@ -20586,7 +20488,8 @@
   "airports": [
    "BLR",
    "IXR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-ixb",
@@ -20607,7 +20510,8 @@
   "airports": [
    "BLR",
    "IXB"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-rpr",
@@ -20628,7 +20532,30 @@
   "airports": [
    "BLR",
    "RPR"
-  ]
+  ],
+  "src": "curated"
+ },
+ {
+  "id": "air-blr-idr",
+  "kind": "air",
+  "name": "Bengaluru – Indore",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    77.706,
+    13.198
+   ],
+   [
+    75.801,
+    22.722
+   ]
+  ],
+  "airports": [
+   "BLR",
+   "IDR"
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-ixz",
@@ -20649,7 +20576,8 @@
   "airports": [
    "BLR",
    "IXZ"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-ixc",
@@ -20670,7 +20598,8 @@
   "airports": [
    "BLR",
    "IXC"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-sxr",
@@ -20691,7 +20620,8 @@
   "airports": [
    "BLR",
    "SXR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-atq-blr",
@@ -20712,7 +20642,8 @@
   "airports": [
    "ATQ",
    "BLR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-udr",
@@ -20733,7 +20664,8 @@
   "airports": [
    "BLR",
    "UDR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bho-blr",
@@ -20754,7 +20686,8 @@
   "airports": [
    "BHO",
    "BLR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-ixm",
@@ -20775,7 +20708,8 @@
   "airports": [
    "BLR",
    "IXM"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-trz",
@@ -20796,7 +20730,8 @@
   "airports": [
    "BLR",
    "TRZ"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-tir",
@@ -20817,7 +20752,8 @@
   "airports": [
    "BLR",
    "TIR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-blr-rja",
@@ -20838,7 +20774,8 @@
   "airports": [
    "BLR",
    "RJA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-lko",
@@ -20859,7 +20796,8 @@
   "airports": [
    "HYD",
    "LKO"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-pat",
@@ -20880,7 +20818,8 @@
   "airports": [
    "HYD",
    "PAT"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-vns",
@@ -20901,7 +20840,8 @@
   "airports": [
    "HYD",
    "VNS"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-ixr",
@@ -20922,7 +20862,8 @@
   "airports": [
    "HYD",
    "IXR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-gau-hyd",
@@ -20943,7 +20884,8 @@
   "airports": [
    "GAU",
    "HYD"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-nag",
@@ -20964,7 +20906,8 @@
   "airports": [
    "HYD",
    "NAG"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-trv",
@@ -20985,7 +20928,8 @@
   "airports": [
    "HYD",
    "TRV"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-hyd-ixz",
@@ -21006,7 +20950,8 @@
   "airports": [
    "HYD",
    "IXZ"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bom-gop",
@@ -21027,7 +20972,8 @@
   "airports": [
    "BOM",
    "GOP"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bom-ixl",
@@ -21048,7 +20994,8 @@
   "airports": [
    "BOM",
    "IXL"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bom-ded",
@@ -21069,7 +21016,8 @@
   "airports": [
    "BOM",
    "DED"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bom-ixb",
@@ -21090,7 +21038,8 @@
   "airports": [
    "BOM",
    "IXB"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bom-ixz",
@@ -21111,7 +21060,8 @@
   "airports": [
    "BOM",
    "IXZ"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-trv",
@@ -21132,7 +21082,8 @@
   "airports": [
    "DEL",
    "TRV"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-ixm",
@@ -21153,7 +21104,8 @@
   "airports": [
    "DEL",
    "IXM"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-tir",
@@ -21174,7 +21126,8 @@
   "airports": [
    "DEL",
    "TIR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-vga",
@@ -21195,7 +21148,8 @@
   "airports": [
    "DEL",
    "VGA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-rja",
@@ -21216,7 +21170,8 @@
   "airports": [
    "DEL",
    "RJA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-ixe",
@@ -21237,7 +21192,8 @@
   "airports": [
    "DEL",
    "IXE"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-hbx",
@@ -21258,7 +21214,8 @@
   "airports": [
    "DEL",
    "HBX"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-ixg",
@@ -21279,7 +21236,8 @@
   "airports": [
    "DEL",
    "IXG"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ajl-del",
@@ -21300,7 +21258,8 @@
   "airports": [
    "AJL",
    "DEL"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-imf",
@@ -21321,7 +21280,8 @@
   "airports": [
    "DEL",
    "IMF"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-ixa",
@@ -21342,7 +21302,8 @@
   "airports": [
    "DEL",
    "IXA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-shl",
@@ -21363,7 +21324,8 @@
   "airports": [
    "DEL",
    "SHL"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-dmu",
@@ -21384,7 +21346,8 @@
   "airports": [
    "DEL",
    "DMU"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-jga",
@@ -21405,7 +21368,8 @@
   "airports": [
    "DEL",
    "JGA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bhj-del",
@@ -21426,7 +21390,8 @@
   "airports": [
    "BHJ",
    "DEL"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-pbd",
@@ -21447,7 +21412,8 @@
   "airports": [
    "DEL",
    "PBD"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-diu",
@@ -21468,7 +21434,8 @@
   "airports": [
    "DEL",
    "DIU"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-hjr",
@@ -21489,7 +21456,30 @@
   "airports": [
    "DEL",
    "HJR"
-  ]
+  ],
+  "src": "curated"
+ },
+ {
+  "id": "air-del-gop",
+  "kind": "air",
+  "name": "Delhi – Gorakhpur",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    77.103,
+    28.567
+   ],
+   [
+    83.45,
+    26.74
+   ]
+  ],
+  "airports": [
+   "DEL",
+   "GOP"
+  ],
+  "src": "curated"
  },
  {
   "id": "air-del-gwl",
@@ -21510,28 +21500,30 @@
   "airports": [
    "DEL",
    "GWL"
-  ]
+  ],
+  "src": "curated"
  },
  {
-  "id": "air-del-raj",
+  "id": "air-ccu-vns",
   "kind": "air",
-  "name": "Delhi – Rajkot",
+  "name": "Kolkata – Varanasi",
   "cities": [],
   "t": 1,
   "path": [
    [
-    77.103,
-    28.567
+    88.447,
+    22.655
    ],
    [
-    70.78,
-    22.309
+    82.859,
+    25.452
    ]
   ],
   "airports": [
-   "DEL",
-   "RAJ"
-  ]
+   "CCU",
+   "VNS"
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ccu-lko",
@@ -21552,7 +21544,8 @@
   "airports": [
    "CCU",
    "LKO"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ccu-goi",
@@ -21573,7 +21566,8 @@
   "airports": [
    "CCU",
    "GOI"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ccu-cok",
@@ -21594,7 +21588,8 @@
   "airports": [
    "CCU",
    "COK"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bbi-maa",
@@ -21615,7 +21610,8 @@
   "airports": [
    "BBI",
    "MAA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-maa-vga",
@@ -21636,7 +21632,8 @@
   "airports": [
    "MAA",
    "VGA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-maa-tir",
@@ -21657,7 +21654,8 @@
   "airports": [
    "MAA",
    "TIR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-maa-rja",
@@ -21678,7 +21676,8 @@
   "airports": [
    "MAA",
    "RJA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-gau-maa",
@@ -21699,7 +21698,8 @@
   "airports": [
    "GAU",
    "MAA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-maa-pat",
@@ -21720,7 +21720,8 @@
   "airports": [
    "MAA",
    "PAT"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ixr-maa",
@@ -21741,7 +21742,8 @@
   "airports": [
    "IXR",
    "MAA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-lko-maa",
@@ -21762,7 +21764,8 @@
   "airports": [
    "LKO",
    "MAA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-jai-maa",
@@ -21783,7 +21786,8 @@
   "airports": [
    "JAI",
    "MAA"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-amd-idr",
@@ -21804,7 +21808,8 @@
   "airports": [
    "AMD",
    "IDR"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-amd-lko",
@@ -21825,7 +21830,8 @@
   "airports": [
    "AMD",
    "LKO"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-amd-vns",
@@ -21846,7 +21852,8 @@
   "airports": [
    "AMD",
    "VNS"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-amd-pat",
@@ -21867,7 +21874,8 @@
   "airports": [
    "AMD",
    "PAT"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-amd-gau",
@@ -21888,7 +21896,8 @@
   "airports": [
    "AMD",
    "GAU"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-jai-pnq",
@@ -21909,7 +21918,30 @@
   "airports": [
    "JAI",
    "PNQ"
-  ]
+  ],
+  "src": "curated"
+ },
+ {
+  "id": "air-idr-pnq",
+  "kind": "air",
+  "name": "Indore – Pune",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    75.801,
+    22.722
+   ],
+   [
+    73.92,
+    18.582
+   ]
+  ],
+  "airports": [
+   "IDR",
+   "PNQ"
+  ],
+  "src": "curated"
  },
  {
   "id": "air-lko-pnq",
@@ -21930,7 +21962,8 @@
   "airports": [
    "LKO",
    "PNQ"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-pat-pnq",
@@ -21951,7 +21984,8 @@
   "airports": [
    "PAT",
    "PNQ"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-pnq-vns",
@@ -21972,7 +22006,8 @@
   "airports": [
    "PNQ",
    "VNS"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-bbi-pnq",
@@ -21993,7 +22028,30 @@
   "airports": [
    "BBI",
    "PNQ"
-  ]
+  ],
+  "src": "curated"
+ },
+ {
+  "id": "air-ajl-gau",
+  "kind": "air",
+  "name": "Aizawl – Guwahati",
+  "cities": [],
+  "t": 1,
+  "path": [
+   [
+    92.62,
+    23.841
+   ],
+   [
+    91.586,
+    26.106
+   ]
+  ],
+  "airports": [
+   "AJL",
+   "GAU"
+  ],
+  "src": "curated"
  },
  {
   "id": "air-gau-shl",
@@ -22014,7 +22072,8 @@
   "airports": [
    "GAU",
    "SHL"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-dmu-gau",
@@ -22035,7 +22094,8 @@
   "airports": [
    "DMU",
    "GAU"
-  ]
+  ],
+  "src": "curated"
  },
  {
   "id": "air-ixc-ixl",
@@ -22056,6 +22116,7 @@
   "airports": [
    "IXC",
    "IXL"
-  ]
+  ],
+  "src": "curated"
  }
 ]
