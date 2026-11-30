@@ -84,7 +84,8 @@ try {
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(`[reduced-motion] ${e.message}`));
     await page.goto(url + "#x=-955&y=405&z=3", { waitUntil: "load" });
-    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    const loadGone = await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).then(() => true, () => false);
+    check(loadGone, "reduced motion: loading screen clears on a still map");
     const layerState = () => page.$$eval("input[data-layer]", (els) => els.map((i) => `${i.dataset.layer}:${i.checked}`).join(","));
     const defaults = await layerState();
     const units = page.locator("input[data-layer=units]");
