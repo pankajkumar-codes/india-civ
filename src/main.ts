@@ -2,7 +2,7 @@
 import { report } from "./core/report"; // first: starts catching failures before anything else runs
 import "./style.css";
 import "./ui/device";
-import { initData } from "./core/data";
+import { initData, setLateLoader } from "./core/data";
 
 const bar = () => document.querySelector<HTMLElement>("#loading .lbar i");
 // Web (hosted) build: a web app manifest + touch icon so "Add to Home Screen" gives a proper app (the single-file build has no sibling files)
@@ -14,9 +14,10 @@ if (import.meta.env.MODE === "web") {
 }
 async function boot() {
   if (import.meta.env.MODE === "web") {
-    const { loadRaw } = await import("./core/data-web");
+    const { loadRaw, loadLate } = await import("./core/data-web");
     const raw = await loadRaw((p) => { const b = bar(); if (b) b.style.width = Math.round(p * 40) + "%"; });
     initData(raw);
+    setLateLoader(loadLate);
   }
   await import("./app");
 }

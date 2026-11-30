@@ -26,6 +26,14 @@ try {
     page.on("console", (m) => { if (m.type() === "error" && !IGNORE.some((r) => r.test(m.text()))) errors.push(`[${vp.name}] console: ${m.text()}`); });
     page.on("requestfailed", (r) => { if (r.url().startsWith(url)) errors.push(`[${vp.name}] request failed: ${r.url()}`); });
 
+    // startup speed (#49): count canvas-to-image encodes (each one waits on the GPU in a real browser) and note when
+    // the road network is requested
+    await page.addInitScript(() => {
+      window.__encodes = 0; const enc = HTMLCanvasElement.prototype.toDataURL;
+      HTMLCanvasElement.prototype.toDataURL = function (...a) { window.__encodes++; return enc.apply(this, a); };
+    });
+    let roadsAskedAt = 0, loadingGoneAt = 0;
+    page.on("request", (r) => { if (/\/roadnet-[\w-]+\.json$/.test(r.url()) && !roadsAskedAt) roadsAskedAt = Date.now(); });
     await page.goto(url, { waitUntil: "load" });
     const map = page.locator("#map");
     await map.waitFor({ state: "visible", timeout: 30_000 });
@@ -54,6 +62,12 @@ try {
       return typeof n === "number" ? n : 0;
     });
     check(colours >= 60, `${vp.name}: map is painted (${colours} distinct colours sampled)`);
+    await page.waitForFunction(() => { const l = document.getElementById("loading"); return !l || l.classList.contains("gone"); }, null, { timeout: 30_000 });
+    loadingGoneAt = Date.now();
+    const encodes = await page.evaluate(() => window.__encodes);
+    check(encodes <= 50, `${vp.name}: startup encodes few icons (${encodes}; search icons are made when shown, #49)`);
+    await page.waitForRequest(/\/roadnet-[\w-]+\.json$/, { timeout: 15_000 }).catch(() => {});
+    check(roadsAskedAt >= loadingGoneAt - 1000 && roadsAskedAt > 0, `${vp.name}: road network loads after the map appears (${roadsAskedAt ? roadsAskedAt - loadingGoneAt + " ms after" : "never requested"}, #49)`);
 
     // close the intro card if shown (the Explore button), then wait for it to fade out
     const explore = page.locator("#btnExplore");
@@ -170,19 +184,28 @@ try {
     check(loadGone, "reduced motion: loading screen clears on a still map");
     const layerState = () => page.$$eval("input[data-layer]", (els) => els.map((i) => `${i.dataset.layer}:${i.checked}`).join(","));
     const defaults = await layerState();
+    const frame = () => page.evaluate(() => {
+      const c = document.createElement("canvas"); c.width = 160; c.height = 100;
+      const g = c.getContext("2d"); g.drawImage(document.getElementById("map"), 0, 0, 160, 100);
+      return Array.from(g.getImageData(0, 0, 160, 100).data);
+    });
+    const changed = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return n; };
+    // the road network arrives after the map appears (#49): turning Roads on must still draw them
+    await page.mouse.move(4, 25);
+    const still = await frame();
+    await page.evaluate(() => { const i = document.querySelector("input[data-layer=roads]"); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); });
+    await page.waitForTimeout(1000);
+    const withRoads = changed(still, await frame());
+    check(withRoads > 0, `reduced motion: turning Roads on draws the roads (${withRoads} pixels changed, #49)`);
+    await page.evaluate(() => { const i = document.querySelector("input[data-layer=roads]"); i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true })); });
     const units = page.locator("input[data-layer=units]");
     check(!(await units.isChecked()), "reduced motion: animated units start unticked");
     await page.click("#btnLayers"); await units.check();
     await page.mouse.move(4, 25); // leave the map so no hex tooltip changes the frame
     await page.click("#btnLayers"); // close the panel so it does not cover the trains
     await page.waitForTimeout(500);
-    const frame = () => page.evaluate(() => {
-      const c = document.createElement("canvas"); c.width = 160; c.height = 100;
-      const g = c.getContext("2d"); g.drawImage(document.getElementById("map"), 0, 0, 160, 100);
-      return Array.from(g.getImageData(0, 0, 160, 100).data);
-    });
     const a = await frame(); await page.waitForTimeout(1000); const b = await frame();
-    let diff = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) diff++;
+    const diff = changed(a, b);
     check(diff > 0, `reduced motion: ticked units move (${diff} pixels changed in 1 s)`);
     await page.click("#btnLayers");
     await page.locator("input[data-layer=grid]").check();

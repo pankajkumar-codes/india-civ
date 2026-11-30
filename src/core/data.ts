@@ -65,8 +65,7 @@ export function initData(files: Record<string, unknown>) {
   resources = arr<Resource>(get("resources")).filter(okLL);
   infra = arr<Infra>(get("infra")).filter(okLL);
   routes = arr<Route>(get("routes")).filter((r) => Array.isArray(r.cities) && (r.cities.length > 1 || (Array.isArray(r.path) && r.path.length > 1)));
-  const rd = get<Partial<RoadNet>>("roadnet");
-  if (rd && Array.isArray(rd.lines)) roadnet = { source: String(rd.source ?? ""), license: String(rd.license ?? ""), date: String(rd.date ?? ""), classes: arr<string>(rd.classes), q: num(rd.q, 1000), km: arr<number>(rd.km), lines: rd.lines.filter((l) => Array.isArray(l?.p) && l.p.length >= 4) };
+  if (files.roadnet !== undefined) setRoadnet(files.roadnet);
   const rn = get<Partial<RailNet>>("railnet");
   if (rn && Array.isArray(rn.lines)) railnet = { source: String(rn.source ?? ""), license: String(rn.license ?? ""), km: num(rn.km), stations: num(rn.stations), osm: rn.osm, lines: rn.lines.filter((l) => Array.isArray(l?.p) && l.p.length >= 4) };
   const h = (get<Partial<HistoryFile>>("history") || {}) as Partial<HistoryFile>;
@@ -104,6 +103,35 @@ export function initData(files: Record<string, unknown>) {
   districtById = new Map(districts.map((d) => [d.id, d]));
   indicatorById = new Map(indicators.map((i) => [i.id, i]));
 }
+
+function setRoadnet(raw: unknown) {
+  const rd = raw as Partial<RoadNet> | undefined;
+  if (rd && Array.isArray(rd.lines)) roadnet = { source: String(rd.source ?? ""), license: String(rd.license ?? ""), date: String(rd.date ?? ""), classes: arr<string>(rd.classes), q: num(rd.q, 1000), km: arr<number>(rd.km), lines: rd.lines.filter((l) => Array.isArray(l?.p) && l.p.length >= 4) };
+}
+
+// ---- data loaded after the map first appears ----
+// The web build leaves out of the startup download what only a layer that starts switched off needs: the road
+// network (about 0.45 MB compressed), drawn by the 2D Roads layer and in 3D (#49). It is fetched as soon as the map
+// first appears (or earlier if roads are on or 3D opens), so it is normally in memory before anyone turns roads on;
+// the single-file build has it inline already.
+export const LATE_FILES = ["roadnet"] as const;
+type LateFile = (typeof LATE_FILES)[number];
+let lateFetch: ((name: LateFile) => Promise<unknown>) | null = null;
+let roadsP: Promise<void> | null = null;
+const roadsCbs: (() => void)[] = [];
+/** main.ts (web build) hands over the loader for the late files */
+export function setLateLoader(f: (name: LateFile) => Promise<unknown>) { lateFetch = f; }
+/** Starts loading the road network if it is not in memory yet; resolves once it is (or once loading has failed:
+ *  then roads stay empty, as they did when a startup file failed). Safe to call any number of times. */
+export function loadRoads(): Promise<void> {
+  if (!roadsP) {
+    roadsP = roadnet.lines.length || !lateFetch ? Promise.resolve()
+      : lateFetch("roadnet").then((raw) => { setRoadnet(raw); for (const f of roadsCbs) f(); }, () => {});
+  }
+  return roadsP;
+}
+/** run f when the road network arrives after startup (to drop caches built from the empty one and repaint) */
+export function onRoadsLoaded(f: () => void) { roadsCbs.push(f); }
 
 // single-file build: the "@databoot" alias resolves to data-inline.ts, so data is ready before any other module runs
 if (inlineRaw) initData(inlineRaw);

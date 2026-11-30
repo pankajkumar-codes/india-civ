@@ -4,10 +4,18 @@ import { report } from "./report";
 const urls = import.meta.glob(
   ["../../data/world.json", "../../data/states.json", "../../data/cities.json", "../../data/wonders.json", "../../data/resources.json",
    "../../data/infra.json", "../../data/routes.json", "../../data/history.json", "../../data/culture.json", "../../data/nature.json",
-   "../../data/districts.json", "../../data/sources.json", "../../data/indicators.json", "../../data/military.json", "../../data/hazards.json", "../../data/commerce.json", "../../data/railnet.json", "../../data/roadnet.json",
+   "../../data/districts.json", "../../data/sources.json", "../../data/indicators.json", "../../data/military.json", "../../data/hazards.json", "../../data/commerce.json", "../../data/railnet.json",
    "../../data/elections.json", "../../data/elhist.json", "../../data/monsoon.json", "../../data/layers.json"],
   { eager: true, query: "?url", import: "default" },
 ) as Record<string, string>;
+// Fetched once the map first appears (see LATE_FILES in data.ts), so it does not slow the first paint.
+const lateUrls = import.meta.glob(["../../data/roadnet.json"], { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+export function loadLate(name: string): Promise<unknown> {
+  const url = Object.entries(lateUrls).find(([k]) => k.endsWith(`/${name}.json`))?.[1];
+  if (!url) return Promise.reject(new Error(`no late data file ${name}`));
+  return fetch(url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .catch((e) => { console.warn("data load failed", name, e); report("data", e, { file: name }); throw e; });
+}
 export async function loadRaw(progress?: (p: number) => void): Promise<Record<string, unknown>> {
   const entries = Object.entries(urls); let done = 0;
   const out: Record<string, unknown> = {};

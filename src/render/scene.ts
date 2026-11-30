@@ -1,6 +1,6 @@
 // Per-frame vector overlays: routes, cities, districts, markers, history, labels, selection.
 import { app, type Selection } from "../state";
-import { cities, wonders, resources, infra, routes, railnet, roadnet, history, nature, stateById, military, hazards, districtById, commerce } from "../core/data";
+import { cities, wonders, resources, infra, routes, railnet, roadnet, history, nature, stateById, military, hazards, districtById, commerce, onRoadsLoaded, loadRoads } from "../core/data";
 import { projectLonLat } from "../core/geo";
 import { COLS, ROWS, stateIdx, cellAt, cellX, cellY, inGrid, idx, terrain, isWater, hexRing, HW, R, CORNER, stateGeo, hash2, neighbor, districtIdx, districtGeo, districtGeoById, pointDistricts, worldStates } from "../core/world";
 import { badge, wonderLook, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, MIL_COLOR, star } from "./icons";
@@ -110,6 +110,8 @@ export const routeGeo: RouteGeo[] = routes.map((rt) => {
 
 // ---- road network (data/roadnet.json, OpenStreetMap): one cached world-space Path2D per class (0 NH, 1 SH, 2 MDR) ----
 let _road: Path2D[] | null = null;
+// the web build loads roads just after the map first appears (#49): repaint once they arrive
+onRoadsLoaded(() => { _road = null; app.dirty = true; });
 function roadPaths(): Path2D[] {
   if (_road) return _road;
   _road = [0, 1, 2].map(() => new Path2D());
@@ -278,6 +280,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   }
 
   // ---- routes ----
+  if (L.roads && !roadnet.lines.length) void loadRoads(); // roads on before the background load got to them (a shared link)
   if (!hist && L.roads && roadnet.lines.length) {
     // National Highways always; State Highways from mid zoom; major district roads when zoomed in
     const maxC = hexPx < 4 ? 0 : hexPx < 9 ? 1 : 2, rd = roadPaths();

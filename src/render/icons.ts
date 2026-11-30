@@ -179,9 +179,15 @@ export function shadeHex(h: string, f: number): string {
   const t = f < 0 ? 0 : 255, a = Math.abs(f); r += (t - r) * a; g += (t - g) * a; b += (t - b) * a;
   return `rgb(${r | 0},${g | 0},${b | 0})`;
 }
-/** Small inline SVG-free icon for DOM: returns a data URL of a badge */
+/** Small inline SVG-free icon for DOM: returns a data URL of a badge, made once per look.
+ *  toDataURL waits on the GPU in hardware-accelerated browsers (about 16 ms a call on a desktop), so the same
+ *  badge is never encoded twice. */
+const badgeUrlCache = new Map<string, string>();
 export function badgeURL(name: string, color: string, size = 22, shape: "circle" | "hex" | "diamond" = "circle"): string {
-  return badge(name, color, size * 2, shape).toDataURL();
+  const key = `${name}|${color}|${size}|${shape}`;
+  let url = badgeUrlCache.get(key);
+  if (url === undefined) { url = badge(name, color, size * 2, shape).toDataURL(); badgeUrlCache.set(key, url); }
+  return url;
 }
 
 /** Per-wonder look: a silhouette plus the monument's real material colour (marble white, red sandstone, gold leaf,

@@ -10,11 +10,13 @@ import { setLens } from "./hud";
 import { $, esc, fmtBig } from "./hud";
 import { select, setStateTab } from "./panel";
 
-interface Item { name: string; sub: string; icon: string; sel: Selection; rank: number; year?: number; norm: string; act?: () => void; match?: string }
+// icon: a data URL, or a function that makes one. Badge icons are made only when a result is shown: making all
+// ~800 at startup froze the page for seconds in GPU-accelerated browsers (#49).
+interface Item { name: string; sub: string; icon: string | (() => string); sel: Selection; rank: number; year?: number; norm: string; act?: () => void; match?: string }
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
 let items: Item[] = [];
 function build() {
-  const ic = (n: string, c: string, sh: "circle" | "hex" | "diamond" = "circle") => badgeURL(n, c, 22, sh);
+  const ic = (n: string, c: string, sh: "circle" | "hex" | "diamond" = "circle") => () => badgeURL(n, c, 22, sh);
   const cityIcon = ic("government", "#14213a"), stateIcon = ic("heritage", "#3f7fb6", "hex");
   // match: the text a query is scored against when it differs from the shown name ("Pune district" is found as "Pune")
   const add = (it: Omit<Item, "norm">) => items.push({ ...it, norm: norm(it.match ?? it.name) });
@@ -79,7 +81,7 @@ export function initSearch() {
     if (!q) { box.classList.remove("open"); res = []; return; }
     res = items.map((it) => ({ it, s: score(it, q) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 9).map((x) => x.it);
     active = 0;
-    box.innerHTML = res.length ? res.map((r, i) => `<div class="res ${i === active ? "active" : ""}" data-i="${i}"><img src="${r.icon}" alt=""><span class="nm">${esc(r.name)}</span><span class="sub">${esc(r.sub)}</span></div>`).join("") : `<div class="res"><span class="sub" style="margin:0">No matches</span></div>`;
+    box.innerHTML = res.length ? res.map((r, i) => `<div class="res ${i === active ? "active" : ""}" data-i="${i}"><img src="${typeof r.icon === "function" ? r.icon() : r.icon}" alt=""><span class="nm">${esc(r.name)}</span><span class="sub">${esc(r.sub)}</span></div>`).join("") : `<div class="res"><span class="sub" style="margin:0">No matches</span></div>`;
     box.classList.add("open");
   };
   const go = (r?: Item) => {

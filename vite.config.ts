@@ -1,6 +1,50 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { fileURLToPath } from "node:url";
+
+// Web build only: start every startup download as soon as the HTML arrives (#49). Without this the browser fetches
+// index.js, then the data loader, then the 21 data files, and only then the app code, one step after another.
+// Adds <link rel="modulepreload"> for the data loader and the app code (with their imports) and
+// <link rel="preload" as="fetch"> for each data file the loader fetches at startup. The road network is left out:
+// it loads after the map appears (LATE_FILES in src/core/data.ts).
+const LATE_DATA = /\/roadnet-[\w-]+\.json$/;
+function bootPreload(): Plugin {
+  return {
+    name: "indiaciv-boot-preload",
+    apply: "build",
+    // data files ship whitespace-free (lossless: same JSON, about 0.4 MB less to decompress and parse)
+    generateBundle(_opts, bundle) {
+      for (const f of Object.values(bundle)) {
+        if (f.type !== "asset" || !f.fileName.endsWith(".json")) continue;
+        const text = typeof f.source === "string" ? f.source : new TextDecoder().decode(f.source);
+        f.source = JSON.stringify(JSON.parse(text));
+      }
+    },
+    transformIndexHtml: {
+      order: "post",
+      handler(_html, ctx) {
+        const bundle = ctx.bundle; if (!bundle) return;
+        const chunks = Object.values(bundle).filter((c) => c.type === "chunk");
+        // the chunk holding a module (app.ts shares its chunk with the modules only it imports, so it has no facade)
+        const holding = (end: string) => chunks.find((c) => c.moduleIds.some((id) => id.replace(/\\/g, "/").endsWith(end)));
+        const loader = holding("/src/core/data-web.ts"), app = holding("/src/app.ts");
+        if (!loader || !app) throw new Error("indiaciv-boot-preload: data-web or app chunk not found");
+        const entry = chunks.find((c) => c.isEntry);
+        const mods = new Set<string>();
+        const walk = (name: string) => {
+          if (mods.has(name) || name === entry?.fileName) return; mods.add(name);
+          const c = bundle[name]; if (c?.type === "chunk") c.imports.forEach(walk);
+        };
+        walk(loader.fileName); walk(app.fileName);
+        const data = [...new Set(loader.code.match(/\/?assets\/[\w.-]+\.json/g) ?? [])].map((u) => "/" + u.replace(/^\//, "")).filter((u) => !LATE_DATA.test(u));
+        return [
+          ...[...mods].map((m) => ({ tag: "link", attrs: { rel: "modulepreload", crossorigin: true, href: "/" + m }, injectTo: "head" as const })),
+          ...data.map((u) => ({ tag: "link", attrs: { rel: "preload", as: "fetch", crossorigin: true, href: u }, injectTo: "head" as const })),
+        ];
+      },
+    },
+  };
+}
 
 // `vite build` -> dist/index.html, one offline file (Claude artifact).
 // `vite build --mode web` -> dist-web/, normal multi-file build: hashed JS chunks (three.js lazy) + hashed data JSON fetched at boot.
@@ -8,7 +52,7 @@ export default defineConfig(({ mode }) => {
   const web = mode === "web";
   return {
     resolve: { alias: { "@databoot": fileURLToPath(new URL(web ? "./src/core/data-none.ts" : "./src/core/data-inline.ts", import.meta.url)) } },
-    plugins: web ? [] : [viteSingleFile()],
+    plugins: web ? [bootPreload()] : [viteSingleFile()],
     build: web
       ? { outDir: "dist-web", target: "es2020", assetsInlineLimit: 0, chunkSizeWarningLimit: 1500 }
       : { assetsInlineLimit: 100_000_000, chunkSizeWarningLimit: 6000 },

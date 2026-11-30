@@ -24,6 +24,7 @@ import { initMobile } from "./ui/mobile";
 import { isSmall, isTouch } from "./ui/device";
 import { lastPointerType } from "./view";
 import type { Selection, HighlightKind } from "./state";
+import { loadRoads } from "./core/data";
 import { report } from "./core/report";
 
 const cv = document.getElementById("map") as HTMLCanvasElement;
@@ -66,6 +67,9 @@ function updateLoading() {
   (loading.querySelector(".lbar i") as HTMLElement).style.width = Math.round(p * 100) + "%";
   if ((!basePending && performance.now() - loadStart > 350) || performance.now() - loadStart > 6000) {
     loaded = true; loading.classList.add("gone"); setTimeout(() => loading.remove(), 600);
+    // the map is up: fetch the road network now (#49). Starting it earlier took bandwidth from the startup files on
+    // slow phone networks; from here it arrives within about 0.5 s (fast 4G) to 2 s (slow 4G).
+    void loadRoads();
     setTimeout(() => { buildLanes(); app.dirty = true; }, 400);
   }
 }
