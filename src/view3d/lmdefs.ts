@@ -91,11 +91,6 @@ export const TABLE: Record<string, Def> = {
   "great-himalayan-np": D((b) => M2.forestMarker(b, { dense: 60 }), "tree"),
   "bandra-worli-sea-link": D(M2.seaLink, "arch", 3),
 };
-/** landmarks drawn in 3D that are not (yet) in data/wonders.json */
-export const EXTRA: Wonder[] = [
-  { id: "india-gate", name: "India Gate", lat: 28.6129, lon: 77.2295, kind: "monument", year: "1931", blurb: "" },
-  { id: "bandra-worli-sea-link", name: "Bandra-Worli Sea Link", lat: 19.036, lon: 72.817, kind: "modern", year: "2009", blurb: "" },
-];
 export function generic(w: Wonder): Def {
   switch (w.kind) {
     case "temple": return w.lat < 16 ? D((b) => M.dravidaTemple(b, {}), "temple") : D((b) => M.nagaraTemple(b, { col: "#d2b48a", band: "#b8966a", h: 40 }), "temple");

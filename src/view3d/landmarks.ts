@@ -8,7 +8,7 @@ import { projectLonLat } from "../core/geo";
 import { heightAt, cellIndexAt, LAND_BASE } from "./terrain";
 import { patch, depthMat, type SharedUniforms } from "./shaders";
 import { MB, KINDS, type MK } from "./mb";
-import { EXTRA, defFor, type Def } from "./lmdefs";
+import { defFor, type Def } from "./lmdefs";
 import { LM_FOOT } from "./foot";
 
 type Foot = [number, number, number, number, number];
@@ -78,7 +78,7 @@ export function meshesFrom(geos: Partial<Record<MK, THREE.BufferGeometry>>, mats
 export function buildLandmarks(U: SharedUniforms, renderer: THREE.WebGLRenderer, wonders: Wonder[], shadows: boolean): Landmarks {
   const group = new THREE.Group(); group.name = "landmarks";
   const mats = makeMats(U, renderer, "lm");
-  const list = [...wonders, ...EXTRA.filter((e) => !wonders.some((w) => w.id === e.id))];
+  const list = wonders;
   // 1) footprints (precomputed in foot.ts so nothing is built at startup; measured on the fly for unknown ids)
   const S = LM_SCALE;
   // 2) EXACT coordinates and true size: at life size real neighbours do not overlap, so nothing is shrunk or moved
