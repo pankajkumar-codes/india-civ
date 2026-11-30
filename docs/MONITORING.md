@@ -10,7 +10,7 @@ Settings live in `wrangler.jsonc`, so every deploy from `main` keeps them on.
 | `client_failure` | A visitor's browser hit a failure and sent it to `POST /log` (`src/core/report.ts`) | error |
 | `not_found` under `/assets/` | A page asked for a file this deploy does not have (usually an old cached page right after a deploy) | error |
 | `not_found` elsewhere | Any other unknown path (often bots) | warn |
-| `asset_error` | A request for an existing path failed in another way (for example a 5xx) | error |
+| `asset_error` | A request for an existing path failed in another way (for example a 405 or a 5xx) | error for 5xx or under `/assets/`, otherwise warn |
 | Request logs and traces | Every request that runs the Worker (`/log` and unknown paths) | info |
 
 Static files (the page, scripts, data, icons) are served by Cloudflare before the Worker runs, so ordinary page loads

@@ -109,7 +109,7 @@ Vercel's free **Hobby** plan is for personal, non-commercial use only; a commerc
 
 ## Cloudflare Workers and failure monitoring
 
-The Cloudflare copy (https://indiaciv.3yp.workers.dev/) is configured by `wrangler.jsonc`: static files from `dist-web`, plus a small Worker (`worker/index.js`) that receives failure reports from visitors' browsers at `POST /log` (`src/core/report.ts`). Workers Logs and Traces are on. [docs/MONITORING.md](docs/MONITORING.md) explains what is recorded (no IP addresses or personal data) and where to see and count failures in the Cloudflare dashboard.
+The Cloudflare copy (https://indiaciv.3yp.workers.dev/) is configured by `wrangler.jsonc`: static files from `dist-web`, plus a small Worker (`worker/index.js`) that receives failure reports from visitors' browsers at `POST /log` (`src/core/report.ts`). Workers Logs and Traces are on. [docs/MONITORING.md](docs/MONITORING.md) explains what is recorded (the failure reports carry no IP address, cookies or typed text; Cloudflare's own request logs may) and where to see and count failures in the Cloudflare dashboard.
 
 ## Continuous integration
 
