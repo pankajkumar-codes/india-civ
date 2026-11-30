@@ -1,12 +1,15 @@
 // Data registry. The JSON files are loaded once by main.ts (inlined in the single-file build, fetched as
 // cache-friendly hashed assets in the web build) and handed to initData() BEFORE the app modules are imported,
-// so every module can read these live bindings at import time.
+// so every module can read these live bindings at import time. Exception: in the web build `roadnet` is empty until
+// loadRoads() resolves (#49); code that caches anything built from it registers onRoadsLoaded (as render/scene.ts
+// does) or awaits loadRoads() (as ui/view3dctl.ts does).
 import type {
   WorldFile, StateInfo, City, Wonder, Resource, Infra, Route, HistoryFile, CultureFile, NatureFile,
   DistrictInfo, SourceInfo, RailNet, RoadNet, Indicator, Breakdown, MilitarySite, HazardZone, HazardEvent, FreightFlow, Traffic,
   ElectionsFile, ElhistFile, MonsoonFile, LayersFile,
 } from "./types";
 import { inlineRaw } from "@databoot";
+import type { LateFile } from "./late";
 
 /** data/<name>.json files the app reads (world.stub.json and generated folders are excluded) */
 export const DATA_FILES = ["world", "states", "cities", "wonders", "resources", "infra", "routes", "history", "culture", "nature",
@@ -112,10 +115,8 @@ function setRoadnet(raw: unknown) {
 // ---- data loaded after the map first appears ----
 // The web build leaves out of the startup download what only a layer that starts switched off needs: the road
 // network (about 0.45 MB compressed), drawn by the 2D Roads layer and in 3D (#49). It is fetched as soon as the map
-// first appears (or earlier if roads are on or 3D opens), so it is normally in memory before anyone turns roads on;
-// the single-file build has it inline already.
-export const LATE_FILES = ["roadnet"] as const;
-type LateFile = (typeof LATE_FILES)[number];
+// first appears (or earlier if Roads is ticked or 3D opens), so it is normally in memory before anyone turns roads on;
+// the single-file build has it inline already. The list of such files is LATE_FILES in core/late.ts.
 let lateFetch: ((name: LateFile) => Promise<unknown>) | null = null;
 let roadsP: Promise<void> | null = null;
 const roadsCbs: (() => void)[] = [];

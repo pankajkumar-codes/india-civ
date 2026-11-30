@@ -9,7 +9,7 @@ import { lensById } from "./render/lens";
 import { projectLonLat } from "./core/geo";
 import { initHud, setLens, $ } from "./ui/hud";
 import { initPanel, select, showTooltip, hideTooltip, hoverInfo, selFocus } from "./ui/panel";
-import { initSearch } from "./ui/search";
+import { initSearch, warmSearchIcons } from "./ui/search";
 import { initMinimap, drawMinimap } from "./ui/minimap";
 import { initHistory } from "./ui/history";
 import { initCompare } from "./ui/compare";
@@ -70,6 +70,7 @@ function updateLoading() {
     // the map is up: fetch the road network now (#49). Starting it earlier took bandwidth from the startup files on
     // slow phone networks; from here it arrives within about 0.5 s (fast 4G) to 2 s (slow 4G).
     void loadRoads();
+    warmSearchIcons(); // in idle time, so the first search lists its icons as fast as before
     setTimeout(() => { buildLanes(); app.dirty = true; }, 400);
   }
 }

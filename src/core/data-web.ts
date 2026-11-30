@@ -1,4 +1,5 @@
 import { report } from "./report";
+import type { LateFile } from "./late";
 
 // Web (hosted) build: data JSON ships as separate content-hashed assets (long-cacheable), fetched in parallel at boot.
 const urls = import.meta.glob(
@@ -8,9 +9,10 @@ const urls = import.meta.glob(
    "../../data/elections.json", "../../data/elhist.json", "../../data/monsoon.json", "../../data/layers.json"],
   { eager: true, query: "?url", import: "default" },
 ) as Record<string, string>;
-// Fetched once the map first appears (see LATE_FILES in data.ts), so it does not slow the first paint.
+// Fetched once the map first appears, so it does not slow the first paint. Must list exactly the files in LATE_FILES
+// (core/late.ts) and none of them may be in the startup list above; vite.config.ts checks this at build time.
 const lateUrls = import.meta.glob(["../../data/roadnet.json"], { eager: true, query: "?url", import: "default" }) as Record<string, string>;
-export function loadLate(name: string): Promise<unknown> {
+export function loadLate(name: LateFile): Promise<unknown> {
   const url = Object.entries(lateUrls).find(([k]) => k.endsWith(`/${name}.json`))?.[1];
   if (!url) return Promise.reject(new Error(`no late data file ${name}`));
   return fetch(url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })

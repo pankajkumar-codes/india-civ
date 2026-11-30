@@ -280,7 +280,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   }
 
   // ---- routes ----
-  if (L.roads && !roadnet.lines.length) void loadRoads(); // roads on before the background load got to them (a shared link)
+  if (L.roads && !roadnet.lines.length) void loadRoads(); // Roads ticked before the background load finished (#49)
   if (!hist && L.roads && roadnet.lines.length) {
     // National Highways always; State Highways from mid zoom; major district roads when zoomed in
     const maxC = hexPx < 4 ? 0 : hexPx < 9 ? 1 : 2, rd = roadPaths();

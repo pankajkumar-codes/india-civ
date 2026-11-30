@@ -9,6 +9,13 @@ const errors = [];
 const browser = await chromium.launch();
 let failed = false;
 const check = (ok, msg) => { console.log(`${ok ? "PASS" : "FAIL"} ${msg}`); if (!ok) failed = true; };
+// a small copy of the map canvas, and how many of its pixels differ between two copies
+const frame = (page) => page.evaluate(() => {
+  const c = document.createElement("canvas"); c.width = 160; c.height = 100;
+  const g = c.getContext("2d"); g.drawImage(document.getElementById("map"), 0, 0, 160, 100);
+  return Array.from(g.getImageData(0, 0, 160, 100).data);
+});
+const changed = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return n; };
 
 try {
   for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
@@ -26,14 +33,15 @@ try {
     page.on("console", (m) => { if (m.type() === "error" && !IGNORE.some((r) => r.test(m.text()))) errors.push(`[${vp.name}] console: ${m.text()}`); });
     page.on("requestfailed", (r) => { if (r.url().startsWith(url)) errors.push(`[${vp.name}] request failed: ${r.url()}`); });
 
-    // startup speed (#49): count canvas-to-image encodes (each one waits on the GPU in a real browser) and note when
-    // the road network is requested
+    // startup speed (#49): count canvas-to-image encodes (each one waits on the GPU in a real browser) and note, on the
+    // page's own clock, when the loading screen clears and how many encodes had run by then
     await page.addInitScript(() => {
       window.__encodes = 0; const enc = HTMLCanvasElement.prototype.toDataURL;
       HTMLCanvasElement.prototype.toDataURL = function (...a) { window.__encodes++; return enc.apply(this, a); };
+      new MutationObserver(() => {
+        if (!window.__goneAt && document.getElementById("loading")?.classList.contains("gone")) { window.__goneAt = performance.now(); window.__encodesAtGone = window.__encodes; }
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["class"] });
     });
-    let roadsAskedAt = 0, loadingGoneAt = 0;
-    page.on("request", (r) => { if (/\/roadnet-[\w-]+\.json$/.test(r.url()) && !roadsAskedAt) roadsAskedAt = Date.now(); });
     await page.goto(url, { waitUntil: "load" });
     const map = page.locator("#map");
     await map.waitFor({ state: "visible", timeout: 30_000 });
@@ -62,12 +70,19 @@ try {
       return typeof n === "number" ? n : 0;
     });
     check(colours >= 60, `${vp.name}: map is painted (${colours} distinct colours sampled)`);
-    await page.waitForFunction(() => { const l = document.getElementById("loading"); return !l || l.classList.contains("gone"); }, null, { timeout: 30_000 });
-    loadingGoneAt = Date.now();
-    const encodes = await page.evaluate(() => window.__encodes);
-    check(encodes <= 50, `${vp.name}: startup encodes few icons (${encodes}; search icons are made when shown, #49)`);
-    await page.waitForRequest(/\/roadnet-[\w-]+\.json$/, { timeout: 15_000 }).catch(() => {});
-    check(roadsAskedAt >= loadingGoneAt - 1000 && roadsAskedAt > 0, `${vp.name}: road network loads after the map appears (${roadsAskedAt ? roadsAskedAt - loadingGoneAt + " ms after" : "never requested"}, #49)`);
+    await page.waitForFunction(() => window.__goneAt > 0, null, { timeout: 30_000 });
+    // icons are encoded later in idle time (warmSearchIcons); before the map is up only a handful may be
+    const encodes = await page.evaluate(() => window.__encodesAtGone);
+    check(encodes <= 50, `${vp.name}: startup encodes few icons before the map appears (${encodes}; search icons are made later, #49)`);
+    // the road network is requested only once the map is up, after every startup data file has arrived
+    const late = await page.waitForFunction(() => {
+      const rs = performance.getEntriesByType("resource"), road = rs.find((r) => /\/roadnet-[\w-]+\.json$/.test(r.name));
+      if (!road) return false;
+      const startupEnd = Math.max(...rs.filter((r) => r.name.endsWith(".json") && r !== road).map((r) => r.responseEnd));
+      return { start: Math.round(road.startTime), gone: Math.round(window.__goneAt), startupEnd: Math.round(startupEnd) };
+    }, null, { timeout: 15_000, polling: 100 }).then((h) => h.jsonValue(), () => null);
+    check(!!late && late.start >= late.gone - 50 && late.start >= late.startupEnd,
+      `${vp.name}: road network loads after the map appears (${late ? `requested at ${late.start} ms, map up at ${late.gone} ms, startup files in at ${late.startupEnd} ms` : "never requested"}, #49)`);
 
     // close the intro card if shown (the Explore button), then wait for it to fade out
     const explore = page.locator("#btnExplore");
@@ -173,6 +188,56 @@ try {
     }
     await ctx.close();
   }
+  // Roads arrive after the map appears (#49). Hold the road network back to check the paths that handle a late arrival:
+  // Roads ticked before it arrives are drawn when it does, 3D opened before it arrives waits and drapes the highways,
+  // and if it fails the map and 3D still work without roads.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const ROADS = /\/roadnet-[\w-]+\.json$/;
+    const open = async (onRoads) => {
+      const page = await ctx.newPage();
+      page.on("pageerror", (e) => errors.push(`[late roads] ${e.message}`));
+      await page.route(ROADS, onRoads);
+      await page.goto(url + "#x=-955&y=405&z=3", { waitUntil: "load" });
+      await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 });
+      await page.mouse.move(4, 25); // keep hex tooltips out of the frame
+      return page;
+    };
+    const tickRoads = (page) => page.evaluate(() => { const i = document.querySelector("input[data-layer=roads]"); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); });
+    const transport = (page) => page.evaluate(() => document.querySelector("#view3d [data-transport]")?.getAttribute("data-transport") ?? "");
+    const held = () => { let release; const gate = new Promise((r) => (release = r)); return { release, handler: async (r) => { await gate; await r.continue(); } }; };
+
+    let h = held(); let page = await open(h.handler);
+    // tick Roads while the data is held, and wait until the map settles (terrain fills in for a moment after the
+    // loading screen goes, and changing layers redraws city borders); nothing more may change until the data arrives
+    await tickRoads(page);
+    let still = await frame(page);
+    for (let i = 0; i < 20; i++) { await page.waitForTimeout(250); const f = await frame(page); if (!changed(still, f)) break; still = f; }
+    await page.waitForTimeout(800);
+    const before = changed(still, await frame(page));
+    h.release(); await page.waitForTimeout(1500);
+    const after = changed(still, await frame(page));
+    check(before === 0 && after > 0, `late roads: Roads ticked before the data arrives are drawn when it does (${before} then ${after} pixels changed)`);
+    await page.close();
+
+    h = held(); page = await open(h.handler);
+    await page.click("#btn3d");
+    await page.waitForTimeout(800);
+    h.release();
+    await page.waitForFunction(() => !!document.querySelector("#view3d [data-transport]"), null, { timeout: 60_000 }).catch(() => {});
+    const tr3 = await transport(page);
+    check(tr3.split(",").includes("nationalHighways"), `late roads: 3D opened before the data arrives drapes the highways (${tr3 || "3D did not open"})`);
+    await page.close();
+
+    page = await open((r) => r.fulfill({ status: 500 }));
+    await page.click("#btn3d");
+    await page.waitForFunction(() => !!document.querySelector("#view3d [data-transport]"), null, { timeout: 60_000 }).catch(() => {});
+    const trF = await transport(page);
+    check(trF.split(",").includes("rail") && !trF.includes("Highways"), `late roads: if roads fail to load, 3D still opens with rail (${trF || "3D did not open"})`);
+    await page.close();
+    await ctx.close();
+  }
   // Reduced motion (e.g. Windows "Animation effects" off): the animated units layer starts unticked, and ticking it
   // must still move the trains. Then "Reset to default" must put every layer back the way the page opened.
   {
@@ -184,27 +249,13 @@ try {
     check(loadGone, "reduced motion: loading screen clears on a still map");
     const layerState = () => page.$$eval("input[data-layer]", (els) => els.map((i) => `${i.dataset.layer}:${i.checked}`).join(","));
     const defaults = await layerState();
-    const frame = () => page.evaluate(() => {
-      const c = document.createElement("canvas"); c.width = 160; c.height = 100;
-      const g = c.getContext("2d"); g.drawImage(document.getElementById("map"), 0, 0, 160, 100);
-      return Array.from(g.getImageData(0, 0, 160, 100).data);
-    });
-    const changed = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return n; };
-    // the road network arrives after the map appears (#49): turning Roads on must still draw them
-    await page.mouse.move(4, 25);
-    const still = await frame();
-    await page.evaluate(() => { const i = document.querySelector("input[data-layer=roads]"); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); });
-    await page.waitForTimeout(1000);
-    const withRoads = changed(still, await frame());
-    check(withRoads > 0, `reduced motion: turning Roads on draws the roads (${withRoads} pixels changed, #49)`);
-    await page.evaluate(() => { const i = document.querySelector("input[data-layer=roads]"); i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true })); });
     const units = page.locator("input[data-layer=units]");
     check(!(await units.isChecked()), "reduced motion: animated units start unticked");
     await page.click("#btnLayers"); await units.check();
     await page.mouse.move(4, 25); // leave the map so no hex tooltip changes the frame
     await page.click("#btnLayers"); // close the panel so it does not cover the trains
     await page.waitForTimeout(500);
-    const a = await frame(); await page.waitForTimeout(1000); const b = await frame();
+    const a = await frame(page); await page.waitForTimeout(1000); const b = await frame(page);
     const diff = changed(a, b);
     check(diff > 0, `reduced motion: ticked units move (${diff} pixels changed in 1 s)`);
     await page.click("#btnLayers");

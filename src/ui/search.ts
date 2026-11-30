@@ -15,8 +15,28 @@ import { select, setStateTab } from "./panel";
 interface Item { name: string; sub: string; icon: string | (() => string); sel: Selection; rank: number; year?: number; norm: string; act?: () => void; match?: string }
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
 let items: Item[] = [];
+const iconMakers = new Map<string, () => string>();
+
+/** Makes every search icon in idle time once the map is up (#49), a few per idle slot, so a later search lists results
+ *  without making icons first. A search typed before this finishes makes its own icons as before. */
+export function warmSearchIcons() {
+  const todo = [...iconMakers.values()];
+  const idle: (cb: (d: { timeRemaining(): number }) => void) => void = window.requestIdleCallback
+    ? (cb) => window.requestIdleCallback(cb, { timeout: 2000 }) : (cb) => setTimeout(() => cb({ timeRemaining: () => 10 }), 50);
+  const step = (d: { timeRemaining(): number }) => {
+    // at least one per slot (the timeout can fire with no idle time left), more while the slot lasts
+    do { todo.pop()?.(); } while (todo.length && d.timeRemaining() > 20);
+    if (todo.length) idle(step);
+  };
+  if (todo.length) idle(step);
+}
 function build() {
-  const ic = (n: string, c: string, sh: "circle" | "hex" | "diamond" = "circle") => () => badgeURL(n, c, 22, sh);
+  // one function per look, so warmSearchIcons can make each distinct icon once
+  const ic = (n: string, c: string, sh: "circle" | "hex" | "diamond" = "circle") => {
+    const key = `${n}|${c}|${sh}`;
+    let f = iconMakers.get(key); if (!f) { f = () => badgeURL(n, c, 22, sh); iconMakers.set(key, f); }
+    return f;
+  };
   const cityIcon = ic("government", "#14213a"), stateIcon = ic("heritage", "#3f7fb6", "hex");
   // match: the text a query is scored against when it differs from the shown name ("Pune district" is found as "Pune")
   const add = (it: Omit<Item, "norm">) => items.push({ ...it, norm: norm(it.match ?? it.name) });
