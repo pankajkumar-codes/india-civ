@@ -1,29 +1,31 @@
-// Failure reporter (web build on Cloudflare only). Sends browser-side failures to the site's own /log
-// endpoint (worker/index.js), which writes them to Workers Logs. Sends no cookies, IDs or typed text:
-// only what failed, where in the code, the page path and the screen size.
-// The single-file build and the Vercel copy send nothing (no /log endpoint there).
+// Failure reporter (web build on the Cloudflare site only). Sends browser-side failures to the site's own
+// /log endpoint (worker/index.js), which writes them to Workers Logs. It sends what failed, where in the code,
+// the page path, 2D or 3D and the window size; it adds no cookies, IDs or anything the visitor typed.
+// The Worker adds the user-agent and country. The single-file build and the Vercel copy send nothing.
+//
+// Imported first in main.ts so it is listening before any other module runs.
 
+// Hosts that have the /log Worker. localhost is for `npm run preview:web` and the smoke test.
+// Add a custom domain here when the Cloudflare site gets one.
+const REPORT_HOSTS = ["indiaciv.3yp.workers.dev", "localhost", "127.0.0.1"];
 const MAX_PER_PAGE = 10; // a crash loop must not flood the logs
 const sent = new Set<string>();
 let count = 0;
 
-const enabled = (() => {
-  if (import.meta.env.MODE !== "web" || typeof window === "undefined") return false;
-  const h = location.hostname;
-  return !h.endsWith(".vercel.app");
-})();
+const enabled = import.meta.env.MODE === "web" && typeof window !== "undefined" && REPORT_HOSTS.includes(location.hostname);
 
 const cut = (s: unknown, n: number) => (s == null ? undefined : String(s).slice(0, n));
 
-export type FailureKind = "error" | "unhandledrejection" | "resource" | "data" | "boot" | "3d" | "3d-context-lost" | "advisors" | "handled";
+export type FailureKind = "error" | "unhandledrejection" | "resource" | "data" | "boot" | "3d" | "3d-context-lost" | "advisors";
+type Extra = Record<string, string | number | boolean | undefined>;
 
-/** Report one failure. Never throws; drops repeats of the same message and anything past the per-page cap. */
-export function report(kind: FailureKind, err?: unknown, extra?: Record<string, string | number | boolean | undefined>): void {
+/** Report one failure. Never throws; drops exact repeats and anything past the per-page cap. */
+export function report(kind: FailureKind, err?: unknown, extra?: Extra): void {
   if (!enabled) return;
   try {
     const e = err as { name?: string; message?: string; stack?: string } | undefined;
     const message = cut(e?.message ?? (typeof err === "string" ? err : err == null ? "" : String(err)), 500) ?? "";
-    const key = kind + "|" + message;
+    const key = kind + "|" + message + "|" + JSON.stringify(extra ?? null);
     if (sent.has(key) || count >= MAX_PER_PAGE) return;
     sent.add(key); count++;
     const body = JSON.stringify({
@@ -36,24 +38,24 @@ export function report(kind: FailureKind, err?: unknown, extra?: Record<string, 
       vw: window.innerWidth, vh: window.innerHeight,
       extra,
     });
-    const blob = new Blob([body], { type: "application/json" });
-    if (!(navigator.sendBeacon && navigator.sendBeacon("/log", blob))) {
-      void fetch("/log", { method: "POST", body, headers: { "content-type": "application/json" }, keepalive: true }).catch(() => {});
-    }
+    // text/plain is a CORS-safelisted type, so no browser refuses the beacon over it
+    let queued = false;
+    try { queued = !!navigator.sendBeacon?.("/log", new Blob([body], { type: "text/plain" })); } catch { queued = false; }
+    if (!queued) void fetch("/log", { method: "POST", body, headers: { "content-type": "text/plain" }, keepalive: true }).catch(() => {});
   } catch { /* reporting must never break the page */ }
 }
 
-/** Catch everything nobody else caught: script errors, failed script/style/image loads, rejected promises. */
-export function installFailureReporter(): void {
-  if (!enabled) return;
+// Catch everything nobody else caught: script errors, failed script/style/image loads, rejected promises.
+if (enabled) {
   window.addEventListener("error", (ev) => {
     const t = ev.target;
     if (t instanceof HTMLElement) {
       // a <script>, <link> or <img> failed to load (capture phase: these events do not bubble)
-      const url = (t as HTMLElement & { src?: string; href?: string }).src || (t as HTMLAnchorElement).href || "";
+      const url = (t as HTMLElement & { src?: string }).src || (t as HTMLLinkElement).href || "";
       report("resource", `${t.tagName.toLowerCase()} failed to load`, { url: cut(url.replace(/[?#].*$/, ""), 300) });
       return;
     }
+    // A script from another origin gives only "Script error." with no error object, file or stack.
     report("error", ev.error ?? ev.message, { src: cut(ev.filename?.replace(/[?#].*$/, ""), 300), line: ev.lineno, col: ev.colno });
   }, true);
   window.addEventListener("unhandledrejection", (ev) => report("unhandledrejection", ev.reason));

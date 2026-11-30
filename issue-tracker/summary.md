@@ -2,7 +2,7 @@
 
 One row per GitHub issue. Update this file in the same PR whenever an issue is opened, changes status, or is closed by a fix PR (workflow Section 14).
 
-Last updated: 30 Nov 2026. 28 issues: 26 closed, 2 open.
+Last updated: 30 Nov 2026. 28 issues: 23 closed, 5 open.
 
 ## Rules
 

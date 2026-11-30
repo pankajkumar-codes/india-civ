@@ -1,10 +1,10 @@
 // indiaciv Worker. Static files are served by Workers Static Assets before this code runs, so it only
 // runs for (1) POST /log, failure reports from visitors' browsers (src/core/report.ts), and
-// (2) paths that match no file. Both are written to Workers Logs as structured objects (each field is searchable); see
-// docs/MONITORING.md for where to read and count them.
+// (2) paths that match no file. Both are written to Workers Logs as structured objects (each field is
+// searchable); see docs/MONITORING.md for where to read and count them.
 
-const MAX_BODY = 8192;
-const KINDS = new Set(["error", "unhandledrejection", "resource", "data", "boot", "3d", "3d-context-lost", "advisors", "handled"]);
+const MAX_BODY = 8192; // bytes
+const KINDS = new Set(["error", "unhandledrejection", "resource", "data", "boot", "3d", "3d-context-lost", "advisors"]);
 
 const cut = (s, n) => (typeof s === "string" ? s.slice(0, n) : undefined);
 const num = (v) => (Number.isFinite(v) ? Math.round(v) : undefined);
@@ -20,21 +20,39 @@ function flatExtra(x) {
   return out;
 }
 
-async function handleLog(request) {
-  if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST" } });
-  const len = Number(request.headers.get("content-length") || 0);
-  if (len > MAX_BODY) return new Response(null, { status: 413 });
-  let r;
-  try {
-    const text = await request.text();
-    if (text.length > MAX_BODY) return new Response(null, { status: 413 });
-    r = JSON.parse(text);
-  } catch {
-    return new Response(null, { status: 400 });
+// Reads at most MAX_BODY bytes; returns null as soon as the body is larger (chunked bodies have no length).
+async function readCapped(request) {
+  if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return null;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const parts = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY) { await reader.cancel(); return null; }
+    parts.push(value);
   }
+  const buf = new Uint8Array(total);
+  let at = 0;
+  for (const p of parts) { buf.set(p, at); at += p.byteLength; }
+  return new TextDecoder().decode(buf);
+}
+
+async function handleLog(request, url) {
+  if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST" } });
+  // Only this site's own pages may report (stops other sites filling the request and log quotas).
+  const site = request.headers.get("sec-fetch-site");
+  const origin = request.headers.get("origin");
+  if ((site && site !== "same-origin") || (origin && origin !== url.origin)) return new Response(null, { status: 403 });
+  const text = await readCapped(request);
+  if (text === null) return new Response(null, { status: 413 });
+  let r;
+  try { r = JSON.parse(text); } catch { return new Response(null, { status: 400 }); }
   if (!r || typeof r !== "object" || !KINDS.has(r.kind)) return new Response(null, { status: 400 });
   const cf = request.cf || {};
-  // No IP address, cookies or full user-agent string: only what failed and a coarse picture of the device.
+  // Adds the user-agent (cut to 200 characters) and country; no IP address or cookies.
   console.error({
     event: "client_failure",
     kind: r.kind,
@@ -54,12 +72,12 @@ async function handleLog(request) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/log") return handleLog(request);
+    if (url.pathname === "/log") return handleLog(request, url);
     // No file matched. A miss under /assets/ means a page is asking for a file this deploy does not
     // have (usually an old cached page after a deploy): log it as an error so it can be counted.
-    const res = env.ASSETS ? await env.ASSETS.fetch(request) : new Response("Not found", { status: 404 });
+    const res = await env.ASSETS.fetch(request);
     if (res.status >= 400) {
-      const line = { event: "not_found", status: res.status, path: cut(url.pathname, 200) };
+      const line = { event: res.status === 404 ? "not_found" : "asset_error", status: res.status, path: cut(url.pathname, 200) };
       if (url.pathname.startsWith("/assets/") || res.status >= 500) console.error(line); else console.warn(line);
     }
     return res;

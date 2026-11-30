@@ -1,10 +1,8 @@
 // Boot. Single-file build: data is already inlined (see core/data.ts). Web build: fetch the hashed data assets first.
+import { report } from "./core/report"; // first: starts catching failures before anything else runs
 import "./style.css";
 import "./ui/device";
 import { initData } from "./core/data";
-import { installFailureReporter, report } from "./core/report";
-
-installFailureReporter();
 
 const bar = () => document.querySelector<HTMLElement>("#loading .lbar i");
 // Vercel/web build: a web app manifest + touch icon so "Add to Home Screen" gives a proper app (the single-file build has no sibling files)

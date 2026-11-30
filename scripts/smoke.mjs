@@ -128,8 +128,9 @@ try {
     if (!vp.isMobile) {
       // failure reporting (#37): a normal visit sends nothing; an uncaught error is sent to /log once, with no query string
       check(reports.length === 0, `${vp.name}: a normal visit sends no failure reports (${reports.length} sent)`);
-      await page.evaluate((m) => { setTimeout(() => { throw new Error(m); }); setTimeout(() => { throw new Error(m); }); }, FORCED);
-      await page.waitForTimeout(1000);
+      await page.evaluate((m) => { const boom = () => { throw new Error(m); }; setTimeout(boom); setTimeout(boom); }, FORCED); // same failure twice
+      for (let k = 0; k < 40 && !reports.some((r) => r?.message?.includes(FORCED)); k++) await page.waitForTimeout(50);
+      await page.waitForTimeout(200); // room for a wrongly repeated report to arrive
       const got = reports.filter((r) => r?.message?.includes(FORCED));
       check(got.length === 1 && got[0].kind === "error" && got[0].path === "/" && typeof got[0].stack === "string",
         `${vp.name}: an uncaught error is reported to /log once (${JSON.stringify(got[0] ?? null).slice(0, 120)})`);

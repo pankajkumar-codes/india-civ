@@ -10,10 +10,11 @@ Settings live in `wrangler.jsonc`, so every deploy from `main` keeps them on.
 | `client_failure` | A visitor's browser hit a failure and sent it to `POST /log` (`src/core/report.ts`) | error |
 | `not_found` under `/assets/` | A page asked for a file this deploy does not have (usually an old cached page right after a deploy) | error |
 | `not_found` elsewhere | Any other unknown path (often bots) | warn |
+| `asset_error` | A request for an existing path failed in another way (for example a 5xx) | error |
 | Request logs and traces | Every request that runs the Worker (`/log` and unknown paths) | info |
 
 Static files (the page, scripts, data, icons) are served by Cloudflare before the Worker runs, so ordinary page loads
-are not logged. Visits are counted separately under the Worker's **Metrics** tab.
+are not logged and do not count as Worker requests.
 
 `client_failure` kinds:
 
@@ -29,11 +30,18 @@ are not logged. Visits are counted separately under the Worker's **Metrics** tab
 | `advisors` | An Advisors ledger failed to open (`extra.ledger` names it) |
 
 Each report holds the kind, error name, message, stack (up to 2,000 characters), page path (no query string or hash),
-2D or 3D, window size, the browser's user-agent and the visitor's country. It holds **no IP address, cookies, IDs or
-anything the visitor typed**. A page sends at most 10 reports and never the same message twice. The Worker rejects
-bodies over 8 KB and unknown kinds.
+2D or 3D, window size, the browser's user-agent (cut to 200 characters) and the visitor's country. The reporter adds
+**no IP address, cookies or IDs**, and nothing the visitor typed (an error message is sent as the code wrote it).
+A page sends at most 10 reports and never the same failure twice. The Worker accepts reports only from the site's own
+pages, and rejects bodies over 8 KB and unknown kinds.
 
-The Vercel copy and the offline single-file build send nothing (they have no `/log`).
+Cloudflare's own **invocation logs** and **traces** (both on) also store details of each Worker request, such as the
+URL, method, status and request headers. Treat them as request logs that may include data like the visitor's IP
+address, and keep access to the Cloudflare account to the owner.
+
+Only the hosts listed in `REPORT_HOSTS` in `src/core/report.ts` send reports: the Cloudflare site and localhost.
+The Vercel copy and the offline single-file build send nothing (they have no `/log`). If the Cloudflare site gets a
+custom domain, add it to that list.
 
 ## Where to see them
 
@@ -55,7 +63,7 @@ In **Observability → Query builder** (or **Investigate**):
 4. Time range: Last 24 hours or Last 7 days.
 
 Click **Save query** so it is one click next time. For data files, group by `extra.file`.
-For "files missing after a deploy", filter `event` equals `not_found` and `$metadata.level` equals `error`.
+For "files missing after a deploy", filter `event` equals `not_found` and `path` starts with `/assets/`.
 
 ## Alerts
 
@@ -65,9 +73,14 @@ and once a day around launch.
 
 ## Limits (Workers Free plan)
 
-Logs are kept for 3 days and capped at 200,000 events per day; requests (including `/log` reports) count toward the
-100,000 per day Worker request limit. At launch volume this is far below the caps. On the Paid plan logs are kept for
-7 days.
+Logs are kept for 3 days and capped at 200,000 events per day; on the Paid plan they are kept for 7 days.
+Every Worker run (a `/log` report or an unknown path, including bot probes like `/wp-admin`) writes an invocation log,
+a trace and usually one log line, and all of these count toward that daily cap. Worker runs also count toward the
+100,000 requests per day limit; if it is ever reached only `/log` and unknown paths fail, the site itself keeps loading.
+
+If bot traffic or a crash loop starts eating the cap: lower `traces.head_sampling_rate` in `wrangler.jsonc` (for
+example to `0.1`; failure logs stay at 100%), and add a rate-limiting rule for `/log` under the account's
+**Security → WAF → Rate limiting rules** where the plan offers it.
 
 ## Trying it
 
