@@ -61,7 +61,7 @@ const views = [
   { name: "68-state-election-history", hash: "#x=-300&y=-350&z=0.6&lens=elhist:ae&sel=state:UP", act: async (p) => { await p.evaluate(() => { const d = document.querySelector(".ehist"); d.open = true; d.scrollIntoView(); }); } },
   { name: "69-mobile-election-picker", hash: "#x=0&y=-50&z=0.2&lens=elhist:ls&ey=1984", act: async (p) => { await p.click("#legend"); } },
   // animated units: a fake clock freezes the trains at a known moment so the shot is repeatable
-  { name: "70-train-close", hash: "#x=-985&y=330&z=6", clock: 62000 },
+  { name: "70-train-close", hash: "#x=-955&y=405&z=6", clock: 62000 },
   { name: "71-layers-panel", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnLayers"); } },
   { name: "49-indicator-lens", hash: "#x=0&y=-50&z=0.32&lens=ind:nsdp_per_capita" },
 ];
@@ -78,9 +78,12 @@ const views = [
       await page.clock.install({ time: new Date("2026-11-29T00:00:00Z") });
       await page.goto(url + v.hash);
       for (let i = 0; i < 40; i++) { await page.clock.runFor(100); await page.waitForTimeout(25); } // let the app boot on fake time
-      await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => errors.push(`${v.name}: loading screen still up`));
+      const up = await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).then(() => true, () => false);
+      // keep the committed file rather than overwrite it with the wrong state
+      if (!up) { errors.push(`${v.name}: SKIPPED loading screen still up`); await page.close(); continue; }
       await page.clock.runFor(v.clock); await page.waitForTimeout(400);
-      await page.mouse.move(700, 870); // park the pointer on the footer so no hex tooltip shows
+      // park the pointer on the top bar's left edge (off the map canvas) so no hex tooltip shows
+      const tb = await page.locator("#topbar").boundingBox(); await page.mouse.move(tb.x + 4, tb.y + tb.height / 2); await page.waitForTimeout(150);
       await page.screenshot({ path: path.join(out, v.name + ".png") }); await page.close(); continue;
     }
     await page.goto(url + v.hash);

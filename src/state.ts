@@ -53,6 +53,15 @@ export const app = {
 };
 /** the layers a first visit starts with (Layers panel → Reset to default) */
 export const DEFAULT_LAYERS: Readonly<Layers> = { ...app.layers };
+/** the layer that draws each selectable kind's marker, for kinds whose layer can be off */
+const SEL_LAYER: Partial<Record<NonNullable<Selection>["kind"], keyof Layers>> = {
+  park: "nature", infra: "infra", resource: "resources", peak: "peaks", military: "defence", hazard: "hazards", district: "admin",
+};
+/** turn on the layer a selection's marker lives on, so a search pick, Pedia row or shared link never shows a bare ring */
+export function showLayerFor(sel: Selection) {
+  const k = sel ? SEL_LAYER[sel.kind] : undefined;
+  if (k && !app.layers[k]) { app.layers[k] = true; emit("layers"); }
+}
 type Fn = () => void;
 const subs = new Map<string, Fn[]>();
 export function on(ev: string, fn: Fn) { (subs.get(ev) ?? subs.set(ev, []).get(ev)!).push(fn); }

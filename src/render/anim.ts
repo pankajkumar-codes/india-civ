@@ -115,19 +115,20 @@ function car(ctx: C, len: number, w: number, loco: boolean, detail: boolean) {
     }
   }
 }
-const COACHES = 3;
-/** length of a whole train on screen, in px */
-const trainPx = (sz: number) => sz * 0.8 + COACHES * (sz * 0.72 + sz * 0.08) + sz * 0.08;
+const COACHES = 3, LOCO_L = 0.8, COACH_L = 0.72, GAP = 0.08; // car lengths as fractions of the train size
+/** length of a whole train on screen (loco nose to last coach tail), in px */
+const trainPx = (sz: number) => sz * (LOCO_L + COACHES * (COACH_L + GAP));
 function train(ctx: C, pos: (d: number) => [number, number, number], sz: number) {
-  const w = sz * 0.42, lLoco = sz * 0.8, lCoach = sz * 0.72, gap = sz * 0.08, detail = sz >= 12;
-  const cars: [number, number, boolean][] = [[lLoco / 2, lLoco, true]];
+  const w = sz * 0.42, lLoco = sz * LOCO_L, lCoach = sz * COACH_L, gap = sz * GAP, detail = sz >= 12;
+  // [pose, length, loco?] per car, each pose looked up once and shared by the shadow and body passes
+  const cars: [[number, number, number], number, boolean][] = [[pos(lLoco / 2), lLoco, true]];
   let d = lLoco + gap;
-  for (let k = 0; k < COACHES; k++) { cars.push([d + lCoach / 2, lCoach, false]); d += lCoach + gap; }
+  for (let k = 0; k < COACHES; k++) { cars.push([pos(d + lCoach / 2), lCoach, false]); d += lCoach + gap; }
   ctx.save();
   // soft shadow first so the whole train reads against any terrain
   ctx.fillStyle = "rgba(0,0,0,0.28)";
-  for (const [c, l] of cars) { const [x, y, a] = pos(c); ctx.save(); ctx.translate(x + 1.5, y + 2); ctx.rotate(a); ctx.fillRect(-l / 2, -w / 2, l, w); ctx.restore(); }
-  for (let i = cars.length - 1; i >= 0; i--) { const [c, l, loco] = cars[i]; const [x, y, a] = pos(c); ctx.save(); ctx.translate(x, y); ctx.rotate(a); car(ctx, l, w, loco, detail); ctx.restore(); }
+  for (const [[x, y, a], l] of cars) { ctx.save(); ctx.translate(x + 1.5, y + 2); ctx.rotate(a); ctx.fillRect(-l / 2, -w / 2, l, w); ctx.restore(); }
+  for (let i = cars.length - 1; i >= 0; i--) { const [[x, y, a], l, loco] = cars[i]; ctx.save(); ctx.translate(x, y); ctx.rotate(a); car(ctx, l, w, loco, detail); ctx.restore(); }
   ctx.restore();
 }
 function plane(ctx: C, x: number, y: number, a: number, sz: number) {
@@ -181,19 +182,22 @@ export function drawAnim(ctx: C, now: number) {
   if (!L.units || app.mode !== "map") return;
   // trains
   if (L.rail) {
-    const sz = Math.max(isSmall() ? 7 : 11, Math.min(26, hexPx * 0.4));
+    const sz = Math.max(isSmall() ? 7 : 11, Math.min(26, hexPx * 0.4)), full = trainPx(sz);
     for (const r of routeGeo as RouteGeo[]) {
       if (r.kind !== "rail" || (!r.trunk && hexPx < 6)) continue;
+      // a line shorter than the train (the Darjeeling toy train when zoomed out) gets a scaled-down train that fits
+      // in 90% of it, so the head always has room to run; T = train length in map units
+      const fit = Math.min(1, (0.9 * r.len * s) / full), szR = sz * fit, T = (full * fit) / s;
       const n = Math.max(1, Math.round(r.len / (isSmall() ? 1400 : 700))), cyc = r.len * 2;
       for (let k = 0; k < n; k++) {
         let d = (t * 45 + (k / n) * cyc + hash2(r.len | 0, k) * 300) % cyc; let back = false;
         if (d > r.len) { d = cyc - d; back = true; }
-        // keep the whole train on the track: the head runs over [T, len] going forward and [0, len - T] coming back,
-        // so the last coach never bunches up at a terminus (T = train length in map units)
-        const T = Math.min(r.len, trainPx(sz) / s), head = back ? d * (r.len - T) / r.len : T + d * (r.len - T) / r.len;
-        const [x, y] = at(r, head); if (!vis(x, y, 40 + trainPx(sz))) continue;
+        // keep the whole train on the track: the head waits at T going forward and at len - T coming back, so the last
+        // coach never bunches up at a terminus; away from the ends the head is just d, so zooming does not slide trains
+        const head = back ? Math.min(d, r.len - T) : Math.max(d, T);
+        const [x, y] = at(r, head); if (!vis(x, y, 40 + full)) continue;
         // cars trail behind the head along the track: behind = lower d when running forward, higher d when running back
-        train(ctx, (px) => { const [mx, my, a] = at(r, back ? head + px / s : head - px / s); const [sx, sy] = tx(mx, my); return [sx, sy, back ? a + Math.PI : a]; }, sz);
+        train(ctx, (px) => { const [mx, my, a] = at(r, back ? head + px / s : head - px / s); const [sx, sy] = tx(mx, my); return [sx, sy, back ? a + Math.PI : a]; }, szR);
       }
     }
   }

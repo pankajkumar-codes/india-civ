@@ -1,5 +1,5 @@
 // URL hash <-> state (camera, lens, mode, year, selection) for shareable links.
-import { app, emit, type Selection } from "../state";
+import { app, emit, showLayerFor, type Selection } from "../state";
 import { hasLens } from "../render/lens";
 import { select } from "./panel";
 
@@ -39,7 +39,7 @@ export function readHash(): boolean {
     if (yearChanged && !lensChanged) emit("elYear");
     if (lensOk || yearChanged) emit("lens");
     const mode = p.get("mode"); if (mode === "history") { app.mode = "history"; const yr = parseInt(p.get("year") ?? "", 10); if (isFinite(yr)) { app.year = yr; app.yearTouched = true; } emit("mode"); emit("year"); }
-    const sel = p.get("sel"); if (sel && sel.includes(":")) { const i = sel.indexOf(":"); select({ kind: sel.slice(0, i), id: sel.slice(i + 1) } as Selection, !(isFinite(x) && isFinite(y))); } // keep an explicit camera from the link
+    const sel = p.get("sel"); if (sel && sel.includes(":")) { const i = sel.indexOf(":"); const sl = { kind: sel.slice(0, i), id: sel.slice(i + 1) } as Selection; showLayerFor(sl); select(sl, !(isFinite(x) && isFinite(y))); } // keep an explicit camera from the link
     emit("camera");
   } finally { applying = false; }
   return true;

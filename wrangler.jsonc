@@ -1,0 +1,17 @@
+// Cloudflare Workers config for the static site (indiaciv.3yp.workers.dev).
+// Workers Builds runs `npm run build:web`, then deploys with
+// `npx wrangler deploy --assets=./dist-web --name=indiaciv --compatibility-date=2026-11-01`; those flags match the
+// values below. This file mainly keeps dashboard-only settings such as observability in sync, so a deploy from
+// main does not switch them back off.
+{
+  "name": "indiaciv",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist-web" },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true
+    }
+  }
+}
