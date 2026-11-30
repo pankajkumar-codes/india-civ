@@ -11,8 +11,12 @@ S = [
      "https://github.com/datameet/maps", "CC BY 4.0"),
     ("District boundaries (map, district borders, per-hex district)",
      "OpenStreetMap admin_level=5 districts, packaged with GoI-depiction border patches by the vardhan-maps npm package v0.21.0",
-     "Nov 2026 snapshot (787 districts with polygons; 792 districts listed incl. 5 point-only)", "https://www.npmjs.com/package/vardhan-maps",
+     "Nov 2026 snapshot (787 polygons; 790 districts listed to match the Local Government Directory of 30 Nov 2026, incl. 3 point-only)", "https://www.npmjs.com/package/vardhan-maps",
      "ODbL 1.0, (c) OpenStreetMap contributors. The derived district grid in world.json/districts.json is a derivative database offered under ODbL 1.0. Not Survey of India data; not an official or survey-grade map"),
+    ("Official district count (790): Local Government Directory snapshot",
+     "Local Government Directory (LGD), Ministry of Panchayati Raj, public lgdws web service (pipeline/fetch_lgd.py)",
+     "Read 30 Nov 2026 (790 districts); snapshot in data/provenance/lgd_districts.json", "https://lgdirectory.gov.in/",
+     "Government of India open data"),
     ("Rivers, lakes, coastline, neighbouring countries, minor islands",
      "Natural Earth 1:10m (nvkelso/natural-earth-vector)", "v5.1.2 data (repository master 5.2.0-pre, accessed Nov 2026)",
      "https://www.naturalearthdata.com/", "Public domain"),
@@ -80,7 +84,15 @@ S = [
     ("Infrastructure (infra.json)", "MoPSW, AAI traffic statistics, CEA installed capacity, CWC dam register, ISRO, Ministry of Education, PPAC",
      "Approximate, 2023-2025 figures; project statuses as of 2025 (Noida/Jewar airport operating since 15 Jun 2026)", None, "Government of India publication (no licence stated; attribute the publisher)"),
     ("Rail network (railnet.json) and named rail routes", "DataMeet Indian Railways dataset (8,990 stations, 5,208 trains) built into a station-to-station network by pipeline/build_rail.py; lines opened since added by hand (USBRL Katra-Banihal, Bairabi-Sairang, Jiribam-Khongsang, Bogibeel, new Pamban bridge)",
-     "Timetable snapshot c. 2015-16 plus openings to 2025; about 64,000 route-km shown vs 70,142 broad-gauge route-km official (PIB, Apr 2026). Dedicated Freight Corridors are not in the layer", "https://github.com/datameet/railways", "CC0"),
+     "Timetable snapshot c. 2015-16 plus openings to 2025; about 68,000 route-km shown vs 70,142 broad-gauge route-km official (PIB, Apr 2026)", "https://github.com/datameet/railways", "CC0"),
+    ("Rail: Dedicated Freight Corridors and track not in the timetable (railnet.json, OpenStreetMap)",
+     "OpenStreetMap railway=rail ways from the Geofabrik India extract (pipeline/extract_osm.py, build_rail.py): the Eastern and Western Dedicated Freight Corridors (operator DFCCIL), and main/branch track more than ~2 km from any timetable line",
+     "OSM data of 29 Nov 2026; about 2,280 km of DFC track and 3,900 km of other track drawn", "https://download.geofabrik.de/asia/india.html",
+     "ODbL 1.0, (c) OpenStreetMap contributors"),
+    ("Highways and main roads (roadnet.json)",
+     "OpenStreetMap highway=motorway/trunk/primary/secondary from the Geofabrik India extract (pipeline/extract_osm.py, build_roads.py): National Highways (motorway, trunk or an NH ref), State Highways (an SH ref or primary), major district roads (secondary)",
+     "OSM data of 29 Nov 2026; simplified to 250-500 m; about 138,000 km of NH, 140,000 km of SH and 168,000 km of major district roads as mapped in OSM (official NH network about 146,000 km)",
+     "https://download.geofabrik.de/asia/india.html", "ODbL 1.0, (c) OpenStreetMap contributors"),
     ("Expressways (routes.json)", "NHAI / MoRTH and state expressway authorities (UPEIDA, MSRDC); alignments traced through towns and interchanges",
      "Status as of late 2025 (open / partly open / under construction), with Ganga (29 Apr 2026) and Delhi-Dehradun (14 Apr 2026) marked open; alignment approximate to a few km", None, "Government of India publication (no licence stated; attribute the publisher); alignments original tracing"),
     ("Domestic air routes (routes.json)", "OpenFlights 2014 plus curated additions: OpenFlights route database (domestic pairs, src=openflights; pairs flown only by defunct carriers dropped) plus hand-curated pairs for airports and links started since (src=curated, not verified against a schedule). Not DGCA data",
@@ -106,7 +118,7 @@ for dataset, source, vintage, url, lic in S:
         e["license"] = lic
     out.append(e)
 # datasets renamed here; drop the old names so they do not linger as 'other generators' entries
-RETIRED = {"State population estimates (populationEst2024)", "City population estimates (populationEst)", "Metro GDP estimates (gdpUsdBn)"}
+RETIRED = {"District list and official district count (790)", "Official district count (790) and LGD district list", "State population estimates (populationEst2024)", "City population estimates (populationEst)", "Metro GDP estimates (gdpUsdBn)"}
 others = [e for e in cur if e.get("dataset") not in mine and e.get("dataset") not in RETIRED]
 with open(OUT, "w", encoding="utf-8") as f:
     json.dump(out + others, f, ensure_ascii=False, indent=1)

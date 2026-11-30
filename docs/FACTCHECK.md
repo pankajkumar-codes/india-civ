@@ -216,14 +216,23 @@ The state values below still come from the older edition. Each indicator now has
 - adv_sources.py replaces its entries in place, so vintage and licence edits reach sources.json.
 - Every generator touched here was re-run, and each reproduces its JSON exactly.
 
+## Round 4: data audit follow-ups (30 Nov 2026; issues #24-#27)
+Files were downloaded on the owner's PC, so sources refused by the build sandbox could be read and hashed.
+
+- **District count (#24).** The Local Government Directory's public web service (no CAPTCHA) gives 790 districts on 30 Nov 2026; the snapshot is `data/provenance/lgd_districts.json` (`pipeline/fetch_lgd.py`). The map had 792 because it listed Itanagar Capital Complex (inside Papum Pare in LGD), Mahe and Yanam (sub-districts of Puducherry district in LGD), and lacked Sankoo (Ladakh, LGD code 802). The map now has exactly LGD's list: Sankoo is a point, the other three are folded into their LGD districts (Census 2011, crop and mother-tongue counts are summed). `data/validate_districts.py` now fails if any state's count differs from the snapshot.
+- **Rail (#25).** From the Geofabrik India extract (OSM data of 29 Nov 2026, md5 checked): the Eastern and Western Dedicated Freight Corridors (about 2,280 km of the 2,843 km planned) drawn as their own line style, plus about 3,900 km of main and branch track that the 2015-16 timetable graph does not trace.
+- **Roads (owner's request).** New "Highways and main roads" layer from the same extract: National Highways (about 138,000 km as mapped; official network about 146,000 km), State Highways and major district roads. Every lane and street (as in Google Maps) is not drawn: the app ships as one offline file, and all of India's roads would be hundreds of MB.
+- **Groundwater and migration (#26).** Groundwater: CGWB National Compilation on Dynamic Ground Water Resources of India 2025, Annexures I and II (696 districts, 35 states). Migration: Census 2011 table D-02 for all 35 states/UTs (638 districts), the latest district and state figures; PLFS 2020-21 gives an all-India rate only (28.9%), cited as a check.
+- **Stale state indicators (#27).** Nine now use the newest official state tables, read from the files and recorded with their hashes in `data/provenance/official_2026.json` (`data/gen/fetch_official.py`): installed capacity (CEA, 31 Aug 2026), unemployment rate and women's labour force participation (PLFS Annual Report 2025), and TFR, institutional births, full immunisation, child stunting, women's bank accounts and women's internet use (NFHS-6 state fact sheets, May 2026; Manipur was not surveyed). Twenty remain on older vintages and say so on the page (see below).
+- **Derived fix.** `wonders_count` for Uttar Pradesh was 3 in indicators.json although wonders.json has 4; regenerating indicators.json corrects it.
+
 ## Still unverified (left as is)
 - Rawatbhata's current station capacity. No station-level figure could be fetched.
 - The ₹82.8/$ FY2023-24 rate. RBI pages were unreachable.
 - The GSDP values for states other than UP and Odisha, and the small differences between the old states.json and indicators.json values for AN, AR, PY, SK and TR. The indicators.json values were kept.
 - The 2025 population projections, which are hand-rounded. Table 8 of the NCP report was not reachable.
-- All per-state values of the 29 stale indicators. Full state tables for CEA Aug 2026, NFHS-6, PLFS 2025, HCES 2023-24, AISHE 2023-24, SRS 2023 and ISFR 2023 could not be downloaded.
+- The state values of 20 indicators still on older vintages (validate_advisors.py lists them): GSDP and its derived shares, per-capita NSDP, exports, FDI, MPCE (HCES 2023-24), clean cooking fuel, sex ratio at birth and women's anaemia (not in the NFHS-6 state fact sheets), rail route-km, solar and wind capacity (CEA's state file has renewables only as one total), AISHE GER and colleges, IMR (SRS 2023), forest cover (ISFR 2023), port cargo, and the capacity-by-source breakdown. Each is labelled "state values here not yet updated".
 - NFHS-6 district values. The compendiums need a login, so districts.json keeps NFHS-5.
 - The 150 curated air routes, which are hand-compiled and not checked against a schedule. Airport traffic (for example Hyderabad at 30.5 M in FY26) was not updated.
-- Rail layer: the Dedicated Freight Corridors and post-2016 lines are still missing. Overpass, Geofabrik and the OSM API were all refused by the sandbox proxy (403), so `build_rail.py` could not be extended against real data.
 - Gas capacity (25 GW vs CEA's 19,144 MW all-India in Aug 2026) in the Mar 2024 breakdown. It was left at its vintage.
 - City figures (city GDP, Delhi's population estimate, Kolkata UA). These are outside this round and are owned by a separate change.

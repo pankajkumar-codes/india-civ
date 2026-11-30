@@ -33,6 +33,7 @@ CEREALS = {"Rice", "Wheat", "Maize", "Jowar", "Bajra", "Ragi", "Small millets", 
 PULSES = {"Arhar/Tur", "Gram", "Moong(Green Gram)", "Urad", "Masoor", "Horse-gram", "Moth", "Khesari", "Other Kharif pulses",
           "Other Rabi pulses", "Other Summer Pulses", "Peas & beans (Pulses)", "Cowpea(Lobia)", "Rajmash Kholar", "Ricebean (nagadal)"}
 ALIASES = {
+    ("PY", "Yanam"): "Puducherry", ("PY", "Mahe"): "Puducherry",  # LGD: sub-districts of Puducherry district
     ("AP", "Y.S.R."): "YSR Kadapa", ("AP", "Ysr Kadapa"): "YSR Kadapa", ("AP", "Anantapur"): "Anantapuramu", ("AP", "Spsr Nellore"): "Sri Potti Sriramulu Nellore",
     ("AP", "Alluri Sitharama Raju"): "Alluri Sitharama Raju", ("AP", "Dr. B.R. Ambedkar Konaseema"): "Dr. B.R. Ambedkar Konaseema",
     ("TG", "Rangareddi"): "Ranga Reddy", ("TG", "Mahbubnagar"): "Mahabubnagar", ("TG", "Warangal Urban"): "Hanumakonda",

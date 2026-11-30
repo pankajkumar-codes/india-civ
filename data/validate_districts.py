@@ -18,21 +18,16 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 from build_world import STATE_IDS  # noqa: E402  (DataMeet name -> (id, name))
 
-# Expected number of current districts per state/UT (as of Nov 2026, from state notifications; boundaries frozen for
-# Census 2027 since 31 Dec 2025). Total 792 on the repo's counting.
-# Differences from the boundary source are explained in EXPECTED_NOTE.
-EXPECTED = {
-    "AN": 3, "AP": 28, "AR": 28, "AS": 35, "BR": 38, "CH": 1, "CT": 33, "DH": 3, "DL": 13, "GA": 3, "GJ": 34,
-    "HR": 23, "HP": 12, "JK": 20, "JH": 24, "KA": 31, "KL": 14, "LA": 7, "LD": 1, "MP": 55, "MH": 36, "MN": 16,
-    "ML": 12, "MZ": 11, "NL": 17, "OR": 30, "PY": 4, "PB": 23, "RJ": 41, "SK": 6, "TN": 38, "TG": 33, "TR": 8,
-    "UP": 75, "UT": 13, "WB": 23,
-}
+# Expected number of current districts per state/UT: the Local Government Directory (LGD) snapshot in
+# data/provenance/lgd_districts.json (read 30 Nov 2026, 790 districts; refresh with pipeline/fetch_lgd.py).
+LGD = json.load(open(os.path.join(HERE, "provenance", "lgd_districts.json"), encoding="utf-8"))
+EXPECTED = dict(Counter(d["state"] for d in LGD["districts"]))
 EXPECTED_NOTE = {
     "AS": "Bajali, Biswanath, Hojai and Tamulpur were merged on 31 Dec 2022 and restored on 25 Aug 2023",
     "HR": "Hansi (effective 22 Dec 2025) is point-only",
-    "LA": "five districts notified 29 Apr 2026; Changthang is point-only",
-    "AR": "Itanagar Capital Complex is point-only",
-    "PY": "Mahe and Yanam are point-only (no OSM polygon)",
+    "LA": "five districts notified 29 Apr 2026 and Sankoo (LGD code 802); Changthang and Sankoo are point-only",
+    "AR": "Itanagar Capital Complex is part of Papum Pare (not an LGD district)",
+    "PY": "Mahe and Yanam are sub-districts of Puducherry district in LGD",
 }
 
 CENSUS_KEYS = {"population": int, "male": int, "female": int, "literacy": (int, float), "sexRatio": int,
@@ -210,7 +205,7 @@ def main():
         flag = "" if by[st] == EXPECTED[st] else "  <-- differs"
         print(f"{st:6}{by[st]:6}{EXPECTED[st]:8}{new[st]:6}{cen[st]:8}{nf[st]:7}  {EXPECTED_NOTE.get(st, '')}{flag}")
         if by[st] != EXPECTED[st]:
-            warnings.append(f"{st}: {by[st]} districts, expected {EXPECTED[st]}")
+            err(f"{st}: {by[st]} districts, LGD ({LGD['read']}) lists {EXPECTED[st]}")
     print(f"{'total':6}{len(D):6}{sum(EXPECTED.values()):8}{sum(new.values()):6}{sum(cen.values()):8}{sum(nf.values()):7}")
     n = len(D)
     pct = lambda k: f"{sum(1 for d in D if k in d)} ({100*sum(1 for d in D if k in d)/n:.0f}%)"

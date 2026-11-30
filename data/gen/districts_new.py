@@ -24,7 +24,6 @@ NEW = {
     ("AP", "Sri Sathya Sai"): ("2022", "Anantapuramu", "Puttaparthi", None),
     ("AP", "Tirupati"): ("2022", "Chittoor", "Tirupati", "Also took parts of Nellore."),
     # Arunachal Pradesh
-    ("AR", "Itanagar Capital Complex"): (None, "Papum Pare", "Itanagar", "District for the Itanagar capital region, administered separately from Papum Pare; no separate boundary in the source map."),
     ("AR", "Bichom"): ("2024", "West Kameng", "Napangphung", None),
     ("AR", "Kamle"): ("2017", "Lower Subansiri", "Raga", "Also took parts of Upper Subansiri."),
     ("AR", "Keyi Panyor"): ("2024", "Lower Subansiri", "Yachuli", None),
@@ -87,6 +86,7 @@ NEW = {
     ("LA", "Drass"): ("2026", "Kargil", "Drass", "Announced Aug 2024, notified and inaugurated 29 Apr 2026."),
     ("LA", "Nubra"): ("2026", "Leh", "Diskit", "Announced Aug 2024, notified and inaugurated 29 Apr 2026."),
     ("LA", "Sham"): ("2026", "Leh", "Khalsi", "Announced Aug 2024, notified and inaugurated 29 Apr 2026."),
+    ("LA", "Sankoo"): (None, "Kargil", "Sankoo", "Listed by the Local Government Directory (district code 802) on 30 Nov 2026, after the five districts of Apr 2026; notification date not confirmed."),
     ("LA", "Zanskar"): ("2026", "Kargil", "Padum", "Announced Aug 2024, notified and inaugurated 29 Apr 2026."),
     # Maharashtra
     ("MH", "Palghar"): ("2014", "Thane", "Palghar", None),
@@ -187,6 +187,12 @@ NEW = {
 
 # Census 2011 districts that lost a large part of their 2011 territory to districts above, for a dataNote.
 # Built automatically from NEW (any parent listed there).
+
+# Extra data notes for districts whose extent differs from a single OSM polygon or Census 2011 district
+DATA_NOTES = {
+    ("AR", "Papum Pare"): "Includes Itanagar Capital Complex (Itanagar and Naharlagun), which the Local Government Directory (read 30 Nov 2026) does not list as a separate district.",
+    ("PY", "Puducherry"): "The Local Government Directory (read 30 Nov 2026) counts Mahe and Yanam as sub-districts of Puducherry district, so they are part of it here. Its area, NFHS-5 and groundwater figures are for the Puducherry region only.",
+}
 
 # Where walking the parent chain gives the wrong Census 2011 district (territory came from elsewhere)
 ROOT_2011 = {

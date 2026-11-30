@@ -9,9 +9,16 @@
  {
   "dataset": "District boundaries (map, district borders, per-hex district)",
   "source": "OpenStreetMap admin_level=5 districts, packaged with GoI-depiction border patches by the vardhan-maps npm package v0.21.0",
-  "vintage": "Nov 2026 snapshot (787 districts with polygons; 792 districts listed incl. 5 point-only)",
+  "vintage": "Nov 2026 snapshot (787 polygons; 790 districts listed to match the Local Government Directory of 30 Nov 2026, incl. 3 point-only)",
   "url": "https://www.npmjs.com/package/vardhan-maps",
   "license": "ODbL 1.0, (c) OpenStreetMap contributors. The derived district grid in world.json/districts.json is a derivative database offered under ODbL 1.0. Not Survey of India data; not an official or survey-grade map"
+ },
+ {
+  "dataset": "Official district count (790): Local Government Directory snapshot",
+  "source": "Local Government Directory (LGD), Ministry of Panchayati Raj, public lgdws web service (pipeline/fetch_lgd.py)",
+  "vintage": "Read 30 Nov 2026 (790 districts); snapshot in data/provenance/lgd_districts.json",
+  "url": "https://lgdirectory.gov.in/",
+  "license": "Government of India open data"
  },
  {
   "dataset": "Rivers, lakes, coastline, neighbouring countries, minor islands",
@@ -205,9 +212,23 @@
  {
   "dataset": "Rail network (railnet.json) and named rail routes",
   "source": "DataMeet Indian Railways dataset (8,990 stations, 5,208 trains) built into a station-to-station network by pipeline/build_rail.py; lines opened since added by hand (USBRL Katra-Banihal, Bairabi-Sairang, Jiribam-Khongsang, Bogibeel, new Pamban bridge)",
-  "vintage": "Timetable snapshot c. 2015-16 plus openings to 2025; about 64,000 route-km shown vs 70,142 broad-gauge route-km official (PIB, Apr 2026). Dedicated Freight Corridors are not in the layer",
+  "vintage": "Timetable snapshot c. 2015-16 plus openings to 2025; about 68,000 route-km shown vs 70,142 broad-gauge route-km official (PIB, Apr 2026)",
   "url": "https://github.com/datameet/railways",
   "license": "CC0"
+ },
+ {
+  "dataset": "Rail: Dedicated Freight Corridors and track not in the timetable (railnet.json, OpenStreetMap)",
+  "source": "OpenStreetMap railway=rail ways from the Geofabrik India extract (pipeline/extract_osm.py, build_rail.py): the Eastern and Western Dedicated Freight Corridors (operator DFCCIL), and main/branch track more than ~2 km from any timetable line",
+  "vintage": "OSM data of 29 Nov 2026; about 2,280 km of DFC track and 3,900 km of other track drawn",
+  "url": "https://download.geofabrik.de/asia/india.html",
+  "license": "ODbL 1.0, (c) OpenStreetMap contributors"
+ },
+ {
+  "dataset": "Highways and main roads (roadnet.json)",
+  "source": "OpenStreetMap highway=motorway/trunk/primary/secondary from the Geofabrik India extract (pipeline/extract_osm.py, build_roads.py): National Highways (motorway, trunk or an NH ref), State Highways (an SH ref or primary), major district roads (secondary)",
+  "vintage": "OSM data of 29 Nov 2026; simplified to 250-500 m; about 138,000 km of NH, 140,000 km of SH and 168,000 km of major district roads as mapped in OSM (official NH network about 146,000 km)",
+  "url": "https://download.geofabrik.de/asia/india.html",
+  "license": "ODbL 1.0, (c) OpenStreetMap contributors"
  },
  {
   "dataset": "Expressways (routes.json)",
@@ -520,7 +541,7 @@
  {
   "dataset": "Digital inclusion by state (layers.json digital)",
   "source": "MoHFW/IIPS National Family Health Survey NFHS-5 state fact sheets (rchiips.org), CSV compiled by pratapvardhan/NFHS-5",
-  "vintage": "NFHS-5, 2019-21 (NFHS-6 and TRAI state-level internet subscriptions were not machine-fetchable for this build)",
+  "vintage": "NFHS-5, 2019-21 (this men-and-women comparison layer is not yet on NFHS-6; the advisor indicators for women's internet use and bank accounts use NFHS-6, 2023-24)",
   "url": "https://github.com/pratapvardhan/NFHS-5",
   "license": "CC BY 4.0 (compilation); NFHS: Government of India"
  },
@@ -530,5 +551,19 @@
   "vintage": "18 Lok Sabha elections 1951-2024; 421 assembly elections 1951-2026; no results where ECI's report is a scanned document (Arunachal Pradesh 2014, Bihar 2005, Gujarat 2007, Gujarat 2012, Haryana 2005, Himachal Pradesh 2007, Jharkhand 2005)",
   "url": "https://github.com/sameerumralkar/india-lok-sabha-results/tree/b757b70c199fcdc8b79aef36585600688421dd1d",
   "license": "ECI public results (Government of India); compilation MIT"
+ },
+ {
+  "dataset": "Migration (layers.json migration)",
+  "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General; national check: MoSPI, Migration in India 2020-21 (PLFS)",
+  "vintage": "Census 2011 (latest district and state figures); PLFS 2020-21 has all-India figures only",
+  "url": "https://censusindia.gov.in/nada/index.php/catalog/10743",
+  "license": "Census of India (Government of India open data)"
+ },
+ {
+  "dataset": "Groundwater: stage of extraction (layers.json groundwater)",
+  "source": "Central Ground Water Board (Ministry of Jal Shakti), National Compilation on Dynamic Ground Water Resources of India, 2025, Annexures I and II",
+  "vintage": "Assessment as in 2025 (published Nov 2025); districts as listed by CGWB",
+  "url": "https://cgwb.gov.in/cgwbpnm/publication-detail/1741",
+  "license": "Government of India publication"
  }
 ]

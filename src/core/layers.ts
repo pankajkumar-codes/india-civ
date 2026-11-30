@@ -54,6 +54,18 @@ export const pm25Info = layers.pm25 ? { year: layers.pm25.year } : null;
 export const pm25At = (id: string) => layers.pm25?.d[id];
 export const pm25State = (st: string) => layers.pm25?.s[st];
 
+// ---- groundwater (CGWB 2025; districts CGWB does not list fall back to their parent) ----
+export const groundwaterInfo = layers.groundwater ? { year: layers.groundwater.year } : null;
+export const groundwaterAt = (id: string) => withParent(id, (x) => layers.groundwater?.d[x]);
+export const groundwaterState = (st: string) => layers.groundwater?.s[st];
+/** CGWB's categories for the stage of extraction */
+export const gwCategory = (v: number) => (v > 100 ? "over-exploited" : v > 90 ? "critical" : v > 70 ? "semi-critical" : "safe");
+
+// ---- migration (Census 2011; post-2011 districts show their 2011 parent) ----
+export const migrationInfo = layers.migration ? { year: layers.migration.year, check: layers.migration.check ?? "" } : null;
+export const migrationAt = (id: string) => withParent(id, (x) => layers.migration?.d[x]);
+export const migrationState = (st: string) => layers.migration?.s[st];
+
 // ---- crops (no parent fallback: a parent's tonnes would double count) ----
 export const cropsInfo = layers.crops ? { year: layers.crops.year } : null;
 export function cropsAt(id: string) { const v = layers.crops?.d[id]; return v ? { foodgrain: v[0], rice: v[1], wheat: v[2], pulses: v[3] } : undefined; }

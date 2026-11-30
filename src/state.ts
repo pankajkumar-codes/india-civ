@@ -6,7 +6,7 @@ const prefersReducedMotion = typeof matchMedia === "function" && matchMedia("(pr
 export type Mode = "map" | "history";
 export interface Layers {
   cities: boolean; districts: boolean; wonders: boolean; resources: boolean; infra: boolean;
-  rail: boolean; expressway: boolean; air: boolean; sea: boolean; rivers: boolean; grid: boolean;
+  rail: boolean; roads: boolean; expressway: boolean; air: boolean; sea: boolean; rivers: boolean; grid: boolean;
   nature: boolean; peaks: boolean; sites: boolean; empires: boolean; labels: boolean;
   territory: boolean; yields: boolean; units: boolean; weather: boolean;
   admin: boolean; defence: boolean; hazards: boolean;
@@ -39,7 +39,7 @@ export const app = {
   // Animated units start off on phones (smooth scrolling) and when the OS asks for reduced motion; ticking the
   // layer always animates them, because that is an explicit request.
   layers: {
-    cities: true, districts: false, wonders: true, resources: false, infra: false, rail: true, expressway: false, air: false, sea: false,
+    cities: true, districts: false, wonders: true, resources: false, infra: false, rail: true, roads: false, expressway: false, air: false, sea: false,
     rivers: true, grid: false, nature: false, peaks: true, sites: true, empires: true, labels: true,
     territory: false, yields: false, units: !prefersReducedMotion && !isPhone(), weather: true,
     admin: true, defence: false, hazards: false,

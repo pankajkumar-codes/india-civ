@@ -50,3 +50,10 @@ CENSUS_ALIAS = {
     ("TN", "The Nilgiris"): "The Nilgiris",
     ("AN", "Nicobars"): "Nicobar", ("AN", "North  & Middle Andaman"): "North and Middle Andaman",
 }
+
+# 2011 Census districts that the Local Government Directory (LGD, read 30 Nov 2026) counts as part of another
+# current district: their Census 2011 counts are added to that district's (rates recomputed from the summed counts).
+CENSUS_MERGE = {
+    ("PY", "Mahe"): "Puducherry",   # LGD: Mahe is a sub-district of Puducherry district
+    ("PY", "Yanam"): "Puducherry",  # LGD: Yanam is a sub-district of Puducherry district
+}

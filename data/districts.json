@@ -1829,30 +1829,6 @@
   ]
  },
  {
-  "id": "ar-itanagar-capital-complex",
-  "name": "Itanagar Capital Complex",
-  "state": "AR",
-  "hq": "Itanagar",
-  "lat": 27.1,
-  "lon": 93.62,
-  "parent": "ar-papum-pare",
-  "economy": {
-   "mainCrops": [
-    "paddy",
-    "ginger"
-   ],
-   "industries": [
-    "administration",
-    "trade"
-   ]
-  },
-  "notes": [
-   "Itanagar, state capital, and Naharlagun",
-   "Ita Fort brick ramparts"
-  ],
-  "dataNote": "Created from Papum Pare (HQ Itanagar). Not a separate district in Census 2011; its area was then part of Papum Pare. District for the Itanagar capital region, administered separately from Papum Pare; no separate boundary in the source map. No boundary polygon in the source map; shown as a point."
- },
- {
   "id": "ar-kamle",
   "name": "Kamle",
   "state": "AR",
@@ -2422,16 +2398,18 @@
     "ginger"
    ],
    "industries": [
+    "administration",
     "hydro",
     "agriculture"
    ]
   },
   "notes": [
    "Yupia, district HQ",
-   "Itanagar wildlife sanctuary",
+   "Itanagar, state capital, and Naharlagun",
+   "Ita Fort brick ramparts",
    "Pare hydro project"
   ],
-  "dataNote": "Census 2011 figures are for the 2011 district (Papum Pare), before Itanagar Capital Complex was carved out."
+  "dataNote": "Includes Itanagar Capital Complex (Itanagar and Naharlagun), which the Local Government Directory (read 30 Nov 2026) does not list as a separate district."
  },
  {
   "id": "ar-shi-yomi",
@@ -20373,7 +20351,7 @@
    "Suru valley",
    "Kargil town on the old Leh-Srinagar route"
   ],
-  "dataNote": "Census 2011 figures are for the 2011 district (Kargil), before Drass, Zanskar were carved out."
+  "dataNote": "Census 2011 figures are for the 2011 district (Kargil), before Drass, Sankoo, Zanskar were carved out."
  },
  {
   "id": "la-leh",
@@ -20468,6 +20446,28 @@
    "road to Siachen"
   ],
   "dataNote": "Created in 2026 from Leh (HQ Diskit). Not a separate district in Census 2011; its area was then part of Leh (Census 2011: Leh(Ladakh)). Announced Aug 2024, notified and inaugurated 29 Apr 2026."
+ },
+ {
+  "id": "la-sankoo",
+  "name": "Sankoo",
+  "state": "LA",
+  "hq": "Sankoo",
+  "lat": 34.283,
+  "lon": 75.95,
+  "parent": "la-kargil",
+  "economy": {
+   "mainCrops": [
+    "barley"
+   ],
+   "industries": [
+    "agriculture",
+    "tourism"
+   ]
+  },
+  "notes": [
+   "Suru valley villages below the Nun-Kun massif"
+  ],
+  "dataNote": "Created from Kargil (HQ Sankoo). Not a separate district in Census 2011; its area was then part of Kargil. Listed by the Local Government Directory (district code 802) on 30 Nov 2026, after the five districts of Apr 2026; notification date not confirmed. No boundary polygon in the source map; shown as a point."
  },
  {
   "id": "la-sham",
@@ -32563,72 +32563,6 @@
   "dataNote": "Too small for its own 8 km map hex; shown as a point."
  },
  {
-  "id": "py-mahe",
-  "name": "Mahe",
-  "state": "PY",
-  "hq": "Mahe",
-  "lat": 11.7,
-  "lon": 75.54,
-  "formed": "pre-2011",
-  "areaKm2": 9,
-  "census2011": {
-   "population": 41816,
-   "male": 19143,
-   "female": 22673,
-   "literacy": 97.9,
-   "sexRatio": 1184,
-   "childSexRatio": 978,
-   "urbanPct": 100.0,
-   "density": 4646,
-   "scPct": 0.3,
-   "stPct": 0.0,
-   "households": 7420,
-   "workersPct": 28.2,
-   "religion": {
-    "Hindu": 66.82,
-    "Muslim": 30.74,
-    "Christian": 2.29,
-    "Sikh": 0.01,
-    "Buddhist": 0.05,
-    "Jain": 0.03,
-    "Other/not stated": 0.06
-   }
-  },
-  "nfhs5": {
-   "anaemia_children_6_59m_pct": 36.9,
-   "anaemia_women_15_49_pct": 38.4,
-   "child_marriage_women_20_24_pct": 2.8,
-   "clean_cooking_fuel_pct": 90.9,
-   "electricity_pct": 99.7,
-   "full_immunization_12_23m_pct": 95.3,
-   "health_insurance_pct": 23.6,
-   "improved_sanitation_pct": 99.8,
-   "improved_water_pct": 98.0,
-   "institutional_births_pct": 100.0,
-   "sex_ratio_at_birth": 1202,
-   "sex_ratio_total": 1164,
-   "stunted_u5_pct": 48.2,
-   "underweight_u5_pct": 32.6,
-   "wasted_u5_pct": 7.3,
-   "women_10yr_schooling_pct": 88.2,
-   "women_literate_pct": 99.6
-  },
-  "economy": {
-   "mainCrops": [
-    "coconut"
-   ],
-   "industries": [
-    "trade",
-    "tourism"
-   ]
-  },
-  "notes": [
-   "French-era enclave on the Malabar coast",
-   "Mahe river mouth"
-  ],
-  "dataNote": "No boundary polygon in the source map; shown as a point."
- },
- {
   "id": "py-puducherry",
   "name": "Puducherry",
   "state": "PY",
@@ -32638,26 +32572,26 @@
   "formed": "pre-2011",
   "areaKm2": 332,
   "census2011": {
-   "population": 950289,
-   "male": 468258,
-   "female": 482031,
-   "literacy": 85.4,
-   "sexRatio": 1029,
-   "childSexRatio": 970,
-   "urbanPct": 69.2,
-   "density": 3232,
-   "scPct": 16.0,
+   "population": 1047731,
+   "male": 514702,
+   "female": 533029,
+   "literacy": 85.6,
+   "sexRatio": 1036,
+   "childSexRatio": 967,
+   "urbanPct": 72.0,
+   "density": 3146,
+   "scPct": 15.4,
    "stPct": 0.0,
-   "households": 231513,
-   "workersPct": 36.6,
+   "households": 252745,
+   "workersPct": 36.0,
    "religion": {
-    "Hindu": 90.0,
-    "Muslim": 3.44,
-    "Christian": 6.14,
-    "Sikh": 0.03,
+    "Hindu": 89.41,
+    "Muslim": 4.46,
+    "Christian": 5.74,
+    "Sikh": 0.02,
     "Buddhist": 0.04,
-    "Jain": 0.14,
-    "Other/not stated": 0.22
+    "Jain": 0.13,
+    "Other/not stated": 0.2
    }
   },
   "nfhs5": {
@@ -32681,83 +32615,22 @@
   },
   "economy": {
    "mainCrops": [
-    "paddy"
+    "paddy",
+    "coconut"
    ],
    "industries": [
     "tourism",
-    "industry"
+    "industry",
+    "fishing"
    ]
   },
   "notes": [
    "French Quarter",
    "Auroville",
-   "Sri Aurobindo Ashram"
-  ]
- },
- {
-  "id": "py-yanam",
-  "name": "Yanam",
-  "state": "PY",
-  "hq": "Yanam",
-  "lat": 16.73,
-  "lon": 82.21,
-  "formed": "pre-2011",
-  "areaKm2": 30,
-  "census2011": {
-   "population": 55626,
-   "male": 27301,
-   "female": 28325,
-   "literacy": 79.5,
-   "sexRatio": 1038,
-   "childSexRatio": 921,
-   "urbanPct": 100.0,
-   "density": 1854,
-   "scPct": 15.1,
-   "stPct": 0.0,
-   "households": 13812,
-   "workersPct": 30.1,
-   "religion": {
-    "Hindu": 96.24,
-    "Muslim": 2.14,
-    "Christian": 1.57,
-    "Sikh": 0.01,
-    "Buddhist": 0.0,
-    "Jain": 0.01,
-    "Other/not stated": 0.03
-   }
-  },
-  "nfhs5": {
-   "anaemia_children_6_59m_pct": 39.7,
-   "anaemia_women_15_49_pct": 43.1,
-   "child_marriage_women_20_24_pct": 15.9,
-   "clean_cooking_fuel_pct": 98.6,
-   "electricity_pct": 99.8,
-   "full_immunization_12_23m_pct": 79.7,
-   "health_insurance_pct": 29.2,
-   "improved_sanitation_pct": 84.1,
-   "improved_water_pct": 100.0,
-   "institutional_births_pct": 100.0,
-   "sex_ratio_at_birth": 1154,
-   "sex_ratio_total": 1089,
-   "stunted_u5_pct": 25.0,
-   "underweight_u5_pct": 18.7,
-   "wasted_u5_pct": 12.4,
-   "women_10yr_schooling_pct": 51.6,
-   "women_literate_pct": 82.2
-  },
-  "economy": {
-   "mainCrops": [
-    "paddy",
-    "coconut"
-   ],
-   "industries": [
-    "fishing"
-   ]
-  },
-  "notes": [
-   "Former French enclave in the Godavari delta"
+   "Sri Aurobindo Ashram",
+   "former French enclaves of Mahe (Malabar coast) and Yanam (Godavari delta)"
   ],
-  "dataNote": "No boundary polygon in the source map; shown as a point."
+  "dataNote": "Census 2011 figures are the sum of the 2011 districts Puducherry, Mahe, Yanam. The Local Government Directory (read 30 Nov 2026) counts Mahe and Yanam as sub-districts of Puducherry district, so they are part of it here. Its area, NFHS-5 and groundwater figures are for the Puducherry region only."
  },
  {
   "id": "rj-ajmer",
