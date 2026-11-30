@@ -122,8 +122,9 @@ changes nothing.
    change**, run. The log lists how many failures it read and which issues it would open.
 
 The dataset appears in Cloudflare after the first failure is recorded; until then the Action reports nothing to do.
-If the Cloudflare deploy ever fails saying Analytics Engine is not enabled, open **Workers & Pages → Analytics Engine**
-in the dashboard once to turn it on, then retry the deploy (the previous version stays live meanwhile).
+Analytics Engine must be turned on once per Cloudflare account before the Worker can deploy with it (done on
+30 Nov 2026 from **Storage & databases → Analytics Engine**; the example binding that page shows is not needed, the
+Worker's own binding is in `wrangler.jsonc`). Until it is on, Workers Builds fails and the previous version stays live.
 GitHub pauses scheduled workflows in a public repository after 60 days without commits; if **Actions** shows
 **Monitor failures** as disabled, click **Enable workflow**.
 Analytics Engine is included in the Workers Free plan (100,000 data points written and 10,000 queries a day; the
