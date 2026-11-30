@@ -92,8 +92,10 @@ function frame(now: number) {
     drawScene(ctx, now, () => drawAnim(ctx, now));
     drawMinimap();
     frameTimes.push(performance.now() - t0); if (frameTimes.length > 600) frameTimes.shift();
-    updateLoading();
   }
+  // checked every frame, not only after a repaint: a still map (reduced motion, no animated layer) may paint its last
+  // frame before the 350 ms minimum is up, and the loading screen must still clear
+  updateLoading();
   requestAnimationFrame(frame);
 }
 

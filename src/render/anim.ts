@@ -79,19 +79,56 @@ function getCloud() {
 void ROWS; void isWater;
 
 export function animActive() {
-  if (app.reducedMotion || document.hidden) return false;
-  return app.mode === "map" && (app.layers.units || (app.layers.weather && HW * app.s < 10));
+  if (document.hidden || app.mode !== "map") return false;
+  // Units move whenever their layer is on: under reduced motion that layer starts off, so ticking it is an explicit opt-in.
+  // Water shimmer and drifting clouds are ambient and stay still under reduced motion.
+  return app.layers.units || (!app.reducedMotion && app.layers.weather && HW * app.s < 10);
 }
 
-function train(ctx: C, x: number, y: number, a: number, sz: number) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-  const h = sz * 0.42;
-  for (let k = 2; k >= 0; k--) {
-    const ox = -k * sz * 0.62;
-    ctx.fillStyle = k === 0 ? "#c8402a" : "#3f74b8"; ctx.strokeStyle = "rgba(255,248,230,0.95)"; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(ox - sz * 0.28, -h / 2, sz * 0.56, h, h * 0.3) : ctx.rect(ox - sz * 0.28, -h / 2, sz * 0.56, h); ctx.fill(); ctx.stroke();
-    if (k === 0) { ctx.fillStyle = "#ffd75e"; ctx.beginPath(); ctx.arc(ox + sz * 0.26, 0, h * 0.18, 0, Math.PI * 2); ctx.fill(); }
+// A train drawn car by car along its track, seen from above: an Indian Railways electric locomotive
+// (red and white, dark cab windscreen, roof pantograph) hauling blue coaches with window rows.
+// pos(d) returns the screen point and heading at d px behind the head of the train, so the cars follow curves.
+const LOCO = { body: "#c8402a", band: "#f3ede0", glass: "#1d2a3a", roof: "#8a2a1c" };
+const COACH = { body: "#2f5d9e", roof: "#9fb7d6", window: "#13243c", edge: "rgba(255,248,230,0.9)" };
+function car(ctx: C, len: number, w: number, loco: boolean, detail: boolean) {
+  const r = w * 0.28, x0 = -len / 2;
+  ctx.fillStyle = loco ? LOCO.body : COACH.body; ctx.strokeStyle = COACH.edge; ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (loco) { // rounded nose at the front (+x), squarer back
+    ctx.moveTo(x0, -w / 2); ctx.lineTo(len / 2 - w * 0.45, -w / 2);
+    ctx.quadraticCurveTo(len / 2, -w / 2, len / 2, 0); ctx.quadraticCurveTo(len / 2, w / 2, len / 2 - w * 0.45, w / 2);
+    ctx.lineTo(x0, w / 2); ctx.closePath();
+  } else if (ctx.roundRect) ctx.roundRect(x0, -w / 2, len, w, r); else ctx.rect(x0, -w / 2, len, w);
+  ctx.fill(); ctx.stroke();
+  if (loco) {
+    ctx.fillStyle = LOCO.band; ctx.fillRect(x0 + len * 0.08, -w * 0.12, len * 0.62, w * 0.24); // white livery band
+    ctx.fillStyle = LOCO.glass; ctx.fillRect(len / 2 - w * 0.62, -w * 0.36, w * 0.2, w * 0.72); // cab windscreen
+    if (detail) { // pantograph on the roof
+      ctx.strokeStyle = LOCO.roof; ctx.lineWidth = Math.max(1, w * 0.1);
+      ctx.beginPath(); ctx.moveTo(-len * 0.05, -w * 0.3); ctx.lineTo(len * 0.12, 0); ctx.lineTo(-len * 0.05, w * 0.3); ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle = COACH.roof; ctx.fillRect(x0 + len * 0.06, -w * 0.14, len * 0.88, w * 0.28); // roof
+    if (detail) { // window rows along both sides
+      ctx.fillStyle = COACH.window; const n = 5, ww = len * 0.1;
+      for (let i = 0; i < n; i++) { const x = x0 + len * (0.12 + (i * 0.76) / (n - 1)) - ww / 2; ctx.fillRect(x, -w * 0.42, ww, w * 0.16); ctx.fillRect(x, w * 0.26, ww, w * 0.16); }
+    }
   }
+}
+const COACHES = 3, LOCO_L = 0.8, COACH_L = 0.72, GAP = 0.08; // car lengths as fractions of the train size
+/** length of a whole train on screen (loco nose to last coach tail), in px */
+const trainPx = (sz: number) => sz * (LOCO_L + COACHES * (COACH_L + GAP));
+function train(ctx: C, pos: (d: number) => [number, number, number], sz: number) {
+  const w = sz * 0.42, lLoco = sz * LOCO_L, lCoach = sz * COACH_L, gap = sz * GAP, detail = sz >= 12;
+  // [pose, length, loco?] per car, each pose looked up once and shared by the shadow and body passes
+  const cars: [[number, number, number], number, boolean][] = [[pos(lLoco / 2), lLoco, true]];
+  let d = lLoco + gap;
+  for (let k = 0; k < COACHES; k++) { cars.push([pos(d + lCoach / 2), lCoach, false]); d += lCoach + gap; }
+  ctx.save();
+  // soft shadow first so the whole train reads against any terrain
+  ctx.fillStyle = "rgba(0,0,0,0.28)";
+  for (const [[x, y, a], l] of cars) { ctx.save(); ctx.translate(x + 1.5, y + 2); ctx.rotate(a); ctx.fillRect(-l / 2, -w / 2, l, w); ctx.restore(); }
+  for (let i = cars.length - 1; i >= 0; i--) { const [[x, y, a], l, loco] = cars[i]; ctx.save(); ctx.translate(x, y); ctx.rotate(a); car(ctx, l, w, loco, detail); ctx.restore(); }
   ctx.restore();
 }
 function plane(ctx: C, x: number, y: number, a: number, sz: number) {
@@ -116,7 +153,7 @@ export function drawAnim(ctx: C, now: number) {
   const { s, W, H, cx, cy, layers: L } = app;
   const tx = (x: number, y: number): Pt => [(x - cx) * s + W / 2, (y - cy) * s + H / 2];
   const vis = (x: number, y: number, m = 40) => { const a = (x - cx) * s + W / 2, b = (y - cy) * s + H / 2; return a > -m && a < W + m && b > -m && b < H + m; };
-  const t = app.reducedMotion ? 0 : now / 1000;
+  const t = now / 1000;
   const hexPx = HW * s;
   // weather (far zoom)
   if (L.weather && hexPx < 10 && !app.reducedMotion && app.mode === "map") {
@@ -145,15 +182,22 @@ export function drawAnim(ctx: C, now: number) {
   if (!L.units || app.mode !== "map") return;
   // trains
   if (L.rail) {
-    const sz = Math.max(isSmall() ? 7 : 11, Math.min(26, hexPx * 0.4));
+    const sz = Math.max(isSmall() ? 7 : 11, Math.min(26, hexPx * 0.4)), full = trainPx(sz);
     for (const r of routeGeo as RouteGeo[]) {
       if (r.kind !== "rail" || (!r.trunk && hexPx < 6)) continue;
+      // a line shorter than the train (the Darjeeling toy train when zoomed out) gets a scaled-down train that fits
+      // in 90% of it, so the head always has room to run; T = train length in map units
+      const fit = Math.min(1, (0.9 * r.len * s) / full), szR = sz * fit, T = (full * fit) / s;
       const n = Math.max(1, Math.round(r.len / (isSmall() ? 1400 : 700))), cyc = r.len * 2;
       for (let k = 0; k < n; k++) {
         let d = (t * 45 + (k / n) * cyc + hash2(r.len | 0, k) * 300) % cyc; let back = false;
         if (d > r.len) { d = cyc - d; back = true; }
-        const [x, y, a] = at(r, d); if (!vis(x, y)) continue; const [sx, sy] = tx(x, y);
-        train(ctx, sx, sy, back ? a + Math.PI : a, sz);
+        // keep the whole train on the track: the head waits at T going forward and at len - T coming back, so the last
+        // coach never bunches up at a terminus; away from the ends the head is just d, so zooming does not slide trains
+        const head = back ? Math.min(d, r.len - T) : Math.max(d, T);
+        const [x, y] = at(r, head); if (!vis(x, y, 40 + full)) continue;
+        // cars trail behind the head along the track: behind = lower d when running forward, higher d when running back
+        train(ctx, (px) => { const [mx, my, a] = at(r, back ? head + px / s : head - px / s); const [sx, sy] = tx(mx, my); return [sx, sy, back ? a + Math.PI : a]; }, szR);
       }
     }
   }

@@ -1,5 +1,5 @@
 // Fuzzy prefix search across cities, states, wonders, sites, parks, peaks, empires.
-import { app, emit, type Selection } from "../state";
+import { app, emit, showLayerFor, type Selection } from "../state";
 import { cities, states, wonders, history, nature, culture, infra, stateById, districts, military } from "../core/data";
 import { INFRA_LABEL } from "../core/lore";
 import { flyTo, fitScale, INDIA_BOX } from "../view";
@@ -80,7 +80,7 @@ export function initSearch() {
     if (r.act) { r.act(); return; }
     if (r.year !== undefined) { app.yearTouched = true; app.year = r.year; if (app.mode !== "history") { app.mode = "history"; emit("mode"); } emit("year"); }
     else if (r.sel && r.sel.kind !== "site" && r.sel.kind !== "empire" && app.mode === "history") { app.mode = "map"; emit("mode"); }
-    if (r.sel?.kind === "military" && !app.layers.defence) { app.layers.defence = true; emit("layers"); }
+    showLayerFor(r.sel);
     select(r.sel);
   };
   inp.addEventListener("input", show);

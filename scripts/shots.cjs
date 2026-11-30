@@ -31,7 +31,7 @@ const views = [
   { name: "22-pedia-wonders", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnPedia"); await p.click("[data-cat=wonders]"); await p.click("th[data-sort]:nth-of-type(3)"); } },
   { name: "23-rankings-india", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnRank"); } },
   { name: "24-rankings-cities", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnRank"); await p.click("#rankings [data-tab=cities]"); await p.click("[data-metric=gdp]"); } },
-  { name: "25-territory-mid", hash: "#x=-542&y=-731&z=2.2" },
+  { name: "25-territory-mid", hash: "#x=-542&y=-731&z=2.2", act: async (p) => { await p.click("#btnLayers"); await p.click("[data-layer=territory]"); await p.click("#btnLayers"); } },
   { name: "26-yields-close", hash: "#x=-985&y=330&z=9", act: async (p) => { await p.click("#btnLayers"); await p.click("[data-layer=yields]"); await p.click("#btnLayers"); } },
   { name: "27-fog-edge", hash: "#x=0&y=-50&z=0.2" },
   { name: "28-loading", hash: "#x=0&y=-50&z=0.32", early: true },
@@ -60,6 +60,9 @@ const views = [
   { name: "67-assemblies-1990", hash: "#x=0&y=-50&z=0.32&lens=elhist:ae&ey=1990" },
   { name: "68-state-election-history", hash: "#x=-300&y=-350&z=0.6&lens=elhist:ae&sel=state:UP", act: async (p) => { await p.evaluate(() => { const d = document.querySelector(".ehist"); d.open = true; d.scrollIntoView(); }); } },
   { name: "69-mobile-election-picker", hash: "#x=0&y=-50&z=0.2&lens=elhist:ls&ey=1984", act: async (p) => { await p.click("#legend"); } },
+  // animated units: a fake clock freezes the trains at a known moment so the shot is repeatable
+  { name: "70-train-close", hash: "#x=-955&y=405&z=6", clock: 62000 },
+  { name: "71-layers-panel", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnLayers"); } },
   { name: "49-indicator-lens", hash: "#x=0&y=-50&z=0.32&lens=ind:nsdp_per_capita" },
 ];
 (async () => {
@@ -71,6 +74,18 @@ const views = [
     const page = await browser.newPage({ viewport: mobile ? { width: 390, height: 800 } : { width: 1440, height: 900 }, deviceScaleFactor: 1 });
     page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !GPU_NOISE.test(m.text())) errors.push(`${v.name}: ${m.text()}`); });
     page.on("pageerror", (e) => errors.push(`${v.name}: PAGEERROR ${e.message}`));
+    if (v.clock) {
+      await page.clock.install({ time: new Date("2026-11-29T00:00:00Z") });
+      await page.goto(url + v.hash);
+      for (let i = 0; i < 40; i++) { await page.clock.runFor(100); await page.waitForTimeout(25); } // let the app boot on fake time
+      const up = await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).then(() => true, () => false);
+      // keep the committed file rather than overwrite it with the wrong state
+      if (!up) { errors.push(`${v.name}: SKIPPED loading screen still up`); await page.close(); continue; }
+      await page.clock.runFor(v.clock); await page.waitForTimeout(400);
+      // park the pointer on the top bar's left edge (off the map canvas) so no hex tooltip shows
+      const tb = await page.locator("#topbar").boundingBox(); await page.mouse.move(tb.x + 4, tb.y + tb.height / 2); await page.waitForTimeout(150);
+      await page.screenshot({ path: path.join(out, v.name + ".png") }); await page.close(); continue;
+    }
     await page.goto(url + v.hash);
     if (v.early) { await page.waitForTimeout(60); await page.screenshot({ path: path.join(out, v.name + ".png") }); await page.close(); continue; }
     try {

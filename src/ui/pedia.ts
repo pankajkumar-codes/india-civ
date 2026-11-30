@@ -1,5 +1,5 @@
 // Gazetteer: full-screen browsable encyclopedia of every dataset, with search, sorting and "Show on map".
-import { app, emit, type Selection, type Layers } from "../state";
+import { app, emit, showLayerFor, type Selection, type Layers } from "../state";
 import { states, cities, wonders, resources, infra, routes, history, culture, nature, stateById, cityById, districts, military, hazards } from "../core/data";
 import { projectLonLat } from "../core/geo";
 import { stateIdAtLL, worldStates } from "../core/world";
@@ -27,7 +27,7 @@ const dn = (r: Row) => ((r.nfhs5 ?? {}) as Record<string, number | undefined>);
 function close() { $("pedia").hidden = true; }
 function toMap(mode: "map" | "history") { if (app.mode !== mode) { app.mode = mode; emit("mode"); } }
 function go(sel: Selection, mode: "map" | "history" = "map", year?: number) {
-  close(); toMap(mode); if (year !== undefined) { app.year = year; app.yearTouched = true; emit("year"); } select(sel);
+  close(); toMap(mode); if (year !== undefined) { app.year = year; app.yearTouched = true; emit("year"); } showLayerFor(sel); select(sel);
 }
 function layerOn(k: keyof Layers) { if (!app.layers[k]) { app.layers[k] = true; emit("layers"); } }
 function flyLL(lon: number, lat: number, s?: number) { const [x, y] = projectLonLat(lon, lat); flyTo(x, y, s); }
@@ -72,7 +72,7 @@ const CATS: Cat[] = [
       { k: "san", label: "Sanitation %", get: (r) => dn(r).improved_sanitation_pct, num: true, fmt: n1 },
       { k: "wlit", label: "Women literate %", get: (r) => dn(r).women_literate_pct, num: true, fmt: n1 },
       { k: "crops", label: "Main crops", get: (r) => (((r.economy as { mainCrops?: string[] }) ?? {}).mainCrops ?? []).join(", "), wide: true },
-    ], show: (r) => { layerOn("admin"); go({ kind: "district", id: String(r.id) }); } },
+    ], show: (r) => { go({ kind: "district", id: String(r.id) }); } },
   { id: "wonders", label: "Wonders", icon: badgeURL("monument", "#6a2a5a", 20, "diamond"), rows: () => wonders as unknown as Row[], name: (r) => String(r.name),
     iconOf: (r) => badgeURL(String(r.kind), "#6a2a5a", 20, "diamond"),
     cols: [{ k: "name", label: "Name", get: (r) => String(r.name) }, { k: "kind", label: "Kind", get: (r) => cap(String(r.kind)) }, { k: "year", label: "Year", get: (r) => String(r.year ?? "") },
@@ -111,30 +111,30 @@ const CATS: Cat[] = [
     iconOf: (r) => badgeURL(String(r.kind), PARK_COLOR[String(r.kind)] ?? "#2f7a3a", 20),
     cols: [{ k: "name", label: "Name", get: (r) => String(r.name) }, { k: "kind", label: "Kind", get: (r) => cap(String(r.kind)) }, { k: "area", label: "Area km²", get: (r) => r.areaKm2 as number | undefined, num: true, fmt: n0 },
       { k: "st", label: "State", get: (r) => stOf(ll(r).lon, ll(r).lat) }, { k: "fl", label: "Flagship species", get: (r) => ((r.flagship as string[]) ?? []).join(", "), wide: true }],
-    show: (r) => { layerOn("nature"); go({ kind: "park", id: String(r.id) }); } },
+    show: (r) => { go({ kind: "park", id: String(r.id) }); } },
   { id: "peaks", label: "Peaks & Passes", icon: badgeURL("peak", "#6e6153", 20), rows: () => [...nature.peaks.map((p) => ({ ...p, kind: "Peak" })), ...nature.passes.map((p) => ({ ...p, kind: "Pass" }))] as unknown as Row[], name: (r) => String(r.name),
     iconOf: (r) => badgeURL(r.kind === "Pass" ? "pass" : "peak", r.kind === "Pass" ? "#8a7258" : "#6e6153", 20),
     cols: [{ k: "name", label: "Name", get: (r) => String(r.name) }, { k: "kind", label: "Kind", get: (r) => String(r.kind) }, { k: "el", label: "Elevation m", get: (r) => Number(r.elevationM), num: true, fmt: n0 }, { k: "st", label: "State", get: (r) => stOf(ll(r).lon, ll(r).lat) }],
-    show: (r) => { layerOn("peaks"); go({ kind: "peak", id: String(r.name) }); } },
+    show: (r) => { go({ kind: "peak", id: String(r.name) }); } },
   { id: "resources", label: "Resources", icon: badgeURL("coal", "#3a3a3a", 20), rows: () => resources as unknown as Row[], name: (r) => String(r.label || r.kind),
     iconOf: (r) => badgeURL(String(r.kind), RESOURCE_COLOR[String(r.kind)] ?? "#777", 20),
     cols: [{ k: "kind", label: "Resource", get: (r) => RESOURCE_INFO[String(r.kind)]?.name ?? cap(String(r.kind)) }, { k: "cat", label: "Class", get: (r) => RESOURCE_INFO[String(r.kind)]?.cat ?? "" },
       { k: "label", label: "Region", get: (r) => String(r.label ?? "") }, { k: "st", label: "State", get: (r) => stOf(ll(r).lon, ll(r).lat) }],
-    show: (r) => { layerOn("resources"); go({ kind: "resource", id: String(r.id) }); } },
+    show: (r) => { go({ kind: "resource", id: String(r.id) }); } },
   { id: "infra", label: "Infrastructure", icon: badgeURL("anchor", "#2b6c9e", 20, "diamond"), rows: () => infra as unknown as Row[], name: (r) => String(r.name),
     iconOf: (r) => badgeURL(String(r.kind), INFRA_COLOR[String(r.kind)] ?? "#556", 20, "diamond"),
     cols: [{ k: "name", label: "Name", get: (r) => String(r.name) }, { k: "kind", label: "Type", get: (r) => INFRA_LABEL[String(r.kind)] ?? String(r.kind) }, { k: "cap", label: "Capacity", get: (r) => String(r.capacity ?? "") }, { k: "st", label: "State", get: (r) => stOf(ll(r).lon, ll(r).lat) }],
-    show: (r) => { layerOn("infra"); go({ kind: "infra", id: String(r.id) }); } },
+    show: (r) => { go({ kind: "infra", id: String(r.id) }); } },
   { id: "defence", label: "Defence sites", icon: badgeURL("military", "#4b5320", 20, "diamond"), rows: () => military as unknown as Row[], name: (r) => String(r.name),
     iconOf: (r) => badgeURL("military", MIL_COLOR[String(r.branch)] ?? "#4b5320", 20, "diamond"),
     cols: [{ k: "name", label: "Name", get: (r) => String(r.name) }, { k: "branch", label: "Branch", get: (r) => cap(String(r.branch)) }, { k: "kind", label: "Type", get: (r) => cap(String(r.kind)) },
       { k: "st", label: "State", get: (r) => stOf(ll(r).lon, ll(r).lat) }, { k: "blurb", label: "About", get: (r) => String(r.blurb ?? ""), wide: true }],
-    show: (r) => { layerOn("defence"); go({ kind: "military", id: String(r.id) }); } },
+    show: (r) => { go({ kind: "military", id: String(r.id) }); } },
   { id: "disasters", label: "Disasters", icon: badgeURL("hazard", "#7a1f1a", 20), rows: () => hazards.events as unknown as Row[], name: (r) => String(r.name),
     iconOf: (r) => badgeURL(String(r.kind), HAZARD_COLOR[String(r.kind)] ?? "#7a1f1a", 20),
     cols: [{ k: "name", label: "Event", get: (r) => String(r.name) }, { k: "kind", label: "Kind", get: (r) => cap(String(r.kind)) }, { k: "year", label: "Year", get: (r) => Number(r.year), num: true, fmt: String },
       { k: "deaths", label: "Deaths", get: (r) => r.deaths as number | undefined, num: true, fmt: n0 }, { k: "st", label: "State", get: (r) => stOf(ll(r).lon, ll(r).lat) }, { k: "blurb", label: "About", get: (r) => String(r.blurb ?? ""), wide: true }],
-    show: (r) => { layerOn("hazards"); go({ kind: "hazard", id: String(r.id) }); } },
+    show: (r) => { go({ kind: "hazard", id: String(r.id) }); } },
   { id: "routes", label: "Routes", icon: badgeURL("car", "#c4572b", 20), rows: () => routes.map((r) => ({ ...r, name: r.name || r.cities.map((c) => cityById.get(c)?.name ?? c).join(" – ") })) as unknown as Row[], name: (r) => String(r.name),
     iconOf: (r) => badgeURL(r.kind === "air" ? "plane" : r.kind === "rail" ? "steel" : "car", r.kind === "air" ? "#4a6d8c" : r.kind === "rail" ? "#3a2a1a" : "#c4572b", 20),
     cols: [{ k: "name", label: "Route", get: (r) => String(r.name) }, { k: "kind", label: "Kind", get: (r) => cap(String(r.kind)) }, { k: "n", label: "Stops", get: (r) => (r.cities as string[]).length, num: true, fmt: n0 },

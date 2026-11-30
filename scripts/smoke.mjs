@@ -71,9 +71,41 @@ try {
       const t77 = await legend.innerText().catch(() => "");
       check(/Lok Sabha 1977/.test(t77), `${vp.name}: election link opens "Lok Sabha 1977" (${t77.split("\n")[0]})`);
       await page.click("#legend .ly-step[data-d='1']").catch(() => {});
-      await page.waitForFunction(() => /1980/.test(document.querySelector("#legend .ly-val")?.textContent ?? ""), null, { timeout: 5_000 }).catch(() => {});
+      // wait for the legend title itself: the year label can switch a frame before the title re-renders
+      await page.waitForFunction(() => /Lok Sabha 1980/.test(document.getElementById("legend")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
       check(/Lok Sabha 1980/.test(await legend.innerText()), `${vp.name}: year picker steps to the 1980 election`);
     }
+    await ctx.close();
+  }
+  // Reduced motion (e.g. Windows "Animation effects" off): the animated units layer starts unticked, and ticking it
+  // must still move the trains. Then "Reset to default" must put every layer back the way the page opened.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[reduced-motion] ${e.message}`));
+    await page.goto(url + "#x=-955&y=405&z=3", { waitUntil: "load" });
+    const loadGone = await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).then(() => true, () => false);
+    check(loadGone, "reduced motion: loading screen clears on a still map");
+    const layerState = () => page.$$eval("input[data-layer]", (els) => els.map((i) => `${i.dataset.layer}:${i.checked}`).join(","));
+    const defaults = await layerState();
+    const units = page.locator("input[data-layer=units]");
+    check(!(await units.isChecked()), "reduced motion: animated units start unticked");
+    await page.click("#btnLayers"); await units.check();
+    await page.mouse.move(4, 25); // leave the map so no hex tooltip changes the frame
+    await page.click("#btnLayers"); // close the panel so it does not cover the trains
+    await page.waitForTimeout(500);
+    const frame = () => page.evaluate(() => {
+      const c = document.createElement("canvas"); c.width = 160; c.height = 100;
+      const g = c.getContext("2d"); g.drawImage(document.getElementById("map"), 0, 0, 160, 100);
+      return Array.from(g.getImageData(0, 0, 160, 100).data);
+    });
+    const a = await frame(); await page.waitForTimeout(1000); const b = await frame();
+    let diff = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) diff++;
+    check(diff > 0, `reduced motion: ticked units move (${diff} pixels changed in 1 s)`);
+    await page.click("#btnLayers");
+    await page.locator("input[data-layer=grid]").check();
+    await page.click("#layersReset");
+    check((await layerState()) === defaults, "Reset to default restores the opening layers");
     await ctx.close();
   }
 } catch (e) {
