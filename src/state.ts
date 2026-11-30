@@ -1,4 +1,7 @@
 // Global app state + tiny event bus.
+import { isPhone } from "./ui/device";
+
+const prefersReducedMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export type Mode = "map" | "history";
 export interface Layers {
@@ -32,19 +35,24 @@ export const app = {
   /** election lenses: show the latest election held on or before this year (9999 = latest) */
   elYear: 9999,
   playing: false,
+  // Default layers: a calm first view (terrain, cities, borders, rail, rivers). Everything else is one tick away.
+  // Animated units start off on phones (smooth scrolling) and when the OS asks for reduced motion; ticking the
+  // layer always animates them, because that is an explicit request.
   layers: {
-    cities: true, districts: true, wonders: true, resources: true, infra: true, rail: true, expressway: true, air: false, sea: true,
-    rivers: true, grid: false, nature: true, peaks: true, sites: true, empires: true, labels: true,
-    territory: true, yields: false, units: true, weather: true,
+    cities: true, districts: false, wonders: true, resources: false, infra: false, rail: true, expressway: false, air: false, sea: false,
+    rivers: true, grid: false, nature: false, peaks: true, sites: true, empires: true, labels: true,
+    territory: false, yields: false, units: !prefersReducedMotion && !isPhone(), weather: true,
     admin: true, defence: false, hazards: false,
   } as Layers,
   yearTouched: false,
-  reducedMotion: typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
+  reducedMotion: prefersReducedMotion,
   debug: /[?&]debug\b/.test(location.search),
   selection: null as Selection,
   hoverCell: -1,
   dirty: true,
 };
+/** the layers a first visit starts with (Layers panel → Reset to default) */
+export const DEFAULT_LAYERS: Readonly<Layers> = { ...app.layers };
 type Fn = () => void;
 const subs = new Map<string, Fn[]>();
 export function on(ev: string, fn: Fn) { (subs.get(ev) ?? subs.set(ev, []).get(ev)!).push(fn); }
