@@ -86,9 +86,17 @@ You do not need to read the logs to find real problems. Every hour the **Monitor
    load, counted by the random visit ID the page sends (below). Missing-file lines logged by the Worker carry no
    visit ID, so they never file on their own; the browser's own report of the same problem does.
 5. The issue shows the counts, different visits, first and last seen, pages, browsers, countries and the latest
-   message and stack. Later runs update those counts instead of filing a new issue. Close the issue when the fix is
+   message and stack. Text that came from a report is shown as code, so it cannot mention people or add links.
+   Later runs update those counts instead of filing a new issue, rewriting only the block between the
+   `monitor:start` and `monitor:end` markers, so notes you add above or below it (or as comments) are kept. If a
+   failure has no events left in the last 30 days, its open issue shows zero. Close the issue when the fix is
    merged; it reopens with a comment only if the failure comes back by the same rule (counting visits after the
    close). Close it as **not planned** to stop tracking it.
+6. At most **3 new issues** are opened per run (the rest follow in the next runs), so a flood of fake reports cannot
+   flood the issue list.
+
+The repository is public, so these issues are public too: they show visitors' error messages, stacks, page paths,
+browser names and country counts (never IP addresses or visit IDs).
 
 GitHub emails you about new and reopened issues, like any other issue in the repository. Bot and test failures are
 still in the logs above, they just never become issues.
@@ -114,6 +122,10 @@ changes nothing.
    change**, run. The log lists how many failures it read and which issues it would open.
 
 The dataset appears in Cloudflare after the first failure is recorded; until then the Action reports nothing to do.
+If the Cloudflare deploy ever fails saying Analytics Engine is not enabled, open **Workers & Pages → Analytics Engine**
+in the dashboard once to turn it on, then retry the deploy (the previous version stays live meanwhile).
+GitHub pauses scheduled workflows in a public repository after 60 days without commits; if **Actions** shows
+**Monitor failures** as disabled, click **Enable workflow**.
 Analytics Engine is included in the Workers Free plan (100,000 data points written and 10,000 queries a day; the
 Action makes 24 queries a day).
 
@@ -125,6 +137,8 @@ New `reported-by-monitoring` issues are the alert. Cloudflare's **Notifications*
 ## Limits (Workers Free plan)
 
 Logs are kept for 3 days and capped at 200,000 events per day; on the Paid plan they are kept for 7 days.
+The failure data points in Analytics Engine (the same fields as the failure log line, including user-agent, country
+and visit ID) are kept for about 3 months.
 Every Worker run (a `/log` report or an unknown path, including bot probes like `/wp-admin`) writes an invocation log,
 a trace and usually one log line, and all of these count toward that daily cap. Worker runs also count toward the
 100,000 requests per day limit; if it is ever reached only `/log` and unknown paths fail, the site itself keeps loading.

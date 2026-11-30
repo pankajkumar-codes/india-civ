@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { rowsToEvents, group, plan, fingerprint, topFrame, browserOf, issueBody, MARKER, qualifyingVisits, isStaleFile, DEFAULTS } from "./failures.mjs";
+import { rowsToEvents, group, plan, fingerprint, fingerprintKey, topFrame, browserOf, issueBody, issueTitle, mergeBody, MARKER, qualifyingVisits, isStaleFile, DEFAULTS } from "./failures.mjs";
 import { trafficSource } from "../../worker/source.js";
 
 const rows = JSON.parse(readFileSync(new URL("./fixture.json", import.meta.url), "utf8")).data;
@@ -17,6 +17,9 @@ test("bots, agents, cloud networks and test errors never become issues", () => {
   assert.equal(trafficSource("", 1), "bot");
   assert.equal(trafficSource("Mozilla/5.0 (Windows NT 10.0) Chrome/131.0", 16509), "cloud");
   assert.equal(trafficSource("Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile", 55836), "visitor");
+  assert.equal(trafficSource("Mozilla/5.0 (compatible; Googlebot/2.1)", 15169), "bot");
+  assert.equal(trafficSource("Mozilla/5.0 (Linux; Android 13; CUBOT_X30) Chrome/120 Mobile", 1), "visitor");
+  assert.equal(trafficSource("Mozilla/5.0 (Linux; Android 13; CUBOT NOTE 30) Chrome/120 Mobile", 1), "visitor");
   assert.ok(!groups.some((g) => g.sample.ua.startsWith("claude-cli")), "bot asset miss filtered");
   assert.ok(!groups.some((g) => /test failure/.test(g.sample.message)), "owner test error filtered");
   assert.ok(!groups.some((g) => /reading 'x'/.test(g.sample.message)), "cloud-network error filtered");
@@ -31,6 +34,11 @@ test("the same failure groups across deploys (hashes, line numbers) but not acro
   assert.equal(miss[0].count, 2);
   assert.equal(topFrame("Error: x\n    at https://h.dev/assets/data-web-i_pkmnHX.js:1:1566"), "/assets/data-web-*.js");
   assert.equal(topFrame("f@https://h.dev/assets/app-Q1w2e3r4.js:3:9"), "/assets/app-*.js");
+  // Rollup hashes can contain - and _
+  assert.equal(topFrame("Error: x\n    at https://h.dev/assets/app-DpAY15-_.js:1:2"), topFrame("Error: x\n    at https://h.dev/assets/app-Ab-dEfGh.js:9:9"));
+  assert.equal(fingerprintKey({ event: "not_found", path: "/assets/app-DpAY15-_.js" }), fingerprintKey({ event: "not_found", path: "/assets/app-Ab-dEfGh.js" }));
+  // the message line is not a frame, even when it looks like one
+  assert.equal(topFrame("Error: bad value at /x/y.js\n    at https://h.dev/assets/index-BYnyyLl2.js:1:7"), "/assets/index-*.js");
 });
 
 test("strict rule: 3+ different visits spread over 1+ hour; map failing to start needs 2", () => {
@@ -88,6 +96,41 @@ test("existing issues are updated, not duplicated; closed ones reopen only when 
   // closed as not planned: muted
   a = plan([g], [{ number: 50, state: "closed", state_reason: "not_planned", closed_at: "2026-11-28T00:00:00Z", body }], NOW);
   assert.deepEqual(a, []);
+});
+
+test("report text cannot ping people, add links or flood the issue list", () => {
+  const base = events.find((e) => e.kind === "boot" && /could not be read/.test(e.message));
+  const evil = [];
+  for (let k = 0; k < 6; k++) for (const [v, h] of [["a", 10], ["b", 12]]) {
+    evil.push({ ...base, message: `@pankajkumar-codes [click](https://x.example) ![i](https://x.example/i.png) <b>${"abcdef"[k].repeat(3)}</b>`, path: "/@someone [x](https://y.example)", extra: '{"file":"@x |y"}', visit: `${v}${k}xxxxxxxx`, time: Date.parse(`2026-11-30T${h}:00:00Z`) });
+  }
+  const gs = group(evil, NOW);
+  const a = plan(gs, [], NOW);
+  const creates = a.filter((x) => x.type === "create");
+  assert.equal(creates.length, DEFAULTS.maxCreates, "at most 3 new issues per run");
+  assert.deepEqual(a.find((x) => x.type === "pending"), { type: "pending", count: 6 - DEFAULTS.maxCreates });
+  for (const c of creates) {
+    assert.ok(!/[@\[\]<>!`]/.test(c.title), c.title);
+    const outsideCode = c.body.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
+    assert.ok(!/@|x\.example|y\.example|<b>/.test(outsideCode), "untrusted text only inside code: " + outsideCode);
+  }
+});
+
+test("owner edits outside the monitor's block are kept, Windows line endings do not cause rewrites", () => {
+  const g = groups.find((x) => x.kind === "data" && x.count === 3);
+  const body = issueBody(g, NOW);
+  const edited = ("Owner note: fixed in #99?\n\n" + body + "\n\nMore notes.").replace(/\n/g, "\r\n");
+  assert.deepEqual(plan([g], [{ number: 7, state: "open", body: edited }], NOW + 3600e3), [], "same counts, CRLF: no rewrite");
+  const merged = mergeBody(edited, issueBody(g, NOW).replace("| 3 |", "| 4 |"));
+  assert.ok(merged.startsWith("Owner note: fixed in #99?") && merged.endsWith("More notes.") && merged.includes("| 4 |"));
+});
+
+test("open issues with no events left show zero recent events", () => {
+  const g = groups.find((x) => x.kind === "data" && x.count === 3);
+  const a = plan([], [{ number: 8, state: "open", body: issueBody(g, NOW) }], NOW);
+  assert.equal(a.length, 1); assert.equal(a[0].type, "update");
+  assert.match(a[0].body, /\| Events, last 7 days \| 0 \|/); assert.match(a[0].body, /\| Different visits, last 30 days \| 0 \|/);
+  assert.deepEqual(plan([], [{ number: 8, state: "open", body: a[0].body }], NOW), [], "already zero: no change");
 });
 
 test("browser names", () => {

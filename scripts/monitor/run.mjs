@@ -19,17 +19,22 @@ async function loadRows() {
     warn("CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID secret is not set, so the failure monitor cannot read failures yet. See docs/MONITORING.md, 'Automatic GitHub issues'.");
     return null;
   }
+  const api = `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/analytics_engine/sql`;
+  const query = async (sql) => {
+    const r = await fetch(api, { method: "POST", headers: { authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}` }, body: sql });
+    const text = await r.text();
+    if (!r.ok) throw new Error(`Analytics Engine query failed: HTTP ${r.status} ${text.slice(0, 300)}`);
+    return JSON.parse(text).data ?? [];
+  };
+  // The dataset is created by the Worker's first failure write; until then there is nothing to read.
+  const tables = await query("SHOW TABLES FORMAT JSON");
+  if (!tables.some((t) => Object.values(t).includes(DATASET))) { console.log("No failures recorded yet."); return []; }
   const cols = BLOBS.map((_, i) => `blob${i + 1}`).join(", ");
   const sql = `SELECT timestamp, _sample_interval, ${cols}, double1, double2 FROM ${DATASET} ` +
     `WHERE timestamp > NOW() - INTERVAL '${DEFAULTS.historyDays}' DAY AND blob6 = 'visitor' ORDER BY timestamp DESC LIMIT 10000 FORMAT JSON`;
-  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/analytics_engine/sql`, {
-    method: "POST", headers: { authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}` }, body: sql,
-  });
-  const text = await r.text();
-  // Before the Worker writes its first failure the dataset does not exist yet: nothing to do.
-  if (!r.ok && /unknown table|does not exist|not found/i.test(text)) { console.log("No failures recorded yet."); return []; }
-  if (!r.ok) throw new Error(`Analytics Engine query failed: HTTP ${r.status} ${text.slice(0, 300)}`);
-  return JSON.parse(text).data ?? [];
+  const rows = await query(sql);
+  if (rows.length >= 10000) warn("10,000 failure events read (the query limit): older events were left out, so counts may be low.");
+  return rows;
 }
 
 async function gh(path, init = {}) {
@@ -68,8 +73,9 @@ const rows = await loadRows();
 if (rows === null) process.exit(0);
 const groups = group(rowsToEvents(rows), Date.now(), DEFAULTS, await deployTimes());
 const actions = plan(groups, await existingIssues());
-console.log(`${rows.length} failure events read, ${groups.length} distinct real-visitor failures, ${actions.length} GitHub change(s).`);
+console.log(`${rows.length} failure events read, ${groups.length} distinct real-visitor failures, ${actions.filter((a) => a.type !== "pending").length} GitHub change(s).`);
 for (const a of actions) {
+  if (a.type === "pending") { warn(`${a.count} more failure(s) meet the rule; at most ${DEFAULTS.maxCreates} new issues are opened per run, the rest follow next hour.`); continue; }
   console.log(`- ${a.type}${a.number ? ` #${a.number}` : ""}: ${a.title || a.fp}`);
   if (dry) continue;
   if (a.type === "create") {
@@ -82,4 +88,4 @@ for (const a of actions) {
     await gh(`/issues/${a.number}/comments`, { method: "POST", body: JSON.stringify({ body: a.comment }) });
   }
 }
-if (dry && actions.length) console.log("\nDry run: nothing was changed on GitHub. First planned issue body:\n\n" + (actions[0].body || ""));
+if (dry && actions[0]?.body) console.log("\nDry run: nothing was changed on GitHub. First planned issue body:\n\n" + (actions[0].body || ""));

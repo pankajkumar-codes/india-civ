@@ -13,6 +13,7 @@ export const DEFAULTS = {
   minVisitsBoot: 2, // the map failing to start at all is filed sooner
   minSpanMs: 3600e3, // those visits must spread over at least an hour: one burst is not enough
   deployGraceMs: 3600e3, // stale-file failures in the hour after a deploy are ignored
+  maxCreates: 3, // new issues per run at most: a flood of fake reports cannot flood the issue list
   label: "reported-by-monitoring",
 };
 
@@ -34,7 +35,7 @@ export function rowsToEvents(rows) {
 
 const norm = (s) => String(s || "")
   .replace(/[?#].*$/gm, "")
-  .replace(/-[A-Za-z0-9_]{6,}(\.(js|css|json|png|jpg|svg|webp))/g, "-*$1") // content hashes in file names
+  .replace(/-[A-Za-z0-9_-]{8}(\.(js|css|json|png|jpg|svg|webp))/g, "-*$1") // content hashes in file names (Rollup: 8 chars, may hold - and _)
   .replace(/\d+/g, "N")
   .replace(/\s+/g, " ")
   .trim()
@@ -42,7 +43,9 @@ const norm = (s) => String(s || "")
 
 /** The first stack frame's file, without hash, line or column: groups the same bug across deploys. */
 export function topFrame(stack) {
-  for (const line of String(stack || "").split("\n")) {
+  const lines = String(stack || "").split("\n");
+  // Chrome/Firefox stacks start with the message line ("TypeError: ..."), which is not a frame.
+  for (const line of /^\s*at |@/.test(lines[0]) ? lines : lines.slice(1)) {
     const m = /(?:at .*?\(?|@)((?:https?:\/\/[^/\s]+)?\/[^\s:)]+)/.exec(line);
     if (m) return norm(m[1].replace(/^https?:\/\/[^/]+/, ""));
   }
@@ -125,7 +128,13 @@ const KIND_TEXT = {
   "3d-context-lost": "3D graphics context lost", advisors: "Advisors panel failed",
 };
 
+// Titles are plain text on GitHub, but keep report text from looking like mentions, links or HTML.
+const plain = (t) => String(t).replace(/[@<>\[\]!`]/g, " ").replace(/\s+/g, " ").trim();
+
 export function issueTitle(g) {
+  return plain(rawTitle(g)).slice(0, 120);
+}
+function rawTitle(g) {
   const s = g.sample;
   if (g.event === "not_found") return `Site failure: missing file ${norm(s.path)}`.slice(0, 120);
   if (g.event === "asset_error") return `Site failure: HTTP ${s.status} for ${norm(s.path)}`.slice(0, 120);
@@ -138,10 +147,14 @@ export function issueTitle(g) {
 export const severityOf = (g) => (g.kind === "boot" || g.kind === "data" || g.event === "asset_error" ? "high" : "medium");
 
 const ist = (t) => new Date(t).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) + " IST";
-const list = (m) => top(m).map(([k, n]) => `${k} (${n})`).join(", ") || "-";
+// Report text comes from the open internet: never let it render as Markdown (mentions, links, images, HTML).
+const code = (v) => "`" + String(v).replace(/[`\r\n|]/g, "'").slice(0, 200) + "`";
+const list = (m, asCode = false) => top(m).map(([k, n]) => `${asCode ? code(k) : k} (${n})`).join(", ") || "-";
 const fence = (s) => "```\n" + String(s).replace(/```/g, "'''") + "\n```";
 
 export const MARKER = (fp) => `<!-- monitor-fingerprint: ${fp} -->`;
+// The monitor only rewrites what is between these; anything the owner adds outside them is kept.
+const START = "<!-- monitor:start -->", END = "<!-- monitor:end -->";
 export const fingerprintFromBody = (body) => /<!-- monitor-fingerprint: ([0-9a-f]{12}) -->/.exec(body || "")?.[1] || null;
 
 export function issueBody(g, now = Date.now(), opts = DEFAULTS) {
@@ -155,14 +168,15 @@ export function issueBody(g, now = Date.now(), opts = DEFAULTS) {
     [`Events, last ${opts.historyDays} days`, String(g.count)],
     ["First seen", ist(g.first)],
     ["Last seen", ist(g.last)],
-    ["Pages", list(g.pages)],
+    ["Pages", list(g.pages, true)],
     ["Browsers", list(g.browsers)],
     ["Countries", list(g.countries)],
   ];
   if (g.views.size) rows.push(["2D / 3D", list(g.views)]);
-  if (extra) rows.push(["Details", extra.replace(/\|/g, "/")]);
+  if (extra) rows.push(["Details", code(extra)]);
   const parts = [
     MARKER(g.fp),
+    START,
     `Filed automatically by the hourly **Monitor failures** check from real visitors' failure reports on https://indiaciv.3yp.workers.dev/: it hit at least ${g.kind === "boot" ? opts.minVisitsBoot : opts.minVisits} different visits spread over at least an hour (bots, automated clients, cloud networks, test errors and stale files in the hour after a deploy are left out). Counts are updated on each run; see [docs/MONITORING.md](https://github.com/pankajkumar-codes/india-civ/blob/main/docs/MONITORING.md).`,
     "",
     "| | |",
@@ -173,16 +187,28 @@ export function issueBody(g, now = Date.now(), opts = DEFAULTS) {
   ];
   if (s.message) parts.push("Message:", fence(String(s.message).slice(0, 500)));
   if (s.stack) parts.push("Stack:", fence(String(s.stack).slice(0, 1500)));
-  if (!s.message && !s.stack) parts.push(`Path: \`${s.path}\``);
+  if (!s.message && !s.stack) parts.push(`Path: ${code(s.path)}`);
   parts.push("", `Browser: ${browserOf(s.ua)}${s.vw ? `, window ${s.vw}x${s.vh}` : ""}`);
-  parts.push("", `Grouping key: \`${g.key.replace(/`/g, "'")}\``);
+  parts.push("", `Grouping key: ${code(g.key)}`);
   parts.push("", `**Severity:** ${severityOf(g)}. Close this issue when a fix is merged; it reopens if the failure comes back by the same rule. Close it as "not planned" to stop tracking it.`);
-  parts.push("", `_Updated ${ist(now)}._`);
+  parts.push("", `_Updated ${ist(now)}._`, END);
   return parts.join("\n");
 }
 
-/** Body without the "Updated" line, to tell whether anything real changed. */
-const stable = (body) => String(body || "").replace(/\n_Updated .*_\s*$/, "").trim();
+/** The monitor's own part of a body, without the "Updated" line: tells whether anything real changed. */
+const generated = (body) => {
+  const b = String(body || "").replace(/\r\n/g, "\n");
+  const i = b.indexOf(START), j = b.indexOf(END);
+  return (i >= 0 && j > i ? b.slice(i, j) : b).replace(/\n_Updated .*_\s*$/, "").trim();
+};
+/** Put a new generated part into an existing body, keeping whatever the owner wrote around it. */
+export function mergeBody(existing, fresh) {
+  const b = String(existing || "").replace(/\r\n/g, "\n");
+  const i = b.indexOf(START), j = b.indexOf(END);
+  if (i < 0 || j < i) return fresh;
+  const k = fresh.indexOf(START), l = fresh.indexOf(END);
+  return b.slice(0, i) + fresh.slice(k, l + END.length) + b.slice(j + END.length);
+}
 
 /**
  * Decide what to do on GitHub. `issues`: existing issues with the monitor label
@@ -192,24 +218,38 @@ export function plan(groups, issues, now = Date.now(), opts = DEFAULTS) {
   const byFp = new Map();
   for (const i of issues) { const fp = fingerprintFromBody(i.body); if (fp && !byFp.has(fp)) byFp.set(fp, i); }
   const actions = [];
+  let creates = 0, pending = 0;
+  const seen = new Set();
   for (const g of groups.sort((a, b) => b.recent - a.recent)) {
+    seen.add(g.fp);
     const issue = byFp.get(g.fp);
     const body = issueBody(g, now, opts);
     if (!issue) {
-      if (meetsThreshold(g, now, opts)) actions.push({ type: "create", fp: g.fp, title: issueTitle(g), body, labels: [opts.label, "bug", `severity: ${severityOf(g)}`] });
+      if (!meetsThreshold(g, now, opts)) continue;
+      if (creates >= opts.maxCreates) { pending++; continue; }
+      creates++;
+      actions.push({ type: "create", fp: g.fp, title: issueTitle(g), body, labels: [opts.label, "bug", `severity: ${severityOf(g)}`] });
       continue;
     }
     if (issue.state === "open") {
-      if (stable(issue.body) !== stable(body)) actions.push({ type: "update", fp: g.fp, number: issue.number, body });
+      if (generated(issue.body) !== generated(body)) actions.push({ type: "update", fp: g.fp, number: issue.number, body: mergeBody(issue.body, body) });
       continue;
     }
     if (issue.state_reason === "not_planned") continue; // muted by the owner
     const closedAt = Date.parse(issue.closed_at);
     const again = qualifyingVisits(g, closedAt, opts);
     if (again > 0) {
-      actions.push({ type: "reopen", fp: g.fp, number: issue.number, body,
+      actions.push({ type: "reopen", fp: g.fp, number: issue.number, body: mergeBody(issue.body, body),
         comment: `This failure came back: ${again} different visits from real visitors hit it since this issue was closed (${ist(closedAt)}), the latest at ${ist(g.last)}. Reopened by the hourly failure monitor.` });
     }
   }
+  // Open issues with no events left in the history window: show zero recent events instead of stale counts.
+  for (const [fp, issue] of byFp) {
+    if (seen.has(fp) || issue.state !== "open") continue;
+    const b = String(issue.body || "").replace(/\r\n/g, "\n");
+    const zeroed = b.replace(/(\| (?:Events|Different visits), last \d+ days \| )\d+( \|)/g, "$10$2");
+    if (zeroed !== b) actions.push({ type: "update", fp, number: issue.number, body: zeroed });
+  }
+  if (pending) actions.push({ type: "pending", count: pending });
   return actions;
 }
