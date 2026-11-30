@@ -233,6 +233,7 @@ const hzEvGeo = () => hazards.events.map((e) => ({ e, xy: P(e.lon, e.lat) }));
 let _hz: ReturnType<typeof hzEvGeo> | null = null;
 const ptDistGeo = pointDistricts.map((d) => ({ d, xy: P(d.lon, d.lat) }));
 
+const WEBDRIVER = typeof navigator !== "undefined" && navigator.webdriver;
 export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   hits.length = 0;
   const { s, W, H, cx, cy, layers: L } = app;
@@ -240,6 +241,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   const vis = (x: number, y: number, m = 60) => { const sx = (x - cx) * s + W / 2, sy = (y - cy) * s + H / 2; return sx > -m && sx < W + m && sy > -m && sy < H + m; };
   const hexPx = HW * s;
   const col = new Collide();
+  const ownLabel = new Set<string>(); // "kind:id" of places whose own name label was drawn this frame
   for (const r of uiRects) col.add(r);
   const hist = app.mode === "history";
   const lensDef = lensById(app.lens);
@@ -445,7 +447,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
     for (const g of wonderGeo) if (vis(g.p[0], g.p[1])) {
       const lk = wonderLook(g.w.id, g.w.kind);
       const [sx, sy] = drawBadge(lk.glyph, lk.bg, g.p[0], g.p[1], sz, { kind: "wonder", id: g.w.id }, "diamond", 3, 1, false, lk.fg)!;
-      if (L.labels && hexPx >= 10) labelText(ctx, g.w.name, sx, sy + sz / 2 + 1, 11.5, "#ffe9a8", col, true, true);
+      if (L.labels && hexPx >= 10 && labelText(ctx, g.w.name, sx, sy + sz / 2 + 1, 11.5, "#ffe9a8", col, true, true)) ownLabel.add("wonder:" + g.w.id);
     }
   } };
   if (!hist && (lensDef.overlay === "military" || L.defence) && hexPx >= 2.5) {
@@ -461,7 +463,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
       if (kind !== "all" && g.e.kind !== kind) continue; if (!vis(g.xy[0], g.xy[1])) continue;
       const sz = Math.max(14, Math.min(34, 10 + Math.sqrt(g.e.deaths ?? 100) * 0.12));
       const pos = drawBadge(g.e.kind in HAZARD_COLOR ? g.e.kind : "hazard", HAZARD_COLOR[g.e.kind] ?? "#7a1f1a", g.xy[0], g.xy[1], sz, { kind: "hazard", id: g.e.id }, "circle", 2, 1, hexPx < 6);
-      if (pos && L.labels && hexPx >= 10) labelText(ctx, `${g.e.name} ${g.e.year}`, pos[0], pos[1] + sz / 2 + 1, 10.5, "#ffe2d2", col, true, true);
+      if (pos && L.labels && hexPx >= 10 && labelText(ctx, `${g.e.name} ${g.e.year}`, pos[0], pos[1] + sz / 2 + 1, 10.5, "#ffe2d2", col, true, true)) ownLabel.add("hazard:" + g.e.id);
     }
   }
   if (!hist && L.admin && hexPx >= 5) {
@@ -569,23 +571,25 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
     }
     drawWonders();
     // banners (labels) with collision, by priority (sorted tier then pop)
-    for (const b of bannerList) banner(ctx, b.g.c, b.x, b.y, col, b.sel, false);
+    for (const b of bannerList) if (banner(ctx, b.g.c, b.x, b.y, col, b.sel, false)) ownLabel.add("city:" + b.g.c.id);
   } else drawWonders();
 
   // ---- selection highlight ----
   const sel = app.selection;
   if (sel) {
     let p: [number, number] | null = null;
-    if (sel.kind === "city") { const g = cityGeoById.get(sel.id); if (g) p = [g.x, g.y]; }
-    else if (sel.kind === "wonder") p = wonderGeo.find((g) => g.w.id === sel.id)?.p ?? null;
-    else if (sel.kind === "site") p = siteGeo.find((g) => g.s.id === sel.id)?.xy ?? null;
-    else if (sel.kind === "park") p = parkGeo.find((g) => g.p.id === sel.id)?.xy ?? null;
-    else if (sel.kind === "infra") p = infraGeo.find((g) => g.f.id === sel.id)?.p ?? null;
-    else if (sel.kind === "peak") p = peakGeo.find((g) => g.p.name === sel.id)?.xy ?? null;
-    else if (sel.kind === "resource") p = resGeo.find((g) => g.r.id === sel.id)?.p ?? null;
-    else if (sel.kind === "military") p = (_mil ??= milGeo()).find((g) => g.m.id === sel.id)?.xy ?? null;
+    // the selected place's name, drawn by the highlight at any zoom: a searched place must be findable on the map
+    let selName: string | undefined;
+    if (sel.kind === "city") { const g = cityGeoById.get(sel.id); if (g) { p = [g.x, g.y]; selName = g.c.name; } }
+    else if (sel.kind === "wonder") { const g = wonderGeo.find((g) => g.w.id === sel.id); p = g?.p ?? null; selName = g?.w.name; }
+    else if (sel.kind === "site") { const g = siteGeo.find((g) => g.s.id === sel.id); p = g?.xy ?? null; selName = g?.s.name; }
+    else if (sel.kind === "park") { const g = parkGeo.find((g) => g.p.id === sel.id); p = g?.xy ?? null; selName = g?.p.name; }
+    else if (sel.kind === "infra") { const g = infraGeo.find((g) => g.f.id === sel.id); p = g?.p ?? null; selName = g?.f.name; }
+    else if (sel.kind === "peak") { const g = peakGeo.find((g) => g.p.name === sel.id); p = g?.xy ?? null; selName = g?.p.name; }
+    else if (sel.kind === "resource") { const g = resGeo.find((g) => g.r.id === sel.id); p = g?.p ?? null; selName = g?.r.label ?? undefined; }
+    else if (sel.kind === "military") { const g = (_mil ??= milGeo()).find((g) => g.m.id === sel.id); p = g?.xy ?? null; selName = g?.m.name; }
     else if (sel.kind === "hazard") {
-      p = (_hz ??= hzEvGeo()).find((g) => g.e.id === sel.id)?.xy ?? null;
+      const hg = (_hz ??= hzEvGeo()).find((g) => g.e.id === sel.id); p = hg?.xy ?? null; selName = hg ? `${hg.e.name} ${hg.e.year}` : undefined;
       const z = p ? undefined : hazards.zones.find((q) => q.id === sel.id);
       if (z) {
         const pts = hazardZonePts(z); ctx.beginPath(); pts.forEach(([x, y], k) => { const [a, b] = tx(x, y); k ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath();
@@ -611,6 +615,11 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
       const [ex, ey] = tx(p[0], p[1]);
       if (hexPx < 20) { ctx.beginPath(); ctx.arc(ex, ey, 14 * pulse, 0, Math.PI * 2); ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 2.5; ctx.stroke(); }
       else { ctx.beginPath(); ctx.arc(ex, ey, 3, 0, Math.PI * 2); ctx.fillStyle = "#ffe08a"; ctx.fill(); ctx.strokeStyle = "rgba(20,10,0,.7)"; ctx.lineWidth = 1; ctx.stroke(); }
+      // skip it when the place's own map label was drawn this frame (close zoom), so the name isn't shown twice
+      const tagY = ey - Math.max(18, R * s * 0.95) - 6, show = !!selName && !ownLabel.has(sel.kind + ":" + sel.id);
+      if (show) selTag(ctx, selName!, ex, tagY);
+      // automation only: where the name is, so the smoke test can check it is on screen and above the bottom sheet (#29)
+      if (WEBDRIVER) { const v = show || ownLabel.has(sel.kind + ":" + sel.id) ? `${selName}@${Math.round(ex)},${Math.round(tagY)}` : ""; const cv = ctx.canvas as HTMLCanvasElement; if (cv.dataset.selTag !== v) cv.dataset.selTag = v; }
       app.dirty = true;
     }
   }
@@ -650,6 +659,15 @@ function coins(ctx: C, x: number, y: number, n: number, r: number) {
     ctx.beginPath(); ctx.ellipse(x, cy - r * 0.12, r, r * 0.45, 0, 0, Math.PI * 2); ctx.fillStyle = k === n - 1 ? "#ffd75e" : "#e8b83a"; ctx.fill();
     ctx.strokeStyle = "rgba(90,60,10,0.8)"; ctx.lineWidth = 0.8; ctx.stroke();
   }
+}
+
+/** the selected place's name in a dark pill, centred above (x, y): always drawn, on top of everything else */
+function selTag(ctx: C, text: string, x: number, y: number) {
+  ctx.save(); ctx.font = `600 13px ${SERIF}`; const w = ctx.measureText(text).width + 16, h = 22, x0 = x - w / 2, y0 = y - h;
+  ctx.beginPath(); ctx.roundRect(x0, y0, w, h, 11); ctx.fillStyle = "rgba(20,26,42,0.92)"; ctx.fill();
+  ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#ffe08a"; ctx.fillText(text, x, y0 + h / 2 + 0.5);
+  ctx.restore();
 }
 
 function labelText(ctx: C, text: string, x: number, y: number, size: number, color: string, col: Collide, below: boolean, italic = false): boolean {

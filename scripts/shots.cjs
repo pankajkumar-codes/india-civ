@@ -63,8 +63,23 @@ const views = [
   // animated units: a fake clock freezes the trains at a known moment so the shot is repeatable
   { name: "70-train-close", hash: "#x=-955&y=405&z=6", clock: 62000 },
   { name: "71-layers-panel", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnLayers"); } },
+  // phone search and 3D close-ups (owner's 30 Nov phone recording, #29-#34)
+  { name: "72-mobile-search-wonder", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await phoneSearch(p, "Statue of Unity"); await p.waitForTimeout(2500); } },
+  { name: "73-mobile-search-pune", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await phoneSearch(p, "Pune", false); } },
+  { name: "74-mobile-3d-wonder-closeup", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await phoneSearch(p, "Statue of Unity"); await open3D(p); await phoneSearch(p, "Taj Mahal"); await p.waitForTimeout(6000); } },
+  { name: "75-mobile-3d-airport-label", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await phoneSearch(p, "Pune Airport"); await open3D(p); } },
   { name: "49-indicator-lens", hash: "#x=0&y=-50&z=0.32&lens=ind:nsdp_per_capita" },
 ];
+// phone search: open the field, type, and (pick) take the first result with Enter
+async function phoneSearch(p, q, pick = true) {
+  if (await p.locator("#btnSearch").isVisible()) await p.click("#btnSearch");
+  await p.fill("#search", q); await p.waitForSelector("#results .res[data-i]");
+  if (pick) await p.press("#search", "Enter");
+}
+async function open3D(p) {
+  await p.evaluate(() => { const z = document.getElementById("z3d"); (z && z.offsetParent ? z : document.getElementById("btn3d")).click(); });
+  await p.waitForFunction(() => document.body.classList.contains("v3d"), null, { timeout: 30000 }); await p.waitForTimeout(8000);
+}
 (async () => {
   const browser = await chromium.launch();
   const errors = [];

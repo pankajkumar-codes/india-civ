@@ -14,6 +14,7 @@ import { RESOURCE_INFO, INFRA_INFO, INFRA_LABEL } from "../core/lore";
 import { $, esc, fmtBig, srcCap, srcOf, setLens } from "./hud";
 import { openCompare } from "./compare";
 import { follow3D } from "./view3dctl";
+import type { Focus3D } from "../view3d/index";
 import { panelInsets } from "./mobile";
 import { isPhone } from "./device";
 import { ehParties, aeHistory, lsHistory } from "../core/elhist";
@@ -60,7 +61,7 @@ export function select(sel: Selection, fly = true) {
   if (!sel || sel.kind !== "city" || openYield?.city !== sel.id) openYield = null;
   app.selection = sel; emit("select");
   if (!sel) { panel().hidden = true; return; }
-  if (fly && app.view3d) { const p = selPos(sel); if (p) follow3D(p[0], p[1]); }
+  if (fly && app.view3d) { const f = selFocus(sel); if (f) follow3D(f); }
   else if (fly) {
     const p = selPos(sel);
     if (p) {
@@ -89,6 +90,19 @@ export function select(sel: Selection, fly = true) {
   }
   render();
 }
+/** where a selection is and what to call it, for the 3D view */
+export function selFocus(sel: Selection): Focus3D | null {
+  if (!sel) return null;
+  const p = selPos(sel); if (!p) return null;
+  const by = <T extends { name: string }>(l: T[], k: keyof T) => l.find((o) => o[k] === sel.id)?.name;
+  const name = sel.kind === "wonder" ? by(wonders, "id") : sel.kind === "infra" ? by(infra, "id") : sel.kind === "site" ? by(history.sites, "id")
+    : sel.kind === "park" ? by(nature.parks, "id") : sel.kind === "military" ? by(military, "id") : sel.kind === "resource" ? (resources.find((r) => r.id === sel.id)?.label ?? undefined)
+    : sel.kind === "peak" ? sel.id : sel.kind === "city" ? cityById.get(sel.id)?.name
+    : sel.kind === "hazard" ? ((e) => (e ? `${e.name} ${e.year}` : undefined))(hazards.events.find((e) => e.id === sel.id)) : undefined;
+  return { x: p[0], y: p[1], kind: sel.kind, name };
+}
+/** "12.34°N, 56.78°E" from an item's own lat/lon */
+const llText = (o: { lat: number; lon: number }) => `${o.lat.toFixed(2)}°N, ${o.lon.toFixed(2)}°E`;
 function selPos(sel: NonNullable<Selection>): [number, number] | null {
   const P = (o?: { lon: number; lat: number }) => (o ? projectLonLat(o.lon, o.lat) : null);
   switch (sel.kind) {
@@ -284,18 +298,18 @@ function miscPanel(sel: NonNullable<Selection>) {
   if (sel.kind === "wonder") {
     const w = wonders.find((x) => x.id === sel.id); if (!w) return "";
     return header(w.name, `${cap(w.kind)} wonder${w.year ? " · " + w.year : ""}`, stateNameLL(w.lon, w.lat), badgeURL(w.kind, "#6a2a5a", 26, "diamond")) +
-      `<div class="pb"><p class="blurb">${esc(w.blurb)}</p><h3>Nearby</h3><ul class="list">${nearby(projectLonLat(w.lon, w.lat), 150, w.id) || "<li class='muted'>Nothing catalogued nearby.</li>"}</ul></div>`;
+      `<div class="pb"><p class="blurb">${esc(w.blurb)}</p>${kv([["Coordinates", llText(w)]])}<h3>Nearby</h3><ul class="list">${nearby(projectLonLat(w.lon, w.lat), 150, w.id) || "<li class='muted'>Nothing catalogued nearby.</li>"}</ul></div>`;
   }
   if (sel.kind === "site") {
     const s = history.sites.find((x) => x.id === sel.id); if (!s) return "";
     const era = history.eras.find((e) => e.id === s.era);
     return header(s.name, `${cap(s.kind)} · ${s.period}`, `${esc(era?.name ?? s.era)} · ${stateNameLL(s.lon, s.lat)}`, badgeURL(s.kind, SITE_COLOR[s.kind] ?? "#7a5a3a", 26)) +
-      `<div class="pb"><p class="blurb">${esc(s.blurb)}</p>${era ? `<button class="pbtn" data-year="${Math.round((era.start + era.end) / 2)}">Jump timeline to the ${esc(era.name)}</button>` : ""}</div>`;
+      `<div class="pb"><p class="blurb">${esc(s.blurb)}</p>${kv([["Coordinates", llText(s)]])}${era ? `<button class="pbtn" data-year="${Math.round((era.start + era.end) / 2)}">Jump timeline to the ${esc(era.name)}</button>` : ""}</div>`;
   }
   if (sel.kind === "park") {
     const p = nature.parks.find((x) => x.id === sel.id); if (!p) return "";
     return header(p.name, cap(p.kind), stateNameLL(p.lon, p.lat), badgeURL(p.kind, PARK_COLOR[p.kind] ?? "#2f7a3a", 26)) +
-      `<div class="pb">${p.blurb ? `<p class="blurb">${esc(p.blurb)}</p>` : ""}${kv([["Area", p.areaKm2 ? `${n0(p.areaKm2)} km²` : "—"]])}${p.flagship?.length ? `<h3>Flagship species</h3>${chips(p.flagship)}` : ""}<h3>Nearby</h3><ul class="list">${nearby(projectLonLat(p.lon, p.lat), 150, p.id) || "<li class='muted'>—</li>"}</ul></div>`;
+      `<div class="pb">${p.blurb ? `<p class="blurb">${esc(p.blurb)}</p>` : ""}${kv([["Area", p.areaKm2 ? `${n0(p.areaKm2)} km²` : "—"], ["Coordinates", llText(p)]])}${p.flagship?.length ? `<h3>Flagship species</h3>${chips(p.flagship)}` : ""}<h3>Nearby</h3><ul class="list">${nearby(projectLonLat(p.lon, p.lat), 150, p.id) || "<li class='muted'>—</li>"}</ul></div>`;
   }
   if (sel.kind === "peak") {
     const p = nature.peaks.find((x) => x.name === sel.id); const ps = nature.passes.find((x) => x.name === sel.id); const o = p ?? ps; if (!o) return "";

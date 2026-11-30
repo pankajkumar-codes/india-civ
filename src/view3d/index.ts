@@ -31,13 +31,24 @@ export interface View3DOptions {
   restoreView?: View3DCamera;
   /** start time of day, 0 dawn .. 1 noon .. 2 dusk .. 3 night (default 0.75) */
   timeOfDay?: number;
+  /** the place selected in 2D (a wonder, airport, site...): opening 3D flies in close to it and names it (with
+   *  restoreView, only names it) */
+  focusPlace?: Focus3D;
 }
+/** a selected place: world km, its selection kind ("wonder", "infra", "city"...) and the name to label it with */
+export interface Focus3D { x: number; y: number; kind: string; name?: string }
 export interface View3DCamera { x: number; y: number; dist: number; polar: number; azim: number }
 export interface View3DHandle {
   /** the camera now, plus the 2D zoom (px per km) that shows the same ground height */
   getView(): View3DCamera & { s: number };
   dispose(): void;
   flyTo(x: number, y: number, dist?: number): void;
+  /** move the point the camera looks at off the canvas centre by (ox, oy) css px (left, up), e.g. to sit above a bottom sheet */
+  setCenterOffset(ox: number, oy: number): void;
+  /** fly in close to a selected place (life-size models only show up close) and label it */
+  focusOn(p: Focus3D): void;
+  /** the selection was cleared: drop the selected place's name label */
+  clearFocus(): void;
   setLens?(colorFn: ((cellIndex: number) => string | null) | null): void;
   resize(): void;
   /** extra controls / diagnostics */
@@ -181,11 +192,13 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   } else setView(DEFAULT.x, DEFAULT.y, fitDist());
   controls.update();
 
+  let disposed = false;
   // ---------- fly-to animation ----------
   let anim: null | { t0: number; dur: number; from: THREE.Vector3; to: THREE.Vector3; d0: number; d1: number; p0?: number; p1?: number } = null;
   const sphT = new THREE.Spherical();
-  function flyTo(x: number, y: number, dist?: number, polar?: number) {
-    const to = new THREE.Vector3(x, heightAt(x, y, U.uEx.value), y);
+  function flyTo(x: number, y: number, dist?: number, polar?: number, lift = 0) {
+    tLift = lift; liftAt.set(x, y);
+    const to = new THREE.Vector3(x, heightAt(x, y, U.uEx.value) + tLift, y);
     const d0 = camera.position.distanceTo(controls.target);
     // no distance given (follow a selection): keep a close view close, never zoom out past 260 km
     const d1 = THREE.MathUtils.clamp(dist ?? Math.min(d0, 260), controls.minDistance, controls.maxDistance);
@@ -210,11 +223,15 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
 
   // keep target on the surface, stay inside the map, never go underground
   const tmpV = new THREE.Vector3();
+  // height above the ground the camera aims at: the middle of a focused monument (its pad can sit above the smoothed
+  // ground on a slope, and a tall statue would otherwise rise out of the top of the view); any user gesture resets it
+  let tLift = 0; const liftAt = new THREE.Vector2();
   function groundFollow() {
+    if (tLift && !anim && Math.hypot(controls.target.x - liftAt.x, controls.target.z - liftAt.y) > 0.3) tLift = 0; // panned away (any input), not mid-flight
     const t = controls.target;
     const cx = THREE.MathUtils.clamp(t.x, MAP_X0, MAP_X0 + MAP_W), cz = THREE.MathUtils.clamp(t.z, MAP_Y0, MAP_Y0 + MAP_H);
     if (cx !== t.x || cz !== t.z) { tmpV.set(cx - t.x, 0, cz - t.z); t.add(tmpV); camera.position.add(tmpV); }
-    const hy = heightAt(t.x, t.z, U.uEx.value);
+    const hy = heightAt(t.x, t.z, U.uEx.value) + tLift;
     // while a touch gesture is in progress the ground plane stays put (the finger holds a point on it)
     const dy = TT.active() && !anim ? 0 : (hy - t.y) * (anim ? 1 : 0.12);
     if (Math.abs(dy) > 1e-5) { t.y += dy; camera.position.y += dy; }
@@ -261,7 +278,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   }
 
   // ---------- labels ----------
-  interface Lbl { el: HTMLDivElement; x: number; z: number; i: number; top: number; pri: number; w: number; minTier: number; kind: "city" | "wonder" | "district" | "admin"; id: string; shown: boolean; rx: number; ry: number; gh: number; maxD: number }
+  interface Lbl { el: HTMLDivElement; x: number; z: number; i: number; top: number; pri: number; w: number; minTier: number; kind: "city" | "wonder" | "district" | "admin" | "infra"; id: string; shown: boolean; rx: number; ry: number; gh: number; maxD: number }
   const labels: Lbl[] = [];
   const gh = (x: number, z: number) => Math.max(0, heightAt(x, z, 1) - LAND_BASE);
   for (const p of P.cityPts) {
@@ -291,7 +308,17 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     labelLayer.appendChild(el);
     labels.push({ el, x: g.cx, z: g.cy, i: g.k, top: 0.05, pri: 45, w: el.textContent.length * 7.6 + 10, minTier: 4, kind: "admin", id: g.id, shown: false, rx: 0, ry: 0, gh: gh(g.cx, g.cy), maxD: 700 });
   }
+  // airports: named like wonders when close, so a runway is never an anonymous grey strip
+  for (const o of O.points) {
+    if (o.kind !== "airport" || !o.name) continue;
+    const el = document.createElement("div"); el.className = "v3d-lbl v3d-infra"; el.textContent = "✈ " + o.name;
+    labelLayer.appendChild(el);
+    labels.push({ el, x: o.x, z: o.z, i: Math.max(0, cellIndexAt(o.x, o.z)), top: 0.05, pri: 35, w: el.textContent.length * 6.3 + 14, minTier: 3, kind: "infra", id: o.name, shown: false, rx: 0, ry: 0, gh: gh(o.x, o.z), maxD: 120 });
+  }
   labels.sort((a, b) => a.pri - b.pri);
+  // the selected place's name, pinned over it whatever its kind (wonders and airports already have their own label)
+  const selEl = document.createElement("div"); selEl.className = "v3d-lbl v3d-sel"; selEl.style.display = "none"; labelLayer.appendChild(selEl);
+  let selPt: { x: number; z: number; gh: number } | null = null;
   const proj = new THREE.Vector3();
   let showLabels = true;
   function updateLabels(dist: number) {
@@ -306,7 +333,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
         const dCam = proj.distanceTo(camera.position);
         proj.project(camera);
         sx = (proj.x * 0.5 + 0.5) * W; sy = (-proj.y * 0.5 + 0.5) * H;
-        vis = proj.z < 1 && sx > -60 && sx < W + 60 && sy > -20 && sy < H + 30 && dCam < dist * 2.4 + (L.kind === "district" ? 2 : L.kind === "wonder" ? 20 : 300);
+        vis = proj.z < 1 && sx > -60 && sx < W + 60 && sy > -20 && sy < H + 30 && dCam < dist * 2.4 + (L.kind === "district" ? 2 : L.kind === "wonder" || L.kind === "infra" ? 20 : 300);
         if (vis) {
           // try above the anchor, then below it
           let ok = false;
@@ -324,6 +351,14 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
       if (vis) { L.rx = sx; L.ry = sy; L.el.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%)`; }
       if (vis !== L.shown) { L.el.style.display = vis ? "" : "none"; L.shown = vis; }
     }
+    let sv = false;
+    if (selPt && showLabels && dist < 400) {
+      proj.set(selPt.x, LAND_BASE + selPt.gh * ex + 0.05, selPt.z); proj.project(camera);
+      const sx = (proj.x * 0.5 + 0.5) * W, sy = (-proj.y * 0.5 + 0.5) * H;
+      sv = proj.z < 1 && sx > -60 && sx < W + 60 && sy > -20 && sy < H + 30;
+      if (sv) selEl.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%)`;
+    }
+    selEl.style.display = sv ? "" : "none";
   }
   labels.forEach((L) => (L.el.style.display = "none"));
 
@@ -350,7 +385,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     if (!P.cities.visible) return null;
     // labels first (they sit above their anchor: rect = [rx - w/2, rx + w/2] x [ry - 22, ry])
     for (const L of labels) {
-      if (!L.shown || L.kind === "wonder" || L.kind === "admin") continue;
+      if (!L.shown || L.kind === "wonder" || L.kind === "admin" || L.kind === "infra") continue;
       const lx = cx - r.left, ly = cy - r.top;
       if (lx > L.rx - L.w / 2 && lx < L.rx + L.w / 2 && ly > L.ry - 22 && ly < L.ry) return L.id;
     }
@@ -394,8 +429,8 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     tapAt(e.clientX, e.clientY);
   };
   // phones / tablets: map-style touch gestures (touch.ts) replace MapControls' touch handling
-  let userMoved = false; controls.addEventListener("start", () => { userMoved = true; });
-  const TT = attachTouch(renderer.domElement, camera, controls, { onStart: () => { anim = null; userMoved = true; }, onTap: (x, y) => tapAt(x, y) });
+  let userMoved = false; controls.addEventListener("start", () => { userMoved = true; tLift = 0; });
+  const TT = attachTouch(renderer.domElement, camera, controls, { onStart: () => { anim = null; userMoved = true; tLift = 0; }, onTap: (x, y) => tapAt(x, y) });
   const onWheel = () => { anim = null; };
   renderer.domElement.addEventListener("pointerdown", onDown);
   renderer.domElement.addEventListener("pointerup", onUp);
@@ -462,6 +497,42 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     return best;
   };
   const CLOSE = { dist: 3.2, polar: 1.02 };
+  // how close to fly for a selected place: everything is life-size, so a monument needs a few hundred metres, an airport
+  // a few km; whole states / districts keep the old behaviour (no close-up)
+  const NEAR: Record<string, number> = { infra: 3, military: 3, site: 1.2, resource: 6, park: 18, peak: 10, hazard: 40 };
+  const siteAt = (x: number, z: number) => {
+    let best: (typeof L.sites)[number] | null = null, bd = 3;
+    for (const s of L.sites) { const d = Math.hypot(s.cx - x, s.cz - z); if (d < bd) { bd = d; best = s; } }
+    return best;
+  };
+  function closeDist(p: Focus3D): number | undefined {
+    if (p.kind === "wonder") {
+      const best = siteAt(p.x, p.y);
+      // frame the whole model: its footprint or its height, whichever is bigger (km)
+      const size = best ? Math.max(best.r * 2, best.top * 1.3) : 0.2;
+      return THREE.MathUtils.clamp(size * 5.5, 0.35, 5);
+    }
+    if (isAirport(p)) return 6;
+    return NEAR[p.kind];
+  }
+  const isAirport = (p: Focus3D) => p.kind === "infra" && O.points.some((o) => o.kind === "airport" && Math.hypot(o.x - p.x, o.z - p.y) < 3);
+  function focusOn(p: Focus3D) {
+    labelPlace(p);
+    const d = closeDist(p), site = p.kind === "wonder" ? siteAt(p.x, p.y) : null;
+    let x = p.x, y = p.y, lift = 0;
+    if (site) { x = site.cx; y = site.cz; const ex = U.uEx.value; lift = Math.max(0, site.base + site.hmax * ex + site.top * 0.45 - heightAt(x, y, ex)); }
+    anim = null;
+    // areas and cities keep the old follow (same distance, at most 260 km): a tap on the 3D map should not dive in
+    if (d === undefined) flyTo(x, y); else flyTo(x, y, d, CLOSE.polar, lift);
+  }
+  function clearFocus() { selPt = null; }
+  /** pin the selected place's name; wonders, cities and airports carry their own label, areas (state, district, empire) get none */
+  function labelPlace(p: Focus3D) {
+    const own = p.kind === "wonder" || p.kind === "city" || isAirport(p);
+    const pointLike = p.kind !== "state" && p.kind !== "district" && p.kind !== "empire";
+    selPt = p.name && pointLike && !own ? { x: p.x, z: p.y, gh: gh(p.x, p.y) } : null;
+    if (selPt) selEl.textContent = "◆ " + p.name;
+  }
   const zh = document.createElement("div"); zh.className = "v3d-zoomhint"; zh.hidden = true;
   zh.innerHTML = `<span>Buildings, monuments and trees are life-size: scroll or pinch into any city to see them.</span><button type="button" class="v3d-btn v3d-zgo"></button><button type="button" class="v3d-zx" aria-label="Hide this tip">×</button>`;
   root.appendChild(zh);
@@ -478,23 +549,38 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     if (zh.hidden === show) zh.hidden = !show;
   }
   // opened from a regional / city zoom: dive straight into the nearest city at street-block scale
-  if (opts.initialFocus && !opts.restoreView) {
+  // restored camera: keep it, only name the selected place; otherwise fly in close to it
+  if (opts.focusPlace && opts.restoreView) labelPlace(opts.focusPlace);
+  else if (opts.focusPlace) { const fp = opts.focusPlace; setTimeout(() => { if (!userMoved && !disposed) focusOn(fp); }, 350); }
+  else if (opts.initialFocus && !opts.restoreView) {
     const d0 = camera.position.distanceTo(controls.target);
     // opened while zoomed into a city in 2D: tilt down into that city's streets; otherwise keep the user's view as it is
     if (d0 > 6 && d0 < 700) {
       let c: (typeof P.cityPts)[number] | null = (opts.focusCity && P.cityPts.find((p) => p.city.id === opts.focusCity)) || null, bd = c ? 0 : Math.max(12, d0 * 0.2);
       for (const p of P.cityPts) { const dd = Math.hypot(p.x - controls.target.x, p.z - controls.target.z); if (dd < bd) { bd = dd; c = p; } }
-      if (c) { const cc = c; setTimeout(() => { if (!userMoved) { anim = null; flyTo(cc.x, cc.z, CLOSE.dist, CLOSE.polar); } }, 350); }
+      if (c) { const cc = c; setTimeout(() => { if (!userMoved && !disposed) { anim = null; flyTo(cc.x, cc.z, CLOSE.dist, CLOSE.polar); } }, 350); }
     }
   }
   // keep keyboard/pointer events in the panel from reaching the map
   panel.addEventListener("pointerdown", (e) => e.stopPropagation());
 
   // ---------- resize ----------
+  // a side panel or bottom sheet covers part of the canvas: slide the rendered window (same size, so no zoom change) so
+  // the camera's target lands in the middle of the part still visible; labels and picking use the same camera
+  let cOff = { x: 0, y: 0 };
+  function applyOffset(w: number, h: number) {
+    const ox = THREE.MathUtils.clamp(cOff.x, -w * 0.4, w * 0.4), oy = THREE.MathUtils.clamp(cOff.y, -h * 0.4, h * 0.4);
+    if (Math.abs(ox) < 1 && Math.abs(oy) < 1) camera.clearViewOffset();
+    else camera.setViewOffset(w, h, ox, oy, w, h);
+  }
   function resize() {
     const w = Math.max(1, root.clientWidth), h = Math.max(1, root.clientHeight);
     renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
+    camera.aspect = w / h; applyOffset(w, h); camera.updateProjectionMatrix();
+  }
+  function setCenterOffset(ox: number, oy: number) {
+    if (Math.abs(ox - cOff.x) < 1 && Math.abs(oy - cOff.y) < 1) return;
+    cOff = { x: ox, y: oy }; resize();
   }
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => resize()) : null;
   ro?.observe(root);
@@ -502,7 +588,8 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   resize();
 
   // ---------- loop ----------
-  let raf = 0, frameMs = 16;
+  let raf = 0, frameMs = 16, frameN = 0;
+  const WEBDRIVER = typeof navigator !== "undefined" && navigator.webdriver;
   const sc = sun.shadow.camera;
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
@@ -544,12 +631,12 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     renderer.render(scene, camera);
     updateLabels(dist);
     updateHint(now, dist);
+    if (WEBDRIVER && (++frameN & 15) === 0) root.dataset.dist = dist.toFixed(2); // camera distance (km), for the smoke test only
     const ft = performance.now() - f0; frameMs = frameMs * 0.9 + ft * 0.1;
   }
   raf = requestAnimationFrame(frame);
 
   // ---------- dispose ----------
-  let disposed = false;
   function dispose() {
     if (disposed) return; disposed = true;
     cancelAnimationFrame(raf);
@@ -584,9 +671,9 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     return { x: controls.target.x, y: controls.target.z, dist: sp.radius, polar: sp.phi, azim: sp.theta, s };
   };
   return {
-    getView, dispose, flyTo, setLens, resize,
+    getView, dispose, flyTo, focusOn, clearFocus, setCenterOffset, setLens, resize,
     setTimeOfDay: setTod, setExaggeration: setEx,
-    setCamera: (x, y, dist, polarDeg, azimDeg) => { anim = null; setView(x, y, dist, polarDeg === undefined ? DEFAULT.polar : THREE.MathUtils.degToRad(polarDeg), THREE.MathUtils.degToRad(azimDeg ?? 0)); controls.update(); },
+    setCamera: (x, y, dist, polarDeg, azimDeg) => { anim = null; tLift = 0; setView(x, y, dist, polarDeg === undefined ? DEFAULT.polar : THREE.MathUtils.degToRad(polarDeg), THREE.MathUtils.degToRad(azimDeg ?? 0)); controls.update(); },
     _debug: { scene, camera, controls, L, O, D, X, flush: () => { L.buildAll(); D.buildAll(); X.flush(); } },
     stats: () => ({ timings: tm, buildMs, frameMs, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, detail: X.stats(), mobile: coarse } as ReturnType<View3DHandle["stats"]>),
   };

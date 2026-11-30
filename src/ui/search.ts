@@ -10,13 +10,14 @@ import { setLens } from "./hud";
 import { $, esc, fmtBig } from "./hud";
 import { select, setStateTab } from "./panel";
 
-interface Item { name: string; sub: string; icon: string; sel: Selection; rank: number; year?: number; norm: string; act?: () => void }
+interface Item { name: string; sub: string; icon: string; sel: Selection; rank: number; year?: number; norm: string; act?: () => void; match?: string }
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
 let items: Item[] = [];
 function build() {
   const ic = (n: string, c: string, sh: "circle" | "hex" | "diamond" = "circle") => badgeURL(n, c, 22, sh);
   const cityIcon = ic("government", "#14213a"), stateIcon = ic("heritage", "#3f7fb6", "hex");
-  const add = (it: Omit<Item, "norm">) => items.push({ ...it, norm: norm(it.name) });
+  // match: the text a query is scored against when it differs from the shown name ("Pune district" is found as "Pune")
+  const add = (it: Omit<Item, "norm">) => items.push({ ...it, norm: norm(it.match ?? it.name) });
   for (const c of cities) add({ name: c.name, sub: `City · ${stateById.get(c.state)?.name ?? c.state} · ${fmtBig(c.population)}`, icon: cityIcon, sel: { kind: "city", id: c.id }, rank: 5 - c.tier });
   const seen = new Set<string>();
   for (const s of states) { seen.add(s.id); add({ name: s.name, sub: s.type === "ut" ? "Union territory" : "State", icon: stateIcon, sel: { kind: "state", id: s.id }, rank: 4.5 }); }
@@ -39,7 +40,8 @@ function build() {
     } });
   }
   const distIcon = ic("district", "#5a4a7a", "hex");
-  for (const d of districts) add({ name: d.name, sub: `District · ${stateById.get(d.state)?.name ?? d.state}${d.hq && d.hq !== d.name ? " · HQ " + d.hq : ""}${d.census2011?.population ? " · " + fmtBig(d.census2011.population) : ""}`, icon: distIcon, sel: { kind: "district", id: d.id }, rank: 3.2 });
+  // "Pune district", not a second bare "Pune" under the city of the same name (the district is the whole area around it)
+  for (const d of districts) add({ name: `${d.name} district`, match: d.name, sub: `District · ${stateById.get(d.state)?.name ?? d.state}${d.hq && d.hq !== d.name ? " · HQ " + d.hq : ""}${d.census2011?.population ? " · " + fmtBig(d.census2011.population) : ""}`, icon: distIcon, sel: { kind: "district", id: d.id }, rank: 3.2 });
   for (const m of military) add({ name: m.name, sub: `Defence · ${m.branch.replace(/-/g, " ")}`, icon: ic("military", MIL_COLOR[m.branch] ?? "#4b5320", "diamond"), sel: { kind: "military", id: m.id }, rank: 0.8 });
   const lensIcon = (stops?: string[]) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><defs><linearGradient id='g'>${(stops ?? ["#888", "#ccc"]).map((c, i, a) => `<stop offset='${i / Math.max(1, a.length - 1)}' stop-color='${c}'/>`).join("")}</linearGradient></defs><rect x='2' y='6' width='18' height='10' rx='3' fill='url(#g)' stroke='#3a2a10'/></svg>`)}`;
   for (const l of LENSES) add({ name: l.name, sub: `Lens · ${l.group} · ${l.level}`, icon: lensIcon(l.stops), sel: null, rank: 1.8, act: () => setLens(l.id) });
@@ -47,6 +49,11 @@ function build() {
 }
 function score(it: Item, q: string): number {
   const n = it.norm;
+  // "pune dis…" still finds "Pune district": the shown name, typed past its own name
+  if (it.match && q.length > n.length && q.startsWith(n + " ") && norm(it.name).startsWith(q)) return 90 + it.rank;
+  // exact on the district's own name: above every partial match (Agra district over Agra Fort), below an exact
+  // match on a shown name (the city Jaipur over Jaipur district)
+  if (it.match && n === q) return 98 + it.rank * 0.1;
   if (n === q) return 100 + it.rank;
   if (n.startsWith(q)) return 80 + it.rank - n.length * 0.01;
   if (n.split(" ").some((w) => w.startsWith(q))) return 60 + it.rank;
@@ -90,6 +97,10 @@ export function initSearch() {
     else if (e.key === "Enter") { e.preventDefault(); go(res[active]); }
     else if (e.key === "Escape") { inp.value = ""; box.classList.remove("open"); inp.blur(); }
   });
-  box.addEventListener("pointerdown", (e) => { const el = (e.target as HTMLElement).closest<HTMLElement>(".res[data-i]"); if (el) { e.preventDefault(); go(res[+el.dataset.i!]); } });
+  // pick on click, not pointerdown: closing the list on pointerdown let the tap's click land on whatever was under it
+  // (on phones in 3D that was "Back to 2D", so the sheet showed the new place while the map dropped to 2D where it was)
+  const resAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>(".res[data-i]");
+  box.addEventListener("pointerdown", (e) => { if (resAt(e)) e.preventDefault(); }); // keep focus so blur doesn't close the list first
+  box.addEventListener("click", (e) => { const el = resAt(e); if (el) { e.preventDefault(); e.stopPropagation(); go(res[+el.dataset.i!]); } });
   inp.addEventListener("blur", () => setTimeout(() => box.classList.remove("open"), 150));
 }
