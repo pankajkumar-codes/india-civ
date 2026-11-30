@@ -1,7 +1,7 @@
 // Failure reporter (web build on the Cloudflare site only). Sends browser-side failures to the site's own
 // /log endpoint (worker/index.js), which writes them to Workers Logs. It sends what failed, where in the code,
 // the page path, 2D or 3D and the window size; it adds no cookies, IDs or anything the visitor typed.
-// The Worker adds the user-agent and country. The single-file build and the Vercel copy send nothing.
+// The Worker adds the user-agent and country. The single-file build sends nothing.
 //
 // Imported first in main.ts so it is listening before any other module runs.
 

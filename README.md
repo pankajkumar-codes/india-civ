@@ -51,7 +51,7 @@ npm i
 npm run dev        # Vite dev server with hot reload
 npm run build      # type-check (tsc, strict) + build -> dist/index.html (single self-contained file)
 npm run preview    # serve the built file
-npm run build:web  # type-check + multi-file web build -> dist-web/ (what Vercel deploys)
+npm run build:web  # type-check + multi-file web build -> dist-web/ (what Cloudflare Workers deploys)
 npm run preview:web  # serve dist-web/ at http://localhost:4173
 ```
 
@@ -95,17 +95,13 @@ python3 data/validate_history.py
 
 For the projection, grid and terrain rules, see [`pipeline/README.md`](pipeline/README.md). For per-field sourcing, see [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md), and for the fact-check log, see [`docs/FACTCHECK.md`](docs/FACTCHECK.md).
 
-## Deploy to Vercel
+## Deploy (Cloudflare Workers)
 
-The repo already has a `vercel.json` (build command `npm run build:web`, output `dist-web`, long cache headers for `/assets/*`), so there is nothing to configure.
+The site is served as static assets from Cloudflare Workers at https://indiaciv.3yp.workers.dev/. Workers Builds is connected to this repository and redeploys on every push to `main`, including merged monthly data-refresh PRs:
 
-1. Go to [vercel.com](https://vercel.com) and **sign in with GitHub**.
-2. Click **Add New → Project**.
-3. Import the **pankajkumar-codes/india-civ** repository (grant Vercel access to it if it is not listed).
-4. Framework preset: **Other** (or **Vite**). Leave the build command and output directory empty: they come from `vercel.json`.
-5. Click **Deploy**. Every push to the default branch redeploys, including merged monthly data-refresh PRs.
-
-Vercel's free **Hobby** plan is for personal, non-commercial use only; a commercial site needs a Pro plan.
+- Build command: `npm run build:web` (Node 22, the same version CI uses)
+- Deploy: `wrangler deploy` with the settings in [`wrangler.jsonc`](wrangler.jsonc) (worker `indiaciv`, assets from `dist-web/`)
+- Cache headers come from [`public/_headers`](public/_headers): hashed files under `/assets/` are cached for a year, the page itself is always revalidated.
 
 ## Cloudflare Workers and failure monitoring
 

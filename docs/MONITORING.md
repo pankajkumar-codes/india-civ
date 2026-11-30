@@ -40,7 +40,7 @@ URL, method, status and request headers. Treat them as request logs that may inc
 address, and keep access to the Cloudflare account to the owner.
 
 Only the hosts listed in `REPORT_HOSTS` in `src/core/report.ts` send reports: the Cloudflare site and localhost.
-The Vercel copy and the offline single-file build send nothing (they have no `/log`). If the Cloudflare site gets a
+Other hosts and the offline single-file build send nothing (they have no `/log`). If the Cloudflare site gets a
 custom domain, add it to that list.
 
 ## Where to see them
