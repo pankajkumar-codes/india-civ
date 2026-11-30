@@ -1,4 +1,4 @@
-// Short original descriptions for resource & infrastructure kinds (used in panels and the Civilopedia).
+// Short original descriptions for resource & infrastructure kinds (used in panels and the Gazetteer).
 export const RESOURCE_INFO: Record<string, { name: string; cat: "Strategic" | "Luxury" | "Bonus"; desc: string }> = {
   coal: { name: "Coal", cat: "Strategic", desc: "India's main power fuel. Most reserves lie in the Gondwana basins of Jharkhand, Odisha, Chhattisgarh and West Bengal." },
   iron: { name: "Iron ore", cat: "Strategic", desc: "High-grade haematite from the Odisha–Jharkhand belt, Chhattisgarh (Bailadila) and Karnataka feeds the steel industry." },
