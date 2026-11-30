@@ -1,3 +1,5 @@
+import { report } from "./report";
+
 // Web (Vercel) build: data JSON ships as separate content-hashed assets (long-cacheable), fetched in parallel at boot.
 const urls = import.meta.glob(
   ["../../data/world.json", "../../data/states.json", "../../data/cities.json", "../../data/wonders.json", "../../data/resources.json",
@@ -11,7 +13,11 @@ export async function loadRaw(progress?: (p: number) => void): Promise<Record<st
   const out: Record<string, unknown> = {};
   await Promise.all(entries.map(async ([k, url]) => {
     const name = k.replace(/^.*\/(.+)\.json$/, "$1");
-    try { const r = await fetch(url); out[name] = await r.json(); } catch (e) { console.warn("data load failed", name, e); }
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      out[name] = await r.json();
+    } catch (e) { console.warn("data load failed", name, e); report("data", e, { file: name }); }
     done++; progress?.(done / entries.length);
   }));
   return out;

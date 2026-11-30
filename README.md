@@ -107,13 +107,17 @@ The repo already has a `vercel.json` (build command `npm run build:web`, output 
 
 Vercel's free **Hobby** plan is for personal, non-commercial use only; a commercial site needs a Pro plan.
 
+## Cloudflare Workers and failure monitoring
+
+The Cloudflare copy (https://indiaciv.3yp.workers.dev/) is configured by `wrangler.jsonc`: static files from `dist-web`, plus a small Worker (`worker/index.js`) that receives failure reports from visitors' browsers at `POST /log` (`src/core/report.ts`). Workers Logs and Traces are on. [docs/MONITORING.md](docs/MONITORING.md) explains what is recorded (no IP addresses or personal data) and where to see and count failures in the Cloudflare dashboard.
+
 ## Continuous integration
 
 Every pull request to `main` runs `.github/workflows/ci.yml`, three jobs that branch protection requires:
 
 - **build**: `npm ci`, `npm run build:web` (TypeScript check + web build) and `npm run build` (offline single file)
 - **data-validation**: `data/validate.py`, `validate_history.py`, `validate_advisors.py`, `validate_layers.py`
-- **ui-smoke**: `npm run smoke` serves the built site and checks, at desktop and phone sizes, that the map is painted, search opens a city panel and no page errors occur
+- **ui-smoke**: `npm run smoke` serves the built site and checks, at desktop and phone sizes, that the map is painted, search opens a city panel, an uncaught error is reported to `/log` once and no other page errors occur
 
 Ruleset for `main` (Settings → Rules): require a pull request; require status checks `build`, `data-validation`, `ui-smoke` with source **GitHub Actions** (so no other app's check of the same name counts); require branches to be up to date; block force pushes; no bypass list.
 
@@ -174,7 +178,8 @@ data/                 curated datasets (*.json), generators (gen/), validators (
 pipeline/             geography pipeline -> data/world.json (see pipeline/README.md)
 refresh/              monthly data-refresh job (see refresh/README.md)
 scripts/              screenshot + perf helpers (Playwright), stub-data generators
-docs/                 DATA_SOURCES.md, FACTCHECK.md, screens/
+worker/               Cloudflare Worker: failure reports (POST /log) and not-found logging
+docs/                 DATA_SOURCES.md, FACTCHECK.md, MONITORING.md, screens/
 ```
 
 ## License

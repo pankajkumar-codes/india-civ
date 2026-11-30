@@ -1,17 +1,29 @@
-// Cloudflare Workers config for the static site (indiaciv.3yp.workers.dev).
+// Cloudflare Workers config for the site (indiaciv.3yp.workers.dev).
 // Workers Builds runs `npm run build:web`, then deploys with
 // `npx wrangler deploy --assets=./dist-web --name=indiaciv --compatibility-date=2026-11-01`; those flags match the
-// values below. This file mainly keeps dashboard-only settings such as observability in sync, so a deploy from
-// main does not switch them back off.
+// values below, and everything else here (main, observability) is read from this file, so a deploy from main
+// keeps logs and traces on.
+//
+// Static files are served before the Worker runs. worker/index.js only handles POST /log (failure reports
+// from visitors' browsers) and paths that match no file. See docs/MONITORING.md for where to read them.
 {
   "name": "indiaciv",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./dist-web" },
+  "assets": { "directory": "./dist-web", "binding": "ASSETS" },
   "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
     "logs": {
       "enabled": true,
       "invocation_logs": true,
-      "persist": true
+      "persist": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "persist": true,
+      "head_sampling_rate": 1
     }
   }
 }

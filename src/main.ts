@@ -2,6 +2,9 @@
 import "./style.css";
 import "./ui/device";
 import { initData } from "./core/data";
+import { installFailureReporter, report } from "./core/report";
+
+installFailureReporter();
 
 const bar = () => document.querySelector<HTMLElement>("#loading .lbar i");
 // Vercel/web build: a web app manifest + touch icon so "Add to Home Screen" gives a proper app (the single-file build has no sibling files)
@@ -21,5 +24,6 @@ async function boot() {
 }
 boot().catch((e) => {
   console.error(e);
+  report("boot", e);
   const t = document.querySelector("#loading .ltxt"); if (t) t.textContent = "Could not load the map data. Please reload.";
 });
