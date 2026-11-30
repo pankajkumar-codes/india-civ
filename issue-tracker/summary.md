@@ -43,4 +43,4 @@ Last updated: 30 Nov 2026. 28 issues: 26 closed, 2 open.
 | #32 | Searching while in 3D: the sheet opens for the new place but the map stays where it was and drops back to 2D | 30 Nov 2026 | reported-by-owner | high | Closed | #36 |
 | #33 | Airports have no name label in 3D, so I can't tell which airport I'm looking at | 30 Nov 2026 | reported-by-owner | medium | Closed | #36 |
 | #34 | Search shows Pune twice, as a city and as a district: is that correct? | 30 Nov 2026 | reported-by-owner | low | Closed | #36 |
-| #37 | Enable logging and traces in Cloudflare for any failure, so I know how many failures we get and can fix them | 30 Nov 2026 | reported-by-owner | high | Closed | #38 |
+| #37 | Enable logging and traces in Cloudflare for any failure, so I know how many failures we get and can fix them | 30 Nov 2026 | reported-by-owner | high | Closed | #39 |
