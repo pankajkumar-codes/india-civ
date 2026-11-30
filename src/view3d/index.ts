@@ -31,7 +31,8 @@ export interface View3DOptions {
   restoreView?: View3DCamera;
   /** start time of day, 0 dawn .. 1 noon .. 2 dusk .. 3 night (default 0.75) */
   timeOfDay?: number;
-  /** the place selected in 2D (a wonder, airport, site...): opening 3D flies in close to it and names it */
+  /** the place selected in 2D (a wonder, airport, site...): opening 3D flies in close to it and names it (with
+   *  restoreView, only names it) */
   focusPlace?: Focus3D;
 }
 /** a selected place: world km, its selection kind ("wonder", "infra", "city"...) and the name to label it with */
@@ -226,7 +227,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   // ground on a slope, and a tall statue would otherwise rise out of the top of the view); any user gesture resets it
   let tLift = 0; const liftAt = new THREE.Vector2();
   function groundFollow() {
-    if (tLift && Math.hypot(controls.target.x - liftAt.x, controls.target.z - liftAt.y) > 0.3) tLift = 0; // panned away (any input)
+    if (tLift && !anim && Math.hypot(controls.target.x - liftAt.x, controls.target.z - liftAt.y) > 0.3) tLift = 0; // panned away (any input), not mid-flight
     const t = controls.target;
     const cx = THREE.MathUtils.clamp(t.x, MAP_X0, MAP_X0 + MAP_W), cz = THREE.MathUtils.clamp(t.z, MAP_Y0, MAP_Y0 + MAP_H);
     if (cx !== t.x || cz !== t.z) { tmpV.set(cx - t.x, 0, cz - t.z); t.add(tmpV); camera.position.add(tmpV); }
@@ -516,11 +517,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   }
   const isAirport = (p: Focus3D) => p.kind === "infra" && O.points.some((o) => o.kind === "airport" && Math.hypot(o.x - p.x, o.z - p.y) < 3);
   function focusOn(p: Focus3D) {
-    // wonders, cities and airports carry their own label; areas (state, district, empire) get none
-    const own = p.kind === "wonder" || p.kind === "city" || isAirport(p);
-    const pointLike = p.kind !== "state" && p.kind !== "district" && p.kind !== "empire";
-    selPt = p.name && pointLike && !own ? { x: p.x, z: p.y, gh: gh(p.x, p.y) } : null;
-    if (selPt) selEl.textContent = "◆ " + p.name;
+    labelPlace(p);
     const d = closeDist(p), site = p.kind === "wonder" ? siteAt(p.x, p.y) : null;
     let x = p.x, y = p.y, lift = 0;
     if (site) { x = site.cx; y = site.cz; const ex = U.uEx.value; lift = Math.max(0, site.base + site.hmax * ex + site.top * 0.45 - heightAt(x, y, ex)); }
@@ -529,6 +526,13 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     if (d === undefined) flyTo(x, y); else flyTo(x, y, d, CLOSE.polar, lift);
   }
   function clearFocus() { selPt = null; }
+  /** pin the selected place's name; wonders, cities and airports carry their own label, areas (state, district, empire) get none */
+  function labelPlace(p: Focus3D) {
+    const own = p.kind === "wonder" || p.kind === "city" || isAirport(p);
+    const pointLike = p.kind !== "state" && p.kind !== "district" && p.kind !== "empire";
+    selPt = p.name && pointLike && !own ? { x: p.x, z: p.y, gh: gh(p.x, p.y) } : null;
+    if (selPt) selEl.textContent = "◆ " + p.name;
+  }
   const zh = document.createElement("div"); zh.className = "v3d-zoomhint"; zh.hidden = true;
   zh.innerHTML = `<span>Buildings, monuments and trees are life-size: scroll or pinch into any city to see them.</span><button type="button" class="v3d-btn v3d-zgo"></button><button type="button" class="v3d-zx" aria-label="Hide this tip">×</button>`;
   root.appendChild(zh);
@@ -545,7 +549,9 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     if (zh.hidden === show) zh.hidden = !show;
   }
   // opened from a regional / city zoom: dive straight into the nearest city at street-block scale
-  if (opts.focusPlace) { const fp = opts.focusPlace; setTimeout(() => { if (!userMoved && !disposed) focusOn(fp); }, 350); }
+  // restored camera: keep it, only name the selected place; otherwise fly in close to it
+  if (opts.focusPlace && opts.restoreView) labelPlace(opts.focusPlace);
+  else if (opts.focusPlace) { const fp = opts.focusPlace; setTimeout(() => { if (!userMoved && !disposed) focusOn(fp); }, 350); }
   else if (opts.initialFocus && !opts.restoreView) {
     const d0 = camera.position.distanceTo(controls.target);
     // opened while zoomed into a city in 2D: tilt down into that city's streets; otherwise keep the user's view as it is

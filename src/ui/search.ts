@@ -51,6 +51,9 @@ function score(it: Item, q: string): number {
   const n = it.norm;
   // "pune dis…" still finds "Pune district": the shown name, typed past its own name
   if (it.match && q.length > n.length && q.startsWith(n + " ") && norm(it.name).startsWith(q)) return 90 + it.rank;
+  // exact on the district's own name: above every partial match (Agra district over Agra Fort), below an exact
+  // match on a shown name (the city Jaipur over Jaipur district)
+  if (it.match && n === q) return 98 + it.rank * 0.1;
   if (n === q) return 100 + it.rank;
   if (n.startsWith(q)) return 80 + it.rank - n.length * 0.01;
   if (n.split(" ").some((w) => w.startsWith(q))) return 60 + it.rank;

@@ -51,9 +51,9 @@ export async function enter3D() {
     if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
     const box = $("view3d"); box.hidden = false;
     const restoreView = last3D && Math.hypot(last3D.cx - app.cx, last3D.cy - app.cy) < 0.5 && Math.abs(last3D.s / app.s - 1) < 0.01 ? last3D.cam : undefined;
-    // a selected point (wonder, airport, site...) is flown to close up; areas and cities keep the city dive, and coming back
-    // to an unmoved map restores the 3D camera as the user left it
-    const fp = restoreView ? null : focusFn?.() ?? null;
+    // a selected point (wonder, airport, site...) is flown to close up and named; areas and cities keep the city dive;
+    // coming back to an unmoved map restores the 3D camera as the user left it (the point is only named)
+    const fp = focusFn?.() ?? null;
     handle = mod.mount3D(box, {
       initialFocus: { x: app.cx, y: app.cy, zoom: app.s },
       focusCity: app.selection?.kind === "city" ? app.selection.id : undefined,
