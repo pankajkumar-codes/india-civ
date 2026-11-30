@@ -6,6 +6,7 @@ import type { View3DHandle, Focus3D } from "../view3d/index";
 import { $ } from "./hud";
 import { minScale, maxScale } from "../view";
 import { panelInsets } from "./mobile";
+import { loadRoads } from "../core/data";
 import { report } from "../core/report";
 
 let handle: View3DHandle | null = null, loading = false;
@@ -47,7 +48,8 @@ export async function enter3D() {
   if (app.view3d || loading) return;
   loading = true; const btn = $("btn3d"); btn.classList.add("busy"); btn.textContent = "3D…";
   try {
-    const mod = await import("../view3d/index");
+    // 3D drapes highways too; roads normally arrived long ago, and otherwise load alongside the 3D code (#49)
+    const [mod] = await Promise.all([import("../view3d/index"), loadRoads()]);
     saved = { cx: app.cx, cy: app.cy, s: app.s };
     if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
     const box = $("view3d"); box.hidden = false;

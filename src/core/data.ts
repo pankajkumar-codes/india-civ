@@ -1,12 +1,15 @@
 // Data registry. The JSON files are loaded once by main.ts (inlined in the single-file build, fetched as
 // cache-friendly hashed assets in the web build) and handed to initData() BEFORE the app modules are imported,
-// so every module can read these live bindings at import time.
+// so every module can read these live bindings at import time. Exception: in the web build `roadnet` is empty until
+// loadRoads() resolves (#49); code that caches anything built from it registers onRoadsLoaded (as render/scene.ts
+// does) or awaits loadRoads() (as ui/view3dctl.ts does).
 import type {
   WorldFile, StateInfo, City, Wonder, Resource, Infra, Route, HistoryFile, CultureFile, NatureFile,
   DistrictInfo, SourceInfo, RailNet, RoadNet, Indicator, Breakdown, MilitarySite, HazardZone, HazardEvent, FreightFlow, Traffic,
   ElectionsFile, ElhistFile, MonsoonFile, LayersFile,
 } from "./types";
 import { inlineRaw } from "@databoot";
+import type { LateFile } from "./late";
 
 /** data/<name>.json files the app reads (world.stub.json and generated folders are excluded) */
 export const DATA_FILES = ["world", "states", "cities", "wonders", "resources", "infra", "routes", "history", "culture", "nature",
@@ -65,8 +68,7 @@ export function initData(files: Record<string, unknown>) {
   resources = arr<Resource>(get("resources")).filter(okLL);
   infra = arr<Infra>(get("infra")).filter(okLL);
   routes = arr<Route>(get("routes")).filter((r) => Array.isArray(r.cities) && (r.cities.length > 1 || (Array.isArray(r.path) && r.path.length > 1)));
-  const rd = get<Partial<RoadNet>>("roadnet");
-  if (rd && Array.isArray(rd.lines)) roadnet = { source: String(rd.source ?? ""), license: String(rd.license ?? ""), date: String(rd.date ?? ""), classes: arr<string>(rd.classes), q: num(rd.q, 1000), km: arr<number>(rd.km), lines: rd.lines.filter((l) => Array.isArray(l?.p) && l.p.length >= 4) };
+  if (files.roadnet !== undefined) setRoadnet(files.roadnet);
   const rn = get<Partial<RailNet>>("railnet");
   if (rn && Array.isArray(rn.lines)) railnet = { source: String(rn.source ?? ""), license: String(rn.license ?? ""), km: num(rn.km), stations: num(rn.stations), osm: rn.osm, lines: rn.lines.filter((l) => Array.isArray(l?.p) && l.p.length >= 4) };
   const h = (get<Partial<HistoryFile>>("history") || {}) as Partial<HistoryFile>;
@@ -104,6 +106,33 @@ export function initData(files: Record<string, unknown>) {
   districtById = new Map(districts.map((d) => [d.id, d]));
   indicatorById = new Map(indicators.map((i) => [i.id, i]));
 }
+
+function setRoadnet(raw: unknown) {
+  const rd = raw as Partial<RoadNet> | undefined;
+  if (rd && Array.isArray(rd.lines)) roadnet = { source: String(rd.source ?? ""), license: String(rd.license ?? ""), date: String(rd.date ?? ""), classes: arr<string>(rd.classes), q: num(rd.q, 1000), km: arr<number>(rd.km), lines: rd.lines.filter((l) => Array.isArray(l?.p) && l.p.length >= 4) };
+}
+
+// ---- data loaded after the map first appears ----
+// The web build leaves out of the startup download what only a layer that starts switched off needs: the road
+// network (about 0.45 MB compressed), drawn by the 2D Roads layer and in 3D (#49). It is fetched as soon as the map
+// first appears (or earlier if Roads is ticked or 3D opens), so it is normally in memory before anyone turns roads on;
+// the single-file build has it inline already. The list of such files is LATE_FILES in core/late.ts.
+let lateFetch: ((name: LateFile) => Promise<unknown>) | null = null;
+let roadsP: Promise<void> | null = null;
+const roadsCbs: (() => void)[] = [];
+/** main.ts (web build) hands over the loader for the late files */
+export function setLateLoader(f: (name: LateFile) => Promise<unknown>) { lateFetch = f; }
+/** Starts loading the road network if it is not in memory yet; resolves once it is (or once loading has failed:
+ *  then roads stay empty, as they did when a startup file failed). Safe to call any number of times. */
+export function loadRoads(): Promise<void> {
+  if (!roadsP) {
+    roadsP = roadnet.lines.length || !lateFetch ? Promise.resolve()
+      : lateFetch("roadnet").then((raw) => { setRoadnet(raw); for (const f of roadsCbs) f(); }, () => {});
+  }
+  return roadsP;
+}
+/** run f when the road network arrives after startup (to drop caches built from the empty one and repaint) */
+export function onRoadsLoaded(f: () => void) { roadsCbs.push(f); }
 
 // single-file build: the "@databoot" alias resolves to data-inline.ts, so data is ready before any other module runs
 if (inlineRaw) initData(inlineRaw);
