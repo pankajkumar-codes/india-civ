@@ -71,7 +71,8 @@ try {
       const t77 = await legend.innerText().catch(() => "");
       check(/Lok Sabha 1977/.test(t77), `${vp.name}: election link opens "Lok Sabha 1977" (${t77.split("\n")[0]})`);
       await page.click("#legend .ly-step[data-d='1']").catch(() => {});
-      await page.waitForFunction(() => /1980/.test(document.querySelector("#legend .ly-val")?.textContent ?? ""), null, { timeout: 5_000 }).catch(() => {});
+      // wait for the legend title itself: the year label can switch a frame before the title re-renders
+      await page.waitForFunction(() => /Lok Sabha 1980/.test(document.getElementById("legend")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
       check(/Lok Sabha 1980/.test(await legend.innerText()), `${vp.name}: year picker steps to the 1980 election`);
     }
     await ctx.close();
