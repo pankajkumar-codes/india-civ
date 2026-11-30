@@ -3,7 +3,8 @@
 // GitHub issues labelled reported-by-monitoring. Logic lives in failures.mjs; this file only does I/O.
 //
 // Env: CLOUDFLARE_API_TOKEN (Account Analytics: Read), CLOUDFLARE_ACCOUNT_ID, GITHUB_TOKEN, GITHUB_REPOSITORY.
-// DRY_RUN=1 prints the plan without touching GitHub. FIXTURE=path.json reads rows from a file instead of Cloudflare.
+// DRY_RUN=1 prints the plan without touching GitHub. FIXTURE=path.json reads rows from a file instead of Cloudflare;
+// FIXTURE_DEPLOYS='["2026-11-30T14:55:00Z"]' gives deploy times instead of reading main's commits.
 import { readFile } from "node:fs/promises";
 import { DEFAULTS, rowsToEvents, group, plan, BLOBS } from "./failures.mjs";
 
@@ -40,6 +41,19 @@ async function gh(path, init = {}) {
   return r.status === 204 ? null : r.json();
 }
 
+// Deploy times: Workers Builds deploys every push to main within a few minutes, so main's commit times are used.
+async function deployTimes() {
+  if (env.FIXTURE_DEPLOYS) return JSON.parse(env.FIXTURE_DEPLOYS).map(Date.parse);
+  if (!env.GITHUB_TOKEN || !env.GITHUB_REPOSITORY) return [];
+  const since = new Date(Date.now() - DEFAULTS.historyDays * 864e5).toISOString();
+  const out = [];
+  for (let page = 1; ; page++) {
+    const batch = await gh(`/commits?sha=main&since=${since}&per_page=100&page=${page}`);
+    out.push(...batch.map((c) => Date.parse(c.commit.committer.date)));
+    if (batch.length < 100) return out;
+  }
+}
+
 async function existingIssues() {
   if (!env.GITHUB_TOKEN || !env.GITHUB_REPOSITORY) return [];
   const out = [];
@@ -52,7 +66,7 @@ async function existingIssues() {
 
 const rows = await loadRows();
 if (rows === null) process.exit(0);
-const groups = group(rowsToEvents(rows));
+const groups = group(rowsToEvents(rows), Date.now(), DEFAULTS, await deployTimes());
 const actions = plan(groups, await existingIssues());
 console.log(`${rows.length} failure events read, ${groups.length} distinct real-visitor failures, ${actions.length} GitHub change(s).`);
 for (const a of actions) {

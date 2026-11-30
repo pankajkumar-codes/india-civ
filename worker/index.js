@@ -16,7 +16,7 @@ function record(env, f) {
     env.FAILURES?.writeDataPoint({
       indexes: [f.event],
       blobs: [f.event, f.kind || "", f.message || "", f.stack || "", f.path || "", f.source, f.ua || "", f.country || "",
-        f.view || "", f.extra ? JSON.stringify(f.extra).slice(0, 300) : "", f.status ? String(f.status) : ""],
+        f.view || "", f.extra ? JSON.stringify(f.extra).slice(0, 300) : "", f.status ? String(f.status) : "", f.visit || ""],
       doubles: [f.vw || 0, f.vh || 0],
     });
   } catch { /* counting must never break the response */ }
@@ -80,6 +80,8 @@ async function handleLog(request, url, env) {
     view: r.view === "3d" ? "3d" : "2d",
     vw: num(r.vw), vh: num(r.vh),
     extra: flatExtra(r.extra),
+    // random ID of one page load (src/core/report.ts): counts different visits, identifies nobody
+    visit: typeof r.visit === "string" && /^[a-z0-9]{8,32}$/.test(r.visit) ? r.visit : undefined,
     ua,
     country: cut(cf.country, 2),
     source: trafficSource(ua, cf.asn),

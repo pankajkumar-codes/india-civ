@@ -30,7 +30,8 @@ are not logged and do not count as Worker requests.
 | `advisors` | An Advisors ledger failed to open (`extra.ledger` names it) |
 
 Each report holds the kind, error name, message, stack (up to 2,000 characters), page path (no query string or hash),
-2D or 3D, window size, the browser's user-agent (cut to 200 characters) and the visitor's country. The reporter adds
+2D or 3D, window size, a random visit ID made fresh on every page load (never stored, not tied to a person or
+device; it only lets the monitor count different visits), the browser's user-agent (cut to 200 characters) and the visitor's country. The reporter adds
 **no IP address, cookies or IDs**, and nothing the visitor typed (an error message is sent as the code wrote it).
 A page sends at most 10 reports and never the same failure twice. The Worker accepts reports only from the site's own
 pages, and rejects bodies over 8 KB and unknown kinds.
@@ -74,15 +75,20 @@ You do not need to read the logs to find real problems. Every hour the **Monitor
    came from: `visitor`, `bot` (automated user-agent such as curl, crawlers, AI agents, headless browsers) or `cloud`
    (a cloud or hosting network such as AWS or Google Cloud).
 2. The Action reads the last 30 days of `visitor` failures and drops test errors (messages containing
-   "test failure", "indiaciv smoke" or "launch check").
+   "test failure", "indiaciv smoke" or "launch check") and stale-file failures (a missing file, or a script chunk
+   that fails to load) in the hour after each deploy, because a page opened before a deploy asks for old files.
+   Deploy times are taken from the commits on `main` (Workers Builds deploys each one within minutes).
 3. It groups the same failure together, even across deploys (file hashes, line numbers and other numbers are
    ignored; different data files stay separate).
-4. A failure gets a GitHub issue, labelled `reported-by-monitoring`, once it happens **2 or more times in 7 days**,
-   or **once** if the map failed to start at all. The issue shows the counts, first and last seen, pages, browsers,
-   countries and the latest message and stack.
-5. Later runs update that issue's counts instead of filing a new one. Close the issue when the fix is merged; it
-   reopens with a comment if the failure comes back (2 or more new events, or one for a failed start). Close it as
-   **not planned** to stop tracking it.
+4. **The rule for a real issue.** A failure gets a GitHub issue, labelled `reported-by-monitoring`, only when it hit
+   **at least 3 different visits in 7 days** (2 if the map failed to start at all), and those visits are spread over
+   **at least 1 hour**. One visit reporting the same error again, or a short burst, never files. A visit is one page
+   load, counted by the random visit ID the page sends (below). Missing-file lines logged by the Worker carry no
+   visit ID, so they never file on their own; the browser's own report of the same problem does.
+5. The issue shows the counts, different visits, first and last seen, pages, browsers, countries and the latest
+   message and stack. Later runs update those counts instead of filing a new issue. Close the issue when the fix is
+   merged; it reopens with a comment only if the failure comes back by the same rule (counting visits after the
+   close). Close it as **not planned** to stop tracking it.
 
 GitHub emails you about new and reopened issues, like any other issue in the repository. Bot and test failures are
 still in the logs above, they just never become issues.

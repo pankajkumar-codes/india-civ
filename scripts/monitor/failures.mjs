@@ -4,19 +4,23 @@
 import { createHash } from "node:crypto";
 
 // Blob order written by worker/index.js record(). Keep both in step.
-export const BLOBS = ["event", "kind", "message", "stack", "path", "source", "ua", "country", "view", "extra", "status"];
+export const BLOBS = ["event", "kind", "message", "stack", "path", "source", "ua", "country", "view", "extra", "status", "visit"];
 
 export const DEFAULTS = {
   windowDays: 7, // threshold window
   historyDays: 30, // stats shown on the issue
-  minEvents: 2, // events in the window before an issue opens (or reopens)
+  minVisits: 3, // different visits (page loads) in the window before an issue opens or reopens
+  minVisitsBoot: 2, // the map failing to start at all is filed sooner
+  minSpanMs: 3600e3, // those visits must spread over at least an hour: one burst is not enough
+  deployGraceMs: 3600e3, // stale-file failures in the hour after a deploy are ignored
   label: "reported-by-monitoring",
 };
 
 // Owner and CI test errors: kept in the logs, never filed. docs/MONITORING.md tells the owner to use "test failure".
 const IGNORE_MESSAGES = [/\btest failure\b/i, /indiaciv smoke/i, /launch check/i];
-// Failures that matter even once: the map did not load at all.
-const ALWAYS_FILE = new Set(["boot"]);
+// A page opened before a deploy asks for files the deploy removed; that clears up by itself.
+const STALE_FILE = /dynamically imported module|importing a module script failed|loading (css )?chunk|failed to load module script|error loading dynamically/i;
+export const isStaleFile = (e) => e.event === "not_found" || e.kind === "resource" || STALE_FILE.test(e.message || "");
 
 /** Rows from the Analytics Engine SQL API (FORMAT JSON) to plain events. */
 export function rowsToEvents(rows) {
@@ -54,9 +58,11 @@ export function fingerprintKey(e) {
 }
 export const fingerprint = (e) => createHash("sha1").update(fingerprintKey(e)).digest("hex").slice(0, 12);
 
-export function isNoise(e) {
+/** deploys: times (ms) the site was deployed. */
+export function isNoise(e, deploys = [], opts = DEFAULTS) {
   if (e.source !== "visitor") return true;
-  return IGNORE_MESSAGES.some((r) => r.test(e.message || ""));
+  if (IGNORE_MESSAGES.some((r) => r.test(e.message || ""))) return true;
+  return isStaleFile(e) && deploys.some((d) => e.time >= d && e.time < d + opts.deployGraceMs);
 }
 
 export function browserOf(ua) {
@@ -72,35 +78,46 @@ const tally = (m, k, w) => { if (k) m.set(k, (m.get(k) || 0) + w); };
 const top = (m, n = 5) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
 
 /** Group real-visitor failures by fingerprint, with counts and evidence. */
-export function group(events, now = Date.now(), opts = DEFAULTS) {
+export function group(events, now = Date.now(), opts = DEFAULTS, deploys = []) {
   const since = now - opts.windowDays * 864e5;
   const groups = new Map();
   for (const e of events) {
-    if (isNoise(e)) continue;
+    if (isNoise(e, deploys, opts)) continue;
     const fp = fingerprint(e);
     let g = groups.get(fp);
     if (!g) {
-      g = { fp, key: fingerprintKey(e), event: e.event, kind: e.kind, count: 0, recent: 0, first: e.time, last: e.time, sample: e,
+      g = { fp, key: fingerprintKey(e), event: e.event, kind: e.kind, count: 0, recent: 0, visits: new Set(), first: e.time, last: e.time, sample: e,
         pages: new Map(), browsers: new Map(), countries: new Map(), views: new Map(), times: [] };
       groups.set(fp, g);
     }
     g.count += e.weight;
     if (e.time >= since) g.recent += e.weight;
+    if (e.visit) g.visits.add(e.visit);
     if (e.time < g.first) g.first = e.time;
     if (e.time >= g.last) { g.last = e.time; g.sample = e; }
     tally(g.pages, e.path, e.weight);
     tally(g.browsers, browserOf(e.ua), e.weight);
     tally(g.countries, e.country, e.weight);
     if (e.event === "client_failure") tally(g.views, e.view, e.weight);
-    g.times.push([e.time, e.weight]);
+    g.times.push([e.time, e.visit]);
   }
   return [...groups.values()];
 }
 
-/** Weighted events after a time (for reopening a closed issue). */
-export const countSince = (g, t) => g.times.reduce((n, [time, w]) => n + (time > t ? w : 0), 0);
-
-export const meetsThreshold = (g, opts = DEFAULTS) => ALWAYS_FILE.has(g.kind) || g.recent >= opts.minEvents;
+/**
+ * The rule for a real issue, over the events after `from`: enough different visits (page loads), spread over
+ * at least an hour. Events without a visit ID (missing-file lines from the Worker) never count; the browser's
+ * own report of the same problem does. Returns the number of qualifying visits, or 0.
+ */
+export function qualifyingVisits(g, from, opts = DEFAULTS) {
+  const firstByVisit = new Map();
+  for (const [time, visit] of g.times) if (visit && time > from && !(firstByVisit.get(visit) <= time)) firstByVisit.set(visit, time);
+  const times = [...firstByVisit.values()];
+  const need = g.kind === "boot" ? opts.minVisitsBoot : opts.minVisits;
+  if (times.length < need || Math.max(...times) - Math.min(...times) < opts.minSpanMs) return 0;
+  return times.length;
+}
+export const meetsThreshold = (g, now = Date.now(), opts = DEFAULTS) => qualifyingVisits(g, now - opts.windowDays * 864e5, opts) > 0;
 
 const KIND_TEXT = {
   error: "JavaScript error", unhandledrejection: "Unhandled promise rejection", resource: "File failed to load",
@@ -134,6 +151,7 @@ export function issueBody(g, now = Date.now(), opts = DEFAULTS) {
   const rows = [
     ["Failure", g.event === "client_failure" ? `${KIND_TEXT[g.kind] || g.kind} (\`${g.kind}\`)` : `\`${g.event}\`${s.status ? ` (HTTP ${s.status})` : ""}`],
     [`Events, last ${opts.windowDays} days`, String(g.recent)],
+    [`Different visits, last ${opts.historyDays} days`, String(g.visits.size)],
     [`Events, last ${opts.historyDays} days`, String(g.count)],
     ["First seen", ist(g.first)],
     ["Last seen", ist(g.last)],
@@ -145,7 +163,7 @@ export function issueBody(g, now = Date.now(), opts = DEFAULTS) {
   if (extra) rows.push(["Details", extra.replace(/\|/g, "/")]);
   const parts = [
     MARKER(g.fp),
-    `Filed automatically by the hourly **Monitor failures** check from real visitors' failure reports on https://indiaciv.3yp.workers.dev/ (bots, automated clients, cloud networks and test errors are left out). Counts are updated on each run; see [docs/MONITORING.md](https://github.com/pankajkumar-codes/india-civ/blob/main/docs/MONITORING.md).`,
+    `Filed automatically by the hourly **Monitor failures** check from real visitors' failure reports on https://indiaciv.3yp.workers.dev/: it hit at least ${g.kind === "boot" ? opts.minVisitsBoot : opts.minVisits} different visits spread over at least an hour (bots, automated clients, cloud networks, test errors and stale files in the hour after a deploy are left out). Counts are updated on each run; see [docs/MONITORING.md](https://github.com/pankajkumar-codes/india-civ/blob/main/docs/MONITORING.md).`,
     "",
     "| | |",
     "|---|---|",
@@ -158,7 +176,7 @@ export function issueBody(g, now = Date.now(), opts = DEFAULTS) {
   if (!s.message && !s.stack) parts.push(`Path: \`${s.path}\``);
   parts.push("", `Browser: ${browserOf(s.ua)}${s.vw ? `, window ${s.vw}x${s.vh}` : ""}`);
   parts.push("", `Grouping key: \`${g.key.replace(/`/g, "'")}\``);
-  parts.push("", `**Severity:** ${severityOf(g)}. Close this issue when a fix is merged; it reopens if the failure comes back. Close it as "not planned" to stop tracking it.`);
+  parts.push("", `**Severity:** ${severityOf(g)}. Close this issue when a fix is merged; it reopens if the failure comes back by the same rule. Close it as "not planned" to stop tracking it.`);
   parts.push("", `_Updated ${ist(now)}._`);
   return parts.join("\n");
 }
@@ -178,7 +196,7 @@ export function plan(groups, issues, now = Date.now(), opts = DEFAULTS) {
     const issue = byFp.get(g.fp);
     const body = issueBody(g, now, opts);
     if (!issue) {
-      if (meetsThreshold(g, opts)) actions.push({ type: "create", fp: g.fp, title: issueTitle(g), body, labels: [opts.label, "bug", `severity: ${severityOf(g)}`] });
+      if (meetsThreshold(g, now, opts)) actions.push({ type: "create", fp: g.fp, title: issueTitle(g), body, labels: [opts.label, "bug", `severity: ${severityOf(g)}`] });
       continue;
     }
     if (issue.state === "open") {
@@ -187,10 +205,10 @@ export function plan(groups, issues, now = Date.now(), opts = DEFAULTS) {
     }
     if (issue.state_reason === "not_planned") continue; // muted by the owner
     const closedAt = Date.parse(issue.closed_at);
-    const again = countSince(g, closedAt);
-    if (again > 0 && (ALWAYS_FILE.has(g.kind) || again >= opts.minEvents)) {
+    const again = qualifyingVisits(g, closedAt, opts);
+    if (again > 0) {
       actions.push({ type: "reopen", fp: g.fp, number: issue.number, body,
-        comment: `This failure came back: ${again} event${again === 1 ? "" : "s"} from real visitors since this issue was closed (${ist(closedAt)}), the latest at ${ist(g.last)}. Reopened by the hourly failure monitor.` });
+        comment: `This failure came back: ${again} different visits from real visitors hit it since this issue was closed (${ist(closedAt)}), the latest at ${ist(g.last)}. Reopened by the hourly failure monitor.` });
     }
   }
   return actions;
