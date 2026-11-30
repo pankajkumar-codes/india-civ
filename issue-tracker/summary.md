@@ -23,7 +23,7 @@ Last updated: 30 Nov 2026. 30 issues: 29 closed, 1 open.
 | #10 | Demo video must show the new text (Gazetteer) and the new trains and layer defaults | 30 Nov 2026 | reported-by-owner | medium | Closed | no PR (asset outside repo) |
 | #11 | Add the CI checks needed for pull requests | 30 Nov 2026 | reported-by-owner | high | Closed | #1, #2 |
 | #12 | Monthly data refresh: which actions run, are they scheduled, and do they still work now main only takes PRs? | 30 Nov 2026 | reported-by-owner | high | Closed | #1, #2 |
-| #13 | LinkedIn: the URL preview card is not working | 30 Nov 2026 | reported-by-owner | medium | Open | - |
+| #13 | LinkedIn: the URL preview card is not working | 30 Nov 2026 | reported-by-owner | medium | Closed | no PR (LinkedIn blocks *.workers.dev; needs custom domain) |
 | #14 | Update the images in the repo wherever they still show the old branding | 30 Nov 2026 | reported-by-owner | medium | Closed | #3 |
 | #15 | When a feature is added or changed, update its screenshots in the repo in the same PR | 30 Nov 2026 | reported-by-owner | low | Closed | #3, #4, #5, #6 |
 | #16 | Build India's full political history: every Lok Sabha and every state assembly election since the first one after independence | 30 Nov 2026 | reported-by-owner | medium | Closed | #4 |
