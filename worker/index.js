@@ -2,7 +2,7 @@
 // runs for (1) POST /log, failure reports from visitors' browsers (src/core/report.ts), and
 // (2) paths that match no file. Both are written to Workers Logs as structured objects (each field is
 // searchable); see docs/MONITORING.md for where to read and count them.
-// Each failure is also written to Workers Analytics Engine (binding FAILURES), which the hourly
+// Each browser failure report is also written to Workers Analytics Engine (binding FAILURES), which the hourly
 // "Monitor failures" GitHub Action reads to open or update GitHub issues (scripts/monitor/).
 
 import { trafficSource } from "./source.js";
@@ -101,10 +101,8 @@ export default {
     if (res.status >= 400) {
       const ua = cut(request.headers.get("user-agent") || "", 200);
       const line = { event: res.status === 404 ? "not_found" : "asset_error", status: res.status, path: cut(url.pathname, 200), source: trafficSource(ua, request.cf?.asn) };
-      if (url.pathname.startsWith("/assets/") || res.status >= 500) {
-        console.error(line);
-        record(env, { ...line, ua, country: cut(request.cf?.country, 2) });
-      } else console.warn(line);
+      // Logs only: the browser's own report of a missing file (with its visit ID) is what the monitor counts.
+      if (url.pathname.startsWith("/assets/") || res.status >= 500) console.error(line); else console.warn(line);
     }
     return res;
   },

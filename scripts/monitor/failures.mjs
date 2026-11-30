@@ -13,7 +13,8 @@ export const DEFAULTS = {
   minVisitsBoot: 2, // the map failing to start at all is filed sooner
   minSpanMs: 3600e3, // those visits must spread over at least an hour: one burst is not enough
   deployGraceMs: 3600e3, // stale-file failures in the hour after a deploy are ignored
-  maxCreates: 3, // new issues per run at most: a flood of fake reports cannot flood the issue list
+  maxCreates: 3, // new issues per run at most
+  maxOpen: 10, // no new issues while this many monitor issues are open: fake reports cannot grow the list without end
   label: "reported-by-monitoring",
 };
 
@@ -135,16 +136,15 @@ export function issueTitle(g) {
   return plain(rawTitle(g)).slice(0, 120);
 }
 function rawTitle(g) {
+  // Only browser reports (client_failure) carry a visit ID, so only they can ever file an issue.
   const s = g.sample;
-  if (g.event === "not_found") return `Site failure: missing file ${norm(s.path)}`.slice(0, 120);
-  if (g.event === "asset_error") return `Site failure: HTTP ${s.status} for ${norm(s.path)}`.slice(0, 120);
   let what = KIND_TEXT[g.kind] || g.kind;
   try { const file = JSON.parse(s.extra || "{}").file; if (file) what += ` (${file})`; } catch { /* not JSON */ }
   const msg = String(s.message || "").replace(/\s+/g, " ").slice(0, 80);
   return `Site failure: ${what}${msg ? `: ${msg}` : ""}`.slice(0, 120);
 }
 
-export const severityOf = (g) => (g.kind === "boot" || g.kind === "data" || g.event === "asset_error" ? "high" : "medium");
+export const severityOf = (g) => (g.kind === "boot" || g.kind === "data" ? "high" : "medium");
 
 const ist = (t) => new Date(t).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) + " IST";
 // Report text comes from the open internet: never let it render as Markdown (mentions, links, images, HTML).
@@ -216,6 +216,7 @@ export function mergeBody(existing, fresh) {
  */
 export function plan(groups, issues, now = Date.now(), opts = DEFAULTS) {
   const byFp = new Map();
+  let open = issues.filter((i) => i.state === "open").length;
   for (const i of issues) { const fp = fingerprintFromBody(i.body); if (fp && !byFp.has(fp)) byFp.set(fp, i); }
   const actions = [];
   let creates = 0, pending = 0;
@@ -226,8 +227,8 @@ export function plan(groups, issues, now = Date.now(), opts = DEFAULTS) {
     const body = issueBody(g, now, opts);
     if (!issue) {
       if (!meetsThreshold(g, now, opts)) continue;
-      if (creates >= opts.maxCreates) { pending++; continue; }
-      creates++;
+      if (creates >= opts.maxCreates || open >= opts.maxOpen) { pending++; continue; }
+      creates++; open++;
       actions.push({ type: "create", fp: g.fp, title: issueTitle(g), body, labels: [opts.label, "bug", `severity: ${severityOf(g)}`] });
       continue;
     }
@@ -248,7 +249,7 @@ export function plan(groups, issues, now = Date.now(), opts = DEFAULTS) {
     if (seen.has(fp) || issue.state !== "open") continue;
     const b = String(issue.body || "").replace(/\r\n/g, "\n");
     const zeroed = b.replace(/(\| (?:Events|Different visits), last \d+ days \| )\d+( \|)/g, "$10$2");
-    if (zeroed !== b) actions.push({ type: "update", fp, number: issue.number, body: zeroed });
+    if (zeroed !== b) actions.push({ type: "update", fp, number: issue.number, body: zeroed.replace(/_Updated .*_/, `_Updated ${ist(now)}._`) });
   }
   if (pending) actions.push({ type: "pending", count: pending });
   return actions;

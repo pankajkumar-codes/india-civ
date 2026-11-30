@@ -109,6 +109,11 @@ test("report text cannot ping people, add links or flood the issue list", () => 
   const creates = a.filter((x) => x.type === "create");
   assert.equal(creates.length, DEFAULTS.maxCreates, "at most 3 new issues per run");
   assert.deepEqual(a.find((x) => x.type === "pending"), { type: "pending", count: 6 - DEFAULTS.maxCreates });
+  // and nothing new while 10 monitor issues are open
+  const openIssues = Array.from({ length: DEFAULTS.maxOpen }, (_, n) => ({ number: 100 + n, state: "open", body: "" }));
+  const full = plan(gs, openIssues, NOW);
+  assert.equal(full.filter((x) => x.type === "create").length, 0);
+  assert.deepEqual(full.find((x) => x.type === "pending"), { type: "pending", count: 6 });
   for (const c of creates) {
     assert.ok(!/[@\[\]<>!`]/.test(c.title), c.title);
     const outsideCode = c.body.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
@@ -129,7 +134,7 @@ test("open issues with no events left show zero recent events", () => {
   const g = groups.find((x) => x.kind === "data" && x.count === 3);
   const a = plan([], [{ number: 8, state: "open", body: issueBody(g, NOW) }], NOW);
   assert.equal(a.length, 1); assert.equal(a[0].type, "update");
-  assert.match(a[0].body, /\| Events, last 7 days \| 0 \|/); assert.match(a[0].body, /\| Different visits, last 30 days \| 0 \|/);
+  assert.match(a[0].body, /\| Events, last 7 days \| 0 \|/); assert.ok(a[0].body.includes("_Updated 30 Nov 2026, 9:00 pm IST._")); assert.match(a[0].body, /\| Different visits, last 30 days \| 0 \|/);
   assert.deepEqual(plan([], [{ number: 8, state: "open", body: a[0].body }], NOW), [], "already zero: no change");
 });
 

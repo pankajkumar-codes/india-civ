@@ -24,10 +24,10 @@ async function loadRows() {
     const r = await fetch(api, { method: "POST", headers: { authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}` }, body: sql });
     const text = await r.text();
     if (!r.ok) throw new Error(`Analytics Engine query failed: HTTP ${r.status} ${text.slice(0, 300)}`);
-    return JSON.parse(text).data ?? [];
+    try { return JSON.parse(text).data ?? []; } catch { return text.split("\n").filter(Boolean).map((name) => ({ name: name.trim() })); }
   };
   // The dataset is created by the Worker's first failure write; until then there is nothing to read.
-  const tables = await query("SHOW TABLES FORMAT JSON");
+  const tables = await query("SHOW TABLES");
   if (!tables.some((t) => Object.values(t).includes(DATASET))) { console.log("No failures recorded yet."); return []; }
   const cols = BLOBS.map((_, i) => `blob${i + 1}`).join(", ");
   const sql = `SELECT timestamp, _sample_interval, ${cols}, double1, double2 FROM ${DATASET} ` +

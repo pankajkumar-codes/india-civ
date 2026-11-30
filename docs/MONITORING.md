@@ -32,7 +32,7 @@ are not logged and do not count as Worker requests.
 Each report holds the kind, error name, message, stack (up to 2,000 characters), page path (no query string or hash),
 2D or 3D, window size, a random visit ID made fresh on every page load (never stored, not tied to a person or
 device; it only lets the monitor count different visits), the browser's user-agent (cut to 200 characters) and the visitor's country. The reporter adds
-**no IP address, cookies or IDs**, and nothing the visitor typed (an error message is sent as the code wrote it).
+**no IP address, cookies or stored IDs**, and nothing the visitor typed (an error message is sent as the code wrote it).
 A page sends at most 10 reports and never the same failure twice. The Worker accepts reports only from the site's own
 pages, and rejects bodies over 8 KB and unknown kinds.
 
@@ -71,7 +71,7 @@ For "files missing after a deploy", filter `event` equals `not_found` and `path`
 You do not need to read the logs to find real problems. Every hour the **Monitor failures** GitHub Action
 (`.github/workflows/monitor-failures.yml`, code in `scripts/monitor/`) does it:
 
-1. The Worker writes each failure to **Workers Analytics Engine** (dataset `indiaciv_failures`), tagged with where it
+1. The Worker writes each browser failure report to **Workers Analytics Engine** (dataset `indiaciv_failures`), tagged with where it
    came from: `visitor`, `bot` (automated user-agent such as curl, crawlers, AI agents, headless browsers) or `cloud`
    (a cloud or hosting network such as AWS or Google Cloud).
 2. The Action reads the last 30 days of `visitor` failures and drops test errors (messages containing
@@ -83,8 +83,8 @@ You do not need to read the logs to find real problems. Every hour the **Monitor
 4. **The rule for a real issue.** A failure gets a GitHub issue, labelled `reported-by-monitoring`, only when it hit
    **at least 3 different visits in 7 days** (2 if the map failed to start at all), and those visits are spread over
    **at least 1 hour**. One visit reporting the same error again, or a short burst, never files. A visit is one page
-   load, counted by the random visit ID the page sends (below). Missing-file lines logged by the Worker carry no
-   visit ID, so they never file on their own; the browser's own report of the same problem does.
+   load, counted by the random visit ID the page sends (below). Missing-file lines from the Worker are only
+   logged; the browser's own report of the same problem (with its visit ID) is what counts.
 5. The issue shows the counts, different visits, first and last seen, pages, browsers, countries and the latest
    message and stack. Text that came from a report is shown as code, so it cannot mention people or add links.
    Later runs update those counts instead of filing a new issue, rewriting only the block between the
@@ -92,8 +92,8 @@ You do not need to read the logs to find real problems. Every hour the **Monitor
    failure has no events left in the last 30 days, its open issue shows zero. Close the issue when the fix is
    merged; it reopens with a comment only if the failure comes back by the same rule (counting visits after the
    close). Close it as **not planned** to stop tracking it.
-6. At most **3 new issues** are opened per run (the rest follow in the next runs), so a flood of fake reports cannot
-   flood the issue list.
+6. At most **3 new issues** are opened per run, and none while **10** monitor issues are already open (the rest wait
+   for later runs), so a flood of fake reports cannot flood the issue list.
 
 The repository is public, so these issues are public too: they show visitors' error messages, stacks, page paths,
 browser names and country counts (never IP addresses or visit IDs).
