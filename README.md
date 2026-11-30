@@ -97,15 +97,12 @@ For the projection, grid and terrain rules, see [`pipeline/README.md`](pipeline/
 
 ## Deploy (Cloudflare Workers)
 
-The site is served as static assets from Cloudflare Workers at https://indiaciv.3yp.workers.dev/. Workers Builds is connected to this repository and redeploys on every push to `main`, including merged monthly data-refresh PRs:
+The site is served from Cloudflare Workers at https://indiaciv.3yp.workers.dev/: static files plus a small Worker for failure reports. Workers Builds is connected to this repository and redeploys on every push to `main`, including merged monthly data-refresh PRs:
 
 - Build command: `npm run build:web` (Node 22, the same version CI uses)
-- Deploy: `wrangler deploy` with the settings in [`wrangler.jsonc`](wrangler.jsonc) (worker `indiaciv`, assets from `dist-web/`)
+- Deploy: `wrangler deploy` with the settings in [`wrangler.jsonc`](wrangler.jsonc) (worker `indiaciv`, code `worker/index.js`, assets from `dist-web/`)
 - Cache headers come from [`public/_headers`](public/_headers): hashed files under `/assets/` are cached for a year, the page itself is always revalidated.
-
-## Cloudflare Workers and failure monitoring
-
-The Cloudflare copy (https://indiaciv.3yp.workers.dev/) is configured by `wrangler.jsonc`: static files from `dist-web`, plus a small Worker (`worker/index.js`) that receives failure reports from visitors' browsers at `POST /log` (`src/core/report.ts`). Workers Logs and Traces are on. [docs/MONITORING.md](docs/MONITORING.md) explains what is recorded (the failure reports carry no IP address, cookies or typed text; Cloudflare's own request logs may) and where to see and count failures in the Cloudflare dashboard.
+- Failure monitoring: static files are served before the Worker runs; the Worker receives failure reports from visitors' browsers at `POST /log` (`src/core/report.ts`) and logs paths that match no file. Workers Logs and Traces are on. [docs/MONITORING.md](docs/MONITORING.md) explains what is recorded (the failure reports carry no IP address, cookies or typed text; Cloudflare's own request logs may) and where to see and count failures in the Cloudflare dashboard.
 
 ## Continuous integration
 
