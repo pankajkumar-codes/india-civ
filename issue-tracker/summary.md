@@ -7,9 +7,9 @@ Last updated: 30 Nov 2026. 21 issues: 16 closed, 5 open.
 ## Rules
 
 - Every bug or request from the owner gets an issue before work starts. Title in the owner's words; body has steps, expected vs actual, screen, evidence and severity.
-- Labels: source (`reported-by-owner`, `found-in-review`, `found-by-ci`), `severity: high|medium|low`, `already-fixed` for issues filed after the fix merged, `blocked` when waiting on a source or the owner.
+- Labels: source (`reported-by-owner`, `found-in-review`, `found-by-ci`), `severity: high|medium|low`, `already-fixed` for issues filed after the fix merged, `blocked` when waiting on a source or the owner. Type labels (`bug`, `enhancement`, `documentation`, `process`) and topic labels (`demo-video`, `launch-assets`) are added where they fit.
 - A fix PR references its issue (`Fixes #N`) and the issue closes when that PR merges. Issues backfilled after the fix were verified on `main` at c9476c0 before closing.
-- Demo-video and launch-post items have no PR because those files are kept outside the repo.
+- `demo-video` and `launch-assets` items have no PR because those files are kept outside the repo.
 
 ## Issues
 
