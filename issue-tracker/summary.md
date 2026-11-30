@@ -7,8 +7,9 @@ Last updated: 30 Nov 2026. 27 issues: 16 closed, 11 open.
 ## Rules
 
 - Every bug or request from the owner gets an issue before work starts. Title in the owner's words; body has steps, expected vs actual, screen, evidence and severity.
-- Labels: source (`reported-by-owner`, `found-in-review`, `found-by-ci`), `severity: high|medium|low`, `already-fixed` for issues filed after the fix merged, `blocked` when waiting on a source or the owner. Type labels (`bug`, `enhancement`, `documentation`, `process`) and topic labels (`demo-video`, `launch-assets`) are added where they fit.
+- Labels: source (`reported-by-owner`, `found-in-review`, `found-by-ci`), `severity: high|medium|low`, `already-fixed` for issues filed after the fix merged, `blocked` when waiting on a source or the owner. Type labels (`bug`, `enhancement`, `documentation`, `process`, `question`) and topic labels (`demo-video`, `launch-assets`) are added where they fit.
 - A fix PR references its issue (`Fixes #N`) and the issue closes when that PR merges. Issues backfilled after the fix were verified on `main` at c9476c0 before closing.
+- Evidence (frames from the owner's recordings, screenshots) lives in `issue-tracker/evidence/<date>-<source>/`; issue bodies link to it on `main`.
 - `demo-video` and `launch-assets` items have no PR because those files are kept outside the repo.
 
 ## Issues
@@ -42,5 +43,3 @@ Last updated: 30 Nov 2026. 27 issues: 16 closed, 11 open.
 | #32 | Searching while in 3D: the sheet opens for the new place but the map stays where it was and drops back to 2D | 30 Nov 2026 | reported-by-owner | high | Open | - |
 | #33 | Airports have no name label in 3D, so I can't tell which airport I'm looking at | 30 Nov 2026 | reported-by-owner | medium | Open | - |
 | #34 | Search shows Pune twice, as a city and as a district: is that correct? | 30 Nov 2026 | reported-by-owner | low | Open | - |
-
-Evidence frames for #29-#34 (from the owner's 30 Nov phone recording) are in `issue-tracker/evidence/2026-11-30-phone/`.
