@@ -191,13 +191,13 @@ const W = (glyph: string, bg: string, fg = "#fff8e8"): WonderLook => ({ glyph, b
 const MARBLE = "#f2efe6", RED_SST = "#b4472f", INK = "#4a3a2a";
 export const WONDER_LOOK: Record<string, WonderLook> = {
   "taj-mahal": W("w-dome", MARBLE, "#7a6a55"), "red-fort": W("fort", RED_SST), "qutub-minar": W("w-minar", "#b0573a"),
-  "humayuns-tomb": W("w-dome", "#a9523a", MARBLE), "lotus-temple": W("w-lotus", MARBLE, "#6a7a8a"), hampi: W("temple", "#8d7a62"),
+  "humayuns-tomb": W("w-dome", "#a9523a", MARBLE), "lotus-temple": W("w-lotus", MARBLE, "#6a7a8a"), "india-gate": W("w-arch", "#c9a46a", "#3a2a10"), hampi: W("temple", "#8d7a62"),
   konark: W("temple", "#6e5844"), khajuraho: W("temple", "#c79a62", "#4a2e10"), ajanta: W("cave", "#8a6e4e"), ellora: W("temple", "#6f6152"),
   "golden-temple": W("w-dome", "#d4a017", "#5a3a00"), meenakshi: W("w-gopuram", "#c8553d", "#ffe08a"), brihadeeswarar: W("w-gopuram", "#b89a68", "#3a2a10"),
   sanchi: W("w-stupa", "#c8b28a", "#4a3a20"), mahabodhi: W("temple", "#a89060"), nalanda: W("monument", "#a0522d"),
   "jaisalmer-fort": W("fort", "#d8a94a", "#4a2e08"), "amber-fort": W("fort", "#e0b867", "#5a3a10"), "chittorgarh-fort": W("fort", "#9c8668"), kumbhalgarh: W("fort", "#8e7c64"),
   "hawa-mahal": W("w-lattice", "#e0846c"), "jantar-mantar": W("monument", "#d9984f", "#4a2a08"), "mysore-palace": W("w-dome", "#c9b48a", "#8a2a3a"),
-  "gateway-of-india": W("w-arch", "#c9a46a", "#3a2a10"), "cst-mumbai": W("w-dome", "#b07a4a"), elephanta: W("cave", "#6e6355"),
+  "gateway-of-india": W("w-arch", "#c9a46a", "#3a2a10"), "bandra-worli-sea-link": W("w-bridge", "#6a7884"), "cst-mumbai": W("w-dome", "#b07a4a"), elephanta: W("cave", "#6e6355"),
   "victoria-memorial": W("w-dome", MARBLE, "#5a6a7a"), "howrah-bridge": W("w-bridge", "#5f6b78"), "statue-of-unity": W("w-statue", "#8a5a32", "#ffe0b0"),
   charminar: W("w-minar", "#c9b38a", "#4a3a20"), golconda: W("fort", "#9a8b74"), "rani-ki-vav": W("w-stepwell", "#c4a46e", "#3a2a10"),
   champaner: W("w-dome", "#b59c72", "#3a2a10"), somnath: W("temple", "#e2c79a", "#5a3a10"), dwarkadhish: W("temple", "#d9b77e", "#5a3a10"),

@@ -149,7 +149,8 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   const L = buildLandmarks(U, renderer, allWonders, true); lap("landmarks");
   const O = buildObjects({ infra, resources, military, parks: nature.parks, peaks: nature.peaks, passes: nature.passes, sites: history.sites, traffic: commerce.traffic, cities: allCities },
     L.mats, L.sites, true); lap("objects");
-  const P = buildProps(U, allCities, L.sites.map((s) => ({ x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1, bank: s.def.bank }))); lap("props");
+  const P = buildProps(U, allCities, L.sites.map((s) => ({ x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1, bank: s.def.bank })), { mobile }); lap("props");
+  if (typeof navigator !== "undefined" && navigator.webdriver) root.dataset.transport = P.transport.children.map((c) => c.name).join(","); // for the smoke test only
   const D = buildDistricts(P.feet, L.sites, O.points, P.segs, L.mats, true); lap("districts");
   // near-camera buildings and trees keep clear of every monument, map object and district footprint
   const clears = [...L.sites.map((s) => ({ x: s.cx, z: s.cz, r: s.rc + 0.02 })), ...O.points.map((o) => ({ x: o.x, z: o.z, r: o.r / 0.8 + 0.01 })), ...D.sites.filter((d) => d.group).map((d) => ({ x: d.x, z: d.z, r: d.r + 0.01 }))];

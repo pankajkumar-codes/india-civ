@@ -36,6 +36,15 @@
   "blurb": "A garden tomb that rehearsed, a lifetime earlier, the ideas later perfected at the Taj."
  },
  {
+  "id": "india-gate",
+  "name": "India Gate",
+  "lat": 28.6129,
+  "lon": 77.2295,
+  "kind": "monument",
+  "year": "1931",
+  "blurb": "A 42 m sandstone war memorial arch at the head of Kartavya Path, carved with the names of soldiers of the First World War."
+ },
+ {
   "id": "lotus-temple",
   "name": "Lotus Temple",
   "lat": 28.553,
@@ -214,6 +223,15 @@
   "kind": "monument",
   "year": "1924",
   "blurb": "A basalt arch on Mumbai's waterfront, built to greet arrivals by sea."
+ },
+ {
+  "id": "bandra-worli-sea-link",
+  "name": "Bandra-Worli Sea Link",
+  "lat": 19.036,
+  "lon": 72.817,
+  "kind": "modern",
+  "year": "2009",
+  "blurb": "A cable-stayed bridge that carries eight lanes of traffic across Mahim Bay, linking Bandra to Worli."
  },
  {
   "id": "cst-mumbai",
