@@ -2,7 +2,7 @@
 
 One row per GitHub issue. Update this file in the same PR whenever an issue is opened, changes status, or is closed by a fix PR (workflow Section 14).
 
-Last updated: 30 Nov 2026. 30 issues: 25 closed, 5 open.
+Last updated: 30 Nov 2026. 30 issues: 29 closed, 1 open.
 
 ## Rules
 
@@ -34,10 +34,10 @@ Last updated: 30 Nov 2026. 30 issues: 25 closed, 5 open.
 | #21 | Enable Cloudflare observability logs for the worker | 30 Nov 2026 | reported-by-owner | low | Closed | #6 |
 | #22 | Loading screen can stay up forever on desktops with reduced motion | 30 Nov 2026 | found-by-ci | high | Closed | #6 |
 | #23 | Use the latest images for the LinkedIn post, matching the newest site | 30 Nov 2026 | reported-by-owner | low | Closed | no PR (asset outside repo) |
-| #24 | District count: map draws 792 districts but the official LGD count is 790 | 29 Nov 2026 | found-in-review | low | Open (blocked) | - |
-| #25 | Rail layer is missing the Dedicated Freight Corridors and lines opened after 2016 | 29 Nov 2026 | found-in-review | medium | Open (blocked) | - |
-| #26 | Add migration and groundwater data layers | 29 Nov 2026 | found-in-review | low | Open (blocked) | - |
-| #27 | State-level indicators are behind the latest official releases (NFHS-6, PLFS 2025, CEA Aug 2026) | 29 Nov 2026 | found-in-review | medium | Open | - |
+| #24 | District count: map draws 792 districts but the official LGD count is 790 | 29 Nov 2026 | found-in-review | low | Closed | #43 |
+| #25 | Rail layer is missing the Dedicated Freight Corridors and lines opened after 2016 | 29 Nov 2026 | found-in-review | medium | Closed | #43 |
+| #26 | Add migration and groundwater data layers | 29 Nov 2026 | found-in-review | low | Closed | #43 |
+| #27 | State-level indicators are behind the latest official releases (NFHS-6, PLFS 2025, CEA Aug 2026) | 29 Nov 2026 | found-in-review | medium | Open (9 of 29 refreshed; 20 listed in docs/FACTCHECK.md) | #43 (partial) |
 | #29 | When I search for a place, I can't see where it is on the map: no name on it until I zoom in a lot | 30 Nov 2026 | reported-by-owner | medium | Closed | #36 |
 | #30 | The bottom sheet for a searched wonder doesn't show its coordinates | 30 Nov 2026 | reported-by-owner | low | Closed | #36 |
 | #31 | 3D view of a searched place opens very zoomed out; I have to zoom in a lot to see it | 30 Nov 2026 | reported-by-owner | high | Closed | #36 |
