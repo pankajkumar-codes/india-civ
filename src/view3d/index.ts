@@ -18,6 +18,7 @@ import { makeShared, initDrape, waterMaterial, skyMaterial } from "./shaders";
 import { sampleTod, TOD_LABEL } from "./tod";
 import { CSS } from "./style";
 import type { RGB } from "../render/palette";
+import { report } from "../core/report";
 
 export interface View3DOptions {
   onSelectCity?(id: string): void;
@@ -100,7 +101,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   lost.innerHTML = '<button type="button">Tap to reload 3D</button>';
   root.appendChild(lost);
   let contextLost = false;
-  const onLost = (e: Event) => { e.preventDefault(); contextLost = true; lost.hidden = false; };
+  const onLost = (e: Event) => { e.preventDefault(); contextLost = true; lost.hidden = false; report("3d-context-lost", "WebGL context lost"); };
   const onRestored = () => { contextLost = false; lost.hidden = true; };
   renderer.domElement.addEventListener("webglcontextlost", onLost, false);
   renderer.domElement.addEventListener("webglcontextrestored", onRestored, false);

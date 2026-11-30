@@ -24,6 +24,7 @@ import { initMobile } from "./ui/mobile";
 import { isSmall, isTouch } from "./ui/device";
 import { lastPointerType } from "./view";
 import type { Selection, HighlightKind } from "./state";
+import { report } from "./core/report";
 
 const cv = document.getElementById("map") as HTMLCanvasElement;
 const ctx = cv.getContext("2d", { alpha: false })!;
@@ -151,7 +152,7 @@ async function openAdvisorsPanel(advisorId?: string) {
   const load = advisorModule["./ui/advisors/index.ts"];
   if (!load) { toast("The Advisors module is not part of this build yet."); return; }
   try { const m = (await load()) as { openAdvisors?: (h: typeof advisorHooks, id?: string) => void }; if (m.openAdvisors) m.openAdvisors(advisorHooks, advisorId || undefined); else toast("Advisors are unavailable."); }
-  catch (e) { console.error("advisors failed", e); toast("Advisors could not be opened."); }
+  catch (e) { console.error("advisors failed", e); report("advisors", e); toast("Advisors could not be opened."); }
 }
 document.getElementById("btnAdvisors")?.addEventListener("click", () => void openAdvisorsPanel());
 // the open advisor rides along in the URL hash (#…&adv=economy) so a shared link reopens it

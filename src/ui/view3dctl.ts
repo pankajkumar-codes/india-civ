@@ -6,6 +6,7 @@ import type { View3DHandle, Focus3D } from "../view3d/index";
 import { $ } from "./hud";
 import { minScale, maxScale } from "../view";
 import { panelInsets } from "./mobile";
+import { report } from "../core/report";
 
 let handle: View3DHandle | null = null, loading = false;
 let saved: { cx: number; cy: number; s: number } | null = null;
@@ -70,6 +71,7 @@ export async function enter3D() {
     emit("view3d");
   } catch (e) {
     console.error("3D view failed", e);
+    report("3d", e);
     toast("The 3D view could not start on this device (WebGL unavailable?).");
     $("view3d").hidden = true;
   } finally { loading = false; btn.classList.remove("busy"); btn.textContent = app.view3d ? "2D" : "3D"; }

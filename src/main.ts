@@ -1,4 +1,5 @@
 // Boot. Single-file build: data is already inlined (see core/data.ts). Web build: fetch the hashed data assets first.
+import { report } from "./core/report"; // first: starts catching failures before anything else runs
 import "./style.css";
 import "./ui/device";
 import { initData } from "./core/data";
@@ -21,5 +22,6 @@ async function boot() {
 }
 boot().catch((e) => {
   console.error(e);
+  report("boot", e);
   const t = document.querySelector("#loading .ltxt"); if (t) t.textContent = "Could not load the map data. Please reload.";
 });

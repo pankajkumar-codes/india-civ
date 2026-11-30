@@ -14,7 +14,12 @@ try {
   for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
     const page = await ctx.newPage();
-    page.on("pageerror", (e) => errors.push(`[${vp.name}] ${e.message}`));
+    // FORCED is the error the failure-reporter check below throws on purpose; anything else fails the run.
+    const FORCED = "indiaciv smoke: forced failure";
+    page.on("pageerror", (e) => { if (!e.message.includes(FORCED)) errors.push(`[${vp.name}] ${e.message}`); });
+    // failure reports to /log (src/core/report.ts); the preview server has no /log, so answer them here
+    const reports = [];
+    await page.route("**/log", (r) => { try { reports.push(JSON.parse(r.request().postData() || "null")); } catch { reports.push(null); } return r.fulfill({ status: 204 }); });
     // Any console error fails the run. The site loads nothing external at runtime today; if that
     // changes, list known-harmless messages here with a comment saying why.
     const IGNORE = [];
@@ -121,6 +126,14 @@ try {
       }
     }
     if (!vp.isMobile) {
+      // failure reporting (#37): a normal visit sends nothing; an uncaught error is sent to /log once, with no query string
+      check(reports.length === 0, `${vp.name}: a normal visit sends no failure reports (${reports.length} sent)`);
+      await page.evaluate((m) => { const boom = () => { throw new Error(m); }; setTimeout(boom); setTimeout(boom); }, FORCED); // same failure twice
+      for (let k = 0; k < 40 && !reports.some((r) => r?.message?.includes(FORCED)); k++) await page.waitForTimeout(50);
+      await page.waitForTimeout(200); // room for a wrongly repeated report to arrive
+      const got = reports.filter((r) => r?.message?.includes(FORCED));
+      check(got.length === 1 && got[0].kind === "error" && got[0].path === "/" && typeof got[0].stack === "string",
+        `${vp.name}: an uncaught error is reported to /log once (${JSON.stringify(got[0] ?? null).slice(0, 120)})`);
       // election history: a shared link opens the year, and the legend's next button steps to the following election
       await page.goto("about:blank"); await page.goto(url + "#lens=elhist:ls&ey=1977", { waitUntil: "load" });
       const legend = page.locator("#legend");

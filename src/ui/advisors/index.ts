@@ -8,6 +8,7 @@ import { people, knowledge, culturePage, land } from "./dash-people";
 import { defence } from "./dash-defence";
 import { explorer } from "./explorer";
 import { districtById, cityById } from "./adata";
+import { report } from "../../core/report";
 
 export interface AdvisorHooks {
   highlight(kind: "state" | "district" | "city", ids: string[] | null): void;
@@ -148,7 +149,7 @@ function showAdvisor(id: string) {
   root.className = "adv-dash";
   scroller.appendChild(root);
   try { DASH[id]?.(root, { hooks }); }
-  catch (err) { console.error("[advisors]", id, err); root.insertAdjacentHTML("beforeend", `<p class="hint">This ledger could not be opened.</p>`); }
+  catch (err) { console.error("[advisors]", id, err); report("advisors", err, { ledger: id }); root.insertAdjacentHTML("beforeend", `<p class="hint">This ledger could not be opened.</p>`); }
   scroller.scrollTop = scrollMemo.get(id) ?? 0;
   announce();
 }
