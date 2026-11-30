@@ -1,0 +1,71 @@
+// Hourly failure monitor (.github/workflows/monitor-failures.yml).
+// Reads real-visitor failures from Workers Analytics Engine, groups them, and opens, updates or reopens
+// GitHub issues labelled reported-by-monitoring. Logic lives in failures.mjs; this file only does I/O.
+//
+// Env: CLOUDFLARE_API_TOKEN (Account Analytics: Read), CLOUDFLARE_ACCOUNT_ID, GITHUB_TOKEN, GITHUB_REPOSITORY.
+// DRY_RUN=1 prints the plan without touching GitHub. FIXTURE=path.json reads rows from a file instead of Cloudflare.
+import { readFile } from "node:fs/promises";
+import { DEFAULTS, rowsToEvents, group, plan, BLOBS } from "./failures.mjs";
+
+const DATASET = "indiaciv_failures";
+const env = process.env;
+const dry = env.DRY_RUN === "1" || env.DRY_RUN === "true";
+const warn = (m) => console.log(`::warning::${m}`);
+
+async function loadRows() {
+  if (env.FIXTURE) return JSON.parse(await readFile(env.FIXTURE, "utf8")).data;
+  if (!env.CLOUDFLARE_API_TOKEN || !env.CLOUDFLARE_ACCOUNT_ID) {
+    warn("CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID secret is not set, so the failure monitor cannot read failures yet. See docs/MONITORING.md, 'Automatic GitHub issues'.");
+    return null;
+  }
+  const cols = BLOBS.map((_, i) => `blob${i + 1}`).join(", ");
+  const sql = `SELECT timestamp, _sample_interval, ${cols}, double1, double2 FROM ${DATASET} ` +
+    `WHERE timestamp > NOW() - INTERVAL '${DEFAULTS.historyDays}' DAY AND blob6 = 'visitor' ORDER BY timestamp DESC LIMIT 10000 FORMAT JSON`;
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/analytics_engine/sql`, {
+    method: "POST", headers: { authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}` }, body: sql,
+  });
+  const text = await r.text();
+  // Before the Worker writes its first failure the dataset does not exist yet: nothing to do.
+  if (!r.ok && /unknown table|does not exist|not found/i.test(text)) { console.log("No failures recorded yet."); return []; }
+  if (!r.ok) throw new Error(`Analytics Engine query failed: HTTP ${r.status} ${text.slice(0, 300)}`);
+  return JSON.parse(text).data ?? [];
+}
+
+async function gh(path, init = {}) {
+  const r = await fetch(`https://api.github.com/repos/${env.GITHUB_REPOSITORY}${path}`, {
+    ...init,
+    headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: "application/vnd.github+json", "content-type": "application/json", "x-github-api-version": "2022-11-28" },
+  });
+  if (!r.ok) throw new Error(`GitHub ${init.method || "GET"} ${path}: HTTP ${r.status} ${(await r.text()).slice(0, 300)}`);
+  return r.status === 204 ? null : r.json();
+}
+
+async function existingIssues() {
+  if (!env.GITHUB_TOKEN || !env.GITHUB_REPOSITORY) return [];
+  const out = [];
+  for (let page = 1; ; page++) {
+    const batch = await gh(`/issues?labels=${encodeURIComponent(DEFAULTS.label)}&state=all&per_page=100&page=${page}`);
+    out.push(...batch.filter((i) => !i.pull_request));
+    if (batch.length < 100) return out;
+  }
+}
+
+const rows = await loadRows();
+if (rows === null) process.exit(0);
+const groups = group(rowsToEvents(rows));
+const actions = plan(groups, await existingIssues());
+console.log(`${rows.length} failure events read, ${groups.length} distinct real-visitor failures, ${actions.length} GitHub change(s).`);
+for (const a of actions) {
+  console.log(`- ${a.type}${a.number ? ` #${a.number}` : ""}: ${a.title || a.fp}`);
+  if (dry) continue;
+  if (a.type === "create") {
+    const i = await gh("/issues", { method: "POST", body: JSON.stringify({ title: a.title, body: a.body, labels: a.labels }) });
+    console.log(`  opened #${i.number}`);
+  } else if (a.type === "update") {
+    await gh(`/issues/${a.number}`, { method: "PATCH", body: JSON.stringify({ body: a.body }) });
+  } else if (a.type === "reopen") {
+    await gh(`/issues/${a.number}`, { method: "PATCH", body: JSON.stringify({ state: "open", body: a.body }) });
+    await gh(`/issues/${a.number}/comments`, { method: "POST", body: JSON.stringify({ body: a.comment }) });
+  }
+}
+if (dry && actions.length) console.log("\nDry run: nothing was changed on GitHub. First planned issue body:\n\n" + (actions[0].body || ""));

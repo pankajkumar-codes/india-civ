@@ -11,6 +11,8 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./dist-web", "binding": "ASSETS" },
+  // Failure counts for the hourly "Monitor failures" GitHub Action (scripts/monitor/). Created on first write.
+  "analytics_engine_datasets": [{ "binding": "FAILURES", "dataset": "indiaciv_failures" }],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,

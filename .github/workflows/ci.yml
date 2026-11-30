@@ -30,6 +30,8 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      - name: Failure monitor unit tests (grouping, noise filter, threshold, issue text)
+        run: node --test scripts/monitor/*.test.mjs
       - name: Type check and build the website (tsc + vite build --mode web)
         run: npm run build:web
       - name: Build the single-file offline version

@@ -65,11 +65,56 @@ In **Observability → Query builder** (or **Investigate**):
 Click **Save query** so it is one click next time. For data files, group by `extra.file`.
 For "files missing after a deploy", filter `event` equals `not_found` and `path` starts with `/assets/`.
 
+## Automatic GitHub issues
+
+You do not need to read the logs to find real problems. Every hour the **Monitor failures** GitHub Action
+(`.github/workflows/monitor-failures.yml`, code in `scripts/monitor/`) does it:
+
+1. The Worker writes each failure to **Workers Analytics Engine** (dataset `indiaciv_failures`), tagged with where it
+   came from: `visitor`, `bot` (automated user-agent such as curl, crawlers, AI agents, headless browsers) or `cloud`
+   (a cloud or hosting network such as AWS or Google Cloud).
+2. The Action reads the last 30 days of `visitor` failures and drops test errors (messages containing
+   "test failure", "indiaciv smoke" or "launch check").
+3. It groups the same failure together, even across deploys (file hashes, line numbers and other numbers are
+   ignored; different data files stay separate).
+4. A failure gets a GitHub issue, labelled `reported-by-monitoring`, once it happens **2 or more times in 7 days**,
+   or **once** if the map failed to start at all. The issue shows the counts, first and last seen, pages, browsers,
+   countries and the latest message and stack.
+5. Later runs update that issue's counts instead of filing a new one. Close the issue when the fix is merged; it
+   reopens with a comment if the failure comes back (2 or more new events, or one for a failed start). Close it as
+   **not planned** to stop tracking it.
+
+GitHub emails you about new and reopened issues, like any other issue in the repository. Bot and test failures are
+still in the logs above, they just never become issues.
+
+### One-time setup (owner)
+
+The Action needs read access to Cloudflare's analytics. Until both secrets exist, each run ends with a warning and
+changes nothing.
+
+1. **Create a Cloudflare API token.** Sign in at https://dash.cloudflare.com, click the person icon (top right) →
+   **My Profile** → **API Tokens** → **Create Token** → **Custom token: Get started**.
+   - Token name: `indiaciv failure monitor`
+   - Permissions: **Account** · **Account Analytics** · **Read** (nothing else)
+   - Account Resources: **Include** · your account
+   - **Continue to summary** → **Create Token**, then copy the token (it is shown once).
+2. **Find the account ID.** Open **Workers & Pages**; the **Account ID** is on the right (also the long code after
+   `dash.cloudflare.com/` in the address bar).
+3. **Add two repository secrets.** On GitHub: the repository → **Settings** → **Secrets and variables** →
+   **Actions** → **New repository secret**:
+   - `CLOUDFLARE_API_TOKEN`: the token from step 1
+   - `CLOUDFLARE_ACCOUNT_ID`: the ID from step 2
+4. **Check it.** GitHub → **Actions** → **Monitor failures** → **Run workflow**, tick **Only print what would
+   change**, run. The log lists how many failures it read and which issues it would open.
+
+The dataset appears in Cloudflare after the first failure is recorded; until then the Action reports nothing to do.
+Analytics Engine is included in the Workers Free plan (100,000 data points written and 10,000 queries a day; the
+Action makes 24 queries a day).
+
 ## Alerts
 
-Cloudflare's **Notifications** page (account home → **Notifications** → **Add**) lists the Workers alerts your plan
-offers. If an error-rate alert for Workers is not offered on the plan, check the saved query above after each deploy
-and once a day around launch.
+New `reported-by-monitoring` issues are the alert. Cloudflare's **Notifications** page (account home →
+**Notifications** → **Add**) also lists the Workers alerts your plan offers.
 
 ## Limits (Workers Free plan)
 
@@ -85,4 +130,5 @@ example to `0.1`; failure logs stay at 100%), and add a rate-limiting rule for `
 ## Trying it
 
 Open the site, open the browser console and run `setTimeout(() => { throw new Error("test failure") })`.
-The report shows in **Observability → Events** within a minute.
+The report shows in **Observability → Events** within a minute. Because the message says "test failure" it never
+becomes a GitHub issue.

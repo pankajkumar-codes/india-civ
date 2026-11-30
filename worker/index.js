@@ -2,9 +2,25 @@
 // runs for (1) POST /log, failure reports from visitors' browsers (src/core/report.ts), and
 // (2) paths that match no file. Both are written to Workers Logs as structured objects (each field is
 // searchable); see docs/MONITORING.md for where to read and count them.
+// Each failure is also written to Workers Analytics Engine (binding FAILURES), which the hourly
+// "Monitor failures" GitHub Action reads to open or update GitHub issues (scripts/monitor/).
+
+import { trafficSource } from "./source.js";
 
 const MAX_BODY = 8192; // bytes
 const KINDS = new Set(["error", "unhandledrejection", "resource", "data", "boot", "3d", "3d-context-lost", "advisors"]);
+
+// One data point per failure. Field order is the contract with scripts/monitor/failures.mjs (BLOBS there).
+function record(env, f) {
+  try {
+    env.FAILURES?.writeDataPoint({
+      indexes: [f.event],
+      blobs: [f.event, f.kind || "", f.message || "", f.stack || "", f.path || "", f.source, f.ua || "", f.country || "",
+        f.view || "", f.extra ? JSON.stringify(f.extra).slice(0, 300) : "", f.status ? String(f.status) : ""],
+      doubles: [f.vw || 0, f.vh || 0],
+    });
+  } catch { /* counting must never break the response */ }
+}
 
 const cut = (s, n) => (typeof s === "string" ? s.slice(0, n) : undefined);
 const num = (v) => (Number.isFinite(v) ? Math.round(v) : undefined);
@@ -40,7 +56,7 @@ async function readCapped(request) {
   return new TextDecoder().decode(buf);
 }
 
-async function handleLog(request, url) {
+async function handleLog(request, url, env) {
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST" } });
   // Only this site's own pages may report (stops other sites filling the request and log quotas).
   const site = request.headers.get("sec-fetch-site");
@@ -52,8 +68,9 @@ async function handleLog(request, url) {
   try { r = JSON.parse(text); } catch { return new Response(null, { status: 400 }); }
   if (!r || typeof r !== "object" || !KINDS.has(r.kind)) return new Response(null, { status: 400 });
   const cf = request.cf || {};
-  // Adds the user-agent (cut to 200 characters) and country; no IP address or cookies.
-  console.error({
+  // Adds the user-agent (cut to 200 characters), country and traffic source; no IP address or cookies.
+  const ua = cut(request.headers.get("user-agent") || "", 200);
+  const f = {
     event: "client_failure",
     kind: r.kind,
     name: cut(r.name, 80),
@@ -63,22 +80,29 @@ async function handleLog(request, url) {
     view: r.view === "3d" ? "3d" : "2d",
     vw: num(r.vw), vh: num(r.vh),
     extra: flatExtra(r.extra),
-    ua: cut(request.headers.get("user-agent") || "", 200),
+    ua,
     country: cut(cf.country, 2),
-  });
+    source: trafficSource(ua, cf.asn),
+  };
+  console.error(f);
+  record(env, f);
   return new Response(null, { status: 204 });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/log") return handleLog(request, url);
+    if (url.pathname === "/log") return handleLog(request, url, env);
     // No file matched. A miss under /assets/ means a page is asking for a file this deploy does not
     // have (usually an old cached page after a deploy): log it as an error so it can be counted.
     const res = await env.ASSETS.fetch(request);
     if (res.status >= 400) {
-      const line = { event: res.status === 404 ? "not_found" : "asset_error", status: res.status, path: cut(url.pathname, 200) };
-      if (url.pathname.startsWith("/assets/") || res.status >= 500) console.error(line); else console.warn(line);
+      const ua = cut(request.headers.get("user-agent") || "", 200);
+      const line = { event: res.status === 404 ? "not_found" : "asset_error", status: res.status, path: cut(url.pathname, 200), source: trafficSource(ua, request.cf?.asn) };
+      if (url.pathname.startsWith("/assets/") || res.status >= 500) {
+        console.error(line);
+        record(env, { ...line, ua, country: cut(request.cf?.country, 2) });
+      } else console.warn(line);
     }
     return res;
   },

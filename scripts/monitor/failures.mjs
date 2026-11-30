@@ -1,0 +1,197 @@
+// Pure logic for the "Monitor failures" GitHub Action: turn failure data points from Workers Analytics
+// Engine into grouped failures, decide which deserve a GitHub issue, and write the issue text.
+// No network here; scripts/monitor/run.mjs does the fetching and the GitHub calls.
+import { createHash } from "node:crypto";
+
+// Blob order written by worker/index.js record(). Keep both in step.
+export const BLOBS = ["event", "kind", "message", "stack", "path", "source", "ua", "country", "view", "extra", "status"];
+
+export const DEFAULTS = {
+  windowDays: 7, // threshold window
+  historyDays: 30, // stats shown on the issue
+  minEvents: 2, // events in the window before an issue opens (or reopens)
+  label: "reported-by-monitoring",
+};
+
+// Owner and CI test errors: kept in the logs, never filed. docs/MONITORING.md tells the owner to use "test failure".
+const IGNORE_MESSAGES = [/\btest failure\b/i, /indiaciv smoke/i, /launch check/i];
+// Failures that matter even once: the map did not load at all.
+const ALWAYS_FILE = new Set(["boot"]);
+
+/** Rows from the Analytics Engine SQL API (FORMAT JSON) to plain events. */
+export function rowsToEvents(rows) {
+  return rows.map((r) => {
+    const e = { time: Date.parse(String(r.timestamp).replace(" ", "T") + (String(r.timestamp).endsWith("Z") ? "" : "Z")), weight: Number(r._sample_interval) || 1 };
+    BLOBS.forEach((name, i) => { e[name] = r[`blob${i + 1}`] ?? ""; });
+    e.vw = Number(r.double1) || 0; e.vh = Number(r.double2) || 0;
+    return e;
+  });
+}
+
+const norm = (s) => String(s || "")
+  .replace(/[?#].*$/gm, "")
+  .replace(/-[A-Za-z0-9_]{6,}(\.(js|css|json|png|jpg|svg|webp))/g, "-*$1") // content hashes in file names
+  .replace(/\d+/g, "N")
+  .replace(/\s+/g, " ")
+  .trim()
+  .slice(0, 200);
+
+/** The first stack frame's file, without hash, line or column: groups the same bug across deploys. */
+export function topFrame(stack) {
+  for (const line of String(stack || "").split("\n")) {
+    const m = /(?:at .*?\(?|@)((?:https?:\/\/[^/\s]+)?\/[^\s:)]+)/.exec(line);
+    if (m) return norm(m[1].replace(/^https?:\/\/[^/]+/, ""));
+  }
+  return "";
+}
+
+/** Same failure, same fingerprint: kind + normalised message + first stack file (or the missing path). */
+export function fingerprintKey(e) {
+  if (e.event !== "client_failure") return `${e.event}|${norm(e.path)}`;
+  let file = "";
+  try { file = JSON.parse(e.extra || "{}").file || ""; } catch { /* not JSON */ }
+  return `${e.kind}|${norm(e.message)}|${topFrame(e.stack)}|${file}`;
+}
+export const fingerprint = (e) => createHash("sha1").update(fingerprintKey(e)).digest("hex").slice(0, 12);
+
+export function isNoise(e) {
+  if (e.source !== "visitor") return true;
+  return IGNORE_MESSAGES.some((r) => r.test(e.message || ""));
+}
+
+export function browserOf(ua) {
+  ua = String(ua || "");
+  const b = /SamsungBrowser/.test(ua) ? "Samsung Internet" : /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera"
+    : /Firefox\//.test(ua) ? "Firefox" : /(Chrome|CriOS)\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Other";
+  const os = /Android/.test(ua) ? "Android" : /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Windows/.test(ua) ? "Windows"
+    : /Mac OS X|Macintosh/.test(ua) ? "macOS" : /Linux|CrOS/.test(ua) ? "Linux" : "other";
+  return `${b} on ${os}`;
+}
+
+const tally = (m, k, w) => { if (k) m.set(k, (m.get(k) || 0) + w); };
+const top = (m, n = 5) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+
+/** Group real-visitor failures by fingerprint, with counts and evidence. */
+export function group(events, now = Date.now(), opts = DEFAULTS) {
+  const since = now - opts.windowDays * 864e5;
+  const groups = new Map();
+  for (const e of events) {
+    if (isNoise(e)) continue;
+    const fp = fingerprint(e);
+    let g = groups.get(fp);
+    if (!g) {
+      g = { fp, key: fingerprintKey(e), event: e.event, kind: e.kind, count: 0, recent: 0, first: e.time, last: e.time, sample: e,
+        pages: new Map(), browsers: new Map(), countries: new Map(), views: new Map(), times: [] };
+      groups.set(fp, g);
+    }
+    g.count += e.weight;
+    if (e.time >= since) g.recent += e.weight;
+    if (e.time < g.first) g.first = e.time;
+    if (e.time >= g.last) { g.last = e.time; g.sample = e; }
+    tally(g.pages, e.path, e.weight);
+    tally(g.browsers, browserOf(e.ua), e.weight);
+    tally(g.countries, e.country, e.weight);
+    if (e.event === "client_failure") tally(g.views, e.view, e.weight);
+    g.times.push([e.time, e.weight]);
+  }
+  return [...groups.values()];
+}
+
+/** Weighted events after a time (for reopening a closed issue). */
+export const countSince = (g, t) => g.times.reduce((n, [time, w]) => n + (time > t ? w : 0), 0);
+
+export const meetsThreshold = (g, opts = DEFAULTS) => ALWAYS_FILE.has(g.kind) || g.recent >= opts.minEvents;
+
+const KIND_TEXT = {
+  error: "JavaScript error", unhandledrejection: "Unhandled promise rejection", resource: "File failed to load",
+  data: "Map data failed to load", boot: "Map failed to start", "3d": "3D view failed to start",
+  "3d-context-lost": "3D graphics context lost", advisors: "Advisors panel failed",
+};
+
+export function issueTitle(g) {
+  const s = g.sample;
+  if (g.event === "not_found") return `Site failure: missing file ${norm(s.path)}`.slice(0, 120);
+  if (g.event === "asset_error") return `Site failure: HTTP ${s.status} for ${norm(s.path)}`.slice(0, 120);
+  let what = KIND_TEXT[g.kind] || g.kind;
+  try { const file = JSON.parse(s.extra || "{}").file; if (file) what += ` (${file})`; } catch { /* not JSON */ }
+  const msg = String(s.message || "").replace(/\s+/g, " ").slice(0, 80);
+  return `Site failure: ${what}${msg ? `: ${msg}` : ""}`.slice(0, 120);
+}
+
+export const severityOf = (g) => (g.kind === "boot" || g.kind === "data" || g.event === "asset_error" ? "high" : "medium");
+
+const ist = (t) => new Date(t).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) + " IST";
+const list = (m) => top(m).map(([k, n]) => `${k} (${n})`).join(", ") || "-";
+const fence = (s) => "```\n" + String(s).replace(/```/g, "'''") + "\n```";
+
+export const MARKER = (fp) => `<!-- monitor-fingerprint: ${fp} -->`;
+export const fingerprintFromBody = (body) => /<!-- monitor-fingerprint: ([0-9a-f]{12}) -->/.exec(body || "")?.[1] || null;
+
+export function issueBody(g, now = Date.now(), opts = DEFAULTS) {
+  const s = g.sample;
+  let extra = "";
+  try { const x = JSON.parse(s.extra || "null"); if (x && typeof x === "object") extra = Object.entries(x).map(([k, v]) => `${k}=${v}`).join(", "); } catch { /* not JSON */ }
+  const rows = [
+    ["Failure", g.event === "client_failure" ? `${KIND_TEXT[g.kind] || g.kind} (\`${g.kind}\`)` : `\`${g.event}\`${s.status ? ` (HTTP ${s.status})` : ""}`],
+    [`Events, last ${opts.windowDays} days`, String(g.recent)],
+    [`Events, last ${opts.historyDays} days`, String(g.count)],
+    ["First seen", ist(g.first)],
+    ["Last seen", ist(g.last)],
+    ["Pages", list(g.pages)],
+    ["Browsers", list(g.browsers)],
+    ["Countries", list(g.countries)],
+  ];
+  if (g.views.size) rows.push(["2D / 3D", list(g.views)]);
+  if (extra) rows.push(["Details", extra.replace(/\|/g, "/")]);
+  const parts = [
+    MARKER(g.fp),
+    `Filed automatically by the hourly **Monitor failures** check from real visitors' failure reports on https://indiaciv.3yp.workers.dev/ (bots, automated clients, cloud networks and test errors are left out). Counts are updated on each run; see [docs/MONITORING.md](https://github.com/pankajkumar-codes/india-civ/blob/main/docs/MONITORING.md).`,
+    "",
+    "| | |",
+    "|---|---|",
+    ...rows.map(([k, v]) => `| ${k} | ${String(v).replace(/\n/g, " ")} |`),
+    "",
+    "### Latest sample",
+  ];
+  if (s.message) parts.push("Message:", fence(String(s.message).slice(0, 500)));
+  if (s.stack) parts.push("Stack:", fence(String(s.stack).slice(0, 1500)));
+  if (!s.message && !s.stack) parts.push(`Path: \`${s.path}\``);
+  parts.push("", `Browser: ${browserOf(s.ua)}${s.vw ? `, window ${s.vw}x${s.vh}` : ""}`);
+  parts.push("", `Grouping key: \`${g.key.replace(/`/g, "'")}\``);
+  parts.push("", `**Severity:** ${severityOf(g)}. Close this issue when a fix is merged; it reopens if the failure comes back. Close it as "not planned" to stop tracking it.`);
+  parts.push("", `_Updated ${ist(now)}._`);
+  return parts.join("\n");
+}
+
+/** Body without the "Updated" line, to tell whether anything real changed. */
+const stable = (body) => String(body || "").replace(/\n_Updated .*_\s*$/, "").trim();
+
+/**
+ * Decide what to do on GitHub. `issues`: existing issues with the monitor label
+ * ({ number, state, state_reason, closed_at, body }). Returns a list of actions.
+ */
+export function plan(groups, issues, now = Date.now(), opts = DEFAULTS) {
+  const byFp = new Map();
+  for (const i of issues) { const fp = fingerprintFromBody(i.body); if (fp && !byFp.has(fp)) byFp.set(fp, i); }
+  const actions = [];
+  for (const g of groups.sort((a, b) => b.recent - a.recent)) {
+    const issue = byFp.get(g.fp);
+    const body = issueBody(g, now, opts);
+    if (!issue) {
+      if (meetsThreshold(g, opts)) actions.push({ type: "create", fp: g.fp, title: issueTitle(g), body, labels: [opts.label, "bug", `severity: ${severityOf(g)}`] });
+      continue;
+    }
+    if (issue.state === "open") {
+      if (stable(issue.body) !== stable(body)) actions.push({ type: "update", fp: g.fp, number: issue.number, body });
+      continue;
+    }
+    if (issue.state_reason === "not_planned") continue; // muted by the owner
+    const closedAt = Date.parse(issue.closed_at);
+    const again = countSince(g, closedAt);
+    if (again > 0 && (ALWAYS_FILE.has(g.kind) || again >= opts.minEvents)) {
+      actions.push({ type: "reopen", fp: g.fp, number: issue.number, body,
+        comment: `This failure came back: ${again} event${again === 1 ? "" : "s"} from real visitors since this issue was closed (${ist(closedAt)}), the latest at ${ist(g.last)}. Reopened by the hourly failure monitor.` });
+    }
+  }
+  return actions;
+}
