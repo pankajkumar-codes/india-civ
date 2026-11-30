@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { rowsToEvents, group, plan, fingerprint, fingerprintKey, topFrame, browserOf, issueBody, issueTitle, mergeBody, MARKER, qualifyingVisits, isStaleFile, DEFAULTS } from "./failures.mjs";
+import { datasetListed, rowsToEvents, group, plan, fingerprint, fingerprintKey, topFrame, browserOf, issueBody, issueTitle, mergeBody, MARKER, qualifyingVisits, isStaleFile, DEFAULTS } from "./failures.mjs";
 import { trafficSource } from "../../worker/source.js";
 
 const rows = JSON.parse(readFileSync(new URL("./fixture.json", import.meta.url), "utf8")).data;
@@ -142,6 +142,14 @@ test("browser names", () => {
   assert.equal(browserOf("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Version/18.1 Mobile/15E148 Safari/604.1"), "Safari on iOS");
   assert.equal(browserOf("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36 Edg/131.0"), "Edge on Windows");
   assert.equal(browserOf("Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0"), "Firefox on Windows");
+});
+
+test("SHOW TABLES reply is read whatever its format", () => {
+  assert.ok(datasetListed('{"meta":[{"name":"dataset"}],"data":[{"dataset":"indiaciv_failures","type":"x"}],"rows":1}', "indiaciv_failures"));
+  assert.ok(datasetListed("other_table\tx\nindiaciv_failures\tAnalytics Engine\n", "indiaciv_failures"));
+  assert.ok(datasetListed("indiaciv_failures", "indiaciv_failures"));
+  assert.ok(!datasetListed('{"data":[{"dataset":"indiaciv_failures_old"}]}', "indiaciv_failures"));
+  assert.ok(!datasetListed('{"data":[]}', "indiaciv_failures"));
 });
 
 test("fingerprints are short hex", () => { assert.match(fingerprint(events[2]), /^[0-9a-f]{12}$/); });

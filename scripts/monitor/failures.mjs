@@ -24,6 +24,9 @@ const IGNORE_MESSAGES = [/\btest failure\b/i, /indiaciv smoke/i, /launch check/i
 const STALE_FILE = /dynamically imported module|importing a module script failed|loading (css )?chunk|failed to load module script|error loading dynamically/i;
 export const isStaleFile = (e) => e.event === "not_found" || e.kind === "resource" || STALE_FILE.test(e.message || "");
 
+/** Is `name` in a SHOW TABLES reply? Works for JSON and for tab-separated text, whatever the columns. */
+export const datasetListed = (reply, name) => new RegExp(`(^|[^A-Za-z0-9_])${name}([^A-Za-z0-9_]|$)`, "m").test(String(reply || ""));
+
 /** Rows from the Analytics Engine SQL API (FORMAT JSON) to plain events. */
 export function rowsToEvents(rows) {
   return rows.map((r) => {

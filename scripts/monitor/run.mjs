@@ -6,7 +6,7 @@
 // DRY_RUN=1 prints the plan without touching GitHub. FIXTURE=path.json reads rows from a file instead of Cloudflare;
 // FIXTURE_DEPLOYS='["2026-11-30T14:55:00Z"]' gives deploy times instead of reading main's commits.
 import { readFile } from "node:fs/promises";
-import { DEFAULTS, rowsToEvents, group, plan, BLOBS } from "./failures.mjs";
+import { DEFAULTS, rowsToEvents, group, plan, BLOBS, datasetListed } from "./failures.mjs";
 
 const DATASET = "indiaciv_failures";
 const env = process.env;
@@ -20,19 +20,18 @@ async function loadRows() {
     return null;
   }
   const api = `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/analytics_engine/sql`;
-  const query = async (sql) => {
+  const raw = async (sql) => {
     const r = await fetch(api, { method: "POST", headers: { authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}` }, body: sql });
     const text = await r.text();
     if (!r.ok) throw new Error(`Analytics Engine query failed: HTTP ${r.status} ${text.slice(0, 300)}`);
-    try { return JSON.parse(text).data ?? []; } catch { return text.split("\n").filter(Boolean).map((name) => ({ name: name.trim() })); }
+    return text;
   };
   // The dataset is created by the Worker's first failure write; until then there is nothing to read.
-  const tables = await query("SHOW TABLES");
-  if (!tables.some((t) => Object.values(t).includes(DATASET))) { console.log("No failures recorded yet."); return []; }
+  if (!datasetListed(await raw("SHOW TABLES"), DATASET)) { console.log("No failures recorded yet."); return []; }
   const cols = BLOBS.map((_, i) => `blob${i + 1}`).join(", ");
   const sql = `SELECT timestamp, _sample_interval, ${cols}, double1, double2 FROM ${DATASET} ` +
     `WHERE timestamp > NOW() - INTERVAL '${DEFAULTS.historyDays}' DAY AND blob6 = 'visitor' ORDER BY timestamp DESC LIMIT 10000 FORMAT JSON`;
-  const rows = await query(sql);
+  const rows = JSON.parse(await raw(sql)).data ?? [];
   if (rows.length >= 10000) warn("10,000 failure events read (the query limit): older events were left out, so counts may be low.");
   return rows;
 }
