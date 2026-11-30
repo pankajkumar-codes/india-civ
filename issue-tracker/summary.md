@@ -2,7 +2,7 @@
 
 One row per GitHub issue. Update this file in the same PR whenever an issue is opened, changes status, or is closed by a fix PR (workflow Section 14).
 
-Last updated: 30 Nov 2026. 27 issues: 16 closed, 11 open.
+Last updated: 30 Nov 2026. 27 issues: 22 closed, 5 open.
 
 ## Rules
 
@@ -37,9 +37,9 @@ Last updated: 30 Nov 2026. 27 issues: 16 closed, 11 open.
 | #25 | Rail layer is missing the Dedicated Freight Corridors and lines opened after 2016 | 29 Nov 2026 | found-in-review | medium | Open (blocked) | - |
 | #26 | Add migration and groundwater data layers | 29 Nov 2026 | found-in-review | low | Open (blocked) | - |
 | #27 | State-level indicators are behind the latest official releases (NFHS-6, PLFS 2025, CEA Aug 2026) | 29 Nov 2026 | found-in-review | medium | Open | - |
-| #29 | When I search for a place, I can't see where it is on the map: no name on it until I zoom in a lot | 30 Nov 2026 | reported-by-owner | medium | Open | - |
-| #30 | The bottom sheet for a searched wonder doesn't show its coordinates | 30 Nov 2026 | reported-by-owner | low | Open | - |
-| #31 | 3D view of a searched place opens very zoomed out; I have to zoom in a lot to see it | 30 Nov 2026 | reported-by-owner | high | Open | - |
-| #32 | Searching while in 3D: the sheet opens for the new place but the map stays where it was and drops back to 2D | 30 Nov 2026 | reported-by-owner | high | Open | - |
-| #33 | Airports have no name label in 3D, so I can't tell which airport I'm looking at | 30 Nov 2026 | reported-by-owner | medium | Open | - |
-| #34 | Search shows Pune twice, as a city and as a district: is that correct? | 30 Nov 2026 | reported-by-owner | low | Open | - |
+| #29 | When I search for a place, I can't see where it is on the map: no name on it until I zoom in a lot | 30 Nov 2026 | reported-by-owner | medium | Closed | #36 |
+| #30 | The bottom sheet for a searched wonder doesn't show its coordinates | 30 Nov 2026 | reported-by-owner | low | Closed | #36 |
+| #31 | 3D view of a searched place opens very zoomed out; I have to zoom in a lot to see it | 30 Nov 2026 | reported-by-owner | high | Closed | #36 |
+| #32 | Searching while in 3D: the sheet opens for the new place but the map stays where it was and drops back to 2D | 30 Nov 2026 | reported-by-owner | high | Closed | #36 |
+| #33 | Airports have no name label in 3D, so I can't tell which airport I'm looking at | 30 Nov 2026 | reported-by-owner | medium | Closed | #36 |
+| #34 | Search shows Pune twice, as a city and as a district: is that correct? | 30 Nov 2026 | reported-by-owner | low | Closed | #36 |
