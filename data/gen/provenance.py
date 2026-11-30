@@ -28,6 +28,13 @@ AISHE24 = {"name": "AISHE 2022-23 and 2023-24", "released": "2026-07-08",
 GSDP25 = {"name": "State GSDP 2024-25 / 2025-26 (MoSPI eSankhyiki)", "released": "2026",
           "url": "https://www.statisticstimes.com/economy/india/indian-states-gdp.php"}
 
+# newer tables fetched by fetch_official.py (data/provenance/official_2026.json)
+PLFS25_REPORT = ("https://www.mospi.gov.in/uploads/publications_reports/publications_reports1780040415321_"
+                 "0624fb13-fb47-40bc-b470-7c7e9635c3ef_PLFS_2025_F_REV_29052026.pdf")
+OFFICIAL_READ = "2026-11-30"
+NFHS6_SHEETS = ("https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024"
+                "%20Fact%20Sheets.pdf")
+
 PROV = {
     "gsdp_lakh_cr": dict(sourceUrl="https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+States",
                          provenance="memory", latestRelease=dict(GSDP25, note="Maharashtra ₹46.2 lakh cr (2024-25)")),
@@ -48,11 +55,14 @@ PROV = {
     "gst_collection_k_cr": dict(sourceUrl="https://gstcouncil.gov.in/gst-revenue-collection", provenance="memory"),
     "startups_dpiit": dict(sourceUrl="https://www.startupindia.gov.in/", provenance="memory"),
     "mpi_headcount_pct": dict(sourceUrl="https://www.niti.gov.in/whats-new/national-multidimentional-poverty-index-2023", provenance="memory"),
-    "unemployment_rate": dict(sourceUrl="https://mospi.gov.in/", provenance="memory", latestRelease=dict(PLFS25, note="India UR 3.2 → 3.1%")),
-    "female_lfpr": dict(sourceUrl="https://mospi.gov.in/", provenance="memory", latestRelease=dict(PLFS25, note="India FLFPR 41.7 → 40.0% (new survey design)")),
+    "unemployment_rate": dict(sourceUrl=PLFS25_REPORT, tableRef="Appendix A, Table 18.0 (15+, ps+ss, rural+urban persons)",
+                              provenance="fetched", retrieved=OFFICIAL_READ, latestRelease=dict(PLFS25, note="", adopted=True)),
+    "female_lfpr": dict(sourceUrl=PLFS25_REPORT, tableRef="Appendix A, Table 16.0 (15+, ps+ss, rural+urban females)",
+                        provenance="fetched", retrieved=OFFICIAL_READ, latestRelease=dict(PLFS25, note="", adopted=True)),
     "mpce_rural": dict(sourceUrl="https://mospi.gov.in/", provenance="memory", latestRelease=dict(HCES24, note="India rural MPCE ₹3,773 → ₹4,122")),
     "mpce_urban": dict(sourceUrl="https://mospi.gov.in/", provenance="memory", latestRelease=dict(HCES24, note="")),
-    "women_bank_account_pct": dict(sourceUrl="https://rchiips.org/nfhs/", provenance="memory", latestRelease=dict(NFHS6, note="")),
+    "women_bank_account_pct": dict(sourceUrl=NFHS6_SHEETS, tableRef="State/UT key indicators, NFHS-6 total column",
+               provenance="fetched", retrieved=OFFICIAL_READ, latestRelease=dict(NFHS6, note="", adopted=True)),
     "clean_cooking_fuel_pct": dict(sourceUrl="https://rchiips.org/nfhs/", provenance="memory", latestRelease=dict(NFHS6, note="")),
     "rural_tap_water_pct": dict(sourceUrl="https://ejalshakti.gov.in/jjmreport/JJMIndia.aspx", provenance="memory"),
     "national_highway_km": dict(sourceUrl="https://morth.nic.in/", provenance="memory"),
@@ -60,8 +70,9 @@ PROV = {
         "name": "PIB, April 2026", "released": "2026-04",
         "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/apr/doc2026415847301.pdf",
         "note": "70,142 broad-gauge route-km nationally (used in the description); no state table"}),
-    "installed_capacity_mw": dict(sourceUrl="https://cea.nic.in/installed-capacity-report/", provenance="memory",
-                                  latestRelease=dict(CEA_AUG26, note="India 554,544 MW (read 2026-11-29); Rajasthan 67.8 GW per the audit")),
+    "installed_capacity_mw": dict(sourceUrl="https://npp.gov.in/public-reports/cea/monthly/installcap/2026/AUG/",
+                                  tableRef="capacity2-<region>-2026-08.pdf, 'Total of <state>' row, Grand Total (MW)",
+                                  provenance="fetched", retrieved=OFFICIAL_READ, latestRelease=dict(CEA_AUG26, note="", adopted=True)),
     "solar_capacity_mw": dict(sourceUrl="https://cea.nic.in/installed-capacity-report/", provenance="memory",
                               latestRelease=dict(CEA_AUG26, note="India solar 168,040 MW (read 2026-11-29)")),
     "wind_capacity_mw": dict(sourceUrl="https://cea.nic.in/installed-capacity-report/", provenance="memory",
@@ -75,22 +86,27 @@ PROV = {
                                  tableRef="Table 8 (state projections; not re-transcribed, the mirror stopped before it)", provenance="memory"),
     "density_2011": dict(provenance="derived"), "decadal_growth_2001_11": dict(sourceUrl="https://censusindia.gov.in/", provenance="memory"),
     "urban_pct_2011": dict(provenance="derived"), "elderly_pct_2021": dict(sourceUrl="https://mospi.gov.in/", provenance="memory"),
-    "tfr": dict(sourceUrl="https://rchiips.org/nfhs/", provenance="memory", latestRelease=dict(NFHS6, note="")),
+    "tfr": dict(sourceUrl=NFHS6_SHEETS, tableRef="State/UT key indicators, NFHS-6 total column",
+               provenance="fetched", retrieved=OFFICIAL_READ, latestRelease=dict(NFHS6, note="", adopted=True)),
     "sex_ratio_2011": dict(provenance="derived"),
     "child_sex_ratio_2011": dict(sourceUrl="https://censusindia.gov.in/", provenance="memory"),
     "sex_ratio_at_birth": dict(sourceUrl="https://rchiips.org/nfhs/", provenance="memory", latestRelease=dict(NFHS6, note="")),
     "literacy_2011": dict(provenance="derived"),
     "ger_higher_ed": dict(sourceUrl="https://aishe.gov.in/", provenance="memory", latestRelease=dict(AISHE24, note="India GER 28.4 → 30%")),
     "colleges_per_lakh": dict(sourceUrl="https://aishe.gov.in/", provenance="memory", latestRelease=dict(AISHE24, note="")),
-    "women_internet_use_pct": dict(sourceUrl="https://rchiips.org/nfhs/", provenance="memory", latestRelease=dict(NFHS6, note="India 33.3 → 64.3%")),
+    "women_internet_use_pct": dict(sourceUrl=NFHS6_SHEETS, tableRef="State/UT key indicators, NFHS-6 total column",
+               provenance="fetched", retrieved=OFFICIAL_READ, latestRelease=dict(NFHS6, note="", adopted=True)),
     "imr": dict(sourceUrl="https://censusindia.gov.in/", provenance="memory", latestRelease={
         "name": "SRS Statistical Report 2023", "released": "2025", "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2171202",
         "note": "India IMR 28 → 25"}),
     "life_expectancy": dict(sourceUrl="https://censusindia.gov.in/", provenance="memory"),
-    "stunting_pct": dict(sourceUrl="https://rchiips.org/nfhs/", provenance="memory", latestRelease=dict(NFHS6, note="")),
+    "stunting_pct": dict(sourceUrl=NFHS6_SHEETS, tableRef="State/UT key indicators, NFHS-6 total column",
+               provenance="fetched", retrieved=OFFICIAL_READ, latestRelease=dict(NFHS6, note="", adopted=True)),
     "anaemia_women_pct": dict(sourceUrl="https://rchiips.org/nfhs/", provenance="memory", latestRelease=dict(NFHS6, note="")),
-    "institutional_births_pct": dict(sourceUrl="https://rchiips.org/nfhs/", provenance="memory", latestRelease=dict(NFHS6, note="India 88.6 → 90.6%")),
-    "full_immunization_pct": dict(sourceUrl="https://rchiips.org/nfhs/", provenance="memory", latestRelease=dict(NFHS6, note="")),
+    "institutional_births_pct": dict(sourceUrl=NFHS6_SHEETS, tableRef="State/UT key indicators, NFHS-6 total column",
+               provenance="fetched", retrieved=OFFICIAL_READ, latestRelease=dict(NFHS6, note="", adopted=True)),
+    "full_immunization_pct": dict(sourceUrl=NFHS6_SHEETS, tableRef="State/UT key indicators, NFHS-6 total column",
+               provenance="fetched", retrieved=OFFICIAL_READ, latestRelease=dict(NFHS6, note="", adopted=True)),
     "iit_count": dict(provenance="memory"), "iim_count": dict(provenance="memory"), "aiims_count": dict(provenance="memory"),
     "wonders_count": dict(provenance="derived"),
     "unesco_whs_count": dict(sourceUrl="https://whc.unesco.org/en/statesparties/in", provenance="memory", latestRelease={

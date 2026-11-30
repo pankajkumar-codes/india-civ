@@ -1,6 +1,6 @@
 // Per-frame vector overlays: routes, cities, districts, markers, history, labels, selection.
 import { app, type Selection } from "../state";
-import { cities, wonders, resources, infra, routes, railnet, history, nature, stateById, military, hazards, districtById, commerce } from "../core/data";
+import { cities, wonders, resources, infra, routes, railnet, roadnet, history, nature, stateById, military, hazards, districtById, commerce } from "../core/data";
 import { projectLonLat } from "../core/geo";
 import { COLS, ROWS, stateIdx, cellAt, cellX, cellY, inGrid, idx, terrain, isWater, hexRing, HW, R, CORNER, stateGeo, hash2, neighbor, districtIdx, districtGeo, districtGeoById, pointDistricts, worldStates } from "../core/world";
 import { badge, wonderLook, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, MIL_COLOR, star } from "./icons";
@@ -109,12 +109,30 @@ export const routeGeo: RouteGeo[] = routes.map((rt) => {
 }).filter((r) => r.pts.length > 1);
 
 // ---- rail network (data/railnet.json), one cached world-space Path2D per traffic class ----
+// ---- road network (data/roadnet.json, OpenStreetMap): one cached world-space Path2D per class (0 NH, 1 SH, 2 MDR) ----
+let _road: Path2D[] | null = null;
+function roadPaths(): Path2D[] {
+  if (_road) return _road;
+  _road = [0, 1, 2].map(() => new Path2D());
+  const q = roadnet.q || 1000;
+  for (const l of roadnet.lines) {
+    const p = _road[l.c] ?? _road[2];
+    let x = l.p[0], y = l.p[1];
+    for (let i = 0; i < l.p.length; i += 2) {
+      if (i) { x += l.p[i]; y += l.p[i + 1]; }
+      const [wx, wy] = projectLonLat(x / q, y / q); i ? p.lineTo(wx, wy) : p.moveTo(wx, wy);
+    }
+  }
+  return _road;
+}
+
+// index 4 = Dedicated Freight Corridors (f); OSM-only track (o) joins the secondary class so it shows at mid zoom
 let _rail: Path2D[] | null = null;
 function railPaths(): Path2D[] {
   if (_rail) return _rail;
-  _rail = [0, 1, 2, 3].map(() => new Path2D());
+  _rail = [0, 1, 2, 3, 4].map(() => new Path2D());
   for (const l of railnet.lines) {
-    const k = l.t >= 60 ? 3 : l.t >= 20 ? 2 : l.t >= 6 ? 1 : 0, p = _rail[k];
+    const k = l.f ? 4 : l.o ? 1 : l.t >= 60 ? 3 : l.t >= 20 ? 2 : l.t >= 6 ? 1 : 0, p = _rail[k];
     for (let i = 0; i < l.p.length; i += 2) { const [x, y] = projectLonLat(l.p[i], l.p[i + 1]); i ? p.lineTo(x, y) : p.moveTo(x, y); }
   }
   return _rail;
@@ -260,6 +278,18 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   }
 
   // ---- routes ----
+  if (!hist && L.roads && roadnet.lines.length) {
+    // National Highways always; State Highways from mid zoom; major district roads when zoomed in
+    const maxC = hexPx < 4 ? 0 : hexPx < 9 ? 1 : 2, rd = roadPaths();
+    inWorld(() => {
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      for (let c = maxC; c >= 0; c--) {
+        const w = [2.2, 1.5, 1.0][c] * Math.min(1.8, Math.max(0.8, hexPx / 12));
+        ctx.strokeStyle = ["rgba(120,40,20,0.9)", "rgba(150,90,30,0.8)", "rgba(120,110,95,0.65)"][c]; ctx.lineWidth = w / s; ctx.stroke(rd[c]);
+        if (c === 0 && hexPx >= 6) { ctx.strokeStyle = "rgba(255,200,120,0.95)"; ctx.lineWidth = (w * 0.45) / s; ctx.stroke(rd[0]); }
+      }
+    });
+  }
   if (!hist && L.rail && railnet.lines.length) {
     // full passenger network: trunk lines always, secondary and branch lines appear as you zoom in
     const minK = hexPx < 3 ? 2 : hexPx < 7 ? 1 : 0, rp = railPaths();
@@ -270,6 +300,10 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
         ctx.strokeStyle = k >= 2 ? "rgba(40,28,20,0.88)" : "rgba(55,40,30,0.7)"; ctx.lineWidth = w / s; ctx.stroke(rp[k]);
         if (hexPx >= 6 && k >= 1) { ctx.setLineDash([Math.max(3, hexPx * 0.12) / s, Math.max(3, hexPx * 0.1) / s]); ctx.strokeStyle = "rgba(235,225,200,0.9)"; ctx.lineWidth = (w * 0.42) / s; ctx.stroke(rp[k]); ctx.setLineDash([]); }
       }
+      // Dedicated Freight Corridors: a solid purple line with a gold core at every zoom (rivers are blue)
+      const fw = (hexPx < 6 ? 2.2 : 4) * Math.min(1.6, Math.max(1, hexPx / 14));
+      ctx.strokeStyle = "rgba(78,24,96,0.92)"; ctx.lineWidth = fw / s; ctx.stroke(rp[4]);
+      ctx.strokeStyle = "rgba(255,206,84,0.95)"; ctx.lineWidth = (fw * 0.35) / s; ctx.stroke(rp[4]);
     });
   }
   if (!hist && L.sea) {

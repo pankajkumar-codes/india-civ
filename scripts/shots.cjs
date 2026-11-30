@@ -69,6 +69,12 @@ const views = [
   { name: "74-mobile-3d-wonder-closeup", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await phoneSearch(p, "Statue of Unity"); await open3D(p); await phoneSearch(p, "Taj Mahal"); await p.waitForTimeout(6000); } },
   { name: "75-mobile-3d-airport-label", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await phoneSearch(p, "Pune Airport"); await open3D(p); } },
   { name: "49-indicator-lens", hash: "#x=0&y=-50&z=0.32&lens=ind:nsdp_per_capita" },
+  { name: "51-rail-network", hash: "#x=-760&y=-230&z=0.55" }, // rail is on by default: purple lines with a gold core = Dedicated Freight Corridors (#25)
+  { name: "76-roads-delhi", hash: "#x=-542&y=-731&z=2.2", act: async (p) => { await p.click("#btnLayers"); await p.click("[data-layer=roads]"); await p.click("#btnLayers"); } },
+  { name: "77-roads-india", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnLayers"); await p.click("[data-layer=roads]"); await p.click("#btnLayers"); } },
+  { name: "78-groundwater-lens", hash: "#x=0&y=-50&z=0.32&lens=groundwater" },
+  { name: "79-migration-lens", hash: "#x=0&y=-50&z=0.32&lens=migration:inter" },
+  { name: "80-district-panel-puducherry", hash: "#x=-230&y=1110&z=3&sel=district:py-puducherry" },
 ];
 // phone search: open the field, type, and (pick) take the first result with Enter
 async function phoneSearch(p, q, pick = true) {

@@ -18,7 +18,7 @@ import type { Focus3D } from "../view3d/index";
 import { panelInsets } from "./mobile";
 import { isPhone } from "./device";
 import { ehParties, aeHistory, lsHistory } from "../core/elhist";
-import { pcAtCell, pcsInCells, parties, seatsBy, monsoonAt, monsoonState, monsoonInfo, pm25At, pm25State, pm25Info, cropsAt, cropsState, cropsInfo, motherTongueAt, digitalState, type Pc } from "../core/layers";
+import { pcAtCell, pcsInCells, parties, seatsBy, monsoonAt, monsoonState, monsoonInfo, pm25At, pm25State, pm25Info, cropsAt, cropsState, cropsInfo, motherTongueAt, digitalState, groundwaterAt, groundwaterState, groundwaterInfo, gwCategory, migrationAt, migrationState, migrationInfo, type Pc } from "../core/layers";
 import { N } from "../core/world";
 
 const panel = () => $("panel");
@@ -388,7 +388,11 @@ function districtLayers(id: string, k: number): string {
   if (cr && cropsInfo) rows.push([`Foodgrains ${cropsInfo.year}`, `${tonnes(cr.foodgrain)} <span class="muted">(rice ${tonnes(cr.rice)}, wheat ${tonnes(cr.wheat)})</span>`]);
   const mt = motherTongueAt(id);
   if (mt) rows.push(["Largest mother tongue (2011)", `${esc(mt.top)} ${n1(mt.share)}%${mt.second ? ` · ${esc(mt.second)} ${n1(mt.share2)}%` : ""}${mt.from ? ` <span class="muted">(${esc(districtById.get(mt.from)?.name ?? "parent")}, 2011)</span>` : ""}`]);
-  if (rows.length) h += `<h3>Data layers</h3>` + kv(rows) + srcCap([mo && "Monsoon rainfall departure", pm !== undefined && "Air quality: PM2.5", cr && "Crop production by district", mt && "Mother tongue by district"].filter(Boolean).map((x) => srcOf(x as string)).filter(Boolean).join(" | "));
+  const gw = groundwaterAt(id);
+  if (gw && groundwaterInfo) rows.push([`Groundwater use (${groundwaterInfo.year})`, `${n1(gw.v)}% extracted · ${gwCategory(gw.v)}${gw.from ? ` <span class="muted">(${esc(districtById.get(gw.from)?.name ?? "parent")} figure)</span>` : ""}`]);
+  const mg = migrationAt(id);
+  if (mg && migrationInfo) rows.push([`Migrants (${migrationInfo.year})`, `${n1(mg.v[0])}% of residents · ${n1(mg.v[1])}% from other states${mg.from ? ` <span class="muted">(${esc(districtById.get(mg.from)?.name ?? "parent")}, ${migrationInfo.year})</span>` : ""}`]);
+  if (rows.length) h += `<h3>Data layers</h3>` + kv(rows) + srcCap([mo && "Monsoon rainfall departure", pm !== undefined && "Air quality: PM2.5", cr && "Crop production by district", mt && "Mother tongue by district", gw && "Groundwater: stage of extraction", mg && "Migration (layers.json"].filter(Boolean).map((x) => srcOf(x as string)).filter(Boolean).join(" | "));
   if (k > 0 && parties.length) {
     const cells: number[] = []; for (let i = 0; i < N; i++) if (districtIdx[i] === k) cells.push(i);
     const list = pcsInCells(cells);
@@ -439,7 +443,11 @@ function stateLayers(id: string): string {
     if (dg.womenMobile !== undefined) rows.push(["Women with own mobile (NFHS-5)", `${n1(dg.womenMobile)}%`]);
     if (dg.womenBank !== undefined) rows.push(["Women with bank account (NFHS-5)", `${n1(dg.womenBank)}%`]);
   }
-  if (rows.length) h += `<h3>Data layers</h3>` + kv(rows) + srcCap([mo && "Monsoon rainfall departure", pm !== undefined && "Air quality: PM2.5", cr && "Crop production by district", dg && "Digital inclusion by state"].filter(Boolean).map((x) => srcOf(x as string)).filter(Boolean).join(" | "));
+  const gw = groundwaterState(id);
+  if (gw !== undefined && groundwaterInfo) rows.push([`Groundwater use (${groundwaterInfo.year})`, `${n1(gw)}% extracted · ${gwCategory(gw)}`]);
+  const mg = migrationState(id);
+  if (mg && migrationInfo) rows.push([`Migrants (${migrationInfo.year})`, `${n1(mg[0])}% of residents · ${n1(mg[1])}% from other states`]);
+  if (rows.length) h += `<h3>Data layers</h3>` + kv(rows) + srcCap([mo && "Monsoon rainfall departure", pm !== undefined && "Air quality: PM2.5", cr && "Crop production by district", dg && "Digital inclusion by state", gw !== undefined && "Groundwater: stage of extraction", mg && "Migration (layers.json"].filter(Boolean).map((x) => srcOf(x as string)).filter(Boolean).join(" | "));
   return h;
 }
 

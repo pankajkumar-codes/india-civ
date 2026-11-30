@@ -19,8 +19,8 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 sys.path.insert(0, HERE)
 from district_names import master_from_features, EXTRA, district_id  # noqa: E402
-from districts_aliases import CENSUS_ALIAS  # noqa: E402
-from districts_new import NEW, ROOT_2011  # noqa: E402
+from districts_aliases import CENSUS_ALIAS, CENSUS_MERGE  # noqa: E402
+from districts_new import NEW, ROOT_2011, DATA_NOTES  # noqa: E402
 import districts_fetch  # noqa: E402
 
 SRC = districts_fetch.main()
@@ -65,12 +65,17 @@ PCA_COLS = ["State", "District", "Level", "Name", "TRU", "TRU1", "No_HH", "TOT_P
             "F_ILL", "TOT_WORK_P"]
 
 
+MERGED_NAMES = {n for _, n in CENSUS_MERGE}  # listed after the district they are folded into
+REL_KEYS = [("Hindu", "Hindus"), ("Muslim", "Muslims"), ("Christian", "Christians"), ("Sikh", "Sikhs"),
+            ("Buddhist", "Buddhists"), ("Jain", "Jains")]
+
+
 def census():
     rel = {}
     with open(os.path.join(SRC, "census2011_religion_25col.csv"), encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
             rel[int(r["District_code"])] = r
-    out, unmatched = {}, []
+    out, unmatched, acc, names = {}, [], {}, {}
     for fn in sorted(glob.glob(os.path.join(SRC, "pca", "*.csv"))):
         rows = defaultdict(dict)
         with open(fn) as f:
@@ -82,31 +87,44 @@ def census():
         for (sc, dc, name), d in rows.items():
             t, u = d["Total"], d.get("Urban")
             st = current_state(int(sc), name)
-            cur = CENSUS_ALIAS.get((st, name), name)
+            cur = CENSUS_MERGE.get((st, name)) or CENSUS_ALIAS.get((st, name), name)
             did = BY_NAME.get((st, norm(cur)))
             if not did:
                 unmatched.append((st, name)); continue
-            P = int(t["TOT_P"]); M = int(t["TOT_M"]); F = int(t["TOT_F"])
-            p06, m06, f06 = int(t["P_06"]), int(t["M_06"]), int(t["F_06"])
-            area = float(t["TRU1"])
-            c = {"population": P, "male": M, "female": F,
-                 "literacy": round(100 * int(t["P_LIT"]) / (P - p06), 1),
-                 "sexRatio": round(1000 * F / M), "childSexRatio": round(1000 * f06 / m06),
-                 "urbanPct": round(100 * int(u["TOT_P"]) / P, 1) if u else 0.0,
-                 "density": round(P / area) if area else None,
-                 "scPct": round(100 * int(t["P_SC"]) / P, 1), "stPct": round(100 * int(t["P_ST"]) / P, 1),
-                 "households": int(t["No_HH"]), "workersPct": round(100 * int(t["TOT_WORK_P"]) / P, 1)}
+            raw = {k: int(t[k]) for k in ("TOT_P", "TOT_M", "TOT_F", "P_06", "M_06", "F_06", "P_LIT", "P_SC", "P_ST",
+                                          "No_HH", "TOT_WORK_P")}
+            raw["URB_P"] = int(u["TOT_P"]) if u else 0
+            raw["AREA"] = float(t["TRU1"])
             rr = rel.get(int(dc))
-            if rr and int(rr["Population"]) == P:
-                keys = [("Hindu", "Hindus"), ("Muslim", "Muslims"), ("Christian", "Christians"), ("Sikh", "Sikhs"),
-                        ("Buddhist", "Buddhists"), ("Jain", "Jains")]
-                rp = {k: 100 * int(rr[v]) / P for k, v in keys}
+            raw["rel"] = {k: int(rr[v]) for k, v in REL_KEYS} if rr and int(rr["Population"]) == raw["TOT_P"] else None
+            if did in acc:  # a 2011 district folded into a current one (CENSUS_MERGE): add the counts
+                assert (st, name) in CENSUS_MERGE or (st, acc[did][1]) in CENSUS_MERGE, (did, name)
+                a = acc[did][0]
+                for k, v in raw.items():
+                    if k == "rel":
+                        a["rel"] = {r: a["rel"][r] + v[r] for r in v} if a["rel"] and v else None
+                    else:
+                        a[k] += v
+                names[did].append(name)
+            else:
+                acc[did] = (raw, name); names[did] = [name]
+        for did, (a, _) in acc.items():
+            P, M, F = a["TOT_P"], a["TOT_M"], a["TOT_F"]
+            area = a["AREA"]
+            c = {"population": P, "male": M, "female": F,
+                 "literacy": round(100 * a["P_LIT"] / (P - a["P_06"]), 1),
+                 "sexRatio": round(1000 * F / M), "childSexRatio": round(1000 * a["F_06"] / a["M_06"]),
+                 "urbanPct": round(100 * a["URB_P"] / P, 1),
+                 "density": round(P / area) if area else None,
+                 "scPct": round(100 * a["P_SC"] / P, 1), "stPct": round(100 * a["P_ST"] / P, 1),
+                 "households": a["No_HH"], "workersPct": round(100 * a["TOT_WORK_P"] / P, 1)}
+            if a["rel"]:
+                rp = {k: 100 * a["rel"][k] / P for k, _ in REL_KEYS}
                 rp["Other/not stated"] = max(0.0, 100 - sum(rp.values()))
                 c["religion"] = {k: round(v, 2) for k, v in rp.items()}
             if c["density"] is None:
                 del c["density"]
-            assert did not in out, (did, name)
-            out[did] = (c, area, name)
+            out[did] = (c, area, " + ".join(sorted(names[did], key=lambda n: (n in MERGED_NAMES, n))))
     return out, unmatched
 
 
@@ -443,8 +461,12 @@ def main():
             elif kids:
                 notes.append(f"Census 2011 figures are for the 2011 district ({c11}), before "
                              f"{', '.join(kids)} {'was' if len(kids) == 1 else 'were'} carved out.")
+            elif " + " in c11:
+                notes.append(f"Census 2011 figures are the sum of the 2011 districts {c11.replace(' + ', ', ')}.")
             elif norm(c11) != norm(name):
                 notes.append(f"Census 2011 name: {c11}.")
+        if (st, name) in DATA_NOTES:
+            notes.append(DATA_NOTES[(st, name)])
         if did in nf:
             d["nfhs5"] = nf[did]
         n = NOTES.get(did)

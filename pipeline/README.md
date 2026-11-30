@@ -13,6 +13,13 @@ python3 data/gen/build_districts_data.py    # data/districts.json (needs the dis
 python3 data/validate_districts.py          # checks districts.json, sources.json and the world.json district layer
 python3 pipeline/build_rail.py                # data/railnet.json (full rail network) + real track paths for named rail routes
 python3 pipeline/build_routes.py              # expressways (traced alignments, status) + domestic air routes into data/routes.json
+python3 pipeline/fetch_lgd.py                 # data/provenance/lgd_districts.json: official district list (LGD web service)
+python3 pipeline/extract_osm.py india-latest.osm.pbf   # rail + main-road ways from a Geofabrik India extract (~1.7 GB) -> cache/osm/
+python3 pipeline/build_rail.py                # (again) adds the freight corridors and untraced track from cache/osm/
+python3 pipeline/build_roads.py               # data/roadnet.json: National Highways, State Highways, major district roads
+python3 pipeline/build_groundwater.py         # data/layers.json groundwater (CGWB 2025)
+python3 pipeline/build_migration.py           # data/layers.json migration (Census 2011 D-02)
+python3 data/gen/fetch_official.py            # data/provenance/official_2026.json: CEA Aug 2026, PLFS 2025, NFHS-6 state tables
 python3 pipeline/preview.py [px_per_km] [lon0 lat0 lon1 lat1]   # QA render -> pipeline/cache/preview.png
 ```
 

@@ -105,7 +105,7 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
   const groups: [string, [keyof Layers, string][]][] = [
     ["Map", [["cities", "Cities"], ["districts", "City districts (badges)"], ["wonders", "Wonders"], ["resources", "Resources"], ["infra", "Infrastructure"], ["labels", "Labels"]]],
     ["Administrative", [["admin", "District borders & names"], ["territory", "City territories"]]],
-    ["Routes", [["rail", "Railways"], ["expressway", "Expressways"], ["air", "Air routes"], ["sea", "Sea routes"]]],
+    ["Routes", [["rail", "Railways (purple: freight corridors)"], ["roads", "Highways and main roads"], ["expressway", "Expressways"], ["air", "Air routes"], ["sea", "Sea routes"]]],
     ["Nature & risk", [["rivers", "Rivers"], ["nature", "Parks & reserves"], ["peaks", "Peaks & passes"], ["hazards", "Disaster events"]]],
     ["Defence", [["defence", "Defence establishments"]]],
     ["History mode", [["empires", "Empires"], ["sites", "Historic sites"]]],

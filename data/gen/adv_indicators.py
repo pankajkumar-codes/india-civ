@@ -12,6 +12,9 @@ from shared_figures import GSDP_LAKH_CR, INR_PER_USD, POP_PROJ_2025_MN, RAIL_BG_
 from provenance import PROV, apply_provenance
 
 STATES = {s["id"]: s for s in load("states.json")}
+# newer official state tables, fetched and parsed by fetch_official.py (provenance "fetched")
+OFFICIAL = json.load(open(os.path.join(os.path.dirname(__file__), "..", "provenance", "official_2026.json"), encoding="utf-8"))
+OFF = {k: {s: v for s, v in t["values"].items() if s != "IN"} for k, t in OFFICIAL.items()}
 IND, BRK = [], []
 
 def ind(id, label, theme, unit, hib, desc, source, vintage, values):
@@ -116,16 +119,13 @@ ind("mpi_headcount_pct", "Multidimensional poverty", "prosperity", "% of populat
        AP 6.06 TG 5.88 MZ 5.30 HP 4.93 JK 4.80 PB 4.75 LA 3.53 CH 3.52 DL 3.43 SK 2.60
        AN 2.30 TN 2.20 PY 0.85 GA 0.84 KL 0.55 LD 0.33""")
 ind("unemployment_rate", "Unemployment rate", "prosperity", "%", False,
-    "Unemployment rate, persons aged 15+, usual status (ps+ss), July 2023–June 2024 (approx., rounded; small-state estimates have wide sampling error). India 3.2%.",
-    "MoSPI — Periodic Labour Force Survey (PLFS) Annual Report 2023-24", "2023-24",
-    """AN 11.0 LD 11.1 GA 8.5 KL 7.2 NL 7.1 MN 6.3 JK 6.1 LA 6.1 AR 6.0 HP 5.4 PB 5.4 UT 4.5
-       RJ 4.4 TG 4.4 CH 4.4 PY 4.2 AP 4.1 AS 3.6 TN 3.5 HR 3.4 OR 3.4 MH 3.3 BR 3.0 UP 3.0
-       KA 2.6 WB 2.6 CT 2.5 MZ 2.5 SK 2.2 DH 2.0 DL 1.9 ML 1.8 TR 1.4 JH 1.3 GJ 1.1 MP 1.0""")
+    f"Unemployment rate, persons aged 15+, usual status (ps+ss), rural + urban, calendar year 2025 (new PLFS design; small-state estimates have wide sampling error). India {OFFICIAL['plfs2025_ur']['values']['IN']}%.",
+    "MoSPI — Periodic Labour Force Survey (PLFS) Annual Report 2025, Table 18.0", "2025 (Jan–Dec)",
+    OFF["plfs2025_ur"])
 ind("female_lfpr", "Female labour force participation", "prosperity", "%", True,
-    "Labour force participation rate of women aged 15+, usual status, 2023-24 (approx., rounded; large states). India 41.7%.",
-    "MoSPI — PLFS Annual Report 2023-24", "2023-24",
-    """HP 67 SK 63 CT 59 JH 52 MP 50 AP 49 RJ 49 TN 47 TG 46 MH 44 GJ 43 OR 43 KA 41
-       KL 42 UT 42 WB 38 AS 33 UP 33 BR 27 PB 26 JK 34 HR 23 DL 18""")
+    f"Labour force participation rate of women aged 15+, usual status (ps+ss), rural + urban, calendar year 2025 (new PLFS design). India {OFFICIAL['plfs2025_flfpr']['values']['IN']}%.",
+    "MoSPI — PLFS Annual Report 2025, Table 16.0", "2025 (Jan–Dec)",
+    OFF["plfs2025_flfpr"])
 ind("mpce_rural", "Monthly spending per person (rural)", "prosperity", "₹/month", True,
     "Average monthly per-capita consumption expenditure, rural households (without imputed free items). India ₹3,773.",
     "MoSPI — Household Consumption Expenditure Survey (HCES) 2022-23 Factsheet", "2022-23",
@@ -141,12 +141,9 @@ ind("mpce_urban", "Monthly spending per person (urban)", "prosperity", "₹/mont
        TN 7630 TG 8158 TR 7405 UP 5040 UT 7004 WB 5267 AN 10268 CH 12575 DH 6298 DL 8217 JK 6179
        LA 6215 LD 5475 PY 7706""")
 ind("women_bank_account_pct", "Women with own bank account", "prosperity", "%", True,
-    "Women aged 15-49 with a bank or savings account they themselves use (approx. for smaller states/UTs). India 78.6%.",
-    "MoHFW/IIPS — National Family Health Survey (NFHS-5) state fact sheets", "2019-21",
-    """AP 81.8 AR 74.3 AS 78.5 BR 76.7 CT 81.4 GA 88.3 GJ 70.0 HR 73.5 HP 83.0 JH 80.8 KA 88.7
-       KL 78.5 MP 74.7 MH 72.8 MN 74.4 ML 72.9 MZ 71.7 NL 64.2 OR 86.5 PB 81.6 RJ 79.6 SK 83.2
-       TN 92.2 TG 84.2 TR 79.0 UP 74.4 UT 82.0 WB 76.2 AN 89.2 CH 82.4 DH 81.6 DL 70.7 JK 82.5
-       LA 87.8 LD 92.4 PY 92.2""")
+    "Women aged 15-49 with a bank or savings account they themselves use. India {IN}%. Manipur was not surveyed in NFHS-6.".format(IN=OFFICIAL["nfhs6_women_bank_account_pct"]["values"]["IN"]),
+    "MoHFW/IIPS — National Family Health Survey (NFHS-6) India and State/UT fact sheets (May 2026)", "2023-24",
+    OFF["nfhs6_women_bank_account_pct"])
 ind("clean_cooking_fuel_pct", "Clean cooking fuel", "prosperity", "% of households", True,
     "Households using clean fuel (LPG, electricity, biogas, natural gas) for cooking (approx. for smaller UTs). India 58.6%.",
     "MoHFW/IIPS — NFHS-5 state fact sheets", "2019-21",
@@ -210,9 +207,9 @@ TR 0.0 1.1 0.0 0.0 0.0 0.0 0.0
 """)
 cap = BRK[-1]["values"]
 ind("installed_capacity_mw", "Installed power capacity", "energy", "MW", True,
-    "Total installed generating capacity located in the state, all sectors and sources (approx.; sum of the capacity-by-source breakdown; smaller states/UTs omitted). India ≈ 442 GW (31 Mar 2024).",
-    "CEA Installed Capacity Report + MNRE state-wise RE capacity", "31 Mar 2024",
-    {k: int(round(sum(v) * 1000)) for k, v in cap.items() if k != "IN"})
+    "Total installed generating capacity located in the state, all sectors (state, private, central) and sources including renewables, as on 31 Aug 2026 (CEA location-wise table).",
+    "CEA — installed capacity, location-wise state-wise, as on 31/08/2026 (National Power Portal)", "31 Aug 2026",
+    OFF["cea_aug2026"])
 ind("solar_capacity_mw", "Solar capacity", "energy", "MW", True,
     "Cumulative installed solar capacity (ground-mounted + rooftop + off-grid share), approx., rounded. India ≈ 81.8 GW.",
     "MNRE — state-wise installed RE capacity", "31 Mar 2024",
@@ -260,12 +257,9 @@ ind("elderly_pct_2021", "Population aged 60+", "people", "%", None,
     """KL 16.5 TN 13.6 HP 13.1 PB 12.6 AP 12.4 MH 11.7 KA 11.5 OR 11.5 WB 11.1 TG 11.0 HR 10.9
        UT 10.9 GJ 10.2 TR 10.0 JK 9.4 CT 9.0 RJ 8.9 MP 8.5 AS 8.2 UP 8.1 JH 8.1 BR 7.7 DL 7.6""")
 ind("tfr", "Total fertility rate", "people", "children per woman", None,
-    "Total fertility rate (replacement ≈ 2.1). India 2.0.",
-    "MoHFW/IIPS — NFHS-5 state fact sheets", "2019-21",
-    """AP 1.70 AR 1.80 AS 1.87 BR 2.98 CT 1.82 GA 1.30 GJ 1.86 HR 1.91 HP 1.71 JH 2.26 KA 1.66
-       KL 1.79 MP 1.99 MH 1.71 MN 2.17 ML 2.91 MZ 1.87 NL 1.73 OR 1.82 PB 1.63 RJ 2.01 SK 1.05
-       TN 1.76 TG 1.75 TR 1.66 UP 2.35 UT 1.85 WB 1.64 AN 1.30 CH 1.40 DH 1.75 DL 1.62 JK 1.42
-       LA 1.30 LD 1.42 PY 1.50""")
+    "Total fertility rate (replacement ≈ 2.1). India {IN}. Manipur was not surveyed in NFHS-6.".format(IN=OFFICIAL["nfhs6_tfr"]["values"]["IN"]),
+    "MoHFW/IIPS — National Family Health Survey (NFHS-6) India and State/UT fact sheets (May 2026)", "2023-24",
+    OFF["nfhs6_tfr"])
 ind("sex_ratio_2011", "Sex ratio", "people", "females per 1000 males", True,
     "Females per 1,000 males, Census 2011. India 943. JK and LA re-tabulated from the 2011 district totals (Leh 690, Kargil 810); DH = DNH + Daman & Diu combined.", "Census of India 2011", "2011",
     {k: s["sexRatio"] for k, s in STATES.items()})
@@ -300,12 +294,9 @@ ind("colleges_per_lakh", "College density", "knowledge", "colleges per lakh (18-
        MP 30 PB 30 UP 30 GA 30 SK 30 CT 30 MN 28 JK 27 AN 25 NL 25 ML 23 OR 21 AS 21 AR 19
        TR 16 DH 16 WB 12 DL 9 JH 8 LA 8 BR 7""")
 ind("women_internet_use_pct", "Women who have used the internet", "knowledge", "%", True,
-    "Women aged 15-49 who have ever used the internet (approx. for smaller states/UTs). India 33.3%. TRAI subscriber data is by telecom circle, not state, so this survey measure is used instead.",
-    "MoHFW/IIPS — NFHS-5 state fact sheets", "2019-21",
-    """AP 21.0 AR 45.1 AS 28.2 BR 20.6 CT 26.7 GA 73.7 GJ 30.8 HR 48.6 HP 49.7 JH 19.1 KA 35.0
-       KL 61.1 MP 26.9 MH 38.0 MN 46.0 ML 33.0 MZ 60.0 NL 45.0 OR 24.9 PB 52.1 RJ 33.6 SK 76.7
-       TN 46.9 TG 26.5 TR 22.9 UP 30.6 UT 45.7 WB 25.5 AN 62.0 CH 75.9 DH 50.0 DL 64.6 JK 41.0
-       LA 58.0 LD 73.0 PY 58.0""")
+    "Women aged 15-49 who have ever used the internet. India {IN}%. Manipur was not surveyed in NFHS-6. TRAI subscriber data is by telecom circle, not state, so this survey measure is used instead.".format(IN=OFFICIAL["nfhs6_women_internet_use_pct"]["values"]["IN"]),
+    "MoHFW/IIPS — National Family Health Survey (NFHS-6) India and State/UT fact sheets (May 2026)", "2023-24",
+    OFF["nfhs6_women_internet_use_pct"])
 def counts(spec):  # every state gets a value (0 is a real count)
     d = {k: 0 for k in STATE_ORDER}; d.update(V(spec)); return d
 ind("iit_count", "IITs", "knowledge", "count", True,
@@ -332,12 +323,9 @@ ind("life_expectancy", "Life expectancy at birth", "health", "years", True,
     """DL 75.9 KL 75.2 JK 74.2 HP 73.1 MH 72.7 PB 72.6 TN 72.6 WB 72.1 UT 71.0 GJ 70.5 AP 70.3
        HR 69.9 KA 69.8 TG 69.6 OR 69.6 BR 69.5 RJ 69.1 JH 69.0 MP 67.4 AS 67.2 UP 66.0 CT 65.3""")
 ind("stunting_pct", "Child stunting", "health", "% of under-5s", False,
-    "Children under 5 who are stunted (height-for-age). India 35.5%.",
-    "MoHFW/IIPS — NFHS-5 state fact sheets", "2019-21",
-    """BR 42.9 ML 46.5 UP 39.7 JH 39.6 GJ 39.0 DH 39.4 MP 35.7 KA 35.4 AS 35.3 MH 35.2 CT 34.6
-       WB 33.8 TG 33.1 NL 32.7 TR 32.3 LD 32.0 RJ 31.8 AP 31.2 OR 31.0 DL 30.9 HP 30.8 LA 30.5
-       MZ 28.9 AR 28.0 HR 27.5 UT 27.0 JK 26.9 GA 25.8 CH 25.3 TN 25.0 PB 24.5 KL 23.4 MN 23.4
-       AN 22.5 SK 22.3 PY 20.0""")
+    "Children under 5 who are stunted (height-for-age). India {IN}%. Manipur was not surveyed in NFHS-6.".format(IN=OFFICIAL["nfhs6_stunting_pct"]["values"]["IN"]),
+    "MoHFW/IIPS — National Family Health Survey (NFHS-6) India and State/UT fact sheets (May 2026)", "2023-24",
+    OFF["nfhs6_stunting_pct"])
 ind("anaemia_women_pct", "Anaemia among women", "health", "% of women 15-49", False,
     "All women aged 15-49 who are anaemic. India 57.0%.",
     "MoHFW/IIPS — NFHS-5 state fact sheets", "2019-21",
@@ -346,19 +334,13 @@ ind("anaemia_women_pct", "Anaemia among women", "health", "% of women 15-49", Fa
        TN 53.4 HP 53.0 UP 50.4 DL 49.9 KA 47.8 UT 42.6 SK 42.1 AR 40.3 GA 39.0 KL 36.3 MZ 34.8
        MN 29.4 NL 28.9 LD 25.8""")
 ind("institutional_births_pct", "Institutional births", "health", "% of births", True,
-    "Births in a health facility, 5 years before survey (approx. for smaller UTs). India 88.6%.",
-    "MoHFW/IIPS — NFHS-5 state fact sheets", "2019-21",
-    """KL 99.8 PY 99.9 GA 99.7 TN 99.6 LD 99.6 DH 98.0 KA 97.0 TG 97.0 CH 96.9 AP 96.5 AN 96.4
-       RJ 94.9 HR 94.9 MH 94.7 SK 94.7 GJ 94.3 PB 94.3 LA 92.7 JK 92.4 OR 92.2 DL 91.8 WB 91.7
-       MP 90.7 TR 89.2 HP 88.2 MZ 85.8 CT 85.7 AS 84.1 UP 83.4 UT 83.2 MN 79.9 AR 79.2 BR 76.2
-       JH 75.8 ML 58.1 NL 45.7""")
+    "Births in a health facility in the 5 years before the survey. India {IN}%. Manipur was not surveyed in NFHS-6.".format(IN=OFFICIAL["nfhs6_institutional_births_pct"]["values"]["IN"]),
+    "MoHFW/IIPS — National Family Health Survey (NFHS-6) India and State/UT fact sheets (May 2026)", "2023-24",
+    OFF["nfhs6_institutional_births_pct"])
 ind("full_immunization_pct", "Full immunisation", "health", "% of children 12-23 months", True,
-    "Children aged 12-23 months fully vaccinated (approx. for smaller states/UTs). India 76.4%.",
-    "MoHFW/IIPS — NFHS-5 state fact sheets", "2019-21",
-    """OR 90.5 TN 89.7 HP 89.3 LA 88.2 WB 87.8 JK 86.5 DH 86.0 LD 85.4 KA 84.1 GA 81.9 UT 80.8
-       SK 80.8 CH 80.6 RJ 80.4 CT 79.7 TG 79.1 HR 77.9 KL 77.8 MP 77.1 PY 76.9 GJ 76.3 PB 76.2
-       DL 76.0 MZ 74.8 JH 73.9 MH 73.5 AN 73.2 AP 73.0 BR 71.0 UP 69.6 MN 68.8 AS 66.6 AR 64.9
-       TR 63.8 ML 61.5 NL 57.9""")
+    "Children aged 12-23 months fully vaccinated (vaccination card or mother's recall). India {IN}%. Manipur was not surveyed in NFHS-6; Chandigarh's value rests on too few cases and is left out.".format(IN=OFFICIAL["nfhs6_full_immunization_pct"]["values"]["IN"]),
+    "MoHFW/IIPS — National Family Health Survey (NFHS-6) India and State/UT fact sheets (May 2026)", "2023-24",
+    OFF["nfhs6_full_immunization_pct"])
 
 # ------------------------------------------------------------------ CULTURE
 cl = cities()

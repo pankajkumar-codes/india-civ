@@ -46,7 +46,8 @@ def main():
     df = pyreadr.read_r(p)["census_2011_district_languages"]
     df = df[df["sector"] == "total"]
     SC, TG = census_tables()
-    M = DistrictMatcher(census2011=True, fuzzy=0.86)
+    # LGD (30 Nov 2026) counts Mahe and Yanam as sub-districts of Puducherry district: their speakers are added to it
+    M = DistrictMatcher(aliases={("PY", "Mahe"): "Puducherry", ("PY", "Yanam"): "Puducherry"}, census2011=True, fuzzy=0.86)
     by = defaultdict(dict)
     for (sc, dc, name), g in df.groupby(["state_code", "district_code", "district"]):
         st = SC[int(sc)]
@@ -57,8 +58,9 @@ def main():
         did = M(st, name)
         if not did:
             continue
-        assert did not in by, (did, name)
-        by[did] = dict(zip(g["language_name"], g["speakers"].astype(float)))
+        assert did not in by or did == "py-puducherry", (did, name)
+        for lang, n in zip(g["language_name"], g["speakers"].astype(float)):
+            by[did][lang] = by[did].get(lang, 0.0) + n
     M.report("mother tongue")
     langs_count = defaultdict(int)
     rows = {}

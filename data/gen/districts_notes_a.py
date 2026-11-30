@@ -33,7 +33,6 @@ AP vizianagaram|Vizianagaram fort and Gajapati heritage; Bobbili veena (GI)|padd
 AP west-godavari|Bhimavaram aquaculture capital; Dwaraka Tirumala temple|paddy, coconut, oil palm|aquaculture, rice mills
 AP ysr-kadapa|Gandikota canyon; barytes and limestone reserves|groundnut, turmeric|cement, barytes mining
 AR anjaw|India's easternmost district; Dong valley sees India's first sunrise|cardamom, millets|horticulture
-AR itanagar-capital-complex|Itanagar, state capital, and Naharlagun; Ita Fort brick ramparts|paddy, ginger|administration, trade
 AR bichom|West Kameng foothills along the Bichom river|maize, millets|forest produce
 AR changlang|Namdapha National Park and tiger reserve; Stilwell Road|tea, oranges|coal, tea
 AR dibang-valley|Least populated district of India; Mishmi takin and snow peaks|millets, maize|hydro (Dibang project)
@@ -51,7 +50,7 @@ AR lower-siang|Likabali and Malinithan temple ruins|paddy|forest produce
 AR lower-subansiri|Ziro valley's Apatani rice fields (UNESCO tentative list); Ziro music festival|paddy, millets|tourism
 AR namsai|Golden Pagoda (Kongmu Kham); Tai Khamti Buddhist culture|tea, paddy|tea
 AR pakke-kessang|Pakke tiger reserve and hornbill festival|paddy|eco-tourism
-AR papum-pare|Yupia, district HQ; Itanagar wildlife sanctuary; Pare hydro project|paddy, ginger|hydro, agriculture
+AR papum-pare|Yupia, district HQ; Itanagar, state capital, and Naharlagun; Ita Fort brick ramparts; Pare hydro project|paddy, ginger|administration, hydro, agriculture
 AR shi-yomi|Mechuka valley on the Siyom river|millets, maize|tourism
 AR siang|Pangin at the Siang-Siyom confluence|paddy, oranges|horticulture
 AR tawang|Tawang Monastery, India's largest; Sela Pass|maize, barley|tourism

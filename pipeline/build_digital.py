@@ -49,7 +49,7 @@ def main():
     log(f"digital: {len(s)} states/UTs; unmatched {sorted(miss)}; India {india}")
     put_section("digital", {"vintage": "NFHS-5 (2019-21)", "fields": ["womenInternet", "menInternet", "womenBank", "womenMobile"], "s": dict(sorted(s.items())), "india": india})
     upsert_source([{"dataset": "Digital inclusion by state (layers.json digital)", "source": "MoHFW/IIPS National Family Health Survey NFHS-5 state fact sheets (rchiips.org), CSV compiled by pratapvardhan/NFHS-5",
-                    "vintage": "NFHS-5, 2019-21 (NFHS-6 and TRAI state-level internet subscriptions were not machine-fetchable for this build)",
+                    "vintage": "NFHS-5, 2019-21 (this men-and-women comparison layer is not yet on NFHS-6; the advisor indicators for women's internet use and bank accounts use NFHS-6, 2023-24)",
                     "url": "https://github.com/pratapvardhan/NFHS-5", "license": "CC BY 4.0 (compilation); NFHS: Government of India"}])
 
 

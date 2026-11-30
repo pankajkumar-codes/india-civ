@@ -91,6 +91,16 @@
     "data/elhist.json"
    ]
   },
+  "groundwater/dgwr_2025.pdf": {
+   "source": "Central Ground Water Board (Ministry of Jal Shakti), National Compilation on Dynamic Ground Water Resources of India, 2025 (Nov 2025), PDF",
+   "url": "https://www.jalshakti-dowr.gov.in/static/uploads/2025/11/711d8d476bbf498cd90f8038e7371227.pdf",
+   "retrieved": "2026-11-30",
+   "sha256": "f2453ccf635761707926610e5d96300ae0ab1abf748a860bc3b3a998a32f7b8a",
+   "bytes": 10954273,
+   "usedBy": [
+    "groundwater"
+   ]
+  },
   "ls2024/eci_2024_candidates.csv": {
    "source": "ECI General Election 2024 results (results.eci.gov.in), candidate-wise, scraped by arjunswaj/elections",
    "url": "https://raw.githubusercontent.com/arjunswaj/elections/main/election_results.csv",
@@ -109,6 +119,356 @@
    "bytes": 1925484,
    "usedBy": [
     "lok_sabha"
+   ]
+  },
+  "migration/d02_10744.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10744)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10744/download/13856/DS-3500-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "76db1dbd59e4b789ff1b968826a8f7e5c247a751f8162873eb6ec5e5b70d8d7e",
+   "bytes": 270635,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10745.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10745)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10745/download/13857/DS-2800-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "86604a5c40566d4580a4b88a5aa104fe17da6ccabf7d52b1184e094e62e3fa18",
+   "bytes": 1723817,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10746.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10746)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10746/download/13858/DS-1200-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "0860e4537a97651c583558cf9e1c6f150d9bfd979e40ae455789411e6e9099c4",
+   "bytes": 1073591,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10747.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10747)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10747/download/13859/DS-1800-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "313a64c2e349c1fa44738a5529166c035a27b2d29fa10d12eede5eba3f8bc03c",
+   "bytes": 1918739,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10748.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10748)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10748/download/13860/DS-1000-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "152105138d6f750cbf548b815ad2850cce81185a177b5f8cc76a48b5636e1de5",
+   "bytes": 2681118,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10749.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10749)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10749/download/13861/DS-0400-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "292e6a4a9a14d664be1f703e3e758c4f22ad30d820bff6d6867b1e1414d28822",
+   "bytes": 155365,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10750.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10750)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10750/download/13862/DS-2200-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "9c8d3e954512401a6ca45a7e2732201ef1071a9ce002c7b5676db58a7e9917a0",
+   "bytes": 1321088,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10751.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10751)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10751/download/13863/DS-2600-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "b4090b8512bb1341223b9a0719a300973f27841834bbc681938c2d90954e1416",
+   "bytes": 146589,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10752.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10752)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10752/download/13864/DS-2500-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "e3b53058b89ac69a7ca7177ff747e36ec8e57cdaa23248239645d8ed9550bcca",
+   "bytes": 205344,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10753.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10753)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10753/download/13865/DS-0700-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "f28b59c90e5a9369057e360e574be8258b11929828713f5283594aad13579c3b",
+   "bytes": 730387,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10754.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10754)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10754/download/13866/DS-3000-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "6cc3780d279f845e28de25602e34fb79cd3dfddccf6ccdc654d6e5b2f3f0e8b8",
+   "bytes": 236668,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10755.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10755)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10755/download/13867/DS-2400-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "754545b5f4d93b7dc9a1b4045d471c45e35d1a8cafdd91c9bebc62c9f2809546",
+   "bytes": 1931574,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10756.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10756)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10756/download/13868/DS-0600-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "8d86e55d43b642390fd498dada8ad6cb463edaa3509037be8970bd7ccf4e0157",
+   "bytes": 1599072,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10757.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10757)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10757/download/13869/DS-0200-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "7364f58014071b63919c04ed85e7fe462ae76102c74546992bc7f9efbc9ca7e3",
+   "bytes": 852508,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10758.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10758)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10758/download/13870/DS-0100-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "06b936b66fc08f613a128e87d84ad8577b98d3fa2a1a29db920b9a4ff23d4952",
+   "bytes": 1388349,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10759.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10759)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10759/download/13871/DS-2000-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "34096fae7e0c8393760344b90d50de2175ed929a1c866fa02c5e23712fbcee5a",
+   "bytes": 1707941,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10760.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10760)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10760/download/13872/DS-2900-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "dd87979f0ae2803a4c0261abdbd4f466e6d687b1ed6f26198ceebd276b6a7fad",
+   "bytes": 2177583,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10761.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10761)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10761/download/13873/DS-3200-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "30192700ca3dcdc4e501620b0abb18ea50da037044cbf5ef723b507930f2d605",
+   "bytes": 1111817,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10762.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10762)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10762/download/13874/DS-3100-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "665e32c0266f3332ef3f686eebc2e2d648963c5af00042e798b2fa1a4526af89",
+   "bytes": 126940,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10763.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10763)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10763/download/13875/DS-2300-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "47ec7b52240e196e2005476389664a12e7c144275eba1b7b0c9734d0fa3ce581",
+   "bytes": 3507090,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10764.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10764)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10764/download/13876/DS-2700-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "e621260af1f16920c6485f1364dea39984041a4602688ade2aa653999d336c99",
+   "bytes": 2608532,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10765.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10765)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10765/download/13877/DS-1400-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "276f0852db46bcbb1e4b001d85dd3a0a03e235c011933f17b817dd8334bada6c",
+   "bytes": 633587,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10766.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10766)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10766/download/13878/DS-1700-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "7f13b423091b5f89d8c63ee7d1aa23bf965fdb087f56d9b31622dedcb9b98477",
+   "bytes": 521232,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10767.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10767)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10767/download/13879/DS-1500-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "8460ead360a92923f2a4bd62b4003914d6b79528bbdfa9c0ab4c24050289ad92",
+   "bytes": 564093,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10768.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10768)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10768/download/13880/DS-1300-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "e49a3c8e6248aeaad8beec1cab42f302273c16ff8cb97ddcb0449afe1fcd5138",
+   "bytes": 771214,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10769.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10769)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10769/download/13881/DS-2100-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "dc743bc692a344d4207c1dff6b5f4122e50816fe7d984c26cd4768da664dcdb9",
+   "bytes": 2118224,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10770.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10770)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10770/download/13882/DS-3400-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "9972b517c2cc8c4ab56f453cf0edbb125b2957930f225fb44a4509b7808d39f1",
+   "bytes": 330623,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10771.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10771)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10771/download/13883/DS-0300-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "951daf19e77aea43d710b216a600181b8d1f58e1bbb51fea19033060e255f6b5",
+   "bytes": 1552047,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10772.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10772)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10772/download/13884/DS-0800-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "5458f4aace06a75b7f8a8ee22a5e8814126b2b56a7405080fb37ed0b186e0647",
+   "bytes": 2413104,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10773.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10773)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10773/download/13885/DS-1100-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "6800e67c4e447a128e9c6579e4116ced28b5642bec429ba5cd8e6e50d4edded0",
+   "bytes": 341291,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10774.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10774)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10774/download/13886/DS-3300-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "ee1031031aba4f75abec59121ebc8aff2aef54a520a2de8c71f512205ff91c6b",
+   "bytes": 2335001,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10775.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10775)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10775/download/13887/DS-1600-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "379adae23fa8bcf1dce17c54edf1a53ffd1f806d5d7bc012e54ea8d9468e747e",
+   "bytes": 347634,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10776.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10776)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10776/download/13888/DS-0900-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "070ca1752e827fb807e6b3d468e8804310fde8c1bd23557e93e0045ed98e2a73",
+   "bytes": 5051388,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10777.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10777)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10777/download/13889/DS-0500-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "53955cf78ef62e0ef21bbbdb287514546dccd57e8964e2dc53f7cc989a06da51",
+   "bytes": 994928,
+   "usedBy": [
+    "migration"
+   ]
+  },
+  "migration/d02_10778.xlsx": {
+   "source": "Census of India 2011, table D-02 (migrants by place of last residence), Office of the Registrar General (NADA catalogue 10778)",
+   "url": "https://censusindia.gov.in/nada/index.php/catalog/10778/download/13890/DS-1900-D02-MDDS.XLSX",
+   "retrieved": "2026-11-30",
+   "sha256": "8b8d84d5d456a79829ef6feede01cdab7a6ac10d818c0e97f8a018bd47696794",
+   "bytes": 1459900,
+   "usedBy": [
+    "migration"
    ]
   },
   "monsoon/imd_district_rainfall_2026-09-29.csv": {

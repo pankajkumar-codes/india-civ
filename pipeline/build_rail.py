@@ -7,11 +7,16 @@ is credited to that detailed track. The result is the passenger network as a gra
 merged into polylines with a per-line train count used for styling (busy trunk vs branch line).
 
 Lines opened after the timetable snapshot are added from `RECENT` below (hand-traced through real station
-coordinates). Run: python3 pipeline/build_rail.py
+coordinates). If pipeline/cache/osm/ways.jsonl exists (python3 pipeline/extract_osm.py on a Geofabrik India extract),
+two OpenStreetMap additions are made (see add_osm):
+  - the Eastern and Western Dedicated Freight Corridors, as freight-only lines (f: 1);
+  - main and branch lines that the timetable graph does not trace (opened since, or freight-only), as o: 1 lines.
+Run: python3 pipeline/build_rail.py
 """
 import json, math, os, heapq
 from collections import defaultdict
 import networkx as nx
+from shapely.geometry import LineString
 
 HERE = os.path.dirname(__file__)
 CACHE = os.path.join(HERE, "cache", "routes")
@@ -49,6 +54,98 @@ RECENT = [
     ("Bogibeel rail-road bridge (Assam, opened 2018)", [(94.980, 27.400), (94.930, 27.460), (94.880, 27.530)]),
     ("Mandapam–Rameswaram via new Pamban bridge (2025)", [(79.130, 9.280), (79.210, 9.280), (79.310, 9.290)]),
 ]
+
+
+OSM_WAYS = os.path.join(HERE, "cache", "osm", "ways.jsonl")
+OSM_META = os.path.join(HERE, "cache", "osm", "meta.json")
+CELL = 0.02  # degrees (~2 km): proximity grid for "already on the map"
+
+
+def densify(pts, step_km=1.0):
+    """[(lon, lat)] with extra points so no gap exceeds step_km."""
+    out = [pts[0]]
+    for a, b in zip(pts, pts[1:]):
+        n = max(1, int(hav(a, b) / step_km))
+        out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
+    return out
+
+
+def cells_near(p):
+    i, j = int(math.floor(p[0] / CELL)), int(math.floor(p[1] / CELL))
+    return [(i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1)]
+
+
+def simplify(pts, tol_km=0.3):
+    g = LineString(pts).simplify(tol_km / 105, preserve_topology=False)
+    return [(round(x, 3), round(y, 3)) for x, y in g.coords]
+
+
+def flat(pts):
+    f = []
+    for x, y in pts:
+        f += [x, y]
+    return f
+
+
+def add_osm(out):
+    """Append OSM lines to `out` (railnet lines). Returns (dfc_km, added_km, osm_timestamp)."""
+    covered = set()
+    for l in out:
+        pts = list(zip(l["p"][0::2], l["p"][1::2]))
+        for q in densify(pts):
+            covered.update(cells_near(q))
+    dfc, other = [], []
+    with open(OSM_WAYS, encoding="utf-8") as f:
+        for line in f:
+            w = json.loads(line)
+            if w["k"] != "rail":
+                continue
+            t = w["t"]
+            pts = [p for p in zip(w["p"][0::2], w["p"][1::2]) if inbox(p)]
+            if len(pts) < 2:
+                continue
+            name = t.get("name:en") or t.get("name") or ""
+            if "Dedicated Freight Corridor" in name or t.get("operator") == "DFCCIL":
+                dfc.append(pts)
+            elif t.get("usage") in ("main", "branch") and t.get("railway:preserved") != "yes":
+                other.append(pts)
+    # DFC: one line per OSM way (double track is mapped as two ways; keep the first of each parallel pair)
+    dfc_km, dfc_cells = 0.0, set()
+    for pts in sorted(dfc, key=lambda p: -sum(hav(a, b) for a, b in zip(p, p[1:]))):
+        d = densify(pts)
+        if sum(1 for q in d if (int(math.floor(q[0] / CELL)), int(math.floor(q[1] / CELL))) in dfc_cells) > 0.8 * len(d):
+            continue
+        for q in d:
+            dfc_cells.update(cells_near(q))
+        sp = simplify(pts)
+        if len(sp) >= 2:
+            out.append({"t": 0, "f": 1, "p": flat(sp)})
+            dfc_km += sum(hav(a, b) for a, b in zip(pts, pts[1:]))
+    # other OSM main/branch track: keep runs that are > ~2 km from anything already drawn, longest ways first
+    added_km = 0.0
+    for pts in sorted(other, key=lambda p: -sum(hav(a, b) for a, b in zip(p, p[1:]))):
+        d = densify(pts)
+        runs, cur = [], []
+        for q in d:
+            c = (int(math.floor(q[0] / CELL)), int(math.floor(q[1] / CELL)))
+            if c in covered or c in dfc_cells:
+                if len(cur) > 1:
+                    runs.append(cur)
+                cur = []
+            else:
+                cur.append(q)
+        if len(cur) > 1:
+            runs.append(cur)
+        for r in runs:
+            km = sum(hav(a, b) for a, b in zip(r, r[1:]))
+            if km < 4:
+                continue
+            for q in r:
+                covered.update(cells_near(q))
+            out.append({"t": 0, "o": 1, "p": flat(simplify(r))})
+            added_km += km
+    stamp = json.load(open(OSM_META)).get("osmTimestamp", "") if os.path.exists(OSM_META) else ""
+    return dfc_km, added_km, stamp
 
 
 def main():
@@ -166,9 +263,17 @@ def main():
         r["path"] = [[round(x, 3), round(y, 3)] for x, y in path]
     json.dump(routes, open(os.path.join(ROOT, "data", "routes.json"), "w"), ensure_ascii=False, indent=1)
 
+    km = sum(d["w"] for *_, d in G.edges(data=True))
     meta = {"source": "DataMeet Indian Railways (stations, trains; timetable snapshot c. 2015-16) + lines opened since",
-            "license": "DataMeet railways, CC0", "km": round(sum(d["w"] for *_, d in G.edges(data=True))),
-            "stations": G.number_of_nodes(), "lines": out}
+            "license": "DataMeet railways, CC0", "km": round(km), "stations": G.number_of_nodes()}
+    if os.path.exists(OSM_WAYS):
+        dfc_km, added_km, stamp = add_osm(out)
+        meta["source"] += f"; Dedicated Freight Corridors and track not in the timetable from OpenStreetMap ({stamp[:10]})"
+        meta["license"] += "; OpenStreetMap data (c) OpenStreetMap contributors, ODbL 1.0"
+        meta["km"] = round(km + added_km)
+        meta["osm"] = {"date": stamp[:10], "dfcKm": round(dfc_km), "addedKm": round(added_km)}
+        print(f"OSM: DFC {dfc_km:.0f} km drawn, {added_km:.0f} km of other track added")
+    meta["lines"] = out
     json.dump(meta, open(os.path.join(ROOT, "data", "railnet.json"), "w"), separators=(",", ":"))
     print(f"lines {len(out)}, size {os.path.getsize(os.path.join(ROOT, 'data', 'railnet.json')) / 1e6:.2f} MB")
 

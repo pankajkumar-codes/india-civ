@@ -141,7 +141,8 @@ export function buildProps(U: SharedUniforms, cities: City[], pads: Pad[]): Prop
   const transport = new THREE.Group(); transport.name = "transport";
   const railLines: Line[] = railnet.lines.map((l) => {
     const pts: [number, number][] = []; for (let i = 0; i < l.p.length; i += 2) pts.push(projectLonLat(l.p[i], l.p[i + 1]) as [number, number]);
-    return { pts, hw: l.t >= 60 ? 0.012 : l.t >= 6 ? 0.008 : 0.006, minPx: l.t >= 60 ? 0.7 : l.t >= 20 ? 0.55 : l.t >= 6 ? 0.45 : 0.35 };
+    // Dedicated Freight Corridors (f) are drawn as wide as the busiest trunk lines
+    return { pts, hw: l.f || l.t >= 60 ? 0.012 : l.t >= 6 ? 0.008 : 0.006, minPx: l.f || l.t >= 60 ? 0.7 : l.t >= 20 ? 0.55 : l.t >= 6 ? 0.45 : 0.35 };
   });
   toSegs(railLines, 0.008);
   const flatMat = (color: string, key: string, opacity = 1) => patch(new THREE.MeshBasicMaterial({ color, toneMapped: false, transparent: true, opacity, depthWrite: opacity >= 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), U, { key, side: true, drape: true });
@@ -163,7 +164,7 @@ export function buildProps(U: SharedUniforms, cities: City[], pads: Pad[]): Prop
   bordersGroup.add(mkLine(intl, 1.3, lineMat("#ffd166", 0.95, "bintl"), 6));
   group.add(bordersGroup);
 
-  // ---- admin district borders (all 792 districts): the same hex edges the 2D map draws, faint
+  // ---- admin district borders (every district): the same hex edges the 2D map draws, faint
   const adminBorders = new THREE.Mesh(ribbons(districtEdges().map((pts) => ({ pts, hw: 0.0008, minPx: 0.6 })), 4), lineMat("#fff8e6", 0.42, "bdist"));
   adminBorders.frustumCulled = false; adminBorders.renderOrder = 4; adminBorders.name = "districtBorders";
   bordersGroup.add(adminBorders);

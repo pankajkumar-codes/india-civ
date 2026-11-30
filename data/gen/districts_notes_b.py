@@ -2,6 +2,7 @@
 RAW = """
 LA changthang|Pangong and Tso Moriri lakes; Changpa herders and pashmina goats; Hanle dark-sky observatory|barley|pashmina, solar
 LA drass|Among the coldest inhabited places in India; Kargil War Memorial|barley|tourism
+LA sankoo|Suru valley villages below the Nun-Kun massif|barley|agriculture, tourism
 LA kargil|Suru valley; Kargil town on the old Leh-Srinagar route|barley, apricot|tourism, hydro
 LA leh|Leh Palace; Hemis and Thiksey monasteries; Khardung La|barley, apricot|tourism, solar
 LA nubra|Sand dunes and Bactrian camels of Hunder; Diskit monastery; road to Siachen|barley, apricot|tourism
@@ -209,7 +210,5 @@ PB shaheed-bhagat-singh-nagar|Khatkar Kalan, Bhagat Singh's ancestral village|wh
 PB sri-muktsar-sahib|Battle of Khidrana; Maghi mela|cotton, wheat|agriculture
 PB tarn-taran|Gurdwara Darbar Sahib Tarn Taran, largest sarovar|wheat, paddy|agriculture
 PY karaikal|Karaikal port; Karaikal Ammaiyar temple|paddy|port, natural gas
-PY mahe|French-era enclave on the Malabar coast; Mahe river mouth|coconut|trade, tourism
-PY puducherry|French Quarter; Auroville; Sri Aurobindo Ashram|paddy|tourism, industry
-PY yanam|Former French enclave in the Godavari delta|paddy, coconut|fishing
+PY puducherry|French Quarter; Auroville; Sri Aurobindo Ashram; former French enclaves of Mahe (Malabar coast) and Yanam (Godavari delta)|paddy, coconut|tourism, industry, fishing
 """

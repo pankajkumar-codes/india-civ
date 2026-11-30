@@ -2,7 +2,7 @@
 // Kept apart from lens.ts so the core registry stays readable; lens.ts appends layerLenses() to LENSES.
 import { sourceFor } from "../core/data";
 import { stateIdx, districtIdx, worldDistricts, worldStates } from "../core/world";
-import { pcIdx, pcs, parties, seatsBy, monsoonAt, monsoonInfo, monsoonState, pm25At, pm25Info, cropsAt, cropsInfo, motherTongueAt, mtLangs, digitalState } from "../core/layers";
+import { pcIdx, pcs, parties, seatsBy, monsoonAt, monsoonInfo, monsoonState, pm25At, pm25Info, cropsAt, cropsInfo, motherTongueAt, mtLangs, digitalState, groundwaterAt, groundwaterState, groundwaterInfo, gwCategory, migrationAt, migrationState, migrationInfo } from "../core/layers";
 import { ehParties, ehInfo, lsAt, lsYears, aeYears, snapYear, lsState, aeAsOf, pcResult } from "../core/elhist";
 import { app } from "../state";
 import { ramp, hexToRgb, mix, type RGB } from "./palette";
@@ -52,7 +52,14 @@ const SEQ = {
   digital: ["#efe9f4", "#c6b3dd", "#9478c0", "#5e4b9e", "#2f2766"],
   margin: ["#f6f1e3", "#d8c9a3", "#a99a73", "#6f6650", "#3b3830"],
   gap: ["#f6eee3", "#e8c49e", "#d18a5c", "#a8552f", "#6b2a17"],
+  move: ["#f2efe6", "#c9d9c2", "#86b39a", "#3f8476", "#1d4b55"],
 };
+// CGWB stage-of-extraction categories (safe <= 70%, semi-critical 70-90%, critical 90-100%, over-exploited > 100%)
+const GW_CATS = [
+  { max: 70, color: "#4f8fc0", label: "Safe (up to 70%)" }, { max: 90, color: "#f0c75e", label: "Semi-critical (70-90%)" },
+  { max: 100, color: "#e07a3f", label: "Critical (90-100%)" }, { max: Infinity, color: "#9b2226", label: "Over-exploited (over 100%)" },
+];
+const gwColor = (v: number) => hexToRgb((GW_CATS.find((c) => v <= c.max) ?? GW_CATS[3]).color);
 
 /** generic numeric lens over districts (by id) with fixed or data-driven range */
 function distNum(o: { id: string; name: string; short: string; group: LensDef["group"]; desc: string; source?: string; stops: string[]; get: (id: string) => number | undefined; fmt: (v: number) => string; scale?: "lin" | "sqrt"; note?: string; range?: [number, number]; hatchLabel?: string }): LensDef {
@@ -165,6 +172,7 @@ export function layerLenses(): LensDef[] {
   const L: LensDef[] = [];
   const SRC = {
     ls: srcOf("Lok Sabha 2024 results"), pcb: srcOf("Lok Sabha constituency boundaries"), rain: srcOf("Monsoon rainfall departure"),
+    gw: srcOf("Groundwater: stage of extraction"), mig: srcOf("Migration (layers.json"),
     pm: srcOf("Air quality: PM2.5"), crops: srcOf("Crop production by district"), mt: srcOf("Mother tongue by district"), dig: srcOf("Digital inclusion by state"),
   };
   if (pcs.length) {
@@ -234,6 +242,38 @@ export function layerLenses(): LensDef[] {
       legend: () => ({ title: "Largest mother tongue (2011)", kind: "cats", cats: mtLangs.slice(0, 20).map((l) => ({ label: l, color: mtColor(l) })), source: SRC.mt, hatch: true, hatchLabel: "no data",
         note: "C-16 mother tongues (e.g. Bhojpuri is listed separately from Hindi). Deeper shade = larger share. Post-2011 districts show their parent." }),
     });
+  }
+  if (groundwaterInfo) {
+    const gy = groundwaterInfo.year, name = `Groundwater use ${gy}: stage of extraction`;
+    const note = `CGWB assessment as in ${gy}: yearly groundwater extraction as a share of the yearly extractable resource. Categories are CGWB's (applied by CGWB to blocks; here to district totals). Hatched = no district figure (e.g. hill districts CGWB does not assess).`;
+    const gwCats = GW_CATS.map((c) => ({ color: c.color, label: c.label }));
+    L.push({
+      id: "groundwater", name, short: `Groundwater ${gy}`, group: "Land", level: "district", source: SRC.gw,
+      desc: "How much of each district's renewable groundwater is pumped out each year (Central Ground Water Board). Over 100% means wells draw more than rain and rivers put back.",
+      stops: GW_CATS.map((c) => c.color),
+      cellColor: (i) => { if (!stateIdx[i]) return undefined; const r = groundwaterAt(wid(i)); return r ? gwColor(r.v) : null; },
+      cellValue: (i) => { const r = groundwaterAt(wid(i)); return r ? `${fmtN(r.v, 1)}% extracted (${gwCategory(r.v)})${r.from ? " · parent district" : ""}` : "no CGWB district figure"; },
+      legend: () => ({ title: name, kind: "cats", cats: gwCats, source: SRC.gw, note, hatch: true, hatchLabel: "no district figure" }),
+    });
+    L.push({
+      id: "groundwater:state", name: `Groundwater use ${gy} by state`, short: `Groundwater ${gy} (state)`, group: "Land", level: "state", source: SRC.gw,
+      desc: "State-wide stage of groundwater extraction (CGWB): extraction as a share of the extractable resource.",
+      stops: GW_CATS.map((c) => c.color),
+      stateColor: (k) => { const v = groundwaterState(sid(k)); return v === undefined ? NODATA : gwColor(v); },
+      value: (k) => { const v = groundwaterState(sid(k)); return v === undefined ? "no data" : `${fmtN(v, 1)}% extracted (${gwCategory(v)})`; },
+      legend: () => ({ title: `Groundwater use ${gy} by state`, kind: "cats", cats: gwCats, source: SRC.gw, note }),
+    });
+  }
+  if (migrationInfo) {
+    const my = migrationInfo.year, chk = migrationInfo.check;
+    const mig = (k: 0 | 1, id: string, name: string, short: string, desc: string) => {
+      L.push(distNum({ id, name, short, group: "People", source: SRC.mig, stops: SEQ.move, get: (d) => migrationAt(d)?.v[k], fmt: (v) => `${fmtN(v, 1)}% of residents`, scale: "sqrt",
+        desc, note: `Census ${my} (latest district figures). ${chk}. Districts formed after ${my} show their parent district.`, hatchLabel: "no figure" }));
+      L.push(stateNum({ id: id + ":state", name: name + " by state", short: short + " (state)", group: "People", source: SRC.mig, stops: SEQ.move,
+        get: (s) => migrationState(s)?.[k], fmt: (v) => `${fmtN(v, 1)}%`, desc, note: `Census ${my}; each state's value is summed from its districts.` }));
+    };
+    mig(0, "migration", `Migrants, share of residents (${my})`, "Migrants", "People whose last place of residence was somewhere else (another village, town, district, state or country), as a share of everyone counted there (Census 2011, table D-02).");
+    mig(1, "migration:inter", `Migrants from other states (${my})`, "From other states", "People whose last residence was in another Indian state, as a share of everyone counted there (Census 2011, table D-02).");
   }
   if (digitalState("UP") || digitalState("KL")) {
     L.push(stateNum({ id: "dig:men-internet", name: "Men who have ever used the internet", short: "Men online", group: "Daily life", source: SRC.dig, stops: SEQ.digital,

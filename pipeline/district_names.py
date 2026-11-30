@@ -32,12 +32,14 @@ NAME_FIX = {
     ("WB", "Maldah"): "Malda",
 }
 
-# Official districts with no polygon in the boundary source (point-only; lat/lon = HQ)
+# Official districts with no polygon in the boundary source (point-only; lat/lon = HQ).
+# The list matches the Local Government Directory (LGD, read 30 Nov 2026). Mahe and Yanam (sub-districts of
+# Puducherry district in LGD) and Itanagar Capital Complex (inside Papum Pare; not an LGD district) are no longer
+# listed as districts; data/gen/districts_aliases.py folds their Census 2011 rows into those districts.
 EXTRA = [
-    {"state": "PY", "name": "Mahe", "hq": "Mahe", "lat": 11.70, "lon": 75.54},
-    {"state": "PY", "name": "Yanam", "hq": "Yanam", "lat": 16.73, "lon": 82.21},
     {"state": "LA", "name": "Changthang", "hq": "Nyoma", "lat": 33.20, "lon": 78.65},
-    {"state": "AR", "name": "Itanagar Capital Complex", "hq": "Itanagar", "lat": 27.10, "lon": 93.62},
+    # Sankoo (Ladakh, LGD district code 802, listed by LGD on 30 Nov 2026): point at Sankoo town in the Suru valley
+    {"state": "LA", "name": "Sankoo", "hq": "Sankoo", "lat": 34.283, "lon": 75.95},
     # Hansi (Haryana, effective 22 Dec 2025): point from datta07 Haryana sub-district HQ layer (Hansi, SDTCODE11 00396)
     {"state": "HR", "name": "Hansi", "hq": "Hansi", "lat": 29.098, "lon": 75.967},
 ]

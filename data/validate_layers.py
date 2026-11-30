@@ -25,7 +25,9 @@ def run(err, warn):
     srcs = {s["dataset"] for s in load("sources.json")}
     for ds in ["Lok Sabha 2024 results (elections.json)", "Monsoon rainfall departure (monsoon.json)", "Air quality: PM2.5 annual mean (layers.json pm25)",
                "Crop production by district (layers.json crops)", "Mother tongue by district (layers.json motherTongue)", "Digital inclusion by state (layers.json digital)",
-               "Election history: Lok Sabha 1951-2024 and state assemblies (elhist.json)"]:
+               "Election history: Lok Sabha 1951-2024 and state assemblies (elhist.json)",
+               "Groundwater: stage of extraction (layers.json groundwater)", "Migration (layers.json migration)",
+               "Highways and main roads (roadnet.json)", "Rail: Dedicated Freight Corridors and track not in the timetable (railnet.json, OpenStreetMap)"]:
         if ds not in srcs:
             err(f"sources.json: no entry '{ds}'")
 
@@ -136,10 +138,56 @@ def run(err, warn):
                 err(f"digital: unknown state {k}")
             if any(x is not None and not (0 <= x <= 100) for x in v):
                 err(f"digital: out of range {k} {v}")
-        for sec in ("pm25", "crops", "motherTongue"):
+        gw = L.get("groundwater", {})
+        if len(gw.get("d", {})) < 650 or len(gw.get("s", {})) < 30:
+            err(f"groundwater: only {len(gw.get('d', {}))} districts / {len(gw.get('s', {}))} states")
+        for k, v in list(gw.get("d", {}).items()) + list(gw.get("s", {}).items()):
+            if not (0 <= v < 1000):
+                err(f"groundwater: implausible {k}={v}")
+        for k in gw.get("s", {}):
+            if k not in states:
+                err(f"groundwater: unknown state {k}")
+        mg = L.get("migration", {})
+        if len(mg.get("d", {})) < 630 or len(mg.get("s", {})) != 36:
+            err(f"migration: {len(mg.get('d', {}))} districts / {len(mg.get('s', {}))} states")
+        for k, v in list(mg.get("d", {}).items()) + list(mg.get("s", {}).items()):
+            if not (0 < v[0] <= 100 and 0 <= v[1] <= v[0]):
+                err(f"migration: bad row {k} {v}")
+        for sec in ("pm25", "crops", "motherTongue", "groundwater", "migration"):
             for k in L.get(sec, {}).get("d", {}):
                 if k not in dids:
                     warn(f"{sec}: district id {k} not in districts.json")
+
+    # rail: the Dedicated Freight Corridors (#25) must be drawn, inside India's box
+    rn = load("railnet.json")
+    if rn:
+        dfc = [l for l in rn["lines"] if l.get("f")]
+        km = 0.0
+        import math
+        for l in dfc:
+            p = l["p"]
+            for i in range(0, len(p) - 2, 2):
+                km += math.hypot((p[i + 2] - p[i]) * 111 * math.cos(math.radians(p[i + 1])), (p[i + 3] - p[i + 1]) * 111)
+        if km < 2000:
+            err(f"railnet: Dedicated Freight Corridors cover only {km:.0f} km (EDFC 1,337 + WDFC 1,506 km official)")
+        lons = [x for l in dfc for x in l["p"][0::2]]
+        lats = [y for l in dfc for y in l["p"][1::2]]
+        if lons and not (68 < min(lons) and max(lons) < 89 and 18 < min(lats) and max(lats) < 32):
+            err("railnet: DFC lines outside the expected corridor area")
+    # roads: three classes, delta-encoded, inside India's box
+    rd = load("roadnet.json")
+    if rd:
+        if rd.get("classes") != ["nh", "sh", "mdr"]:
+            err(f"roadnet: classes {rd.get('classes')}")
+        q = rd.get("q", 1000)
+        for i, l in enumerate(rd["lines"]):
+            if l["c"] not in (0, 1, 2) or len(l["p"]) < 4 or len(l["p"]) % 2:
+                err(f"roadnet: bad line {i}"); break
+            x, y = l["p"][0] / q, l["p"][1] / q
+            if not (66 < x < 99 and 5 < y < 38):
+                err(f"roadnet: line {i} starts outside India ({x}, {y})"); break
+        if not (120000 < rd["km"][0] < 200000):
+            err(f"roadnet: {rd['km'][0]} km of National Highways (official network ~146,000 km)")
 
     prov = load("provenance/layers.json")
     if prov:
