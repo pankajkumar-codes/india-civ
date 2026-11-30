@@ -2,13 +2,14 @@
 
 One row per GitHub issue. Update this file in the same PR whenever an issue is opened, changes status, or is closed by a fix PR (workflow Section 14).
 
-Last updated: 30 Nov 2026. 21 issues: 16 closed, 5 open.
+Last updated: 30 Nov 2026. 27 issues: 16 closed, 11 open.
 
 ## Rules
 
 - Every bug or request from the owner gets an issue before work starts. Title in the owner's words; body has steps, expected vs actual, screen, evidence and severity.
-- Labels: source (`reported-by-owner`, `found-in-review`, `found-by-ci`), `severity: high|medium|low`, `already-fixed` for issues filed after the fix merged, `blocked` when waiting on a source or the owner. Type labels (`bug`, `enhancement`, `documentation`, `process`) and topic labels (`demo-video`, `launch-assets`) are added where they fit.
+- Labels: source (`reported-by-owner`, `found-in-review`, `found-by-ci`), `severity: high|medium|low`, `already-fixed` for issues filed after the fix merged, `blocked` when waiting on a source or the owner. Type labels (`bug`, `enhancement`, `documentation`, `process`, `question`) and topic labels (`demo-video`, `launch-assets`) are added where they fit.
 - A fix PR references its issue (`Fixes #N`) and the issue closes when that PR merges. Issues backfilled after the fix were verified on `main` at c9476c0 before closing.
+- Evidence (frames from the owner's recordings, screenshots) lives in `issue-tracker/evidence/<date>-<source>/`; issue bodies link to it on `main`.
 - `demo-video` and `launch-assets` items have no PR because those files are kept outside the repo.
 
 ## Issues
@@ -36,3 +37,9 @@ Last updated: 30 Nov 2026. 21 issues: 16 closed, 5 open.
 | #25 | Rail layer is missing the Dedicated Freight Corridors and lines opened after 2016 | 29 Nov 2026 | found-in-review | medium | Open (blocked) | - |
 | #26 | Add migration and groundwater data layers | 29 Nov 2026 | found-in-review | low | Open (blocked) | - |
 | #27 | State-level indicators are behind the latest official releases (NFHS-6, PLFS 2025, CEA Aug 2026) | 29 Nov 2026 | found-in-review | medium | Open | - |
+| #29 | When I search for a place, I can't see where it is on the map: no name on it until I zoom in a lot | 30 Nov 2026 | reported-by-owner | medium | Open | - |
+| #30 | The bottom sheet for a searched wonder doesn't show its coordinates | 30 Nov 2026 | reported-by-owner | low | Open | - |
+| #31 | 3D view of a searched place opens very zoomed out; I have to zoom in a lot to see it | 30 Nov 2026 | reported-by-owner | high | Open | - |
+| #32 | Searching while in 3D: the sheet opens for the new place but the map stays where it was and drops back to 2D | 30 Nov 2026 | reported-by-owner | high | Open | - |
+| #33 | Airports have no name label in 3D, so I can't tell which airport I'm looking at | 30 Nov 2026 | reported-by-owner | medium | Open | - |
+| #34 | Search shows Pune twice, as a city and as a district: is that correct? | 30 Nov 2026 | reported-by-owner | low | Open | - |
