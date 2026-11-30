@@ -1,6 +1,7 @@
 // Failure reporter (web build on the Cloudflare site only). Sends browser-side failures to the site's own
 // /log endpoint (worker/index.js), which writes them to Workers Logs. It sends what failed, where in the code,
-// the page path, 2D or 3D and the window size; it adds no cookies, IDs or anything the visitor typed.
+// the page path, 2D or 3D, the window size and a random per-page-load visit ID; it adds no cookies, stored IDs or anything
+// the visitor typed.
 // The Worker adds the user-agent and country. The single-file build sends nothing.
 //
 // Imported first in main.ts so it is listening before any other module runs.
@@ -10,6 +11,9 @@
 const REPORT_HOSTS = ["indiaciv.3yp.workers.dev", "localhost", "127.0.0.1"];
 const MAX_PER_PAGE = 10; // a crash loop must not flood the logs
 const sent = new Set<string>();
+// A random ID for this page load only (never stored, not tied to a person or device), so the failure monitor can
+// tell "3 different visits" from "one visit reporting 3 times".
+const visit = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join("") + Date.now().toString(36).slice(-4);
 let count = 0;
 
 const enabled = import.meta.env.MODE === "web" && typeof window !== "undefined" && REPORT_HOSTS.includes(location.hostname);
@@ -37,6 +41,7 @@ export function report(kind: FailureKind, err?: unknown, extra?: Extra): void {
       view: document.body?.classList.contains("v3d") ? "3d" : "2d",
       vw: window.innerWidth, vh: window.innerHeight,
       extra,
+      visit,
     });
     // text/plain is a CORS-safelisted type, so no browser refuses the beacon over it
     let queued = false;

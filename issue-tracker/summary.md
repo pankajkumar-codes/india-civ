@@ -2,12 +2,13 @@
 
 One row per GitHub issue. Update this file in the same PR whenever an issue is opened, changes status, or is closed by a fix PR (workflow Section 14).
 
-Last updated: 30 Nov 2026. 29 issues: 24 closed, 5 open.
+Last updated: 30 Nov 2026. 30 issues: 25 closed, 5 open.
 
 ## Rules
 
 - Every bug or request from the owner gets an issue before work starts. Title in the owner's words; body has steps, expected vs actual, screen, evidence and severity.
-- Labels: source (`reported-by-owner`, `found-in-review`, `found-by-ci`), `severity: high|medium|low`, `already-fixed` for issues filed after the fix merged, `blocked` when waiting on a source or the owner. Type labels (`bug`, `enhancement`, `documentation`, `process`, `question`) and topic labels (`demo-video`, `launch-assets`) are added where they fit.
+- Issues labelled `reported-by-monitoring` are opened and updated automatically by the hourly failure monitor (docs/MONITORING.md); they are tracked on GitHub by that label, not in the table below.
+- Labels: source (`reported-by-owner`, `found-in-review`, `found-by-ci`, `reported-by-monitoring`), `severity: high|medium|low`, `already-fixed` for issues filed after the fix merged, `blocked` when waiting on a source or the owner. Type labels (`bug`, `enhancement`, `documentation`, `process`, `question`) and topic labels (`demo-video`, `launch-assets`) are added where they fit.
 - A fix PR references its issue (`Fixes #N`) and the issue closes when that PR merges. Issues backfilled after the fix were verified on `main` at c9476c0 before closing.
 - Evidence (frames from the owner's recordings, screenshots) lives in `issue-tracker/evidence/<date>-<source>/`; issue bodies link to it on `main`.
 - `demo-video` and `launch-assets` items have no PR because those files are kept outside the repo.
@@ -45,3 +46,4 @@ Last updated: 30 Nov 2026. 29 issues: 24 closed, 5 open.
 | #34 | Search shows Pune twice, as a city and as a district: is that correct? | 30 Nov 2026 | reported-by-owner | low | Closed | #36 |
 | #37 | Enable logging and traces in Cloudflare for any failure, so I know how many failures we get and can fix them | 30 Nov 2026 | reported-by-owner | high | Closed | #39 |
 | #38 | Stop hosting on Vercel and remove everything about Vercel from the repo, actions and CI | 30 Nov 2026 | reported-by-owner | low | Closed | #40 |
+| #41 | Monitor error logs automatically and raise real failures as GitHub issues, so I don't have to dig through logs | 30 Nov 2026 | reported-by-owner | medium | Closed | #42 |
