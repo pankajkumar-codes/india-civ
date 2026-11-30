@@ -207,7 +207,7 @@ TR 0.0 1.1 0.0 0.0 0.0 0.0 0.0
 """)
 cap = BRK[-1]["values"]
 ind("installed_capacity_mw", "Installed power capacity", "energy", "MW", True,
-    "Total installed generating capacity located in the state, all sectors (state, private, central) and sources including renewables, as on 31 Aug 2026 (CEA location-wise table).",
+    "Total installed generating capacity located in the state, all sectors (state, private, central) and sources including renewables, as on 31 Aug 2026 (CEA location-wise table). The capacity-by-source breakdown is older (31 Mar 2024), so the two do not add up.",
     "CEA — installed capacity, location-wise state-wise, as on 31/08/2026 (National Power Portal)", "31 Aug 2026",
     OFF["cea_aug2026"])
 ind("solar_capacity_mw", "Solar capacity", "energy", "MW", True,

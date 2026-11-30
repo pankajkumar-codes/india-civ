@@ -108,7 +108,6 @@ export const routeGeo: RouteGeo[] = routes.map((rt) => {
   return { id: rt.id, name: rt.name ?? "", kind: rt.kind, pts, trunk: real || rt.kind !== "rail" || pts.length >= 7, path, cum, len: cum[cum.length - 1], t: rt.t ?? 1, status: rt.status ?? "open", real, src: rt.src };
 }).filter((r) => r.pts.length > 1);
 
-// ---- rail network (data/railnet.json), one cached world-space Path2D per traffic class ----
 // ---- road network (data/roadnet.json, OpenStreetMap): one cached world-space Path2D per class (0 NH, 1 SH, 2 MDR) ----
 let _road: Path2D[] | null = null;
 function roadPaths(): Path2D[] {
@@ -126,6 +125,7 @@ function roadPaths(): Path2D[] {
   return _road;
 }
 
+// ---- rail network (data/railnet.json), one cached world-space Path2D per traffic class ----
 // index 4 = Dedicated Freight Corridors (f); OSM-only track (o) joins the secondary class so it shows at mid zoom
 let _rail: Path2D[] | null = null;
 function railPaths(): Path2D[] {

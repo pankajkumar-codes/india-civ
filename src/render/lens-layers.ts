@@ -268,9 +268,9 @@ export function layerLenses(): LensDef[] {
     const my = migrationInfo.year, chk = migrationInfo.check;
     const mig = (k: 0 | 1, id: string, name: string, short: string, desc: string) => {
       L.push(distNum({ id, name, short, group: "People", source: SRC.mig, stops: SEQ.move, get: (d) => migrationAt(d)?.v[k], fmt: (v) => `${fmtN(v, 1)}% of residents`, scale: "sqrt",
-        desc, note: `Census ${my} (latest district figures). ${chk}. Districts formed after ${my} show their parent district.`, hatchLabel: "no figure" }));
+        desc, note: `Census ${my} (latest district figures). ${chk}. Districts formed after ${my} show their parent district. In ${my} Telangana was part of Andhra Pradesh and Ladakh of Jammu and Kashmir, so moves between them count as within one state.`, hatchLabel: "no figure" }));
       L.push(stateNum({ id: id + ":state", name: name + " by state", short: short + " (state)", group: "People", source: SRC.mig, stops: SEQ.move,
-        get: (s) => migrationState(s)?.[k], fmt: (v) => `${fmtN(v, 1)}%`, desc, note: `Census ${my}; each state's value is summed from its districts.` }));
+        get: (s) => migrationState(s)?.[k], fmt: (v) => `${fmtN(v, 1)}%`, desc, note: `Census ${my}; each state's value is summed from its districts. In ${my} Telangana was part of Andhra Pradesh and Ladakh of Jammu and Kashmir, so moves between them count as within one state.` }));
     };
     mig(0, "migration", `Migrants, share of residents (${my})`, "Migrants", "People whose last place of residence was somewhere else (another village, town, district, state or country), as a share of everyone counted there (Census 2011, table D-02).");
     mig(1, "migration:inter", `Migrants from other states (${my})`, "From other states", "People whose last residence was in another Indian state, as a share of everyone counted there (Census 2011, table D-02).");

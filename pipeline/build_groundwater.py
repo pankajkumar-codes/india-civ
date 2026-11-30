@@ -68,7 +68,7 @@ def main():
                     if m:
                         st = st_of(m.group(2))
                         if st:
-                            s_rows[st] = float(m.group(3).split()[-1])
+                            s_rows[st] = round(float(m.group(3).split()[-1]), 1)
             elif "DYNAMIC GROUND WATER RESOURCES OF INDIA, 2025" in t:
                 lines = t.split("\n")
                 k = next((i for i, l in enumerate(lines) if l.startswith("DYNAMIC GROUND WATER RESOURCES OF INDIA")), None)

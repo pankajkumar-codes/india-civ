@@ -928,7 +928,7 @@
    "unit": "MW",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Total installed generating capacity located in the state, all sectors (state, private, central) and sources including renewables, as on 31 Aug 2026 (CEA location-wise table).",
+   "description": "Total installed generating capacity located in the state, all sectors (state, private, central) and sources including renewables, as on 31 Aug 2026 (CEA location-wise table). The capacity-by-source breakdown is older (31 Mar 2024), so the two do not add up.",
    "source": "CEA — installed capacity, location-wise state-wise, as on 31/08/2026 (National Power Portal)",
    "vintage": "31 Aug 2026",
    "values": {

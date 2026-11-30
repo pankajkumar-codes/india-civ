@@ -191,7 +191,7 @@ NEW = {
 # Extra data notes for districts whose extent differs from a single OSM polygon or Census 2011 district
 DATA_NOTES = {
     ("AR", "Papum Pare"): "Includes Itanagar Capital Complex (Itanagar and Naharlagun), which the Local Government Directory (read 30 Nov 2026) does not list as a separate district.",
-    ("PY", "Puducherry"): "The Local Government Directory (read 30 Nov 2026) counts Mahe and Yanam as sub-districts of Puducherry district, so they are part of it here. Its area and NFHS-5 figures are for the Puducherry region only.",
+    ("PY", "Puducherry"): "The Local Government Directory (read 30 Nov 2026) counts Mahe and Yanam as sub-districts of Puducherry district, so they are part of it here. Its area, NFHS-5 and groundwater figures are for the Puducherry region only.",
 }
 
 # Where walking the parent chain gives the wrong Census 2011 district (territory came from elsewhere)

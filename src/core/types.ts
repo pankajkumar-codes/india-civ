@@ -95,11 +95,11 @@ export interface Wonder { id: string; name: string; lat: number; lon: number; ki
 export interface Resource { id: string; kind: string; lat: number; lon: number; label?: string } // kind: coal, iron, oil, gas, tea, coffee, spices, cotton, rice, wheat, sugarcane, bauxite, diamonds, gold, fish, rubber, jute, uranium, marble
 export interface Infra { id: string; kind: "port" | "airport" | "power-coal" | "power-hydro" | "power-nuclear" | "power-solar" | "power-wind" | "dam" | "spaceport" | "iit" | "iim" | "refinery"; name: string; lat: number; lon: number; capacity?: string }
 export interface Route { id: string; kind: "rail" | "expressway" | "air"; name?: string; cities: string[]; /** real alignment, [lon, lat] */ path?: [number, number][]; status?: string; /** traffic weight (air: operating airlines in the 2014 OpenFlights snapshot) */ t?: number; airports?: string[]; /** air: "openflights" (2014 snapshot) or "curated" (hand-added since, unverified) */ src?: "openflights" | "curated" } // city ids in order
-/** data/railnet.json: the rail network as polylines; t = trains per day class source count, p = flat [lon, lat, ...];
- *  f = 1: Dedicated Freight Corridor (freight only, OpenStreetMap); o = 1: track the 2015-16 timetable does not trace (OpenStreetMap) */
 /** data/roadnet.json: main roads from OpenStreetMap; c = class index into classes ("nh", "sh", "mdr");
  *  p = delta-encoded integers in 1/q degree: [lon0, lat0, dlon1, dlat1, ...] */
 export interface RoadNet { source: string; license: string; date: string; classes: string[]; q: number; km: number[]; lines: { c: number; p: number[] }[] }
+/** data/railnet.json: the rail network as polylines; t = trains per day class source count, p = flat [lon, lat, ...];
+ *  f = 1: Dedicated Freight Corridor (freight only, OpenStreetMap); o = 1: track the 2015-16 timetable does not trace (OpenStreetMap) */
 export interface RailNet { source: string; license: string; km: number; stations: number; osm?: { date: string; dfcKm: number; addedKm: number }; lines: { t: number; p: number[]; f?: 1; o?: 1 }[] }
 
 // data/*.json files: states.json StateInfo[], cities.json City[], wonders.json Wonder[], resources.json Resource[], infra.json Infra[], routes.json Route[]

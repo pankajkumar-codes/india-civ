@@ -108,23 +108,23 @@ def census():
                 names[did].append(name)
             else:
                 acc[did] = (raw, name); names[did] = [name]
-        for did, (a, _) in acc.items():
-            P, M, F = a["TOT_P"], a["TOT_M"], a["TOT_F"]
-            area = a["AREA"]
-            c = {"population": P, "male": M, "female": F,
-                 "literacy": round(100 * a["P_LIT"] / (P - a["P_06"]), 1),
-                 "sexRatio": round(1000 * F / M), "childSexRatio": round(1000 * a["F_06"] / a["M_06"]),
-                 "urbanPct": round(100 * a["URB_P"] / P, 1),
-                 "density": round(P / area) if area else None,
-                 "scPct": round(100 * a["P_SC"] / P, 1), "stPct": round(100 * a["P_ST"] / P, 1),
-                 "households": a["No_HH"], "workersPct": round(100 * a["TOT_WORK_P"] / P, 1)}
-            if a["rel"]:
-                rp = {k: 100 * a["rel"][k] / P for k, _ in REL_KEYS}
-                rp["Other/not stated"] = max(0.0, 100 - sum(rp.values()))
-                c["religion"] = {k: round(v, 2) for k, v in rp.items()}
-            if c["density"] is None:
-                del c["density"]
-            out[did] = (c, area, " + ".join(sorted(names[did], key=lambda n: (n in MERGED_NAMES, n))))
+    for did, (a, _) in acc.items():
+        P, M, F = a["TOT_P"], a["TOT_M"], a["TOT_F"]
+        area = a["AREA"]
+        c = {"population": P, "male": M, "female": F,
+             "literacy": round(100 * a["P_LIT"] / (P - a["P_06"]), 1),
+             "sexRatio": round(1000 * F / M), "childSexRatio": round(1000 * a["F_06"] / a["M_06"]),
+             "urbanPct": round(100 * a["URB_P"] / P, 1),
+             "density": round(P / area) if area else None,
+             "scPct": round(100 * a["P_SC"] / P, 1), "stPct": round(100 * a["P_ST"] / P, 1),
+             "households": a["No_HH"], "workersPct": round(100 * a["TOT_WORK_P"] / P, 1)}
+        if a["rel"]:
+            rp = {k: 100 * a["rel"][k] / P for k, _ in REL_KEYS}
+            rp["Other/not stated"] = max(0.0, 100 - sum(rp.values()))
+            c["religion"] = {k: round(v, 2) for k, v in rp.items()}
+        if c["density"] is None:
+            del c["density"]
+        out[did] = (c, area, " + ".join(sorted(names[did], key=lambda n: (n in MERGED_NAMES, n))))
     return out, unmatched
 
 
