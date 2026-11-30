@@ -10,13 +10,14 @@ import { setLens } from "./hud";
 import { $, esc, fmtBig } from "./hud";
 import { select, setStateTab } from "./panel";
 
-interface Item { name: string; sub: string; icon: string; sel: Selection; rank: number; year?: number; norm: string; act?: () => void }
+interface Item { name: string; sub: string; icon: string; sel: Selection; rank: number; year?: number; norm: string; act?: () => void; match?: string }
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
 let items: Item[] = [];
 function build() {
   const ic = (n: string, c: string, sh: "circle" | "hex" | "diamond" = "circle") => badgeURL(n, c, 22, sh);
   const cityIcon = ic("government", "#14213a"), stateIcon = ic("heritage", "#3f7fb6", "hex");
-  const add = (it: Omit<Item, "norm">) => items.push({ ...it, norm: norm(it.name) });
+  // match: the text a query is scored against when it differs from the shown name ("Pune district" is found as "Pune")
+  const add = (it: Omit<Item, "norm">) => items.push({ ...it, norm: norm(it.match ?? it.name) });
   for (const c of cities) add({ name: c.name, sub: `City · ${stateById.get(c.state)?.name ?? c.state} · ${fmtBig(c.population)}`, icon: cityIcon, sel: { kind: "city", id: c.id }, rank: 5 - c.tier });
   const seen = new Set<string>();
   for (const s of states) { seen.add(s.id); add({ name: s.name, sub: s.type === "ut" ? "Union territory" : "State", icon: stateIcon, sel: { kind: "state", id: s.id }, rank: 4.5 }); }
@@ -40,7 +41,7 @@ function build() {
   }
   const distIcon = ic("district", "#5a4a7a", "hex");
   // "Pune district", not a second bare "Pune" under the city of the same name (the district is the whole area around it)
-  for (const d of districts) add({ name: `${d.name} district`, sub: `District · ${stateById.get(d.state)?.name ?? d.state}${d.hq && d.hq !== d.name ? " · HQ " + d.hq : ""}${d.census2011?.population ? " · " + fmtBig(d.census2011.population) : ""}`, icon: distIcon, sel: { kind: "district", id: d.id }, rank: 3.2 });
+  for (const d of districts) add({ name: `${d.name} district`, match: d.name, sub: `District · ${stateById.get(d.state)?.name ?? d.state}${d.hq && d.hq !== d.name ? " · HQ " + d.hq : ""}${d.census2011?.population ? " · " + fmtBig(d.census2011.population) : ""}`, icon: distIcon, sel: { kind: "district", id: d.id }, rank: 3.2 });
   for (const m of military) add({ name: m.name, sub: `Defence · ${m.branch.replace(/-/g, " ")}`, icon: ic("military", MIL_COLOR[m.branch] ?? "#4b5320", "diamond"), sel: { kind: "military", id: m.id }, rank: 0.8 });
   const lensIcon = (stops?: string[]) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><defs><linearGradient id='g'>${(stops ?? ["#888", "#ccc"]).map((c, i, a) => `<stop offset='${i / Math.max(1, a.length - 1)}' stop-color='${c}'/>`).join("")}</linearGradient></defs><rect x='2' y='6' width='18' height='10' rx='3' fill='url(#g)' stroke='#3a2a10'/></svg>`)}`;
   for (const l of LENSES) add({ name: l.name, sub: `Lens · ${l.group} · ${l.level}`, icon: lensIcon(l.stops), sel: null, rank: 1.8, act: () => setLens(l.id) });
@@ -48,6 +49,8 @@ function build() {
 }
 function score(it: Item, q: string): number {
   const n = it.norm;
+  // "pune dis…" still finds "Pune district": the shown name, typed past its own name
+  if (it.match && q.length > n.length && q.startsWith(n + " ") && norm(it.name).startsWith(q)) return 90 + it.rank;
   if (n === q) return 100 + it.rank;
   if (n.startsWith(q)) return 80 + it.rank - n.length * 0.01;
   if (n.split(" ").some((w) => w.startsWith(q))) return 60 + it.rank;

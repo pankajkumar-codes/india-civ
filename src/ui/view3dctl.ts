@@ -14,6 +14,7 @@ let last3D: { cam: import("../view3d/index").View3DCamera; cx: number; cy: numbe
 let colorsOf: (() => { css: string[] }) | null = null;
 let selectFn: ((sel: { kind: string; id: string } | null) => void) | null = null;
 let focusFn: (() => Focus3D | null) | null = null;
+const AREA = new Set(["state", "district", "empire", "city"]);
 
 export function init3D(opts: { colors: () => { css: string[] }; select: (sel: { kind: string; id: string } | null) => void; focus?: () => Focus3D | null }) {
   colorsOf = opts.colors; selectFn = opts.select; focusFn = opts.focus ?? null;
@@ -21,7 +22,7 @@ export function init3D(opts: { colors: () => { css: string[] }; select: (sel: { 
   document.getElementById("z3d")?.addEventListener("click", () => { if (!app.view3d) void enter3D(); });
   on("lens", () => applyLens()); on("legendRange", () => applyLens()); on("elYear", () => applyLens());
   window.addEventListener("resize", () => { handle?.resize(); syncCenter(); });
-  on("select", () => syncCenter());
+  on("select", () => { syncCenter(); if (!app.selection) handle?.clearFocus(); });
 }
 export const is3D = () => app.view3d;
 /** keep the 3D camera's target in the part of the screen the info panel / bottom sheet leaves visible */
@@ -49,11 +50,15 @@ export async function enter3D() {
     saved = { cx: app.cx, cy: app.cy, s: app.s };
     if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
     const box = $("view3d"); box.hidden = false;
+    const restoreView = last3D && Math.hypot(last3D.cx - app.cx, last3D.cy - app.cy) < 0.5 && Math.abs(last3D.s / app.s - 1) < 0.01 ? last3D.cam : undefined;
+    // a selected point (wonder, airport, site...) is flown to close up; areas and cities keep the city dive, and coming back
+    // to an unmoved map restores the 3D camera as the user left it
+    const fp = restoreView ? null : focusFn?.() ?? null;
     handle = mod.mount3D(box, {
       initialFocus: { x: app.cx, y: app.cy, zoom: app.s },
       focusCity: app.selection?.kind === "city" ? app.selection.id : undefined,
-      focusPlace: focusFn?.() ?? undefined,
-      restoreView: last3D && Math.hypot(last3D.cx - app.cx, last3D.cy - app.cy) < 0.5 && Math.abs(last3D.s / app.s - 1) < 0.01 ? last3D.cam : undefined,
+      focusPlace: fp && !AREA.has(fp.kind) ? fp : undefined,
+      restoreView,
       onSelectCity: (id) => selectFn?.({ kind: "city", id }),
       onSelectHex: (c, r) => { const i = idx(c, r); const d = districtIdOf(districtIdx[i]); if (d) selectFn?.({ kind: "district", id: d }); },
       onExit: () => exit3D(),
@@ -79,7 +84,10 @@ export function exit3D() {
   document.body.classList.remove("v3d");
   const btn = $("btn3d"); btn.textContent = "3D"; btn.setAttribute("aria-pressed", "false"); btn.title = "Switch to the 3D diorama view";
   if (v && isFinite(v.x) && isFinite(v.y) && isFinite(v.s)) {
-    app.cx = v.x; app.cy = v.y; app.s = Math.max(minScale(), Math.min(maxScale(), v.s)); saved = null;
+    app.s = Math.max(minScale(), Math.min(maxScale(), v.s)); saved = null;
+    // the 3D target sat in the middle of the area the panel leaves visible: keep it there in 2D (same rule as select())
+    const o = app.selection ? panelInsets() : { offX: 0, offY: 0 };
+    app.cx = v.x + o.offX / app.s; app.cy = v.y + o.offY / app.s;
     last3D = { cam: { x: v.x, y: v.y, dist: v.dist, polar: v.polar, azim: v.azim }, cx: app.cx, cy: app.cy, s: app.s };
     emit("camera");
   } else if (saved) { app.cx = saved.cx; app.cy = saved.cy; app.s = saved.s; saved = null; emit("camera"); }

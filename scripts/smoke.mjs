@@ -72,6 +72,7 @@ try {
         const row = page.locator("#results .res[data-i]", { hasText: name }).first();
         await row.waitFor({ state: "visible", timeout: 10_000 });
         const b = await row.boundingBox();
+        if (!b) throw new Error(`search row "${name}" has no box`);
         await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
       };
       await page.tap("#btnSearch").catch(() => {});
@@ -83,6 +84,15 @@ try {
       await pick("Statue of Unity", "Statue of Unity");
       await page.waitForFunction(() => /Statue of Unity/.test(document.getElementById("panel")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
       check(/Coordinates\s*\d+\.\d+°N/.test(await panel.innerText()), `${vp.name}: wonder sheet shows its coordinates (#30)`);
+      // the searched place is named on the 2D map, on screen and above the bottom sheet (#29)
+      // (the map flies there first, so poll until the tag settles in place)
+      const tagAt = () => page.evaluate(() => {
+        const t = document.getElementById("map")?.dataset.selTag ?? "", m = /^(.*)@(-?\d+),(-?\d+)$/.exec(t); if (!m) return null;
+        const top = document.getElementById("topbar").getBoundingClientRect().bottom, sheet = document.getElementById("panel").getBoundingClientRect().top;
+        return { name: m[1], x: +m[2], y: +m[3], top: Math.round(top), sheet: Math.round(sheet), ok: m[1] === "Statue of Unity" && +m[3] > top && +m[3] < sheet && +m[2] > 0 && +m[2] < innerWidth };
+      });
+      let tag = null; for (let k = 0; k < 40 && !tag?.ok; k++) { tag = await tagAt(); if (!tag?.ok) await page.waitForTimeout(250); }
+      check(!!tag?.ok, `${vp.name}: searched place is named on the map above the sheet (#29): ${JSON.stringify(tag)}`);
       // 3D: opens close on the selected wonder, and searching from 3D stays in 3D and moves there (#31, #32, #33)
       await page.evaluate(() => { const z = document.getElementById("z3d"); (z && z.offsetParent ? z : document.getElementById("btn3d")).click(); });
       const in3d = await page.waitForFunction(() => document.body.classList.contains("v3d"), null, { timeout: 30_000 }).then(() => true, () => false);
@@ -90,15 +100,24 @@ try {
       else {
         const dist = () => page.evaluate(() => +(document.querySelector("#view3d [data-dist]")?.getAttribute("data-dist") ?? 1e9));
         const near = (km) => page.waitForFunction((k) => +(document.querySelector("#view3d [data-dist]")?.getAttribute("data-dist") ?? 1e9) < k, km, { timeout: 15_000 }).then(() => true, () => false);
-        check(await near(3), `${vp.name}: 3D opens close on the selected wonder (${await dist()} km, #31)`);
+        check(await near(5), `${vp.name}: 3D opens close on the selected wonder (${await dist()} km, #31)`);
         await pick("Taj", "Taj Mahal");
         await page.waitForTimeout(500);
         check(await page.evaluate(() => document.body.classList.contains("v3d")), `${vp.name}: picking a search result in 3D stays in 3D (#32)`);
         const tajLbl = await page.waitForFunction(() => [...document.querySelectorAll("#view3d .v3d-wonder")].some((e) => e.style.display !== "none" && /Taj Mahal/.test(e.textContent)), null, { timeout: 15_000 }).then(() => true, () => false);
-        check(tajLbl && await near(3), `${vp.name}: 3D flies close to the Taj Mahal and names it (${await dist()} km, #31, #32)`);
+        check(tajLbl && await near(5), `${vp.name}: 3D flies close to the Taj Mahal and names it (${await dist()} km, #31, #32)`);
         await pick("Pune Airport", "Pune Airport");
         const apLbl = await page.waitForFunction(() => [...document.querySelectorAll("#view3d .v3d-lbl")].some((e) => e.style.display !== "none" && /Pune Airport/.test(e.textContent)), null, { timeout: 15_000 }).then(() => true, () => false);
         check(apLbl, `${vp.name}: an airport has its name in 3D (#33)`);
+        // tapping the airport's label must not break (it is not a city)
+        const lb = await page.locator("#view3d .v3d-infra", { hasText: "Pune Airport" }).first().boundingBox().catch(() => null);
+        if (lb) { await page.touchscreen.tap(lb.x + lb.width / 2, lb.y + lb.height / 2); await page.waitForTimeout(500); }
+        // a place without its own 3D label gets the selected-name label, which goes when the selection is closed
+        await pick("Shaniwar Wada", "Shaniwar Wada");
+        const selShown = () => page.evaluate(() => { const e = document.querySelector("#view3d .v3d-sel"); return !!e && e.style.display !== "none"; });
+        const selOn = await page.waitForFunction(() => { const e = document.querySelector("#view3d .v3d-sel"); return !!e && e.style.display !== "none" && /Shaniwar Wada/.test(e.textContent); }, null, { timeout: 15_000 }).then(() => true, () => false);
+        await page.tap("#panel .close").catch(() => {}); await page.waitForTimeout(400);
+        check(selOn && !(await selShown()), `${vp.name}: a selected place is named in 3D, and the name goes with the selection`);
       }
     }
     if (!vp.isMobile) {

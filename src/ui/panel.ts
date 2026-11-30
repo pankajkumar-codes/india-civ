@@ -97,7 +97,8 @@ export function selFocus(sel: Selection): Focus3D | null {
   const by = <T extends { name: string }>(l: T[], k: keyof T) => l.find((o) => o[k] === sel.id)?.name;
   const name = sel.kind === "wonder" ? by(wonders, "id") : sel.kind === "infra" ? by(infra, "id") : sel.kind === "site" ? by(history.sites, "id")
     : sel.kind === "park" ? by(nature.parks, "id") : sel.kind === "military" ? by(military, "id") : sel.kind === "resource" ? (resources.find((r) => r.id === sel.id)?.label ?? undefined)
-    : sel.kind === "peak" ? sel.id : sel.kind === "city" ? cityById.get(sel.id)?.name : undefined;
+    : sel.kind === "peak" ? sel.id : sel.kind === "city" ? cityById.get(sel.id)?.name
+    : sel.kind === "hazard" ? hazards.events.find((e) => e.id === sel.id)?.name : undefined;
   return { x: p[0], y: p[1], kind: sel.kind, name };
 }
 /** "12.34°N, 56.78°E" from an item's own lat/lon */
