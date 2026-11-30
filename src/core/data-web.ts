@@ -1,4 +1,4 @@
-// Web (Vercel) build: data JSON ships as separate content-hashed assets (long-cacheable), fetched in parallel at boot.
+// Web (hosted) build: data JSON ships as separate content-hashed assets (long-cacheable), fetched in parallel at boot.
 const urls = import.meta.glob(
   ["../../data/world.json", "../../data/states.json", "../../data/cities.json", "../../data/wonders.json", "../../data/resources.json",
    "../../data/infra.json", "../../data/routes.json", "../../data/history.json", "../../data/culture.json", "../../data/nature.json",
