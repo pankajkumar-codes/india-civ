@@ -30,6 +30,10 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      - name: Failure monitor unit tests (grouping, noise filter, threshold, issue text)
+        run: |
+          node --test scripts/monitor/*.test.mjs
+          FIXTURE=scripts/monitor/fixture.json FIXTURE_DEPLOYS='["2026-11-30T14:55:00Z"]' DRY_RUN=1 node scripts/monitor/run.mjs
       - name: Type check and build the website (tsc + vite build --mode web)
         run: npm run build:web
       - name: Build the single-file offline version

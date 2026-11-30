@@ -102,13 +102,13 @@ The site is served from Cloudflare Workers at https://indiaciv.3yp.workers.dev/:
 - Build command: `npm run build:web` (Node 22, the same version CI uses)
 - Deploy: `wrangler deploy` with the settings in [`wrangler.jsonc`](wrangler.jsonc) (worker `indiaciv`, code `worker/index.js`, assets from `dist-web/`)
 - Cache headers come from [`public/_headers`](public/_headers): hashed files under `/assets/` are cached for a year, the page itself is always revalidated.
-- Failure monitoring: static files are served before the Worker runs; the Worker receives failure reports from visitors' browsers at `POST /log` (`src/core/report.ts`) and logs paths that match no file. Workers Logs and Traces are on. [docs/MONITORING.md](docs/MONITORING.md) explains what is recorded (the failure reports carry no IP address, cookies or typed text; Cloudflare's own request logs may) and where to see and count failures in the Cloudflare dashboard.
+- Failure monitoring: static files are served before the Worker runs; the Worker receives failure reports from visitors' browsers at `POST /log` (`src/core/report.ts`) and logs paths that match no file. Workers Logs and Traces are on, and an hourly GitHub Action turns real visitors' repeated failures into GitHub issues. [docs/MONITORING.md](docs/MONITORING.md) explains what is recorded (the failure reports carry no IP address, cookies or typed text; Cloudflare's own request logs may) and where to see and count failures in the Cloudflare dashboard.
 
 ## Continuous integration
 
 Every pull request to `main` runs `.github/workflows/ci.yml`, three jobs that branch protection requires:
 
-- **build**: `npm ci`, `npm run build:web` (TypeScript check + web build) and `npm run build` (offline single file)
+- **build**: `npm ci`, the failure-monitor unit tests (`node --test scripts/monitor/*.test.mjs`), `npm run build:web` (TypeScript check + web build) and `npm run build` (offline single file)
 - **data-validation**: `data/validate.py`, `validate_history.py`, `validate_advisors.py`, `validate_layers.py`
 - **ui-smoke**: `npm run smoke` serves the built site and checks, at desktop and phone sizes, that the map is painted, search opens a city panel, an uncaught error is reported to `/log` once and no other page errors occur
 
