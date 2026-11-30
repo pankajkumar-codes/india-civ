@@ -2,9 +2,10 @@
 import { app, emit, on } from "../state";
 import { districtIdOf, districtIdx, idx, stateIdx, isWater, terrain } from "../core/world";
 import { lensById } from "../render/lens";
-import type { View3DHandle } from "../view3d/index";
+import type { View3DHandle, Focus3D } from "../view3d/index";
 import { $ } from "./hud";
 import { minScale, maxScale } from "../view";
+import { panelInsets } from "./mobile";
 
 let handle: View3DHandle | null = null, loading = false;
 let saved: { cx: number; cy: number; s: number } | null = null;
@@ -12,15 +13,23 @@ let saved: { cx: number; cy: number; s: number } | null = null;
 let last3D: { cam: import("../view3d/index").View3DCamera; cx: number; cy: number; s: number } | null = null;
 let colorsOf: (() => { css: string[] }) | null = null;
 let selectFn: ((sel: { kind: string; id: string } | null) => void) | null = null;
+let focusFn: (() => Focus3D | null) | null = null;
 
-export function init3D(opts: { colors: () => { css: string[] }; select: (sel: { kind: string; id: string } | null) => void }) {
-  colorsOf = opts.colors; selectFn = opts.select;
+export function init3D(opts: { colors: () => { css: string[] }; select: (sel: { kind: string; id: string } | null) => void; focus?: () => Focus3D | null }) {
+  colorsOf = opts.colors; selectFn = opts.select; focusFn = opts.focus ?? null;
   $("btn3d").addEventListener("click", () => (app.view3d ? exit3D() : enter3D()));
   document.getElementById("z3d")?.addEventListener("click", () => { if (!app.view3d) void enter3D(); });
   on("lens", () => applyLens()); on("legendRange", () => applyLens()); on("elYear", () => applyLens());
-  window.addEventListener("resize", () => handle?.resize());
+  window.addEventListener("resize", () => { handle?.resize(); syncCenter(); });
+  on("select", () => syncCenter());
 }
 export const is3D = () => app.view3d;
+/** keep the 3D camera's target in the part of the screen the info panel / bottom sheet leaves visible */
+function syncCenter() {
+  if (!handle) return;
+  const o = app.selection ? panelInsets() : { offX: 0, offY: 0 };
+  handle.setCenterOffset(o.offX, o.offY);
+}
 /** fly the 3D camera (if active) to world km x,y */
 export function fly3D(x: number, y: number, dist?: number) { if (handle) handle.flyTo(x, y, dist); }
 
@@ -43,6 +52,7 @@ export async function enter3D() {
     handle = mod.mount3D(box, {
       initialFocus: { x: app.cx, y: app.cy, zoom: app.s },
       focusCity: app.selection?.kind === "city" ? app.selection.id : undefined,
+      focusPlace: focusFn?.() ?? undefined,
       restoreView: last3D && Math.hypot(last3D.cx - app.cx, last3D.cy - app.cy) < 0.5 && Math.abs(last3D.s / app.s - 1) < 0.01 ? last3D.cam : undefined,
       onSelectCity: (id) => selectFn?.({ kind: "city", id }),
       onSelectHex: (c, r) => { const i = idx(c, r); const d = districtIdOf(districtIdx[i]); if (d) selectFn?.({ kind: "district", id: d }); },
@@ -51,7 +61,7 @@ export async function enter3D() {
     app.view3d = true; document.body.classList.add("v3d");
     document.getElementById("loading")?.remove(); document.getElementById("intro")?.remove();
     btn.setAttribute("aria-pressed", "true"); btn.title = "Back to the 2D map";
-    applyLens();
+    applyLens(); syncCenter();
     emit("view3d");
   } catch (e) {
     console.error("3D view failed", e);
@@ -75,8 +85,8 @@ export function exit3D() {
   } else if (saved) { app.cx = saved.cx; app.cy = saved.cy; app.s = saved.s; saved = null; emit("camera"); }
   app.dirty = true; emit("view3d");
 }
-/** called by select(): keep the 3D camera following selections */
-export function follow3D(x: number, y: number) { if (app.view3d && handle) handle.flyTo(x, y); }
+/** called by select(): keep the 3D camera following selections, close enough to see the place */
+export function follow3D(p: Focus3D) { if (app.view3d && handle) handle.focusOn(p); }
 
 let toastT = 0;
 export function toast(msg: string) {

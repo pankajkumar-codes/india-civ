@@ -63,6 +63,44 @@ try {
     await panel.waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
     const text = (await panel.isVisible()) ? await panel.innerText() : "";
     check(/Mumbai/i.test(text), `${vp.name}: search "Mumbai" opens the city panel`);
+    if (vp.isMobile) {
+      // phone search: pick results with a real tap, the way a finger does (a tap's click used to fall through the closing
+      // list onto the 3D view's "Back to 2D" button, #32)
+      const pick = async (q, name) => {
+        await page.tap("#btnSearch").catch(() => {});
+        await page.fill("#search", q);
+        const row = page.locator("#results .res[data-i]", { hasText: name }).first();
+        await row.waitFor({ state: "visible", timeout: 10_000 });
+        const b = await row.boundingBox();
+        await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+      };
+      await page.tap("#btnSearch").catch(() => {});
+      await page.fill("#search", "Pune");
+      await page.waitForSelector("#results .res[data-i]", { timeout: 10_000 });
+      const rows = await page.$$eval("#results .res[data-i] .nm", (els) => els.map((e) => e.textContent));
+      check(rows.includes("Pune") && rows.includes("Pune district"), `${vp.name}: "Pune" lists the city and "Pune district" (#34): ${rows.slice(0, 4).join(" / ")}`);
+      await page.press("#search", "Escape");
+      await pick("Statue of Unity", "Statue of Unity");
+      await page.waitForFunction(() => /Statue of Unity/.test(document.getElementById("panel")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
+      check(/Coordinates\s*\d+\.\d+°N/.test(await panel.innerText()), `${vp.name}: wonder sheet shows its coordinates (#30)`);
+      // 3D: opens close on the selected wonder, and searching from 3D stays in 3D and moves there (#31, #32, #33)
+      await page.evaluate(() => { const z = document.getElementById("z3d"); (z && z.offsetParent ? z : document.getElementById("btn3d")).click(); });
+      const in3d = await page.waitForFunction(() => document.body.classList.contains("v3d"), null, { timeout: 30_000 }).then(() => true, () => false);
+      if (!in3d) console.log("SKIP 3D checks: the 3D view did not start in this browser (no WebGL)");
+      else {
+        const dist = () => page.evaluate(() => +(document.querySelector("#view3d [data-dist]")?.getAttribute("data-dist") ?? 1e9));
+        const near = (km) => page.waitForFunction((k) => +(document.querySelector("#view3d [data-dist]")?.getAttribute("data-dist") ?? 1e9) < k, km, { timeout: 15_000 }).then(() => true, () => false);
+        check(await near(3), `${vp.name}: 3D opens close on the selected wonder (${await dist()} km, #31)`);
+        await pick("Taj", "Taj Mahal");
+        await page.waitForTimeout(500);
+        check(await page.evaluate(() => document.body.classList.contains("v3d")), `${vp.name}: picking a search result in 3D stays in 3D (#32)`);
+        const tajLbl = await page.waitForFunction(() => [...document.querySelectorAll("#view3d .v3d-wonder")].some((e) => e.style.display !== "none" && /Taj Mahal/.test(e.textContent)), null, { timeout: 15_000 }).then(() => true, () => false);
+        check(tajLbl && await near(3), `${vp.name}: 3D flies close to the Taj Mahal and names it (${await dist()} km, #31, #32)`);
+        await pick("Pune Airport", "Pune Airport");
+        const apLbl = await page.waitForFunction(() => [...document.querySelectorAll("#view3d .v3d-lbl")].some((e) => e.style.display !== "none" && /Pune Airport/.test(e.textContent)), null, { timeout: 15_000 }).then(() => true, () => false);
+        check(apLbl, `${vp.name}: an airport has its name in 3D (#33)`);
+      }
+    }
     if (!vp.isMobile) {
       // election history: a shared link opens the year, and the legend's next button steps to the following election
       await page.goto("about:blank"); await page.goto(url + "#lens=elhist:ls&ey=1977", { waitUntil: "load" });

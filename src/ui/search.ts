@@ -39,7 +39,8 @@ function build() {
     } });
   }
   const distIcon = ic("district", "#5a4a7a", "hex");
-  for (const d of districts) add({ name: d.name, sub: `District · ${stateById.get(d.state)?.name ?? d.state}${d.hq && d.hq !== d.name ? " · HQ " + d.hq : ""}${d.census2011?.population ? " · " + fmtBig(d.census2011.population) : ""}`, icon: distIcon, sel: { kind: "district", id: d.id }, rank: 3.2 });
+  // "Pune district", not a second bare "Pune" under the city of the same name (the district is the whole area around it)
+  for (const d of districts) add({ name: `${d.name} district`, sub: `District · ${stateById.get(d.state)?.name ?? d.state}${d.hq && d.hq !== d.name ? " · HQ " + d.hq : ""}${d.census2011?.population ? " · " + fmtBig(d.census2011.population) : ""}`, icon: distIcon, sel: { kind: "district", id: d.id }, rank: 3.2 });
   for (const m of military) add({ name: m.name, sub: `Defence · ${m.branch.replace(/-/g, " ")}`, icon: ic("military", MIL_COLOR[m.branch] ?? "#4b5320", "diamond"), sel: { kind: "military", id: m.id }, rank: 0.8 });
   const lensIcon = (stops?: string[]) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><defs><linearGradient id='g'>${(stops ?? ["#888", "#ccc"]).map((c, i, a) => `<stop offset='${i / Math.max(1, a.length - 1)}' stop-color='${c}'/>`).join("")}</linearGradient></defs><rect x='2' y='6' width='18' height='10' rx='3' fill='url(#g)' stroke='#3a2a10'/></svg>`)}`;
   for (const l of LENSES) add({ name: l.name, sub: `Lens · ${l.group} · ${l.level}`, icon: lensIcon(l.stops), sel: null, rank: 1.8, act: () => setLens(l.id) });
@@ -90,6 +91,10 @@ export function initSearch() {
     else if (e.key === "Enter") { e.preventDefault(); go(res[active]); }
     else if (e.key === "Escape") { inp.value = ""; box.classList.remove("open"); inp.blur(); }
   });
-  box.addEventListener("pointerdown", (e) => { const el = (e.target as HTMLElement).closest<HTMLElement>(".res[data-i]"); if (el) { e.preventDefault(); go(res[+el.dataset.i!]); } });
+  // pick on click, not pointerdown: closing the list on pointerdown let the tap's click land on whatever was under it
+  // (on phones in 3D that was "Back to 2D", so the sheet showed the new place while the map dropped to 2D where it was)
+  const resAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>(".res[data-i]");
+  box.addEventListener("pointerdown", (e) => { if (resAt(e)) e.preventDefault(); }); // keep focus so blur doesn't close the list first
+  box.addEventListener("click", (e) => { const el = resAt(e); if (el) { e.preventDefault(); e.stopPropagation(); go(res[+el.dataset.i!]); } });
   inp.addEventListener("blur", () => setTimeout(() => box.classList.remove("open"), 150));
 }

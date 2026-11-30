@@ -576,14 +576,16 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   const sel = app.selection;
   if (sel) {
     let p: [number, number] | null = null;
+    // the selected place's name, drawn by the highlight at any zoom: a searched place must be findable on the map
+    let selName: string | undefined;
     if (sel.kind === "city") { const g = cityGeoById.get(sel.id); if (g) p = [g.x, g.y]; }
-    else if (sel.kind === "wonder") p = wonderGeo.find((g) => g.w.id === sel.id)?.p ?? null;
-    else if (sel.kind === "site") p = siteGeo.find((g) => g.s.id === sel.id)?.xy ?? null;
-    else if (sel.kind === "park") p = parkGeo.find((g) => g.p.id === sel.id)?.xy ?? null;
-    else if (sel.kind === "infra") p = infraGeo.find((g) => g.f.id === sel.id)?.p ?? null;
-    else if (sel.kind === "peak") p = peakGeo.find((g) => g.p.name === sel.id)?.xy ?? null;
-    else if (sel.kind === "resource") p = resGeo.find((g) => g.r.id === sel.id)?.p ?? null;
-    else if (sel.kind === "military") p = (_mil ??= milGeo()).find((g) => g.m.id === sel.id)?.xy ?? null;
+    else if (sel.kind === "wonder") { const g = wonderGeo.find((g) => g.w.id === sel.id); p = g?.p ?? null; selName = g?.w.name; }
+    else if (sel.kind === "site") { const g = siteGeo.find((g) => g.s.id === sel.id); p = g?.xy ?? null; selName = g?.s.name; }
+    else if (sel.kind === "park") { const g = parkGeo.find((g) => g.p.id === sel.id); p = g?.xy ?? null; selName = g?.p.name; }
+    else if (sel.kind === "infra") { const g = infraGeo.find((g) => g.f.id === sel.id); p = g?.p ?? null; selName = g?.f.name; }
+    else if (sel.kind === "peak") { const g = peakGeo.find((g) => g.p.name === sel.id); p = g?.xy ?? null; selName = g?.p.name; }
+    else if (sel.kind === "resource") { const g = resGeo.find((g) => g.r.id === sel.id); p = g?.p ?? null; selName = g?.r.label ?? undefined; }
+    else if (sel.kind === "military") { const g = (_mil ??= milGeo()).find((g) => g.m.id === sel.id); p = g?.xy ?? null; selName = g?.m.name; }
     else if (sel.kind === "hazard") {
       p = (_hz ??= hzEvGeo()).find((g) => g.e.id === sel.id)?.xy ?? null;
       const z = p ? undefined : hazards.zones.find((q) => q.id === sel.id);
@@ -611,6 +613,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
       const [ex, ey] = tx(p[0], p[1]);
       if (hexPx < 20) { ctx.beginPath(); ctx.arc(ex, ey, 14 * pulse, 0, Math.PI * 2); ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 2.5; ctx.stroke(); }
       else { ctx.beginPath(); ctx.arc(ex, ey, 3, 0, Math.PI * 2); ctx.fillStyle = "#ffe08a"; ctx.fill(); ctx.strokeStyle = "rgba(20,10,0,.7)"; ctx.lineWidth = 1; ctx.stroke(); }
+      if (selName) selTag(ctx, selName, ex, ey - Math.max(18, R * s * 0.95) - 6);
       app.dirty = true;
     }
   }
@@ -650,6 +653,15 @@ function coins(ctx: C, x: number, y: number, n: number, r: number) {
     ctx.beginPath(); ctx.ellipse(x, cy - r * 0.12, r, r * 0.45, 0, 0, Math.PI * 2); ctx.fillStyle = k === n - 1 ? "#ffd75e" : "#e8b83a"; ctx.fill();
     ctx.strokeStyle = "rgba(90,60,10,0.8)"; ctx.lineWidth = 0.8; ctx.stroke();
   }
+}
+
+/** the selected place's name in a dark pill, centred above (x, y): always drawn, on top of everything else */
+function selTag(ctx: C, text: string, x: number, y: number) {
+  ctx.font = `600 13px ${SERIF}`; const w = ctx.measureText(text).width + 16, h = 22, x0 = x - w / 2, y0 = y - h;
+  ctx.beginPath(); ctx.roundRect(x0, y0, w, h, 11); ctx.fillStyle = "rgba(20,26,42,0.92)"; ctx.fill();
+  ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#ffe08a"; ctx.fillText(text, x, y0 + h / 2 + 0.5);
+  ctx.textBaseline = "alphabetic";
 }
 
 function labelText(ctx: C, text: string, x: number, y: number, size: number, color: string, col: Collide, below: boolean, italic = false): boolean {

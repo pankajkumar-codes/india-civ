@@ -8,7 +8,7 @@ import { cellAt, inGrid, COLS, idx, districtIdx, districtIdOf, stateIdx, stateId
 import { lensById } from "./render/lens";
 import { projectLonLat } from "./core/geo";
 import { initHud, setLens, $ } from "./ui/hud";
-import { initPanel, select, showTooltip, hideTooltip, hoverInfo } from "./ui/panel";
+import { initPanel, select, showTooltip, hideTooltip, hoverInfo, selFocus } from "./ui/panel";
 import { initSearch } from "./ui/search";
 import { initMinimap, drawMinimap } from "./ui/minimap";
 import { initHistory } from "./ui/history";
@@ -209,7 +209,7 @@ initRankings();
 initAlmanac();
 initShare();
 initMobile();
-init3D({ colors: () => terrainLayer.colors, select: (sel) => select(sel as Selection) });
+init3D({ colors: () => terrainLayer.colors, select: (sel) => select(sel as Selection), focus: () => selFocus(app.selection) });
 const hadHash = readHash();
 { const adv = hashAdvisor(); if (adv !== null) void openAdvisorsPanel(adv); }
 setTimeout(measureUi, 0);
