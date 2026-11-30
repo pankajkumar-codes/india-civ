@@ -75,6 +75,8 @@ const views = [
   { name: "78-groundwater-lens", hash: "#x=0&y=-50&z=0.32&lens=groundwater" },
   { name: "79-migration-lens", hash: "#x=0&y=-50&z=0.32&lens=migration:inter" },
   { name: "80-district-panel-puducherry", hash: "#x=-230&y=1110&z=3&sel=district:py-puducherry" },
+  { name: "81-search-india-gate", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#search"); await p.keyboard.type("india gate"); } },
+  { name: "82-3d-roads-rail-north", hash: "#x=-330&y=-690&z=0.6", act: async (p) => { await open3D(p); await p.waitForTimeout(4000); } }, // national + state highways, rail, expressways (#47)
 ];
 // phone search: open the field, type, and (pick) take the first result with Enter
 async function phoneSearch(p, q, pick = true) {

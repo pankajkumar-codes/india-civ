@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { MB, KINDS } from "/home/claude/india-civ/src/view3d/mb";
-import { defFor, EXTRA } from "/home/claude/india-civ/src/view3d/lmdefs";
+import { defFor } from "/home/claude/india-civ/src/view3d/lmdefs";
 import { DEFS } from "/home/claude/india-civ/src/view3d/objdefs";
 import wonders from "/home/claude/india-civ/data/wonders.json";
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -10,7 +10,7 @@ function m(build: (b: MB) => void, compact: boolean, s = 1) {
   for (const k of KINDS) if (g[k]) bb.union(g[k]!.boundingBox!);
   return [bb.min.x, bb.max.x, bb.min.z, bb.max.z, bb.max.y].map(r1);
 }
-const list = [...(wonders as any[]), ...EXTRA.filter((e) => !(wonders as any[]).some((w) => w.id === e.id))];
+const list = wonders as any[];
 let out = "// GENERATED offline from lmdefs.ts / objdefs.ts (model bounds in metres) so nothing is built at startup.\n// Regenerate after changing a model; ids missing here are measured at runtime instead.\n";
 out += "type F = [number, number, number, number, number]; // minx, maxx, minz, maxz, top\n";
 out += "export const LM_FOOT: Record<string, [F, F]> = {\n";

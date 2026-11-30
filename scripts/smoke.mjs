@@ -68,6 +68,15 @@ try {
     await panel.waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
     const text = (await panel.isVisible()) ? await panel.innerText() : "";
     check(/Mumbai/i.test(text), `${vp.name}: search "Mumbai" opens the city panel`);
+    // landmarks drawn in 3D are also wonders that search finds and opens (#46)
+    for (const [q, name] of [["India Gate", "India Gate"], ["Bandra Worli", "Bandra-Worli Sea Link"]]) {
+      if (vp.isMobile) await page.tap("#btnSearch").catch(() => {});
+      await page.fill("#search", q);
+      await page.waitForSelector("#results .res[data-i]", { timeout: 10_000 }).catch(() => {});
+      const first = await page.$eval("#results .res[data-i] .nm", (e) => e.textContent).catch(() => "");
+      check(first === name, `${vp.name}: search "${q}" lists "${name}" first (${first || "no matches"}, #46)`);
+      await page.press("#search", "Escape");
+    }
     if (vp.isMobile) {
       // phone search: pick results with a real tap, the way a finger does (a tap's click used to fall through the closing
       // list onto the 3D view's "Back to 2D" button, #32)
@@ -106,6 +115,10 @@ try {
         const dist = () => page.evaluate(() => +(document.querySelector("#view3d [data-dist]")?.getAttribute("data-dist") ?? 1e9));
         const near = (km) => page.waitForFunction((k) => +(document.querySelector("#view3d [data-dist]")?.getAttribute("data-dist") ?? 1e9) < k, km, { timeout: 15_000 }).then(() => true, () => false);
         check(await near(5), `${vp.name}: 3D opens close on the selected wonder (${await dist()} km, #31)`);
+        // rail, national highways and expressways are drawn in 3D under "Rail & roads" (#47)
+        const tr = (await page.evaluate(() => document.querySelector("#view3d [data-transport]")?.getAttribute("data-transport") ?? "")).split(",");
+        check(["rail", "nationalHighways", "expressways"].every((n) => tr.includes(n)), `${vp.name}: 3D draws rail, national highways and expressways (${tr.join(", ")}, #47)`);
+        check(!tr.includes("stateHighways"), `${vp.name}: phones leave State Highways out of 3D (#47)`);
         await pick("Taj", "Taj Mahal");
         await page.waitForTimeout(500);
         check(await page.evaluate(() => document.body.classList.contains("v3d")), `${vp.name}: picking a search result in 3D stays in 3D (#32)`);
@@ -144,6 +157,16 @@ try {
       // wait for the legend title itself: the year label can switch a frame before the title re-renders
       await page.waitForFunction(() => /Lok Sabha 1980/.test(document.getElementById("legend")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
       check(/Lok Sabha 1980/.test(await legend.innerText()), `${vp.name}: year picker steps to the 1980 election`);
+      // desktop 3D draws State Highways too, under "Rail & roads" (#47)
+      await page.goto("about:blank"); await page.goto(url + "#x=-330&y=-690&z=0.6", { waitUntil: "load" });
+      await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+      await page.click("#btn3d").catch(() => {});
+      const d3 = await page.waitForFunction(() => document.body.classList.contains("v3d") && !!document.querySelector("#view3d [data-transport]"), null, { timeout: 30_000 }).then(() => true, () => false);
+      if (!d3) console.log("SKIP desktop 3D check: the 3D view did not start in this browser (no WebGL)");
+      else {
+        const dtr = (await page.evaluate(() => document.querySelector("#view3d [data-transport]")?.getAttribute("data-transport") ?? "")).split(",");
+        check(["rail", "nationalHighways", "stateHighways", "expressways"].every((n) => dtr.includes(n)), `${vp.name}: 3D draws rail, national and state highways and expressways (${dtr.join(", ")}, #47)`);
+      }
     }
     await ctx.close();
   }
