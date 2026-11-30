@@ -24,6 +24,8 @@ export function warmSearchIcons() {
   const idle: (cb: (d: { timeRemaining(): number }) => void) => void = window.requestIdleCallback
     ? (cb) => window.requestIdleCallback(cb, { timeout: 2000 }) : (cb) => setTimeout(() => cb({ timeRemaining: () => 10 }), 50);
   const step = (d: { timeRemaining(): number }) => {
+    // never while 3D is starting or open: its first frames need the main thread (and the GPU) more
+    if (app.view3d || document.getElementById("btn3d")?.classList.contains("busy")) { setTimeout(() => idle(step), 1000); return; }
     // at least one per slot (the timeout can fire with no idle time left), more while the slot lasts
     do { todo.pop()?.(); } while (todo.length && d.timeRemaining() > 20);
     if (todo.length) idle(step);

@@ -143,6 +143,9 @@ try {
       else {
         const dist = () => page.evaluate(() => +(document.querySelector("#view3d [data-dist]")?.getAttribute("data-dist") ?? 1e9));
         const near = (km) => page.waitForFunction((k) => +(document.querySelector("#view3d [data-dist]")?.getAttribute("data-dist") ?? 1e9) < k, km, { timeout: 15_000 }).then(() => true, () => false);
+        // the flight starts once 3D is running. With software WebGL (CI and headless) the first frames can hold the page
+        // for 5-13 s, so wait for the render loop (data-dist is written every 16 frames) before timing the flight
+        await page.waitForFunction(() => !!document.querySelector("#view3d [data-dist]"), null, { timeout: 60_000 }).catch(() => {});
         check(await near(5), `${vp.name}: 3D opens close on the selected wonder (${await dist()} km, #31)`);
         // rail, national highways and expressways are drawn in 3D under "Rail & roads" (#47)
         const tr = (await page.evaluate(() => document.querySelector("#view3d [data-transport]")?.getAttribute("data-transport") ?? "")).split(",");

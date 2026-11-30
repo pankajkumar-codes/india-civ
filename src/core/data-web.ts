@@ -1,5 +1,5 @@
 import { report } from "./report";
-import type { LateFile } from "./late";
+import { LATE_FILES, type LateFile } from "./late";
 
 // Web (hosted) build: data JSON ships as separate content-hashed assets (long-cacheable), fetched in parallel at boot.
 const urls = import.meta.glob(
@@ -10,7 +10,8 @@ const urls = import.meta.glob(
   { eager: true, query: "?url", import: "default" },
 ) as Record<string, string>;
 // Fetched once the map first appears, so it does not slow the first paint. Must list exactly the files in LATE_FILES
-// (core/late.ts) and none of them may be in the startup list above; vite.config.ts checks this at build time.
+// (core/late.ts); vite.config.ts fails the build if one is missing here. A late file also listed above is skipped at
+// startup by loadRaw, so the overlap costs nothing.
 const lateUrls = import.meta.glob(["../../data/roadnet.json"], { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 export function loadLate(name: LateFile): Promise<unknown> {
   const url = Object.entries(lateUrls).find(([k]) => k.endsWith(`/${name}.json`))?.[1];
@@ -19,7 +20,8 @@ export function loadLate(name: LateFile): Promise<unknown> {
     .catch((e) => { console.warn("data load failed", name, e); report("data", e, { file: name }); throw e; });
 }
 export async function loadRaw(progress?: (p: number) => void): Promise<Record<string, unknown>> {
-  const entries = Object.entries(urls); let done = 0;
+  const isLate = (k: string) => (LATE_FILES as readonly string[]).includes(k.replace(/^.*\/(.+)\.json$/, "$1"));
+  const entries = Object.entries(urls).filter(([k]) => !isLate(k)); let done = 0;
   const out: Record<string, unknown> = {};
   await Promise.all(entries.map(async ([k, url]) => {
     const name = k.replace(/^.*\/(.+)\.json$/, "$1");
