@@ -118,6 +118,7 @@ try {
         // rail, national highways and expressways are drawn in 3D under "Rail & roads" (#47)
         const tr = (await page.evaluate(() => document.querySelector("#view3d [data-transport]")?.getAttribute("data-transport") ?? "")).split(",");
         check(["rail", "nationalHighways", "expressways"].every((n) => tr.includes(n)), `${vp.name}: 3D draws rail, national highways and expressways (${tr.join(", ")}, #47)`);
+        check(!tr.includes("stateHighways"), `${vp.name}: phones leave State Highways out of 3D (#47)`);
         await pick("Taj", "Taj Mahal");
         await page.waitForTimeout(500);
         check(await page.evaluate(() => document.body.classList.contains("v3d")), `${vp.name}: picking a search result in 3D stays in 3D (#32)`);
@@ -156,6 +157,16 @@ try {
       // wait for the legend title itself: the year label can switch a frame before the title re-renders
       await page.waitForFunction(() => /Lok Sabha 1980/.test(document.getElementById("legend")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
       check(/Lok Sabha 1980/.test(await legend.innerText()), `${vp.name}: year picker steps to the 1980 election`);
+      // desktop 3D draws State Highways too, under "Rail & roads" (#47)
+      await page.goto("about:blank"); await page.goto(url + "#x=-330&y=-690&z=0.6", { waitUntil: "load" });
+      await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+      await page.click("#btn3d").catch(() => {});
+      const d3 = await page.waitForFunction(() => document.body.classList.contains("v3d") && !!document.querySelector("#view3d [data-transport]"), null, { timeout: 30_000 }).then(() => true, () => false);
+      if (!d3) console.log("SKIP desktop 3D check: the 3D view did not start in this browser (no WebGL)");
+      else {
+        const dtr = (await page.evaluate(() => document.querySelector("#view3d [data-transport]")?.getAttribute("data-transport") ?? "")).split(",");
+        check(["rail", "nationalHighways", "stateHighways", "expressways"].every((n) => dtr.includes(n)), `${vp.name}: 3D draws rail, national and state highways and expressways (${dtr.join(", ")}, #47)`);
+      }
     }
     await ctx.close();
   }

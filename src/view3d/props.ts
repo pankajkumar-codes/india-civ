@@ -141,7 +141,8 @@ export function buildProps(U: SharedUniforms, cities: City[], pads: Pad[], opts:
   // the terrain at real widths. The minimum on-screen width (minPx = half width in px) keeps them readable from a
   // region-wide view, like the 2D Rail and Roads layers; close up they shrink to their true width.
   const transport = new THREE.Group(); transport.name = "transport";
-  const flatMat = (color: string, key: string, opacity = 1) => patch(new THREE.MeshBasicMaterial({ color, toneMapped: false, transparent: true, opacity, depthWrite: opacity >= 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), U, { key, side: true, drape: true });
+  // lift = extra polygon offset for a ribbon drawn over another one at the same place (expressway core over its casing)
+  const flatMat = (color: string, key: string, lift = 0) => patch(new THREE.MeshBasicMaterial({ color, toneMapped: false, transparent: true, polygonOffset: true, polygonOffsetFactor: -3 - lift, polygonOffsetUnits: -3 - lift }), U, { key, side: true, drape: true });
   const addRibbons = (lines: Line[], step: number, mat: THREE.Material, order: number, name: string) => {
     if (!lines.length) return;
     const m = new THREE.Mesh(ribbons(lines, step), mat); m.frustumCulled = false; m.renderOrder = order; m.name = name; transport.add(m);
@@ -157,7 +158,7 @@ export function buildProps(U: SharedUniforms, cities: City[], pads: Pad[], opts:
     if (pts.length > 1) roadLines[l.c].push({ pts, hw: l.c ? 0.0065 : 0.01, minPx: l.c ? 0.45 : 0.9 });
   }
   for (const rl of roadLines) toSegs(rl, 0.006);
-  addRibbons(roadLines[1], 2, flatMat("#b08850", "road-sh", 0.85), 3, "stateHighways");
+  addRibbons(roadLines[1], 2, flatMat("#a8864f", "road-sh"), 3, "stateHighways");
   addRibbons(roadLines[0], 2, flatMat("#a8452a", "road-nh"), 3, "nationalHighways");
   const railLines: Line[] = railnet.lines.map((l) => {
     const pts: [number, number][] = []; for (let i = 0; i < l.p.length; i += 2) pts.push(projectLonLat(l.p[i], l.p[i + 1]) as [number, number]);
@@ -172,9 +173,9 @@ export function buildProps(U: SharedUniforms, cities: City[], pads: Pad[], opts:
   const building = (r: (typeof xr)[number]) => /construction/.test(r.status ?? "");
   const xCase = xr.map((r) => xLine(r, 0.025, building(r) ? 1.4 : 1.8));
   toSegs(xCase, 0.005);
-  addRibbons(xCase, 1.0, flatMat("#5a280a", "xway-case", 0.85), 5, "expressways");
-  addRibbons(xr.filter((r) => !building(r)).map((r) => xLine(r, 0.017, 1.0)), 1.0, flatMat("#f08a24", "xway"), 6, "expresswaysOpen");
-  addRibbons(xr.filter(building).map((r) => xLine(r, 0.012, 0.75)), 1.0, flatMat("#f4c088", "xway-build", 0.9), 6, "expresswaysBuilding");
+  addRibbons(xCase, 1.0, flatMat("#63351a", "xway-case"), 5, "expressways");
+  addRibbons(xr.filter((r) => !building(r)).map((r) => xLine(r, 0.017, 1.0)), 1.0, flatMat("#f08a24", "xway", 2), 6, "expresswaysOpen");
+  addRibbons(xr.filter(building).map((r) => xLine(r, 0.012, 0.75)), 1.0, flatMat("#e8b880", "xway-build", 2), 6, "expresswaysBuilding");
   group.add(transport);
 
   // ---- borders: state (pale) + international (gold, with halo) - not physical, so a constant on-screen width
