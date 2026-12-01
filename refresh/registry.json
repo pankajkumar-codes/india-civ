@@ -25,6 +25,15 @@
       }
     },
     {
+      "id": "mospi-gdp",
+      "dataset": "India GDP growth: annual since 1950-51 and quarterly (MoSPI national accounts)",
+      "fetcher": "mospi_gdp",
+      "target": "data/gdp.json",
+      "cadence": "monthly (MoSPI releases a quarter at the end of Feb, May, Aug and Nov)",
+      "enabled": true,
+      "params": {}
+    },
+    {
       "id": "datagovin-resources",
       "dataset": "State-level tables published on data.gov.in (Open Government Data Platform India)",
       "fetcher": "datagovin",

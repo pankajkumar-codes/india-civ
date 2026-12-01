@@ -4,6 +4,11 @@
   "status": "pending",
   "message": "Not run yet: first scheduled refresh runs on GitHub Actions"
  },
+ "mospi-gdp": {
+  "dataset": "India GDP growth: annual since 1950-51 and quarterly (MoSPI national accounts)",
+  "status": "pending",
+  "message": "First built 1 Dec 2026 from saved MoSPI API responses (data/gen/build_gdp.py); the monthly refresh takes over from its next run"
+ },
  "datagovin-resources": {
   "dataset": "State-level tables published on data.gov.in (Open Government Data Platform India)",
   "status": "disabled",

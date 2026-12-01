@@ -2,6 +2,7 @@
 // flows load and work without page errors (see README, "Continuous integration"). Usage: npm run build:web && node scripts/smoke.mjs
 import { chromium } from "playwright";
 import { preview } from "vite";
+import { readFileSync } from "node:fs";
 
 const server = await preview({ build: { outDir: "dist-web" }, preview: { port: 4173, strictPort: true } });
 const url = "http://localhost:4173/";
@@ -100,6 +101,20 @@ try {
     const introShown = await page.evaluate(() => { const i = document.getElementById("intro"); return !!i && getComputedStyle(i).display !== "none"; });
     if (introShown && await explore.waitFor({ state: "visible", timeout: 15_000 }).then(() => true, () => false)) await explore.click();
     await page.waitForFunction(() => { const i = document.getElementById("intro"); return !i || getComputedStyle(i).display === "none"; }, null, { timeout: 10_000 });
+    // the top bar's Gold chip opens India's GDP growth history, loaded on first open (#80)
+    const gdpLatest = JSON.parse(readFileSync("data/gdp.json", "utf8")).data.latestQuarter;
+    await (vp.hasTouch ? page.tap("[data-stat=gold]") : page.click("[data-stat=gold]"));
+    await page.waitForSelector("#gdp .gcards", { timeout: 10_000 }).catch(() => {});
+    const gdp = await page.evaluate(() => ({ open: !document.getElementById("gdp").hidden, cards: document.querySelector("#gdp .gcards")?.textContent ?? "", charts: document.querySelectorAll("#gdp svg.gchart rect").length, rows: document.querySelectorAll("#gdp .gtable tbody tr").length }));
+    check(gdp.open && gdp.cards.includes(`${gdpLatest.growth.toFixed(1)}%`) && gdp.cards.includes(`${gdpLatest.q} ${gdpLatest.fy}`) && gdp.charts >= 80 && gdp.rows >= 90,
+      `${vp.name}: the Gold chip opens GDP growth with the latest quarter (${gdpLatest.q} ${gdpLatest.fy} ${gdpLatest.growth}%), both charts and the table (${JSON.stringify({ ...gdp, cards: gdp.cards.slice(0, 60) })}, #80)`);
+    await page.keyboard.press("Escape");
+    await page.focus("[data-stat=gold]"); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
+    const gk = { open: await page.evaluate(() => !document.getElementById("gdp").hidden), inside: await page.evaluate(() => document.getElementById("gdp").contains(document.activeElement)) };
+    await page.keyboard.press("Escape"); await page.waitForTimeout(50);
+    gk.back = await page.evaluate(() => document.activeElement?.dataset?.stat ?? "");
+    check(gk.open && gk.inside && gk.back === "gold", `${vp.name}: keyboard: Enter on the Gold chip opens GDP growth with focus inside, Escape gives focus back (${JSON.stringify(gk)}, #80)`);
+    await page.evaluate(() => document.activeElement?.blur?.());
     if (vp.isMobile) await page.tap("#btnSearch"); // phones show a search icon that expands the field
     await page.fill("#search", "Mumbai");
     await page.waitForSelector(".res", { timeout: 10_000 });

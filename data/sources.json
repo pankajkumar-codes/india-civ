@@ -579,5 +579,12 @@
   "vintage": "Assessment as in 2025 (published Nov 2025); districts as listed by CGWB",
   "url": "https://cgwb.gov.in/cgwbpnm/publication-detail/1741",
   "license": "Government of India publication"
+ },
+ {
+  "dataset": "India GDP growth since 1950-51, annual and quarterly (gdp.json)",
+  "source": "MoSPI, National Statistics Office: National Accounts Statistics (eSankhyiki NAS API); GDP at constant prices",
+  "vintage": "Annual 1950-51 to 2025-26 (provisional estimate), quarterly to Q2 2026-27 (Jul–Sep); 2011-12 prices before 2023-24, 2022-23 prices from 2023-24; refreshed monthly",
+  "url": "https://esankhyiki.mospi.gov.in/macroindicators?product=nas",
+  "license": "Government of India open data (no licence stated; attribute MoSPI)"
  }
 ]

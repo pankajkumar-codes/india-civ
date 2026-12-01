@@ -1,0 +1,625 @@
+{
+ "feed": "mospi-gdp",
+ "fetchedAt": "2026-12-01T00:00:00+00:00",
+ "data": {
+  "source": "MoSPI, National Statistics Office: National Accounts (eSankhyiki NAS API), GDP at constant prices",
+  "url": "https://esankhyiki.mospi.gov.in/macroindicators?product=nas",
+  "unit": "Rs crore at constant prices; growth in % over the previous year (quarters: over the same quarter a year earlier)",
+  "bases": {
+   "2011-12": "1950-51 to 2022-23: 2011-12 prices (MoSPI back series to 2010-11, then the 2011-12 series)",
+   "2022-23": "2023-24 onwards: 2022-23 prices (new base released 27 Feb 2026)"
+  },
+  "latestQuarter": {
+   "fy": "2026-27",
+   "q": "Q2",
+   "months": "Jul–Sep",
+   "growth": 7.9
+  },
+  "latestYear": {
+   "fy": "2025-26",
+   "growth": 7.8,
+   "est": "provisional estimate"
+  },
+  "annual": [
+   {
+    "fy": "1950-51",
+    "base": "2011-12",
+    "gdpCr": 496848,
+    "growth": null
+   },
+   {
+    "fy": "1951-52",
+    "base": "2011-12",
+    "gdpCr": 511489,
+    "growth": 2.9
+   },
+   {
+    "fy": "1952-53",
+    "base": "2011-12",
+    "gdpCr": 524919,
+    "growth": 2.6
+   },
+   {
+    "fy": "1953-54",
+    "base": "2011-12",
+    "gdpCr": 557203,
+    "growth": 6.2
+   },
+   {
+    "fy": "1954-55",
+    "base": "2011-12",
+    "gdpCr": 584010,
+    "growth": 4.8
+   },
+   {
+    "fy": "1955-56",
+    "base": "2011-12",
+    "gdpCr": 602911,
+    "growth": 3.2
+   },
+   {
+    "fy": "1956-57",
+    "base": "2011-12",
+    "gdpCr": 636544,
+    "growth": 5.6
+   },
+   {
+    "fy": "1957-58",
+    "base": "2011-12",
+    "gdpCr": 633926,
+    "growth": -0.4
+   },
+   {
+    "fy": "1958-59",
+    "base": "2011-12",
+    "gdpCr": 680775,
+    "growth": 7.4
+   },
+   {
+    "fy": "1959-60",
+    "base": "2011-12",
+    "gdpCr": 698644,
+    "growth": 2.6
+   },
+   {
+    "fy": "1960-61",
+    "base": "2011-12",
+    "gdpCr": 737043,
+    "growth": 5.5
+   },
+   {
+    "fy": "1961-62",
+    "base": "2011-12",
+    "gdpCr": 764481,
+    "growth": 3.7
+   },
+   {
+    "fy": "1962-63",
+    "base": "2011-12",
+    "gdpCr": 786889,
+    "growth": 2.9
+   },
+   {
+    "fy": "1963-64",
+    "base": "2011-12",
+    "gdpCr": 834058,
+    "growth": 6.0
+   },
+   {
+    "fy": "1964-65",
+    "base": "2011-12",
+    "gdpCr": 896220,
+    "growth": 7.5
+   },
+   {
+    "fy": "1965-66",
+    "base": "2011-12",
+    "gdpCr": 872598,
+    "growth": -2.6
+   },
+   {
+    "fy": "1966-67",
+    "base": "2011-12",
+    "gdpCr": 872115,
+    "growth": -0.1
+   },
+   {
+    "fy": "1967-68",
+    "base": "2011-12",
+    "gdpCr": 940367,
+    "growth": 7.8
+   },
+   {
+    "fy": "1968-69",
+    "base": "2011-12",
+    "gdpCr": 972226,
+    "growth": 3.4
+   },
+   {
+    "fy": "1969-70",
+    "base": "2011-12",
+    "gdpCr": 1035806,
+    "growth": 6.5
+   },
+   {
+    "fy": "1970-71",
+    "base": "2011-12",
+    "gdpCr": 1089225,
+    "growth": 5.2
+   },
+   {
+    "fy": "1971-72",
+    "base": "2011-12",
+    "gdpCr": 1107120,
+    "growth": 1.6
+   },
+   {
+    "fy": "1972-73",
+    "base": "2011-12",
+    "gdpCr": 1100995,
+    "growth": -0.6
+   },
+   {
+    "fy": "1973-74",
+    "base": "2011-12",
+    "gdpCr": 1137278,
+    "growth": 3.3
+   },
+   {
+    "fy": "1974-75",
+    "base": "2011-12",
+    "gdpCr": 1150759,
+    "growth": 1.2
+   },
+   {
+    "fy": "1975-76",
+    "base": "2011-12",
+    "gdpCr": 1256052,
+    "growth": 9.1
+   },
+   {
+    "fy": "1976-77",
+    "base": "2011-12",
+    "gdpCr": 1276942,
+    "growth": 1.7
+   },
+   {
+    "fy": "1977-78",
+    "base": "2011-12",
+    "gdpCr": 1369581,
+    "growth": 7.3
+   },
+   {
+    "fy": "1978-79",
+    "base": "2011-12",
+    "gdpCr": 1447819,
+    "growth": 5.7
+   },
+   {
+    "fy": "1979-80",
+    "base": "2011-12",
+    "gdpCr": 1371979,
+    "growth": -5.2
+   },
+   {
+    "fy": "1980-81",
+    "base": "2011-12",
+    "gdpCr": 1464393,
+    "growth": 6.7
+   },
+   {
+    "fy": "1981-82",
+    "base": "2011-12",
+    "gdpCr": 1552348,
+    "growth": 6.0
+   },
+   {
+    "fy": "1982-83",
+    "base": "2011-12",
+    "gdpCr": 1606303,
+    "growth": 3.5
+   },
+   {
+    "fy": "1983-84",
+    "base": "2011-12",
+    "gdpCr": 1723385,
+    "growth": 7.3
+   },
+   {
+    "fy": "1984-85",
+    "base": "2011-12",
+    "gdpCr": 1789231,
+    "growth": 3.8
+   },
+   {
+    "fy": "1985-86",
+    "base": "2011-12",
+    "gdpCr": 1883243,
+    "growth": 5.3
+   },
+   {
+    "fy": "1986-87",
+    "base": "2011-12",
+    "gdpCr": 1973197,
+    "growth": 4.8
+   },
+   {
+    "fy": "1987-88",
+    "base": "2011-12",
+    "gdpCr": 2051441,
+    "growth": 4.0
+   },
+   {
+    "fy": "1988-89",
+    "base": "2011-12",
+    "gdpCr": 2248950,
+    "growth": 9.6
+   },
+   {
+    "fy": "1989-90",
+    "base": "2011-12",
+    "gdpCr": 2382702,
+    "growth": 5.9
+   },
+   {
+    "fy": "1990-91",
+    "base": "2011-12",
+    "gdpCr": 2514548,
+    "growth": 5.5
+   },
+   {
+    "fy": "1991-92",
+    "base": "2011-12",
+    "gdpCr": 2541123,
+    "growth": 1.1
+   },
+   {
+    "fy": "1992-93",
+    "base": "2011-12",
+    "gdpCr": 2680437,
+    "growth": 5.5
+   },
+   {
+    "fy": "1993-94",
+    "base": "2011-12",
+    "gdpCr": 2807779,
+    "growth": 4.8
+   },
+   {
+    "fy": "1994-95",
+    "base": "2011-12",
+    "gdpCr": 2994747,
+    "growth": 6.7
+   },
+   {
+    "fy": "1995-96",
+    "base": "2011-12",
+    "gdpCr": 3221583,
+    "growth": 7.6
+   },
+   {
+    "fy": "1996-97",
+    "base": "2011-12",
+    "gdpCr": 3464798,
+    "growth": 7.5
+   },
+   {
+    "fy": "1997-98",
+    "base": "2011-12",
+    "gdpCr": 3605116,
+    "growth": 4.0
+   },
+   {
+    "fy": "1998-99",
+    "base": "2011-12",
+    "gdpCr": 3828071,
+    "growth": 6.2
+   },
+   {
+    "fy": "1999-2000",
+    "base": "2011-12",
+    "gdpCr": 4166693,
+    "growth": 8.8
+   },
+   {
+    "fy": "2000-01",
+    "base": "2011-12",
+    "gdpCr": 4326735,
+    "growth": 3.8
+   },
+   {
+    "fy": "2001-02",
+    "base": "2011-12",
+    "gdpCr": 4535456,
+    "growth": 4.8
+   },
+   {
+    "fy": "2002-03",
+    "base": "2011-12",
+    "gdpCr": 4707983,
+    "growth": 3.8
+   },
+   {
+    "fy": "2003-04",
+    "base": "2011-12",
+    "gdpCr": 5078049,
+    "growth": 7.9
+   },
+   {
+    "fy": "2004-05",
+    "base": "2011-12",
+    "gdpCr": 5480379,
+    "growth": 7.9
+   },
+   {
+    "fy": "2005-06",
+    "base": "2011-12",
+    "gdpCr": 5914614,
+    "growth": 7.9
+   },
+   {
+    "fy": "2006-07",
+    "base": "2011-12",
+    "gdpCr": 6391375,
+    "growth": 8.1
+   },
+   {
+    "fy": "2007-08",
+    "base": "2011-12",
+    "gdpCr": 6881006,
+    "growth": 7.7
+   },
+   {
+    "fy": "2008-09",
+    "base": "2011-12",
+    "gdpCr": 7093402,
+    "growth": 3.1
+   },
+   {
+    "fy": "2009-10",
+    "base": "2011-12",
+    "gdpCr": 7651078,
+    "growth": 7.9
+   },
+   {
+    "fy": "2010-11",
+    "base": "2011-12",
+    "gdpCr": 8301234,
+    "growth": 8.5
+   },
+   {
+    "fy": "2011-12",
+    "base": "2011-12",
+    "gdpCr": 8736328,
+    "growth": 5.2,
+    "est": "revised"
+   },
+   {
+    "fy": "2012-13",
+    "base": "2011-12",
+    "gdpCr": 9213016,
+    "growth": 5.5,
+    "est": "revised"
+   },
+   {
+    "fy": "2013-14",
+    "base": "2011-12",
+    "gdpCr": 9801369,
+    "growth": 6.4,
+    "est": "revised"
+   },
+   {
+    "fy": "2014-15",
+    "base": "2011-12",
+    "gdpCr": 10527673,
+    "growth": 7.4,
+    "est": "third revised estimate"
+   },
+   {
+    "fy": "2015-16",
+    "base": "2011-12",
+    "gdpCr": 11369493,
+    "growth": 8.0,
+    "est": "third revised estimate"
+   },
+   {
+    "fy": "2016-17",
+    "base": "2011-12",
+    "gdpCr": 12308193,
+    "growth": 8.3,
+    "est": "third revised estimate"
+   },
+   {
+    "fy": "2017-18",
+    "base": "2011-12",
+    "gdpCr": 13144582,
+    "growth": 6.8,
+    "est": "third revised estimate"
+   },
+   {
+    "fy": "2018-19",
+    "base": "2011-12",
+    "gdpCr": 13992913,
+    "growth": 6.5,
+    "est": "third revised estimate"
+   },
+   {
+    "fy": "2019-20",
+    "base": "2011-12",
+    "gdpCr": 14534640,
+    "growth": 3.9,
+    "est": "third revised estimate"
+   },
+   {
+    "fy": "2020-21",
+    "base": "2011-12",
+    "gdpCr": 13694869,
+    "growth": -5.8,
+    "est": "third revised estimate"
+   },
+   {
+    "fy": "2021-22",
+    "base": "2011-12",
+    "gdpCr": 15021846,
+    "growth": 9.7,
+    "est": "second revised estimate"
+   },
+   {
+    "fy": "2022-23",
+    "base": "2011-12",
+    "gdpCr": 16164913,
+    "growth": 7.6,
+    "est": "final estimate"
+   },
+   {
+    "fy": "2023-24",
+    "base": "2022-23",
+    "gdpCr": 28094358,
+    "growth": 7.3,
+    "est": "final estimate"
+   },
+   {
+    "fy": "2024-25",
+    "base": "2022-23",
+    "gdpCr": 30115428,
+    "growth": 7.2,
+    "est": "first revised estimate"
+   },
+   {
+    "fy": "2025-26",
+    "base": "2022-23",
+    "gdpCr": 32470100,
+    "growth": 7.8,
+    "est": "provisional estimate"
+   }
+  ],
+  "quarterly": [
+   {
+    "fy": "2022-23",
+    "q": "Q1",
+    "months": "Apr–Jun",
+    "gdpCr": 6162846,
+    "growth": null
+   },
+   {
+    "fy": "2022-23",
+    "q": "Q2",
+    "months": "Jul–Sep",
+    "gdpCr": 6045123,
+    "growth": null
+   },
+   {
+    "fy": "2022-23",
+    "q": "Q3",
+    "months": "Oct–Dec",
+    "gdpCr": 6828276,
+    "growth": null
+   },
+   {
+    "fy": "2022-23",
+    "q": "Q4",
+    "months": "Jan–Mar",
+    "gdpCr": 7140756,
+    "growth": null
+   },
+   {
+    "fy": "2023-24",
+    "q": "Q1",
+    "months": "Apr–Jun",
+    "gdpCr": 6568527,
+    "growth": 6.6
+   },
+   {
+    "fy": "2023-24",
+    "q": "Q2",
+    "months": "Jul–Sep",
+    "gdpCr": 6500703,
+    "growth": 7.5
+   },
+   {
+    "fy": "2023-24",
+    "q": "Q3",
+    "months": "Oct–Dec",
+    "gdpCr": 7352703,
+    "growth": 7.7
+   },
+   {
+    "fy": "2023-24",
+    "q": "Q4",
+    "months": "Jan–Mar",
+    "gdpCr": 7672424,
+    "growth": 7.4
+   },
+   {
+    "fy": "2024-25",
+    "q": "Q1",
+    "months": "Apr–Jun",
+    "gdpCr": 7061843,
+    "growth": 7.5
+   },
+   {
+    "fy": "2024-25",
+    "q": "Q2",
+    "months": "Jul–Sep",
+    "gdpCr": 6975107,
+    "growth": 7.3
+   },
+   {
+    "fy": "2024-25",
+    "q": "Q3",
+    "months": "Oct–Dec",
+    "gdpCr": 7898065,
+    "growth": 7.4
+   },
+   {
+    "fy": "2024-25",
+    "q": "Q4",
+    "months": "Jan–Mar",
+    "gdpCr": 8180413,
+    "growth": 6.6
+   },
+   {
+    "fy": "2025-26",
+    "q": "Q1",
+    "months": "Apr–Jun",
+    "gdpCr": 7546230,
+    "growth": 6.9
+   },
+   {
+    "fy": "2025-26",
+    "q": "Q2",
+    "months": "Jul–Sep",
+    "gdpCr": 7541258,
+    "growth": 8.1
+   },
+   {
+    "fy": "2025-26",
+    "q": "Q3",
+    "months": "Oct–Dec",
+    "gdpCr": 8502278,
+    "growth": 7.7
+   },
+   {
+    "fy": "2025-26",
+    "q": "Q4",
+    "months": "Jan–Mar",
+    "gdpCr": 8880334,
+    "growth": 8.6
+   },
+   {
+    "fy": "2026-27",
+    "q": "Q1",
+    "months": "Apr–Jun",
+    "gdpCr": 8136153,
+    "growth": 7.8
+   },
+   {
+    "fy": "2026-27",
+    "q": "Q2",
+    "months": "Jul–Sep",
+    "gdpCr": 8138585,
+    "growth": 7.9
+   }
+  ]
+ }
+}
