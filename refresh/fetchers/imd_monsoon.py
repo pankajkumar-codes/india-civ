@@ -17,6 +17,12 @@ def fetch(params):
     return BM.parse(b)
 
 
+def after_write(new):
+    """Keep the sources.json vintage (shown under the lens legend) in step with the season just written."""
+    import build_monsoon as BM
+    BM.write_source(new)
+
+
 def validate(new, old):
     errs = []
     d = new.get("d", {})

@@ -62,7 +62,7 @@ async function copyImage() {
 }
 function render() {
   const m = $("share");
-  const dl = !ARTIFACT && shot ? `<a class="pbtn" id="shDl" href="${shot}" download="india-civ-${Date.now().toString(36)}.png">Download PNG</a>` : "";
+  const dl = !ARTIFACT && shot ? `<a class="pbtn" id="shDl" href="${shot}" download="indiaciv-${Date.now().toString(36)}.png">Download PNG</a>` : "";
   m.innerHTML = `<div class="mbox share-box" role="dialog" aria-modal="true" aria-label="Share this view"><div class="mh">Share this view<button class="btn round x" aria-label="Close">✕</button></div><div class="mb">
     <label class="sh-l" for="shareUrl">${codeOnly ? "View code for this view" : "Link to this view"}</label>
     <div class="sh-row"><input id="shareUrl" ${codeOnly ? "" : "readonly"} value="${esc(shareText())}" aria-label="${codeOnly ? "View code" : "Link to this view"}" spellcheck="false"><button class="pbtn" id="shCopy">${codeOnly ? "Copy code" : "Copy link"}</button>${codeOnly ? `<button class="pbtn" id="shGo" title="Paste a view code into the box, then press Go">Go to view</button>` : ""}</div>

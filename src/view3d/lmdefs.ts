@@ -26,6 +26,7 @@ export const TABLE: Record<string, Def> = {
   meenakshi: D(M.meenakshi, "temple", 6),
   brihadeeswarar: D(M.brihadeeswarar, "temple", 6),
   sanchi: D(M.sanchi, "dome", 5),
+  sarnath: D(M.sanchi, "dome", 4), // Dhamek stupa: the same stupa model as Sanchi
   mahabodhi: D((b) => M.nagaraTemple(b, { col: "#b9a887", h: 55, mahabodhi: true }), "temple", 4),
   nalanda: D(M2.ruinsBrick, "cave"),
   "jaisalmer-fort": D((b) => M.hillFort(b, { wall: "#d9b26a", palace: "#e0bd78", hill: 30, rock: "#b8995e" }), "fort", 3),

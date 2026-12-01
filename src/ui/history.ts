@@ -9,6 +9,8 @@ import { select } from "./panel";
 import { isPhone } from "./device";
 
 const Y0 = -2600, Y1 = 2024;
+/** the timeline's first and last year */
+export const YEAR_MIN = Y0, YEAR_MAX = Y1;
 const SEG: [number, number, number, number][] = [[-2600, -500, 0, 260], [-500, 1000, 260, 560], [1000, 2024, 560, 1000]];
 export const yearToPos = (y: number) => { for (const [a, b, p, q] of SEG) if (y <= b) return p + ((Math.max(a, y) - a) / (b - a)) * (q - p); return 1000; };
 export const posToYear = (v: number) => { for (const [a, b, p, q] of SEG) if (v <= q) return Math.round(a + ((v - p) / (q - p)) * (b - a)); return Y1; };

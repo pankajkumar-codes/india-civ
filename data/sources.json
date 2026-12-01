@@ -293,8 +293,8 @@
  },
  {
   "dataset": "indicators.json: unemployment, female LFPR",
-  "source": "MoSPI Periodic Labour Force Survey Annual Report 2023-24",
-  "vintage": "2023-24",
+  "source": "MoSPI Periodic Labour Force Survey Annual Report 2025",
+  "vintage": "2025 (Jan-Dec)",
   "url": "https://mospi.gov.in/",
   "license": "GODL-India (Government Open Data License, as republished on data.gov.in)"
  },
@@ -306,8 +306,15 @@
   "license": "GODL-India (Government Open Data License, as republished on data.gov.in)"
  },
  {
-  "dataset": "indicators.json: NFHS-5 indicators (TFR, SRB, bank account, clean fuel, internet, stunting, anaemia, births, immunisation)",
-  "source": "MoHFW / IIPS National Family Health Survey 2019-21",
+  "dataset": "indicators.json: NFHS-6 indicators (TFR, bank account, internet, stunting, institutional births, immunisation)",
+  "source": "MoHFW / IIPS National Family Health Survey 2023-24 (NFHS-6) state fact sheets",
+  "vintage": "2023-24",
+  "url": "https://rchiips.org/nfhs/",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
+ },
+ {
+  "dataset": "indicators.json: NFHS-5 indicators (SRB, clean fuel, anaemia)",
+  "source": "MoHFW / IIPS National Family Health Survey 2019-21 (NFHS-5)",
   "vintage": "2019-21",
   "url": "https://rchiips.org/nfhs/",
   "license": "Government of India publication (no licence stated; attribute the publisher)"
@@ -335,8 +342,8 @@
  },
  {
   "dataset": "indicators.json: installed capacity by source",
-  "source": "CEA Installed Capacity Report; MNRE state-wise RE capacity",
-  "vintage": "Mar 2024",
+  "source": "CEA Installed Capacity Report (state totals); MNRE state-wise RE capacity (by-source split)",
+  "vintage": "31 Aug 2026 (by-source split Mar 2024)",
   "url": "https://cea.nic.in/installed-capacity-report/",
   "license": "Government of India publication (no licence stated; attribute the publisher)"
  },

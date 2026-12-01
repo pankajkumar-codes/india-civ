@@ -79,7 +79,7 @@ export const LM_FOOT: Record<string, [F, F]> = {
   "keoladeo": [[-110,110,-100,100,21.6], [-100,103.2,-88,83.2,21.6]],
   "manas": [[-110,110,-100,100,28], [-98.5,104.4,-91.3,92.3,28]],
   "great-himalayan-np": [[-110,110,-100,100,21.8], [-94,104.4,-91.3,92.3,21.8]],
-  "sarnath": [[-27,27,-27,27,39.7], [-27,27,-27,27,39.7]],
+  "sarnath": [[-55,55,-55,55,21.8], [-55,55,-55,55,21.8]],
 };
 /** object prototypes: half-extent radius (metres, before OBJ_SCALE * s) */
 export const OBJ_FOOT: Record<string, number> = {
