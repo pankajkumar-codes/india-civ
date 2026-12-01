@@ -1,15 +1,17 @@
 // Data registry. The JSON files are loaded once by main.ts (inlined in the single-file build, fetched as
 // cache-friendly hashed assets in the web build) and handed to initData() BEFORE the app modules are imported,
-// so every module can read these live bindings at import time. Exception: in the web build `roadnet` is empty until
+// so every module can read these live bindings at import time. Exceptions in the web build: `roadnet` is empty until
 // loadRoads() resolves (#49); code that caches anything built from it registers onRoadsLoaded (as render/scene.ts
-// does) or awaits loadRoads() (as ui/view3dctl.ts does).
+// does) or awaits loadRoads() (as ui/view3dctl.ts does). And districts and cities lack their detail fields (DETAILS
+// in core/late.ts: census, NFHS-5, notes, city ranks, peers, ...) until loadDetails() resolves (#74); code that reads
+// those waits with whenDetails() or awaits loadDetails().
 import type {
   WorldFile, StateInfo, City, Wonder, Resource, Infra, Route, HistoryFile, CultureFile, NatureFile,
   DistrictInfo, SourceInfo, RailNet, RoadNet, Indicator, Breakdown, MilitarySite, HazardZone, HazardEvent, FreightFlow, Traffic,
   ElectionsFile, ElhistFile, MonsoonFile, LayersFile,
 } from "./types";
 import { inlineRaw } from "@databoot";
-import type { LateFile } from "./late";
+import { DETAIL_FILES, mergeDetail, type LateFile, type DetailFile } from "./late";
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : d);
@@ -129,6 +131,35 @@ export function loadRoads(): Promise<void> {
 }
 /** run f when the road network arrives after startup (to drop caches built from the empty one and repaint) */
 export function onRoadsLoaded(f: () => void) { roadsCbs.push(f); }
+
+// ---- detail fields loaded after the map first appears (#74) ----
+// What only panels and some lenses read (DETAILS in core/late.ts) is left out of the web build's startup files and
+// fetched as soon as the map first appears (earlier when a shared link needs it), then merged into the same records,
+// so cityById / districtById keep working. The single-file build has everything inline: details are always loaded.
+let detailFetch: ((name: DetailFile) => Promise<unknown>) | null = null;
+let detailsP: Promise<void> | null = null;
+let detailsIn = true;
+/** main.ts (web build) hands over the loader for the detail fields */
+export function setDetailLoader(f: (name: DetailFile) => Promise<unknown>) { detailFetch = f; detailsIn = false; detailsP = null; }
+/** true once the detail fields are merged in or their loading has failed (always true in the single-file build) */
+export const detailsLoaded = () => detailsIn;
+/** Starts loading the detail fields if they are not in yet; resolves once they are (or once loading has failed: then
+ *  panels show what the startup files have). Safe to call any number of times. */
+export function loadDetails(): Promise<void> {
+  if (!detailsP) {
+    const f = detailFetch;
+    detailsP = detailsIn || !f ? Promise.resolve() : Promise.all(DETAIL_FILES.map((n) => f(n).then(
+      (raw) => {
+        const by = (raw ?? {}) as Record<string, Record<string, unknown>>;
+        const list: { id: string }[] = n === "districts" ? districts : cities;
+        for (const r of list) { const d = by[r.id]; if (d) mergeDetail(r as unknown as Record<string, unknown>, d); }
+        if (n === "cities") for (const c of cities) c.facts = arr<string>(c.facts); // as initData does
+      }, () => {}))).then(() => { detailsIn = true; });
+  }
+  return detailsP;
+}
+/** run f now if the detail fields are in, else once they arrive (for views that show them: panels, lenses, lists) */
+export function whenDetails(f: () => void) { if (detailsIn) f(); else void loadDetails().then(f); }
 
 // single-file build: the "@databoot" alias resolves to data-inline.ts, so data is ready before any other module runs
 if (inlineRaw) initData(inlineRaw);

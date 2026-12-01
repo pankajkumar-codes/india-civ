@@ -1,6 +1,6 @@
 // Gazetteer: full-screen browsable encyclopedia of every dataset, with search, sorting and "Show on map".
 import { app, emit, showLayerFor, type Selection, type Layers } from "../state";
-import { states, cities, wonders, resources, infra, routes, history, culture, nature, stateById, cityById, districts, military, hazards } from "../core/data";
+import { states, cities, wonders, resources, infra, routes, history, culture, nature, stateById, cityById, districts, military, hazards, whenDetails } from "../core/data";
 import { projectLonLat } from "../core/geo";
 import { stateIdAtLL, worldStates } from "../core/world";
 import { RESOURCE_INFO, INFRA_LABEL } from "../core/lore";
@@ -164,7 +164,10 @@ function render() {
   }</tbody></table>`;
   ($("pediaBody") as HTMLElement & { _rows?: Row[] })._rows = rows;
 }
-export function openPedia(cat?: string) { if (cat) cur = CATS.find((c) => c.id === cat) ?? cur; $("pedia").hidden = false; render(); if (!matchMedia("(hover: none)").matches) ($("pediaSearch") as HTMLInputElement).focus(); }
+export function openPedia(cat?: string) {
+  // district and city rows read detail fields (census, NFHS-5, economy): open once they are in (#74)
+  whenDetails(() => { if (cat) cur = CATS.find((c) => c.id === cat) ?? cur; $("pedia").hidden = false; render(); if (!matchMedia("(hover: none)").matches) ($("pediaSearch") as HTMLInputElement).focus(); });
+}
 export function initPedia() {
   const m = $("pedia");
   m.innerHTML = `<div class="pedia-box" role="dialog" aria-modal="true" aria-label="Gazetteer"><div class="mh"><span class="pedia-title">Gazetteer</span><input id="pediaSearch" type="search" placeholder="Filter entries…" aria-label="Filter entries"><button class="btn round x" aria-label="Close Gazetteer">✕</button></div>

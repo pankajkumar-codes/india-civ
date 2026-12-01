@@ -1,7 +1,8 @@
 import { defineConfig, type Plugin, type ResolvedConfig } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { fileURLToPath } from "node:url";
-import { LATE_FILES } from "./src/core/late";
+import { readFileSync } from "node:fs";
+import { LATE_FILES, DETAILS, splitDetail, type DetailFile } from "./src/core/late";
 
 // Web build only: start every startup download as soon as the HTML arrives (#49). Without this the browser fetches
 // index.js, then the data loader, then the 21 data files, and only then the app code, one step after another.
@@ -32,6 +33,7 @@ function bootPreload(): Plugin {
         const holding = (end: string) => chunks.find((c) => c.moduleIds.some((id) => id.replace(/\\/g, "/").endsWith(end)));
         const loader = holding("/src/core/data-web.ts"), app = holding("/src/app.ts");
         if (!loader || !app) throw new Error("indiaciv-boot-preload: data-web or app chunk not found");
+        if (loader.code.includes("__VITE_ASSET__")) throw new Error("indiaciv-boot-preload: a split data URL was left unresolved (see splitData)");
         const entry = chunks.find((c) => c.isEntry);
         const mods = new Set<string>();
         const walk = (name: string) => {
@@ -41,7 +43,8 @@ function bootPreload(): Plugin {
         walk(loader.fileName); walk(app.fileName);
         // data asset files the loader references, as emitted (assetsDir/name-hash.json)
         const dir = config.build.assetsDir.replace(/^\/|\/$/g, "");
-        const files = [...new Set(loader.code.match(new RegExp(`${esc(dir)}/[\\w.-]+\\.json`, "g")) ?? [])];
+        // (detail halves, <name>.d-<hash>.json, are fetched after the map appears: never preloaded)
+        const files = [...new Set(loader.code.match(new RegExp(`${esc(dir)}/[\\w.-]+\\.json`, "g")) ?? [])].filter((f) => !/\.d-[\w-]+\.json$/.test(f));
         const isLate = (f: string) => LATE_FILES.some((n) => new RegExp(`/${n}-[\\w-]+\\.json$`).test(f));
         for (const n of LATE_FILES) if (files.filter((f) => new RegExp(`/${n}-[\\w-]+\\.json$`).test(f)).length !== 1) {
           throw new Error(`indiaciv-boot-preload: late data file ${n} must appear once in the data-web lateUrls glob`);
@@ -58,13 +61,39 @@ function bootPreload(): Plugin {
   };
 }
 
+// Web build only: `import url from "../../data/<file>.json?split=light&url"` (or `?split=detail&url`) gives the URL of that file
+// without (or with only) its detail fields, as listed in DETAILS (src/core/late.ts, #74). Both halves are emitted as
+// their own content-hashed assets, so a change to either the data or the DETAILS list gives them new names.
+function splitData(): Plugin {
+  let serve = false;
+  return {
+    name: "indiaciv-split-data",
+    enforce: "pre",
+    configResolved(c) { serve = c.command === "serve"; },
+    load(id) {
+      const m = /^(.*\/data\/(\w+)\.json)\?split=(light|detail)&url$/.exec(id.replace(/\\/g, "/")); if (!m) return;
+      const [, file, name, half] = m;
+      if (!(name in DETAILS)) throw new Error(`indiaciv-split-data: ${name} is not listed in DETAILS (src/core/late.ts)`);
+      this.addWatchFile(file);
+      const { light, detail } = splitDetail(JSON.parse(readFileSync(file, "utf8")), DETAILS[name as DetailFile]);
+      const json = JSON.stringify(half === "light" ? light : detail);
+      if (serve) return `export default ${JSON.stringify("data:application/json," + encodeURIComponent(json))};`;
+      const ref = this.emitFile({ type: "asset", name: half === "light" ? `${name}.json` : `${name}.d.json`, source: json });
+      // Vite's own asset placeholder (checked with Vite 6.4), so the URL comes out as "<base>assets/<name>-<hash>.json"
+      // exactly like ?url imports; Rollup's import.meta.ROLLUP_FILE_URL_ gives new URL(..., import.meta.url) instead,
+      // which the preload links would not match. bootPreload fails the build if a placeholder is left unreplaced.
+      return `export default "__VITE_ASSET__${ref}__";`;
+    },
+  };
+}
+
 // `vite build` -> dist/index.html, one offline file that also runs inside a sandboxed frame.
 // `vite build --mode web` -> dist-web/, normal multi-file build: hashed JS chunks (three.js lazy) + hashed data JSON fetched at boot.
 export default defineConfig(({ mode }) => {
   const web = mode === "web";
   return {
     resolve: { alias: { "@databoot": fileURLToPath(new URL(web ? "./src/core/data-none.ts" : "./src/core/data-inline.ts", import.meta.url)) } },
-    plugins: web ? [bootPreload()] : [viteSingleFile()],
+    plugins: web ? [splitData(), bootPreload()] : [viteSingleFile()],
     build: web
       ? { outDir: "dist-web", target: "es2020", assetsInlineLimit: 0, chunkSizeWarningLimit: 1500 }
       : { assetsInlineLimit: 100_000_000, chunkSizeWarningLimit: 6000 },

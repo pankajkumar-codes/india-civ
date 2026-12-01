@@ -2,7 +2,8 @@
 import { report } from "./core/report"; // first: starts catching failures before anything else runs
 import "./style.css";
 import "./ui/device";
-import { initData, setLateLoader } from "./core/data";
+import { initData, setLateLoader, setDetailLoader, loadDetails } from "./core/data";
+import { DETAIL_FILES } from "./core/late";
 
 const bar = () => document.querySelector<HTMLElement>("#loading .lbar i");
 // Web (hosted) build: a web app manifest + touch icon so "Add to Home Screen" gives a proper app (the single-file build has no sibling files)
@@ -14,10 +15,16 @@ if (import.meta.env.MODE === "web") {
 }
 async function boot() {
   if (import.meta.env.MODE === "web") {
-    const { loadRaw, loadLate } = await import("./core/data-web");
+    const { loadRaw, loadLate, loadDetail } = await import("./core/data-web");
+    // a shared link that opens a place, a lens or an advisor shows details on its first paint, so fetch them alongside
+    // the startup files (#74); otherwise they load once the map is up (app.ts)
+    const linkNeedsDetails = /[#&](sel|lens|adv)=/.test(location.hash);
+    if (linkNeedsDetails) for (const n of DETAIL_FILES) void loadDetail(n).catch(() => {}); // failures are reported by loadDetail
     const raw = await loadRaw((p) => { const b = bar(); if (b) b.style.width = Math.round(p * 40) + "%"; });
     initData(raw);
     setLateLoader(loadLate);
+    setDetailLoader(loadDetail);
+    if (linkNeedsDetails) await loadDetails();
   }
   await import("./app");
 }
