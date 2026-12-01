@@ -590,7 +590,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   resize();
 
   // ---------- loop ----------
-  let raf = 0, frameMs = 16, frameN = 0;
+  let raf = 0, frameMs = 16, distAt = -1e9;
   const WEBDRIVER = typeof navigator !== "undefined" && navigator.webdriver;
   const sc = sun.shadow.camera;
   function frame(now: number) {
@@ -633,7 +633,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
     renderer.render(scene, camera);
     updateLabels(dist);
     updateHint(now, dist);
-    if (WEBDRIVER && (++frameN & 15) === 0) root.dataset.dist = dist.toFixed(2); // camera distance (km), for the smoke test only
+    if (WEBDRIVER && now - distAt >= 250) { distAt = now; root.dataset.dist = dist.toFixed(2); } // camera distance (km) every 250 ms, for the smoke test only
     const ft = performance.now() - f0; frameMs = frameMs * 0.9 + ft * 0.1;
   }
   raf = requestAnimationFrame(frame);
