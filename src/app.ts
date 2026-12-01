@@ -17,7 +17,7 @@ import { initIntro } from "./ui/intro";
 import { initPedia } from "./ui/pedia";
 import { initRankings } from "./ui/rankings";
 import { readHash, writeHashSoon, applyHashAdvisor } from "./ui/hash";
-import { initAlmanac } from "./ui/almanac";
+import { initAlmanac, warmAlmanac } from "./ui/almanac";
 import { initShare } from "./ui/share";
 import { init3D, fly3D, toast } from "./ui/view3dctl";
 import { initMobile } from "./ui/mobile";
@@ -72,6 +72,7 @@ function updateLoading() {
     // 2 s (slow 4G), the smaller details sooner.
     void loadDetails();
     void loadRoads();
+    warmAlmanac(); // the Almanac's source-proof list (#74)
     warmSearchIcons(); // in idle time, so the first search lists its icons as fast as before
     setTimeout(() => { buildLanes(); app.dirty = true; }, 400);
   }
@@ -154,10 +155,10 @@ export const advisorHooks = {
   setLens(lensId: string) { setLens(lensId); },
   onHoverMap(cb: (hit: HoverHit) => void) { hoverSubs.add(cb); return () => { hoverSubs.delete(cb); }; },
 };
-const loadAdvisors = () => import("./ui/advisors/index");
+// the advisors read detail fields when their module first runs (NFHS-5 keys, #74), so every way in loads those first
+const loadAdvisors = () => loadDetails().then(() => import("./ui/advisors/index"));
 async function openAdvisorsPanel(advisorId?: string) {
-  // the advisors read detail fields when their module first runs (NFHS-5 keys, #74), so load those first
-  try { await loadDetails(); const m = await loadAdvisors(); m.openAdvisors(advisorHooks, advisorId || undefined); }
+  try { const m = await loadAdvisors(); m.openAdvisors(advisorHooks, advisorId || undefined); }
   catch (e) { console.error("advisors failed", e); report("advisors", e); toast("Advisors could not be opened."); }
 }
 document.getElementById("btnAdvisors")?.addEventListener("click", () => void openAdvisorsPanel());
@@ -222,8 +223,12 @@ const hadHash = readHash();
 applyHashAdvisor();
 // another indiaciv link pasted into this tab, or followed from a page, changes only the part after "#": the browser does
 // not reload, so apply it here (#67). The app itself rewrites the address with replaceState, which fires no hashchange.
-// (after the detail fields, which the place, lens or advisor it names may show, #74)
-window.addEventListener("hashchange", () => whenDetails(() => { if (readHash()) applyHashAdvisor(); }));
+// (after the detail fields, which the place, lens or advisor it names may show, #74; the link is kept as it arrived,
+// since panning while they load rewrites the address)
+window.addEventListener("hashchange", () => {
+  const h = location.hash;
+  whenDetails(() => { if (location.hash !== h) history.replaceState(null, "", h); if (readHash()) applyHashAdvisor(); });
+});
 setTimeout(measureUi, 0);
 initIntro(!hadHash);
 let prevLens = "terrain";

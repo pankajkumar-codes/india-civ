@@ -33,6 +33,7 @@ function bootPreload(): Plugin {
         const holding = (end: string) => chunks.find((c) => c.moduleIds.some((id) => id.replace(/\\/g, "/").endsWith(end)));
         const loader = holding("/src/core/data-web.ts"), app = holding("/src/app.ts");
         if (!loader || !app) throw new Error("indiaciv-boot-preload: data-web or app chunk not found");
+        if (loader.code.includes("__VITE_ASSET__")) throw new Error("indiaciv-boot-preload: a split data URL was left unresolved (see splitData)");
         const entry = chunks.find((c) => c.isEntry);
         const mods = new Set<string>();
         const walk = (name: string) => {
@@ -78,7 +79,10 @@ function splitData(): Plugin {
       const json = JSON.stringify(half === "light" ? light : detail);
       if (serve) return `export default ${JSON.stringify("data:application/json," + encodeURIComponent(json))};`;
       const ref = this.emitFile({ type: "asset", name: half === "light" ? `${name}.json` : `${name}.d.json`, source: json });
-      return `export default "__VITE_ASSET__${ref}__";`; // Vite's own placeholder: becomes "<base>assets/<name>-<hash>.json" like ?url
+      // Vite's own asset placeholder (checked with Vite 6.4), so the URL comes out as "<base>assets/<name>-<hash>.json"
+      // exactly like ?url imports; Rollup's import.meta.ROLLUP_FILE_URL_ gives new URL(..., import.meta.url) instead,
+      // which the preload links would not match. bootPreload fails the build if a placeholder is left unreplaced.
+      return `export default "__VITE_ASSET__${ref}__";`;
     },
   };
 }

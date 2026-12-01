@@ -140,8 +140,8 @@ let detailFetch: ((name: DetailFile) => Promise<unknown>) | null = null;
 let detailsP: Promise<void> | null = null;
 let detailsIn = true;
 /** main.ts (web build) hands over the loader for the detail fields */
-export function setDetailLoader(f: (name: DetailFile) => Promise<unknown>) { detailFetch = f; detailsIn = false; }
-/** true once every record has its detail fields (always in the single-file build) */
+export function setDetailLoader(f: (name: DetailFile) => Promise<unknown>) { detailFetch = f; detailsIn = false; detailsP = null; }
+/** true once the detail fields are merged in or their loading has failed (always true in the single-file build) */
 export const detailsLoaded = () => detailsIn;
 /** Starts loading the detail fields if they are not in yet; resolves once they are (or once loading has failed: then
  *  panels show what the startup files have). Safe to call any number of times. */
@@ -153,6 +153,7 @@ export function loadDetails(): Promise<void> {
         const by = (raw ?? {}) as Record<string, Record<string, unknown>>;
         const list: { id: string }[] = n === "districts" ? districts : cities;
         for (const r of list) { const d = by[r.id]; if (d) mergeDetail(r as unknown as Record<string, unknown>, d); }
+        if (n === "cities") for (const c of cities) c.facts = arr<string>(c.facts); // as initData does
       }, () => {}))).then(() => { detailsIn = true; });
   }
   return detailsP;

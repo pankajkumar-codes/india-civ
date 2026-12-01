@@ -7,7 +7,7 @@ export const LATE_FILES = ["roadnet"] as const;
 export type LateFile = (typeof LATE_FILES)[number];
 
 // DETAILS: the parts of startup files that only panels and some lenses read (#74). At build time vite.config.ts moves
-// them out of `<name>-<hash>.json` into a sibling `<name>-<hash>.d.json` with splitDetail; data.ts fetches that once the
+// them out of `<name>-<hash>.json` into a sibling `<name>.d-<hash>.json` with splitDetail; data.ts fetches that once the
 // map has appeared and puts the fields back with mergeDetail, so after loadDetails() every record is whole again.
 // Paths are dotted; `keep` paths stay in the startup file although their parent moves (search shows a district's
 // population). Files listed here are arrays of records with an `id`.
@@ -49,7 +49,8 @@ export function splitDetail(data: unknown, spec: DetailSpec): { light: unknown; 
   });
   return { light, detail };
 }
-/** run time: put a record's detail fields back (objects are merged key by key, anything else is replaced) */
+/** run time: put detail fields back into a record, in place (objects are merged key by key at every level, anything
+ *  else is replaced) */
 export function mergeDetail(rec: Obj, d: Obj) {
-  for (const [k, v] of Object.entries(d)) rec[k] = isObj(v) && isObj(rec[k]) ? { ...(rec[k] as Obj), ...v } : v;
+  for (const [k, v] of Object.entries(d)) { if (isObj(v) && isObj(rec[k])) mergeDetail(rec[k] as Obj, v); else rec[k] = v; }
 }

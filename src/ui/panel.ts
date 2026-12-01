@@ -159,9 +159,9 @@ const YIELD = [["food", "#6aa84f", "F", "Food"], ["production", "#b5653a", "P", 
 
 function render() {
   const sel = app.selection; const el = panel(); if (!sel) { el.hidden = true; return; }
-  // panels show detail fields (census, NFHS-5, city ranks...): a place picked in the moment before they arrive opens
-  // once they have (#74)
-  if (!detailsLoaded()) { void loadDetails().then(render); return; }
+  // city, state and district panels show detail fields (census, NFHS-5, city ranks...): one picked in the moment
+  // before they arrive opens once they have (#74). Other places read none and open at once.
+  if ((sel.kind === "city" || sel.kind === "state" || sel.kind === "district") && !detailsLoaded()) { void loadDetails().then(render); return; }
   let html = "";
   if (sel.kind === "city") html = cityPanel(sel.id);
   else if (sel.kind === "state") html = statePanel(sel.id);

@@ -297,6 +297,27 @@ try {
     check(!/Literacy by district/i.test(lBefore) && /Literacy by district/i.test(lAfter), `late details: a district lens picked before the details arrive switches on when they do (${lBefore.split("\n")[0]} -> ${lAfter.split("\n")[0]})`);
     await page.close();
 
+    // the A shortcut before the details arrive: the advisors open once they have, with their NFHS-5 measures
+    const h3 = held(); page = await open("#x=-955&y=405&z=3", h3.handler);
+    await page.mouse.click(700, 450); await page.keyboard.press("a");
+    await page.waitForTimeout(800);
+    h3.release();
+    await page.waitForFunction(() => /Council|Explorer|Treasury/.test(document.body.innerText), null, { timeout: 15_000 }).catch(() => {});
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("open-advisor", { detail: "prosperity" })));
+    const advOk = await page.waitForFunction(() => /Stunted under-5s/.test(document.body.innerText), null, { timeout: 15_000 }).then(() => true, () => false);
+    check(advOk, "late details: Advisors opened with the A key before the details arrive still list the NFHS-5 measures");
+    await page.close();
+
+    // a link pasted into the tab while the details load, then a pan that rewrites the address: the link still opens
+    const h4 = held(); page = await open("#x=-955&y=405&z=3", h4.handler);
+    await page.evaluate(() => { location.hash = "#sel=city:mumbai"; });
+    await page.mouse.move(700, 450); await page.mouse.down(); await page.mouse.move(600, 400, { steps: 5 }); await page.mouse.up();
+    await page.waitForTimeout(800);
+    h4.release();
+    await page.waitForFunction(() => /Mumbai/.test(document.getElementById("panel")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
+    check(/Most similar cities/i.test(await panelText(page)), "late details: a link pasted while the details load opens its place when they arrive, even after a pan");
+    await page.close();
+
     page = await open("#sel=district:mh-pune", (r) => r.continue());
     const pLink = await panelText(page);
     const early = await page.evaluate(() => { const ds = performance.getEntriesByType("resource").filter((r) => /\.d-[\w-]+\.json$/.test(r.name)); return ds.length; });
