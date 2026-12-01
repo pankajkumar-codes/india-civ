@@ -41,13 +41,7 @@ function plan(dir, env) {
 test("a published release deploys its tag", () => {
   const { dir, commit } = repo();
   commit("a.txt", "1");
-  assert.equal(plan(dir, { EVENT: "release", RELEASE_TAG: "v1.2.0", PRERELEASE: "false" }).tag, "v1.2.0");
-});
-
-test("a pre-release is not deployed", () => {
-  const { dir, commit } = repo();
-  commit("a.txt", "1");
-  assert.equal(plan(dir, { EVENT: "release", RELEASE_TAG: "v1.2.0-rc1", PRERELEASE: "true" }).tag, "");
+  assert.equal(plan(dir, { EVENT: "release", RELEASE_TAG: "v1.2.0" }).tag, "v1.2.0");
 });
 
 test("a manual run deploys an existing tag, trimmed, and refuses an unknown one", () => {
@@ -66,7 +60,7 @@ test("a data change before the first release deploys nothing", () => {
   const { dir, commit } = repo();
   commit("src/a.ts", "1");
   commit("data/x.json", "1");
-  assert.equal(plan(dir, { EVENT: "push" }).tag, "");
+  assert.equal(plan(dir, { EVENT: "push", LATEST_TAG: "" }).tag, "");
 });
 
 test("data-only changes since the latest release cut the next patch", () => {
@@ -75,22 +69,31 @@ test("data-only changes since the latest release cut the next patch", () => {
   git("tag", "v1.0.0");
   commit("data/x.json", "1");
   git("tag", "v1.0.1");
-  git("tag", "v1.0.10-not-semver");
   commit("data/x.json", "2");
   commit("data/refresh-status.json", "2");
-  const r = plan(dir, { EVENT: "push" });
+  const r = plan(dir, { EVENT: "push", LATEST_TAG: "v1.0.1" });
   assert.equal(r.tag, "v1.0.2");
   assert.match(r.log, /data-only since v1\.0\.1/);
 });
 
-test("patch numbers compare as numbers (v1.0.10 is newer than v1.0.9)", () => {
+test("patch numbers count as numbers (v1.0.10 is followed by v1.0.11)", () => {
   const { dir, git, commit } = repo();
   commit("src/a.ts", "1");
-  git("tag", "v1.0.9");
-  commit("data/x.json", "1");
   git("tag", "v1.0.10");
   commit("data/x.json", "2");
-  assert.equal(plan(dir, { EVENT: "push" }).tag, "v1.0.11");
+  assert.equal(plan(dir, { EVENT: "push", LATEST_TAG: "v1.0.10" }).tag, "v1.0.11");
+});
+
+test("the base is the latest published release, not a newer pre-release tag", () => {
+  const { dir, git, commit } = repo();
+  commit("src/a.ts", "1");
+  git("tag", "v1.0.0");
+  commit("src/a.ts", "2");
+  git("tag", "v1.1.0");  // a pre-release: code not live
+  commit("data/x.json", "1");
+  const r = plan(dir, { EVENT: "push", LATEST_TAG: "v1.0.0" });
+  assert.equal(r.tag, "");
+  assert.match(r.log, /src\/a\.ts/);
 });
 
 test("unreleased code on main holds the data back for the next release", () => {
@@ -99,14 +102,38 @@ test("unreleased code on main holds the data back for the next release", () => {
   git("tag", "v1.0.0");
   commit("src/a.ts", "2");
   commit("data/x.json", "1");
-  const r = plan(dir, { EVENT: "push" });
+  const r = plan(dir, { EVENT: "push", LATEST_TAG: "v1.0.0" });
   assert.equal(r.tag, "");
   assert.match(r.log, /src\/a\.ts/);
 });
 
-test("main already released deploys nothing", () => {
+test("a file moved from code into data/ is not a data-only change", () => {
+  const { dir, git, commit } = repo();
+  commit("src/a.json", "1");
+  git("tag", "v1.0.0");
+  mkdirSync(join(dir, "data"));
+  git("mv", "src/a.json", "data/a.json");
+  git("commit", "-q", "-m", "move");
+  assert.equal(plan(dir, { EVENT: "push", LATEST_TAG: "v1.0.0" }).tag, "");
+});
+
+test("a non-ASCII data file name still counts as data", () => {
+  const { dir, git, commit } = repo();
+  commit("src/a.ts", "1");
+  git("tag", "v1.0.0");
+  commit("data/नगर.json", "1");
+  assert.equal(plan(dir, { EVENT: "push", LATEST_TAG: "v1.0.0" }).tag, "v1.0.1");
+});
+
+test("a re-run after the release was cut deploys that release again", () => {
   const { dir, git, commit } = repo();
   commit("data/x.json", "1");
-  git("tag", "v1.0.0");
-  assert.equal(plan(dir, { EVENT: "push" }).tag, "");
+  git("tag", "v1.0.2");
+  assert.equal(plan(dir, { EVENT: "push", LATEST_TAG: "v1.0.2" }).tag, "v1.0.2");
+});
+
+test("a latest release not named vX.Y.Z stops the run", () => {
+  const { dir, commit } = repo();
+  commit("data/x.json", "1");
+  assert.match(plan(dir, { EVENT: "push", LATEST_TAG: "launch" }).error, /not named vX\.Y\.Z/);
 });

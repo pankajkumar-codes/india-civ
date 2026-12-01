@@ -2,8 +2,9 @@
 # Decides which release tag .github/workflows/deploy.yml deploys, and cuts the data-refresh patch release.
 # Writes tag=<tag> (or tag= for "deploy nothing") to $GITHUB_OUTPUT.
 #
-# Env: EVENT (release | workflow_dispatch | push), RELEASE_TAG, PRERELEASE, INPUT_TAG, GH_TOKEN, REPO.
+# Env: EVENT (release | workflow_dispatch | push), RELEASE_TAG, INPUT_TAG, GH_TOKEN, REPO.
 # Runs in a full clone of main with tags (fetch-depth: 0). DRY_RUN=1 prints the release it would create.
+# LATEST_TAG (tests only), when set, replaces the GitHub lookup of the latest published release ("" = none).
 set -euo pipefail
 
 out="${GITHUB_OUTPUT:-/dev/stdout}"
@@ -11,11 +12,7 @@ semver='^v[0-9]+\.[0-9]+\.[0-9]+$'
 say() { echo "$1"; [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "$1" >> "$GITHUB_STEP_SUMMARY"; return 0; }
 
 case "$EVENT" in
-  release)
-    if [ "${PRERELEASE:-false}" = "true" ]; then
-      say "$RELEASE_TAG is a pre-release, so it is not deployed."
-      echo "tag=" >> "$out"; exit 0
-    fi
+  release)  # the workflow listens to "released" only, so pre-releases and drafts never get here
     echo "tag=$RELEASE_TAG" >> "$out"; exit 0 ;;
 
   workflow_dispatch)
@@ -27,17 +24,28 @@ case "$EVENT" in
     echo "tag=$tag" >> "$out"; exit 0 ;;
 
   push)
-    latest="$(git tag -l 'v*' --sort=-v:refname | grep -E "$semver" | head -1 || true)"
+    # The latest published release (drafts and pre-releases skipped), not merely the highest tag.
+    if [ -n "${LATEST_TAG+x}" ]; then
+      latest="$LATEST_TAG"
+    else
+      latest="$(gh api "repos/$REPO/releases/latest" --jq .tag_name 2>/dev/null || true)"
+    fi
+    if [ -n "$latest" ] && ! echo "$latest" | grep -Eq "$semver"; then
+      echo "::error::The latest release '$latest' is not named vX.Y.Z, so the next patch number is unknown."
+      exit 1
+    fi
     if [ -z "$latest" ]; then
       say "No release yet (v1.0.0 is cut by hand), so this data change is not deployed on its own."
       echo "tag=" >> "$out"; exit 0
     fi
     head="$(git rev-parse HEAD)"
     if [ "$(git rev-parse "$latest^{commit}")" = "$head" ]; then
-      say "main is already released as $latest."
-      echo "tag=" >> "$out"; exit 0
+      # Only a re-run gets here (for example the release was cut but its deploy failed), so deploy it again.
+      say "main is already released as $latest; deploying $latest again."
+      echo "tag=$latest" >> "$out"; exit 0
     fi
-    changed="$(git diff --name-only "$latest" "$head")"
+    # No rename detection, so a file moved from code into data/ still counts as a code change.
+    changed="$(git -c core.quotepath=off diff --no-renames --name-only "$latest" "$head")"
     if [ -z "$changed" ]; then
       say "main has no file changes since $latest."
       echo "tag=" >> "$out"; exit 0
@@ -51,7 +59,7 @@ case "$EVENT" in
     IFS=. read -r major minor patch <<< "${latest#v}"
     next="v$major.$minor.$((patch + 1))"
     if git rev-parse -q --verify "refs/tags/$next" >/dev/null; then
-      echo "::error::$next already exists but is not the newest release tag. Check the tags."
+      echo "::error::Tag $next already exists but is not the latest published release. Check the releases and tags."
       exit 1
     fi
     if [ "${DRY_RUN:-0}" = "1" ]; then

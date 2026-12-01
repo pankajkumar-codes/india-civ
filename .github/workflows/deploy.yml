@@ -1,19 +1,21 @@
 name: Deploy
 
 # The live site (https://indiaciv.3yp.workers.dev/) changes only through this workflow (#88):
-# - a GitHub Release is published (not a pre-release): that release's tag is built and deployed;
+# - a GitHub Release is published, or a pre-release is promoted to a release: that tag is built and deployed
+#   (pre-releases and drafts are not deployed);
 # - "Run workflow" with a tag: rolls the site back (or forward) to that release;
 # - a push to main that changes data/: if every file changed since the latest release is under data/
 #   (a merged data refresh), the next patch release (v1.0.x) is cut here and deployed. If main also holds
 #   unreleased code, the data waits for the next release, so no code goes live without a release.
 # Workers Builds still builds every branch and pull request, but its build of main only uploads a version
 # (`wrangler versions upload`); it no longer deploys. README "Releases and deploys" has the full process.
-# Needs repository secrets CLOUDFLARE_DEPLOY_TOKEN ("Edit Cloudflare Workers" token) and CLOUDFLARE_ACCOUNT_ID.
+# Needs CLOUDFLARE_DEPLOY_TOKEN ("Edit Cloudflare Workers" token) as a secret of the `production` environment, which
+# only main and v* tags may use, so no other workflow or branch can read it; and the repository secret CLOUDFLARE_ACCOUNT_ID.
 run-name: ${{ github.event_name == 'release' && format('Deploy {0}', github.event.release.tag_name) || github.event_name == 'workflow_dispatch' && format('Deploy {0} (manual)', inputs.tag) || 'Release data refresh' }}
 
 on:
   release:
-    types: [published]
+    types: [released]
   workflow_dispatch:
     inputs:
       tag:
@@ -30,10 +32,11 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # One release decision at a time, so two data merges never pick the same patch number. A queued run that
-    # GitHub replaces loses nothing: the next run compares main with the latest release again.
+    # Data-push plans run one at a time, so two data merges never pick the same patch number. A queued push run
+    # that GitHub replaces loses nothing: the next one compares main with the latest release again. Release and
+    # manual runs get their own group, so a later push can never cancel them.
     concurrency:
-      group: release-plan
+      group: ${{ github.event_name == 'push' && 'release-plan' || format('plan-{0}', github.run_id) }}
       cancel-in-progress: false
     permissions:
       contents: write   # create the data-refresh patch release
@@ -52,7 +55,6 @@ jobs:
           REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-          PRERELEASE: ${{ github.event.release.prerelease }}
           INPUT_TAG: ${{ inputs.tag }}
         run: bash scripts/release/plan.sh
 
@@ -97,7 +99,7 @@ jobs:
           TAG: ${{ needs.plan.outputs.tag }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Repository secret CLOUDFLARE_DEPLOY_TOKEN or CLOUDFLARE_ACCOUNT_ID is missing. See README, 'Releases and deploys'. The live site was not changed."
+            echo "::error::Secret CLOUDFLARE_DEPLOY_TOKEN (production environment) or CLOUDFLARE_ACCOUNT_ID (repository) is missing. See README, 'Releases and deploys'. The live site was not changed."
             exit 1
           fi
           # Settings (name, assets, crons, observability) come from wrangler.jsonc, as in Workers Builds.
