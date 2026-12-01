@@ -196,14 +196,20 @@ ins = load("history/institutes.json")
 _ind = {i["id"]: i for i in load("indicators.json")["indicators"]}
 if not isinstance(ins, dict) or not isinstance(ins.get("data"), dict): err("history/institutes.json: missing or no data object")
 else:
+    _sid = {s["name"]: s["id"] for s in load("states.json")}
     for k, iid in (("iit", "iit_count"), ("iim", "iim_count")):
-        lst, n = ins["data"].get(k) or [], sum(_ind[iid]["values"].values())
-        if len(lst) != n: err(f"history/institutes.json: {len(lst)} {k.upper()}s listed, but {iid} adds up to {n}")
+        lst = ins["data"].get(k) or []
+        for st, n in _ind[iid]["values"].items():
+            m = sum(1 for r in lst if _sid.get(r.get("state")) == st)
+            if m != n: err(f"history/institutes.json: {m} {k.upper()}s listed in {st}, but {iid} has {n}")
+        if any(r.get("state") not in _sid for r in lst): err(f"history/institutes.json: a {k.upper()} has an unknown state")
         for r in lst:
             if not (1800 <= r.get("founded", 0) <= r.get("joined", 0) <= 2100) or not r.get("name") or not r.get("state"): err(f"history/institutes.json: bad row {r}")
 her = load("history/heritage.json")
 if isinstance(her, dict) and isinstance(her.get("data"), dict) and _ind["unesco_whs_count"].get("nationalTotal") != her["data"].get("total"):
     err(f"indicators unesco_whs_count.nationalTotal ({_ind['unesco_whs_count'].get('nationalTotal')}) is not the number of properties in history/heritage.json ({her['data'].get('total')})")
+if isinstance(her, dict) and isinstance(her.get("data"), dict) and her["data"].get("sites") and unesco_whs.states_behind(her["data"], _ind["unesco_whs_count"]):
+    warn("history/heritage.json has a property inscribed after unesco_whs_count's state values; update them (and its latestRelease)")
 
 # ---- report ----
 counts = dict(states=len(states), cities=len(cities), wonders=len(wonders), resources=len(resources), infra=len(infra), routes=len(routes))

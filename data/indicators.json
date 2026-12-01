@@ -1879,9 +1879,9 @@
    "unit": "count",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Indian Institutes of Technology located in the state (23 in total).",
-   "source": "Ministry of Education — IIT Council list",
-   "vintage": "2024",
+   "description": "Indian Institutes of Technology located in the state (23 in total; the newest, IIT (ISM) Dhanbad, since 2016).",
+   "source": "Wikipedia: Indian Institutes of Technology (list of institutes, revision 1387694340)",
+   "vintage": "Dec 2026 (23 institutes)",
    "values": {
     "AP": 1,
     "AR": 0,
@@ -1920,7 +1920,9 @@
     "LD": 0,
     "PY": 0
    },
-   "provenance": "memory"
+   "provenance": "fetched",
+   "sourceUrl": "https://en.wikipedia.org/w/index.php?title=Indian_Institutes_of_Technology&oldid=1387694340",
+   "retrieved": "2026-12-01"
   },
   {
    "id": "iim_count",
@@ -1929,9 +1931,9 @@
    "unit": "count",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Indian Institutes of Management located in the state (22 in total, incl. IIM Mumbai, ex-NITIE, from 2023, and IIM Guwahati, set up by the IIM (Amendment) Act 2025).",
-   "source": "Ministry of Education — IIM list",
-   "vintage": "2025",
+   "description": "Indian Institutes of Management located in the state (22 in total; the newest, IIM Guwahati, since 2025).",
+   "source": "Wikipedia: Indian Institutes of Management (list of institutes, revision 1388129346)",
+   "vintage": "Dec 2026 (22 institutes)",
    "values": {
     "AP": 1,
     "AR": 0,
@@ -1970,7 +1972,9 @@
     "LD": 0,
     "PY": 0
    },
-   "provenance": "memory"
+   "provenance": "fetched",
+   "sourceUrl": "https://en.wikipedia.org/w/index.php?title=Indian_Institutes_of_Management&oldid=1388129346",
+   "retrieved": "2026-12-01"
   },
   {
    "id": "aiims_count",
@@ -2400,7 +2404,7 @@
    "unit": "count",
    "level": "state",
    "higherIsBetter": true,
-   "description": "UNESCO World Heritage properties with a component in the state (serial/transnational sites counted once in each state they touch: Mountain Railways, Western Ghats, Maratha Military Landscapes). India has 45 properties; Sarnath (UP) was inscribed on 25 Jul 2026.",
+   "description": "UNESCO World Heritage properties with a component in the state (serial/transnational sites counted once in each state they touch: Mountain Railways, Western Ghats, Maratha Military Landscapes).",
    "source": "UNESCO World Heritage List",
    "vintage": "Jul 2026",
    "values": {

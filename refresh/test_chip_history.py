@@ -86,6 +86,12 @@ class UnescoWhs(unittest.TestCase):
         self.assertTrue(any("duplicate" in e for e in WH.validate(d, None)))
         self.assertTrue(any("dropped" in e for e in WH.validate(WH.build(whs(n=42)), WH.build(whs()))))
 
+    def test_states_behind_flags_a_site_newer_than_the_state_values(self):
+        d = WH.build(whs())  # latest inscription 2022 (1983 + 39)
+        self.assertFalse(WH.states_behind(d, {"latestRelease": {"released": "2026-07-25"}}))
+        self.assertTrue(WH.states_behind(d, {"latestRelease": {"released": "2021-07-25"}}))
+        self.assertFalse(WH.states_behind(d, {}))
+
 
 if __name__ == "__main__":
     unittest.main()

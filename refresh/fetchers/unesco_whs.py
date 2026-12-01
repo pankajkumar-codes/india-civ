@@ -58,8 +58,31 @@ def validate(new, old):
     return errs
 
 
+def _indicators():
+    import json, os
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "indicators.json")
+    with open(p, encoding="utf-8") as f:
+        doc = json.load(f)
+    ind = next((i for i in doc["indicators"] if i["id"] == "unesco_whs_count"), None)
+    if ind is None:
+        raise ValueError("unesco_whs_count not in indicators.json")
+    return p, doc, ind
+
+
+def states_behind(new, ind):
+    """True when a property was inscribed after the state values of unesco_whs_count were last updated"""
+    upd = (ind.get("latestRelease") or {}).get("released") or ""
+    return bool(upd[:4].isdigit()) and max(x["year"] for x in new["sites"]) > int(upd[:4])
+
+
 def summary(new):
-    return f"{new['total']} properties; latest {new['sites'][-1]['name']} ({new['sites'][-1]['year']})"
+    msg = f"{new['total']} properties; latest {new['sites'][-1]['name']} ({new['sites'][-1]['year']})"
+    try:
+        if states_behind(new, _indicators()[2]):
+            msg += "; the unesco_whs_count state values need updating"
+    except Exception:
+        pass
+    return msg
 
 
 def source_entry(new):
@@ -69,17 +92,13 @@ def source_entry(new):
 
 
 def after_write(new):
-    """Sources page entry, and the top bar's India-wide count (indicator unesco_whs_count, nationalTotal)."""
+    """Sources page entry, and the top bar's India-wide count (indicator unesco_whs_count, nationalTotal). The indicator is
+    looked up first, so a failure leaves sources.json untouched too (refresh/run.py then restores heritage.json)."""
     import json, os, sys
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    sys.path.insert(0, os.path.join(root, "pipeline"))
+    p, doc, ind = _indicators()
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "pipeline"))
     from layer_common import upsert_source
     upsert_source([source_entry(new)])
-    p = os.path.join(root, "data", "indicators.json")
-    with open(p, encoding="utf-8") as f:
-        doc = json.load(f)
-    lst = doc if isinstance(doc, list) else doc["indicators"]
-    ind = next(i for i in lst if i["id"] == "unesco_whs_count")
     if ind.get("nationalTotal") != new["total"]:
         ind["nationalTotal"] = new["total"]
         with open(p, "w", encoding="utf-8") as f:

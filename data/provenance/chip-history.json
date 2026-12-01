@@ -46,25 +46,47 @@
    ]
   },
   {
-   "source": "Wikipedia (MediaWiki parse API): Indian Institutes of Technology",
-   "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Indian_Institutes_of_Technology&prop=wikitext|revid&format=json&formatversion=2&redirects=1",
-   "file": "wp_Indian_Institutes_of_Technology.json",
+   "source": "Wikipedia (MediaWiki parse API): Indian Institutes of Technology, revision 1387694340",
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1387694340&prop=wikitext|revid&format=json&formatversion=2",
+   "file": "wp_iit_rev.json",
    "retrieved": "2026-12-01",
-   "bytes": 112497,
-   "sha256": "e78d7aa194e0bc0cb70bb212e4cb0afb1dde48ada691587e12194ae0c4b0cc48",
+   "bytes": 112482,
+   "sha256": "1a2cd969972501eac23a6356acb4187be9b15168b87acb75a811cc1a4232c920",
    "usedBy": [
     "data/history/institutes.json"
    ]
   },
   {
-   "source": "Wikipedia (MediaWiki parse API): Indian Institutes of Management",
-   "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Indian_Institutes_of_Management&prop=wikitext|revid&format=json&formatversion=2&redirects=1",
-   "file": "wp_Indian_Institutes_of_Management.json",
+   "source": "Wikipedia (MediaWiki parse API): Indian Institutes of Technology, revision 1387694340",
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1387694340&prop=wikitext|revid&format=json&formatversion=2",
+   "file": "wp_iit_rev.json",
    "retrieved": "2026-12-01",
-   "bytes": 75371,
-   "sha256": "8b236a8b3b2fc18b0955fca7ba9fdd63fd2fc791c731b33394eccbc667f88d3b",
+   "bytes": 112482,
+   "sha256": "1a2cd969972501eac23a6356acb4187be9b15168b87acb75a811cc1a4232c920",
+   "usedBy": [
+    "data/indicators.json#iit_iim"
+   ]
+  },
+  {
+   "source": "Wikipedia (MediaWiki parse API): Indian Institutes of Management, revision 1388129346",
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1388129346&prop=wikitext|revid&format=json&formatversion=2",
+   "file": "wp_iim_rev.json",
+   "retrieved": "2026-12-01",
+   "bytes": 75356,
+   "sha256": "df7c8f6c2c0ad70213e9670dbce2099fd82970e580d0a69a0b7b548b0642f4c8",
    "usedBy": [
     "data/history/institutes.json"
+   ]
+  },
+  {
+   "source": "Wikipedia (MediaWiki parse API): Indian Institutes of Management, revision 1388129346",
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1388129346&prop=wikitext|revid&format=json&formatversion=2",
+   "file": "wp_iim_rev.json",
+   "retrieved": "2026-12-01",
+   "bytes": 75356,
+   "sha256": "df7c8f6c2c0ad70213e9670dbce2099fd82970e580d0a69a0b7b548b0642f4c8",
+   "usedBy": [
+    "data/indicators.json#iit_iim"
    ]
   }
  ]

@@ -11,8 +11,8 @@ refresh/fetchers/unesco_whs.py), from saved copies of the API responses. The clo
 Each response's URL, retrieval date, size and SHA-256 go to data/provenance/chip-history.json.
 
 The IIT and IIM tables come from the English Wikipedia articles "Indian Institutes of Technology" and "Indian Institutes of
-Management" (MediaWiki parse API, fixed revision ids below). The lists and years agree with the Ministry of Education's IIT
-and IIM lists; the IIM list adds IIM Guwahati (IIM (Amendment) Act, 2025), so the IIM count for Assam becomes 1.
+Management" at the fixed revisions in REV (MediaWiki parse API by oldid, so the saved responses can be fetched again byte for
+byte). The same lists also set the state counts of indicators iit_count and iim_count, which the top bar adds up.
 
 Run: python3 data/gen/build_chip_history.py <dir with the saved responses> [YYYY-MM-DD]
 Then: python3 pipeline/provenance.py
@@ -26,9 +26,10 @@ sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 from fetchers import worldbank_history as WB, unesco_whs as WH  # noqa: E402
 from layer_common import upsert_source  # noqa: E402
 
-WP = "https://en.wikipedia.org/w/api.php?action=parse&page={page}&prop=wikitext|revid&format=json&formatversion=2&redirects=1"
-WP_FILES = {"iit": ("Indian_Institutes_of_Technology", "wp_Indian_Institutes_of_Technology.json", "IITs and their locations"),
-            "iim": ("Indian_Institutes_of_Management", "wp_Indian_Institutes_of_Management.json", "{{sronly|List of institutes}}")}
+WP = "https://en.wikipedia.org/w/api.php?action=parse&oldid={rev}&prop=wikitext|revid&format=json&formatversion=2"
+REV = {"iit": 1387694340, "iim": 1388129346}
+WP_FILES = {"iit": ("Indian_Institutes_of_Technology", "wp_iit_rev.json", "IITs and their locations"),
+            "iim": ("Indian_Institutes_of_Management", "wp_iim_rev.json", "{{sronly|List of institutes}}")}
 
 
 def _clean(c):
@@ -78,17 +79,21 @@ def institutes(doc_iit, doc_iim):
 def main(src, retrieved):
     recs, raw_wb = [], {}
 
-    def read(name, url, source, used):
+    def read(name, url, source, *used):
         b = open(os.path.join(src, name), "rb").read()
-        recs.append({"source": source, "url": url, "file": name, "retrieved": retrieved, "bytes": len(b),
-                     "sha256": hashlib.sha256(b).hexdigest(), "usedBy": [used]})
+        for u in used:  # one record per dataset the file feeds
+            recs.append({"source": source, "url": url, "file": name, "retrieved": retrieved, "bytes": len(b),
+                         "sha256": hashlib.sha256(b).hexdigest(), "usedBy": [u]})
         return json.loads(b)
 
     for k, (code, name, _) in WB.SERIES.items():
         raw_wb[k] = read(f"wb_{code}.json", WB.url(k), f"World Bank WDI API, {name} ({code})", "data/history/national.json")
     whs = read("whc_india.json", WH.url(), "UNESCO open data API, World Heritage List (whc001), India", "data/history/heritage.json")
-    wp = {k: read(f, WP.format(page=p), f"Wikipedia (MediaWiki parse API): {p.replace('_', ' ')}", "data/history/institutes.json")["parse"]
-          for k, (p, f, _) in WP_FILES.items()}
+    wp = {k: read(f, WP.format(rev=REV[k]), f"Wikipedia (MediaWiki parse API): {p.replace('_', ' ')}, revision {REV[k]}",
+                  "data/history/institutes.json", "data/indicators.json#iit_iim")["parse"] for k, (p, f, _) in WP_FILES.items()}
+    for k, d in wp.items():
+        if d["revid"] != REV[k]:
+            sys.exit(f"{k}: response is revision {d['revid']}, not {REV[k]}")
 
     nat, her, ins = WB.build(raw_wb), WH.build(whs), institutes(wp["iit"], wp["iim"])
     errs = WB.validate(nat, None) + WH.validate(her, None)
@@ -107,17 +112,24 @@ def main(src, retrieved):
                   f, indent=1, ensure_ascii=False)
         f.write("\n")
 
-    # indicators: India-wide heritage total (unique properties), and IIM Guwahati (Assam)
+    # indicators: India-wide heritage total (each property once), and the IIT / IIM counts by state from the lists
     p = os.path.join(ROOT, "data", "indicators.json")
     doc = json.load(open(p, encoding="utf-8"))
     ind = {i["id"]: i for i in doc["indicators"]}
     ind["unesco_whs_count"]["nationalTotal"] = her["total"]
-    states = {r["state"] for r in ins["iim"]}
-    if "Assam" in states and ind["iim_count"]["values"].get("AS") == 0:
-        ind["iim_count"]["values"]["AS"] = 1
-        ind["iim_count"]["description"] = ("Indian Institutes of Management located in the state (22 in total, incl. IIM Mumbai, ex-NITIE, "
-                                          "from 2023, and IIM Guwahati, set up by the IIM (Amendment) Act 2025).")
-        ind["iim_count"]["vintage"] = "2025"
+    # the India-wide number lives in nationalTotal (kept current by the unesco-whs feed), not in the text
+    ind["unesco_whs_count"]["description"] = re.sub(r" India has \d+ properties;[^.]*\.", "", ind["unesco_whs_count"]["description"])
+    sid = {s["name"]: s["id"] for s in json.load(open(os.path.join(ROOT, "data", "states.json"), encoding="utf-8"))}
+    for k, iid, what in (("iit", "iit_count", "Indian Institutes of Technology"), ("iim", "iim_count", "Indian Institutes of Management")):
+        unknown = {r["state"] for r in ins[k]} - set(sid)
+        if unknown:
+            sys.exit(f"{k}: unknown state names {sorted(unknown)}")
+        x = ind[iid]
+        x["values"] = {s: sum(1 for r in ins[k] if sid[r["state"]] == s) for s in x["values"]}
+        newest = max(ins[k], key=lambda r: r["joined"])
+        x.update({"description": f"{what} located in the state ({len(ins[k])} in total; the newest, {newest['name']}, since {newest['joined']}).",
+                  "source": f"Wikipedia: {ins['revisions'][k]['title']} (list of institutes, revision {ins['revisions'][k]['revid']})",
+                  "sourceUrl": ins["revisions"][k]["url"], "vintage": f"Dec 2026 ({len(ins[k])} institutes)", "provenance": "fetched", "retrieved": retrieved})
     with open(p, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write("\n")
@@ -125,7 +137,10 @@ def main(src, retrieved):
     upsert_source([WB.source_entry(nat), WH.source_entry(her), {
         "dataset": "IITs and IIMs by founding year (history/institutes.json)", "source": ins["source"],
         "vintage": f"{len(ins['iit'])} IITs and {len(ins['iim'])} IIMs, revisions {', '.join(str(v['revid']) for v in ins['revisions'].values())} (Dec 2026)",
-        "url": ins["revisions"]["iit"]["url"], "license": "CC BY-SA 4.0"}])
+        "url": ins["revisions"]["iit"]["url"], "license": "CC BY-SA 4.0"}, {
+        "dataset": "indicators.json: IITs, IIMs, AIIMS counts", "source": "IITs and IIMs: Wikipedia lists of institutes (fixed revisions, as for history/institutes.json); AIIMS: MoHFW PMSSY AIIMS status",
+        "vintage": f"IITs and IIMs Dec 2026 ({len(ins['iit'])} and {len(ins['iim'])}); AIIMS 2024",
+        "license": "IIT and IIM lists CC BY-SA 4.0 (Wikipedia); AIIMS: Government of India publication (no licence stated; attribute the publisher)"}])
     print(WB.summary(nat)); print(WH.summary(her)); print(f"{len(ins['iit'])} IITs, {len(ins['iim'])} IIMs")
 
 

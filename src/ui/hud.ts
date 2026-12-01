@@ -1,6 +1,6 @@
 // Top bar (national figures and counts), quick lens bar + grouped lens picker, layer toggles, legend, zoom buttons, data-as-of chip.
 import { app, emit, on, DEFAULT_LAYERS, type Layers } from "../state";
-import { states, cities, wonders, history, indicatorById, breakdowns, sourceFor, detailsLoaded, loadDetails } from "../core/data";
+import { states, wonders, history, indicatorById, breakdowns, sourceFor, detailsLoaded, loadDetails } from "../core/data";
 import { LENSES, LENS_GROUPS, QUICK_LENSES, lensById, hasLens, resolveLensId, type LensDef } from "../render/lens";
 import { liveValue, liveNational } from "../core/live";
 import { isPhone } from "./device";
@@ -23,10 +23,22 @@ export function nationalTotals() {
   let agri = 0, ind = 0;
   for (const s of states) { const v = sec?.values[s.id] ?? sec?.values.IN; if (v && s.gsdpUsdBn) { agri += (s.gsdpUsdBn * v[0]) / 100; ind += (s.gsdpUsdBn * v[1]) / 100; } }
   const iit = sumInd("iit_count"), iim = sumInd("iim_count"), whs = indicatorById.get("unesco_whs_count")?.nationalTotal ?? (sumInd("unesco_whs_count") || wonders.length);
-  const holy = cities.reduce((a, c) => a + c.districts.filter((d) => d.type === "holy").length, 0) + wonders.filter((w) => w.kind === "temple").length + history.sites.filter((s) => s.kind === "temple" || s.kind === "buddhist").length;
+  const holy = sacredSites().length;
   // monthly World Bank refresh (data/live/national.json) overrides the compiled sums when present
   const lp = liveValue("population"), lg = liveValue("gdp_usd");
   return { livePop: lp, liveGdp: lg, pop: lp?.value ?? (pop || 1.43e9), gdp: lg?.value ?? (gdpBn || 3900) * 1e9, agri: agri * 1e9, ind: ind * 1e9, iit, iim, whs, holy, popReal: pop > 0, gdpReal: gdpBn > 0, secVintage: sec?.vintage ?? "" };
+}
+
+/** the sacred sites the top bar counts (#87): History-mode temple and Buddhist sites, then the temple wonders not already
+ *  among them (the same place once), leaving out places outside India such as Lumbini (Nepal) */
+export interface SacredSite { id: string; name: string; when: string; era?: string; historic: boolean }
+export function sacredSites(): SacredSite[] {
+  const abroad = /\((Nepal|Pakistan|Bangladesh|Sri Lanka|Afghanistan|Bhutan|Myanmar|Tibet|China)\)/;
+  const out: SacredSite[] = history.sites.filter((s) => (s.kind === "temple" || s.kind === "buddhist") && !abroad.test(s.name))
+    .map((s) => ({ id: s.id, name: s.name, when: s.period ?? "", era: s.era, historic: true }));
+  const seen = new Set(out.map((s) => s.id));
+  for (const w of wonders) if (w.kind === "temple" && !seen.has(w.id) && !abroad.test(w.name)) out.push({ id: w.id, name: w.name, when: w.year ?? "", historic: false });
+  return out;
 }
 
 // the three India-wide counts get their own icons, not the city yields' S / C / ✦, so they are not read as scores (#81)
@@ -41,9 +53,9 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
     prod: ["Production: industry output", "What India's mines, factories, power plants and construction produce in a year, in US dollars. Click or press Enter for every year since 1960."],
     gold: ["Gold: the whole economy (GDP)", "The value of everything India produces in a year, in US dollars. Click or press Enter for India's real GDP growth: every year since 1950-51 and every quarter since 2023-24 (MoSPI)."],
     // India-wide counts, named apart from the cities' Science / Culture / Faith scores (1-30), which measure something else (#81)
-    sci: ["IITs & IIMs", "How many IITs and IIMs India has, its leading technology and management institutes. A count for all India, not a city's Science score (out of 30). Click or press Enter to see when each one opened."],
+    sci: ["IITs & IIMs", "How many IITs and IIMs India has, its leading technology and management institutes. A count for all India, not a city's Science score (out of 30). Click or press Enter to see the year each became an IIT or IIM."],
     cult: ["Heritage sites", "How many UNESCO World Heritage Sites India has. A count for all India, not a city's Culture score (out of 30). Click or press Enter to see the year each was inscribed."],
-    faith: ["Sacred sites", "How many sacred sites the map marks: temple wonders and historic temple and Buddhist sites. A count for all India, not a city's Faith score (out of 30), which counts places of worship. Click or press Enter to see the eras they date from."],
+    faith: ["Sacred sites", "How many sacred sites the map marks in India: temple wonders and historic temple and Buddhist sites, each place once. A count for all India, not a city's Faith score (out of 30), which counts places of worship. Click or press Enter to see the eras they date from."],
   };
   const stat = (key: string, icon: string, label: string, val: string, title: string, opt = false, cnt = false) =>
     `<div class="stat${opt ? " opt" : ""}${cnt ? " cnt" : ""}" data-stat="${key}" data-src="${esc(title)}" tabindex="0" role="button" aria-haspopup="dialog" aria-describedby="statTip" aria-label="${esc((NAME[key]?.[0] ?? label) + ". " + (NAME[key]?.[1] ?? "") + " " + title)}">${icon}<span class="lbl">${label}</span><b>${val}</b></div>`;
@@ -56,7 +68,7 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
     stat("gold", YI("#d4a017", "G"), "Gold", "$" + fmtBig(t.gdp), t.liveGdp ? `Gold: national GDP ${t.liveGdp.year ?? ""}, current USD: World Bank (${t.liveGdp.code ?? "NY.GDP.MKTP.CD"}), refreshed automatically ${fmtDate(liveNational?.fetchedAt)}` : `Gold: national GDP as the sum of state GSDPs, nominal USD (${gsdpSrc})`) +
     stat("sci", YI(CNT, "🎓"), "IITs & IIMs", `${t.iit + t.iim}`, `${t.iit} Indian Institutes of Technology + ${t.iim} Indian Institutes of Management`, true, true) +
     stat("cult", YI(CNT, "🏰"), "Heritage sites", String(t.whs), `UNESCO World Heritage properties in India (each counted once)`, true, true) +
-    stat("faith", YI(CNT, "🛕"), "Sacred sites", String(t.holy), "Temple wonders and historic temple & Buddhist sites on the map", true, true);
+    stat("faith", YI(CNT, "🛕"), "Sacred sites", String(t.holy), "Temple wonders and historic temple & Buddhist sites on the map, each place counted once", true, true);
   // Responsive top bar: hide the lowest-priority chips (right-most first) until the rest fit without clipping.
   const statsEl = $("stats");
   const fitStats = () => {
@@ -94,7 +106,8 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
   const hideTip = () => { tip.hidden = true; tipFor = null; };
   statsEl.addEventListener("pointerover", (e) => { if (e.pointerType !== "mouse") return; const c = (e.target as HTMLElement).closest<HTMLElement>(".stat"); if (c && c !== tipFor) showTip(c); });
   statsEl.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideTip(); });
-  statsEl.addEventListener("focusin", (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>(".stat"); if (c) showTip(c); });
+  // only keyboard focus: a dialog closed by mouse or tap gives focus back to its chip, and that must not pop the tooltip up
+  statsEl.addEventListener("focusin", (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>(".stat"); if (c && c.matches(":focus-visible")) showTip(c); });
   statsEl.addEventListener("focusout", hideTip);
   // a click, tap, Enter or Space opens the chip's details (#87): Gold opens India's GDP growth (#80), Year the sources
   // list, the rest their history panel; each panel's data loads on first open
@@ -107,7 +120,8 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
     if (k === "turn") { void import("./almanac").then((m) => m.openAlmanac("sources")).catch(failed("The sources list", "almanac")); return; }
     if (k === "gold") { void import("./gdp").then((m) => m.openGdp(c.dataset.src ?? "")).catch(failed("GDP growth", "gdp")); return; }
     const [name, what] = NAME[k] ?? [k, ""];
-    const now = { name, val: c.querySelector("b")?.textContent ?? "", what: what.replace(/ Click or press Enter.*$/, ""), src: c.dataset.hist ? "Present-day figure: not estimated for historical years." : (c.dataset.src ?? "") };
+    const raw = k === "pop" ? t.pop : k === "food" ? t.agri : k === "prod" ? t.ind : undefined;
+    const now = { name, val: c.querySelector("b")?.textContent ?? "", what: what.replace(/ Click or press Enter.*$/, ""), src: c.dataset.hist ? "Present-day figure: not estimated for historical years." : (c.dataset.src ?? ""), raw, live: k === "pop" && !!t.livePop };
     void import("./chiphist").then((m) => m.openChip(k as import("./chiphist").ChipKey, now)).catch(failed("This history", "chiphist"));
   };
   statsEl.addEventListener("keydown", (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>(".stat"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openChip(c); } });
