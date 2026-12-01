@@ -98,9 +98,7 @@ export function initSearch() {
   const ph = () => { inp.placeholder = app.W <= 640 ? "Search India…" : app.W < 1400 ? "Search places, lenses…  ( / )" : "Search cities, districts, wonders, lenses…  ( / )"; };
   ph(); window.addEventListener("resize", ph);
   let res: Item[] = [], active = 0;
-  // combobox semantics: the list is announced as open or closed, and arrow keys announce the highlighted row
-  inp.setAttribute("role", "combobox"); inp.setAttribute("aria-controls", "results"); inp.setAttribute("aria-autocomplete", "list"); inp.setAttribute("aria-expanded", "false");
-  box.setAttribute("aria-label", "Search results");
+  // combobox (see index.html): the list is announced as open or closed, and arrow keys announce the highlighted row
   const setOpen = (o: boolean) => { box.classList.toggle("open", o); inp.setAttribute("aria-expanded", String(o)); if (!o) inp.removeAttribute("aria-activedescendant"); };
   const mark = () => {
     box.querySelectorAll(".res[data-i]").forEach((el, i) => { el.classList.toggle("active", i === active); el.setAttribute("aria-selected", String(i === active)); });
@@ -111,7 +109,7 @@ export function initSearch() {
     if (!q) { setOpen(false); res = []; return; }
     res = items.map((it) => ({ it, s: score(it, q) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 9).map((x) => x.it);
     active = 0;
-    box.innerHTML = res.length ? res.map((r, i) => `<div class="res ${i === active ? "active" : ""}" data-i="${i}" id="res-${i}" role="option" aria-selected="${i === active}"><img src="${typeof r.icon === "function" ? r.icon() : r.icon}" alt=""><span class="nm">${esc(r.name)}</span><span class="sub">${esc(r.sub)}</span></div>`).join("") : `<div class="res" role="option" aria-disabled="true"><span class="sub" style="margin:0">No matches</span></div>`;
+    box.innerHTML = res.length ? res.map((r, i) => `<div class="res" data-i="${i}" id="res-${i}" role="option"><img src="${typeof r.icon === "function" ? r.icon() : r.icon}" alt=""><span class="nm">${esc(r.name)}</span><span class="sub">${esc(r.sub)}</span></div>`).join("") : `<div class="res" role="option" aria-disabled="true"><span class="sub" style="margin:0">No matches</span></div>`;
     setOpen(true); mark();
   };
   const go = (r?: Item) => {

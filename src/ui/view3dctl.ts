@@ -68,7 +68,7 @@ export async function enter3D() {
     });
     app.view3d = true; document.body.classList.add("v3d");
     document.getElementById("loading")?.remove(); document.getElementById("intro")?.remove();
-    btn.setAttribute("aria-pressed", "true"); btn.title = "Back to the 2D map"; btn.setAttribute("aria-label", "Back to the 2D map");
+    btn.title = "Back to the 2D map"; btn.setAttribute("aria-label", "Back to the 2D map");
     applyLens(); syncCenter();
     emit("view3d");
   } catch (e) {
@@ -86,7 +86,7 @@ export function exit3D() {
   handle?.dispose(); handle = null; app.view3d = false;
   const box = $("view3d"); box.hidden = true; box.innerHTML = "";
   document.body.classList.remove("v3d");
-  const btn = $("btn3d"); btn.textContent = "3D"; btn.setAttribute("aria-pressed", "false"); btn.title = "Switch to the 3D diorama view"; btn.setAttribute("aria-label", "Switch to 3D view");
+  const btn = $("btn3d"); btn.textContent = "3D"; btn.title = "Switch to the 3D diorama view"; btn.setAttribute("aria-label", "Switch to 3D view");
   if (v && isFinite(v.x) && isFinite(v.y) && isFinite(v.s)) {
     app.s = Math.max(minScale(), Math.min(maxScale(), v.s)); saved = null;
     // the 3D target sat in the middle of the area the panel leaves visible: keep it there in 2D (same rule as select())

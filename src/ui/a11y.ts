@@ -22,21 +22,32 @@ export function activateOnKey(root: HTMLElement) {
   });
 }
 
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /**
- * Move focus into a modal when it is shown and give it back to whatever had focus before when it is hidden,
- * however it closes (close button, backdrop, Escape, or picking something inside).
+ * Keep keyboard focus in a modal while it is shown: focus its close button (.x) on open, wrap Tab and Shift+Tab
+ * inside it, and give focus back to whatever had it before when it is hidden, however it closes
+ * (close button, backdrop, Escape, or picking something inside).
  */
-export function dialogFocus(modal: HTMLElement, target: () => HTMLElement | null) {
+export function dialogFocus(modal: HTMLElement) {
   let opener: HTMLElement | null = null;
   new MutationObserver(() => {
     if (!modal.hidden) {
       if (modal.contains(document.activeElement)) return;
       opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
-      (target() ?? modal.querySelector<HTMLElement>("button, [href], input, select, [tabindex]"))?.focus();
+      modal.querySelector<HTMLElement>(".x")?.focus();
     } else {
       const back = opener; opener = null;
       const a = document.activeElement;
       if (back && back.isConnected && (!a || a === document.body || modal.contains(a))) back.focus();
     }
   }).observe(modal, { attributes: true, attributeFilter: ["hidden"] });
+  modal.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab" || modal.hidden) return;
+    const els = Array.from(modal.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.getClientRects().length > 0);
+    if (!els.length) return;
+    const first = els[0], last = els[els.length - 1], a = document.activeElement;
+    if (e.shiftKey && (a === first || !modal.contains(a))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (a === last || !modal.contains(a))) { e.preventDefault(); first.focus(); }
+  });
 }

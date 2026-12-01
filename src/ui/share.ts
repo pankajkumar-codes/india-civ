@@ -79,7 +79,7 @@ export function initShare() {
   const m = $("share");
   m.addEventListener("keydown", (e) => { if (e.key === "Enter" && codeOnly && (e.target as HTMLElement).id === "shareUrl") goToCode(); });
   $("btnShare").onclick = () => { shot = ""; m.hidden = false; render(); };
-  dialogFocus(m, () => m.querySelector<HTMLElement>(".x"));
+  dialogFocus(m);
   m.addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
     if (t === m || t.closest(".x")) { m.hidden = true; return; }

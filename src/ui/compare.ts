@@ -58,7 +58,7 @@ function render() {
   const what = kind === "state" ? "state" : "city";
   // a re-render replaces the focused control: put keyboard focus back on the same one
   const m = $("compare"), f = document.activeElement as HTMLElement | null;
-  const back = f && m.contains(f) ? (f.id ? `#${f.id}` : f.dataset.kind ? `[data-kind="${f.dataset.kind}"]` : f.classList.contains("x") ? ".x" : "") : "";
+  const back = f && m.contains(f) ? (f.id ? `#${CSS.escape(f.id)}` : f.dataset.kind ? `[data-kind="${CSS.escape(f.dataset.kind)}"]` : "") : "";
   m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true" aria-label="Compare two states or cities"><div class="mh">Compare <span class="mode-sw"><button data-kind="state" class="${kind === "state" ? "on" : ""}" aria-pressed="${kind === "state"}">States</button><button data-kind="city" class="${kind === "city" ? "on" : ""}" aria-pressed="${kind === "city"}">Cities</button></span><button class="btn round x" title="Close" aria-label="Close">✕</button></div>
     <div class="mb">${list.length < 2 ? `<p class="muted">Not enough data to compare yet.</p>` : `<div class="cmp-pick"><select id="cmpA" aria-label="First ${what}">${opts(a)}</select><span class="vs">vs</span><select id="cmpB" aria-label="Second ${what}">${opts(b)}</select></div>${t}`}</div></div>`;
   if (back) m.querySelector<HTMLElement>(back)?.focus();
@@ -72,5 +72,5 @@ export function initCompare() {
   });
   m.addEventListener("change", (e) => { const s = e.target as HTMLSelectElement; if (s.id === "cmpA") a = s.value; if (s.id === "cmpB") b = s.value; render(); });
   $("btnCompare").onclick = () => openCompare();
-  dialogFocus(m, () => m.querySelector<HTMLElement>(".x"));
+  dialogFocus(m);
 }

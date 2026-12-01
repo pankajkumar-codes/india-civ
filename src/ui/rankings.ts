@@ -83,12 +83,12 @@ function board() {
   const src = tab === "districts" ? (["stunt", "inst", "imm", "fuel", "san", "wlit"].includes(m.k) ? srcOf("District health") : srcOf("District population")) : tab === "cities" ? srcOf("City populations") : srcOf("State population, literacy");
   const order = tab === "states" ? "" : `<button class="mbtn order" data-order="1" title="Flip the order">${(lowFirst !== !!m.low) ? "↑ Lowest first" : "↓ Highest first"}</button>`;
   return `<div class="metrics" role="tablist">${order}${ms.map((x) => `<button class="mbtn ${x.k === m.k ? "on" : ""}" data-metric="${x.k}" role="tab" aria-selected="${x.k === m.k}">${esc(x.label)}</button>`).join("")}</div>
-    <ol class="board">${top.map((x, i) => `<li data-id="${esc(x.r.id)}" tabindex="0"><span class="rk ${i < 3 ? "m" + i : ""}">${i + 1}</span><span class="nm">${esc(x.r.name)}${tab !== "states" ? `<small>${esc(stateById.get(x.r.state ?? "")?.name ?? "")}</small>` : ""}</span><span class="bt"><i style="width:${(x.v! / mx) * 100}%;background:${m.color}"></i></span><span class="vl">${m.fmt(x.v!)}</span></li>`).join("") || "<li class='muted'>No data</li>"}</ol>${srcCap(src, tab === "cities")}`;
+    <ol class="board">${top.map((x, i) => `<li><button type="button" class="brow" data-id="${esc(x.r.id)}"><span class="rk ${i < 3 ? "m" + i : ""}">${i + 1}</span><span class="nm">${esc(x.r.name)}${tab !== "states" ? `<small>${esc(stateById.get(x.r.state ?? "")?.name ?? "")}</small>` : ""}</span><span class="bt"><i style="width:${(x.v! / mx) * 100}%;background:${m.color}"></i></span><span class="vl">${m.fmt(x.v!)}</span></button></li>`).join("") || "<li class='muted'>No data</li>"}</ol>${srcCap(src, tab === "cities")}`;
 }
 function render() {
   // keep keyboard focus on the metric or order button that was pressed (the board is rebuilt)
   const f = document.activeElement as HTMLElement | null, body = $("rankBody");
-  const back = f && body.contains(f) ? (f.dataset.metric ? `[data-metric="${f.dataset.metric}"]` : f.dataset.order ? "[data-order]" : "") : "";
+  const back = f && body.contains(f) ? (f.dataset.metric ? `[data-metric="${CSS.escape(f.dataset.metric)}"]` : f.dataset.order ? "[data-order]" : "") : "";
   body.innerHTML = tab === "india" ? national() : board();
   if (back) body.querySelector<HTMLElement>(back)?.focus();
   $("rankings").querySelectorAll<HTMLElement>("[data-tab]").forEach((b) => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-selected", String(b.dataset.tab === tab)); });
@@ -102,9 +102,8 @@ export function initRankings() {
     const tb = t.closest<HTMLElement>("[data-tab]"); if (tb) { tab = tb.dataset.tab as Tab; metric = ""; render(); return; }
     if (t.closest("[data-order]")) { lowFirst = !lowFirst; render(); return; }
     const mb = t.closest<HTMLElement>("[data-metric]"); if (mb) { metric = mb.dataset.metric!; render(); return; }
-    const li = t.closest<HTMLElement>("li[data-id]"); if (li) { m.hidden = true; if (app.mode !== "map") { app.mode = "map"; emit("mode"); } select({ kind: tab === "cities" ? "city" : tab === "districts" ? "district" : "state", id: li.dataset.id! }); }
+    const li = t.closest<HTMLElement>(".brow[data-id]"); if (li) { m.hidden = true; if (app.mode !== "map") { app.mode = "map"; emit("mode"); } select({ kind: tab === "cities" ? "city" : tab === "districts" ? "district" : "state", id: li.dataset.id! }); }
   });
-  m.addEventListener("keydown", (e) => { if (e.key === "Enter") (e.target as HTMLElement).click(); });
   $("btnRank").onclick = () => { m.hidden = false; render(); };
-  dialogFocus(m, () => m.querySelector<HTMLElement>(".x"));
+  dialogFocus(m);
 }

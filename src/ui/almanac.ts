@@ -176,7 +176,7 @@ export function initAlmanac() {
     const sl = t.closest<HTMLElement>("[data-sel]"); if (sl) { m.hidden = true; const [k, id] = sl.dataset.sel!.split(":"); select({ kind: k, id } as never); }
   });
   activateOnKey(m);
-  dialogFocus(m, () => m.querySelector<HTMLElement>(".x"));
+  dialogFocus(m);
   $("btnAlmanac").onclick = () => openAlmanac("about");
   $("btnHelp").onclick = () => openAlmanac("help");
   $("asof").addEventListener("click", () => openAlmanac("sources"));
