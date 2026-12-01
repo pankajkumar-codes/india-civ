@@ -176,6 +176,16 @@ sys.path.insert(0, HERE)
 import validate_layers  # noqa: E402
 validate_layers.run(err, warn)
 
+# ---- India GDP series (gdp.json, #80): same checks as the monthly refresh feed ----
+sys.path.insert(0, os.path.join(HERE, "..", "refresh"))
+from fetchers import mospi_gdp  # noqa: E402
+g = load("gdp.json")
+if not isinstance(g, dict) or not isinstance(g.get("data"), dict): err("gdp.json: missing or no data object")
+else:
+    for m in mospi_gdp.validate(g["data"], None): err(f"gdp.json: {m}")
+    for k in ("latestQuarter", "latestYear", "bases", "source", "url"):
+        if k not in g["data"]: err(f"gdp.json: missing {k}")
+
 # ---- report ----
 counts = dict(states=len(states), cities=len(cities), wonders=len(wonders), resources=len(resources), infra=len(infra), routes=len(routes))
 print("counts:", counts)

@@ -1,0 +1,49 @@
+{
+ "_doc": "Raw MoSPI API responses behind the first data/gdp.json (data/gen/build_gdp.py). Later monthly refreshes call the same URLs (refresh/fetchers/mospi_gdp.py).",
+ "entries": [
+  {
+   "source": "MoSPI eSankhyiki NAS API, GDP at constant prices (back_2011_12)",
+   "url": "https://api.mospi.gov.in/api/nas/getNASData?indicator_code=5&account_code=1&base_year=2011-12&series=Back&frequency_code=1&page=1&limit=200",
+   "file": "back_2011_12.json",
+   "retrieved": "2026-12-01",
+   "bytes": 13566,
+   "sha256": "3007936c73deec0f5f763b092c83a0746425852bdc31deae97aae1181c43bb6d",
+   "usedBy": [
+    "data/gdp.json"
+   ]
+  },
+  {
+   "source": "MoSPI eSankhyiki NAS API, GDP at constant prices (a_2011_12)",
+   "url": "https://api.mospi.gov.in/api/nas/getNASData?indicator_code=5&account_code=1&base_year=2011-12&series=Current&frequency_code=1&page=1&limit=200",
+   "file": "a_2011_12.json",
+   "retrieved": "2026-12-01",
+   "bytes": 16207,
+   "sha256": "a1f0aa8f6b9381e51bf11ea09aace861425027b92f37fb2ec2a419862059ca6d",
+   "usedBy": [
+    "data/gdp.json"
+   ]
+  },
+  {
+   "source": "MoSPI eSankhyiki NAS API, GDP at constant prices (a_2022_23)",
+   "url": "https://api.mospi.gov.in/api/nas/getNASData?indicator_code=5&account_code=1&base_year=2022-23&series=Current&frequency_code=1&page=1&limit=200",
+   "file": "a_2022_23.json",
+   "retrieved": "2026-12-01",
+   "bytes": 1095,
+   "sha256": "6b06ab7fa3f9d92a09b5dba5cac9839267998ccde4b13a39f026f972d72fe5b6",
+   "usedBy": [
+    "data/gdp.json"
+   ]
+  },
+  {
+   "source": "MoSPI eSankhyiki NAS API, GDP at constant prices (q_2022_23)",
+   "url": "https://api.mospi.gov.in/api/nas/getNASData?indicator_code=5&account_code=1&base_year=2022-23&series=Current&frequency_code=2&page=1&limit=200",
+   "file": "q_2022_23.json",
+   "retrieved": "2026-12-01",
+   "bytes": 4170,
+   "sha256": "253645dd5056e7add5cdce76a6b8c8c7f3a0a9db1200ec8d498e9ebd45bb2dff",
+   "usedBy": [
+    "data/gdp.json"
+   ]
+  }
+ ]
+}
