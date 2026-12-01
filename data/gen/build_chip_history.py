@@ -100,6 +100,7 @@ def main(src, retrieved):
     if errs:
         sys.exit("; ".join(errs))
     at = retrieved + "T00:00:00+00:00"
+    month = datetime.date.fromisoformat(retrieved).strftime("%b %Y")
     out = os.path.join(ROOT, "data", "history")
     os.makedirs(out, exist_ok=True)
     for name, feed, data in (("national", "worldbank-history", nat), ("heritage", "unesco-whs", her), ("institutes", None, ins)):
@@ -125,21 +126,21 @@ def main(src, retrieved):
         if unknown:
             sys.exit(f"{k}: unknown state names {sorted(unknown)}")
         x = ind[iid]
-        x["values"] = {s: sum(1 for r in ins[k] if sid[r["state"]] == s) for s in x["values"]}
-        newest = max(ins[k], key=lambda r: r["joined"])
-        x.update({"description": f"{what} located in the state ({len(ins[k])} in total; the newest, {newest['name']}, since {newest['joined']}).",
+        x["values"] = {s: sum(1 for r in ins[k] if sid[r["state"]] == s) for s in sid.values()}
+        last = max(r["joined"] for r in ins[k]); newest = [r["name"] for r in ins[k] if r["joined"] == last]
+        x.update({"description": f"{what} located in the state ({len(ins[k])} in total; the newest {'is' if len(newest) == 1 else 'are'} {', '.join(newest)}, since {last}).",
                   "source": f"Wikipedia: {ins['revisions'][k]['title']} (list of institutes, revision {ins['revisions'][k]['revid']})",
-                  "sourceUrl": ins["revisions"][k]["url"], "vintage": f"Dec 2026 ({len(ins[k])} institutes)", "provenance": "fetched", "retrieved": retrieved})
+                  "sourceUrl": ins["revisions"][k]["url"], "vintage": f"{month} ({len(ins[k])} institutes)", "provenance": "fetched", "retrieved": retrieved})
     with open(p, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write("\n")
 
     upsert_source([WB.source_entry(nat), WH.source_entry(her), {
         "dataset": "IITs and IIMs by founding year (history/institutes.json)", "source": ins["source"],
-        "vintage": f"{len(ins['iit'])} IITs and {len(ins['iim'])} IIMs, revisions {', '.join(str(v['revid']) for v in ins['revisions'].values())} (Dec 2026)",
+        "vintage": f"{len(ins['iit'])} IITs and {len(ins['iim'])} IIMs, revisions {', '.join(str(v['revid']) for v in ins['revisions'].values())} ({month})",
         "url": ins["revisions"]["iit"]["url"], "license": "CC BY-SA 4.0"}, {
         "dataset": "indicators.json: IITs, IIMs, AIIMS counts", "source": "IITs and IIMs: Wikipedia lists of institutes (fixed revisions, as for history/institutes.json); AIIMS: MoHFW PMSSY AIIMS status",
-        "vintage": f"IITs and IIMs Dec 2026 ({len(ins['iit'])} and {len(ins['iim'])}); AIIMS 2024",
+        "vintage": f"IITs and IIMs {month} ({len(ins['iit'])} and {len(ins['iim'])}); AIIMS 2024",
         "license": "IIT and IIM lists CC BY-SA 4.0 (Wikipedia); AIIMS: Government of India publication (no licence stated; attribute the publisher)"}])
     print(WB.summary(nat)); print(WH.summary(her)); print(f"{len(ins['iit'])} IITs, {len(ins['iim'])} IIMs")
 

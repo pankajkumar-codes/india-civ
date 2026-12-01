@@ -202,6 +202,7 @@ else:
         for st, n in _ind[iid]["values"].items():
             m = sum(1 for r in lst if _sid.get(r.get("state")) == st)
             if m != n: err(f"history/institutes.json: {m} {k.upper()}s listed in {st}, but {iid} has {n}")
+        if len(lst) != sum(_ind[iid]["values"].values()): err(f"history/institutes.json: {len(lst)} {k.upper()}s listed, but {iid} adds up to {sum(_ind[iid]['values'].values())}")
         if any(r.get("state") not in _sid for r in lst): err(f"history/institutes.json: a {k.upper()} has an unknown state")
         for r in lst:
             if not (1800 <= r.get("founded", 0) <= r.get("joined", 0) <= 2100) or not r.get("name") or not r.get("state"): err(f"history/institutes.json: bad row {r}")

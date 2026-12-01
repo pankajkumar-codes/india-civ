@@ -1879,7 +1879,7 @@
    "unit": "count",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Indian Institutes of Technology located in the state (23 in total; the newest, IIT (ISM) Dhanbad, since 2016).",
+   "description": "Indian Institutes of Technology located in the state (23 in total; the newest are IIT (ISM) Dhanbad, IIT Bhilai, IIT Dharwad, IIT Goa, IIT Jammu, since 2016).",
    "source": "Wikipedia: Indian Institutes of Technology (list of institutes, revision 1387694340)",
    "vintage": "Dec 2026 (23 institutes)",
    "values": {
@@ -1931,7 +1931,7 @@
    "unit": "count",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Indian Institutes of Management located in the state (22 in total; the newest, IIM Guwahati, since 2025).",
+   "description": "Indian Institutes of Management located in the state (22 in total; the newest is IIM Guwahati, since 2025).",
    "source": "Wikipedia: Indian Institutes of Management (list of institutes, revision 1388129346)",
    "vintage": "Dec 2026 (22 institutes)",
    "values": {

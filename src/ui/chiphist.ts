@@ -105,7 +105,7 @@ function institutes(d: Institutes, at: string, narrow: boolean, now: ChipNow) {
   const chart = cols(cum.map(([y, n], i) => ({ tick: every(10, narrow)(y), v: n, title: `${y}: ${n} (${iitC[i][1]} IITs, ${n - iitC[i][1]} IIMs)` })),
     { w: W, h: narrow ? 170 : 200, label: `IITs and IIMs in India, ${from} to ${to}`, fmt: (v) => String(Math.round(v)), int: true });
   const waves = [[1950, 1999], [2000, 2009], [2010, to]].map(([a, b]) => [a, b, all.filter((r) => r.joined >= a && r.joined <= b).length]);
-  const newest = all[all.length - 1];
+  const lastYear = all[all.length - 1].joined, newest = all.filter((r) => r.joined === lastYear);
   // a year apart is a new institute's first session (IIT Guwahati, 1994 / 1995), not an older college
   const wasOlder = (r: Inst) => r.joined - r.founded > 1, older = all.filter(wasOlder);
   const rows = [...all].reverse().map((r) => [String(r.joined), r.name, r.kind, r.state, wasOlder(r) ? String(r.founded) : ""]);
@@ -113,7 +113,7 @@ function institutes(d: Institutes, at: string, narrow: boolean, now: ChipNow) {
     <div class="gcards">
       ${card("IITs", String(d.iit.length), `the first, ${d.iit[0].name}, in ${d.iit[0].joined}`)}
       ${card("IIMs", String(d.iim.length), `the first, ${d.iim[0].name}, in ${d.iim[0].joined}`)}
-      ${card("Newest", newest.name, `${newest.kind} since ${newest.joined}`)}
+      ${card("Newest", newest.length > 1 ? `${newest.length} in ${lastYear}` : newest[0].name, newest.length > 1 ? newest.map((r) => r.name).join(", ") : `${newest[0].kind} since ${lastYear}`)}
     </div>
     <h3>How the count grew</h3>
     <p class="muted">Institutes counted from the year each became an IIT or IIM. ${waves.map(([a, b, n]) => `${n} joined in ${a === 2010 ? `${a} or later` : `${a}–${b}`}`).join(", ")}.</p>

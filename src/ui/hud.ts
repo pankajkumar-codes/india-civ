@@ -31,13 +31,14 @@ export function nationalTotals() {
 
 /** the sacred sites the top bar counts (#87): History-mode temple and Buddhist sites, then the temple wonders not already
  *  among them (the same place once), leaving out places outside India such as Lumbini (Nepal) */
-export interface SacredSite { id: string; name: string; when: string; era?: string; historic: boolean }
+export interface SacredSite { id: string; name: string; lat: number; lon: number; when: string; era?: string; historic: boolean }
 export function sacredSites(): SacredSite[] {
   const abroad = /\((Nepal|Pakistan|Bangladesh|Sri Lanka|Afghanistan|Bhutan|Myanmar|Tibet|China)\)/;
   const out: SacredSite[] = history.sites.filter((s) => (s.kind === "temple" || s.kind === "buddhist") && !abroad.test(s.name))
-    .map((s) => ({ id: s.id, name: s.name, when: s.period ?? "", era: s.era, historic: true }));
-  const seen = new Set(out.map((s) => s.id));
-  for (const w of wonders) if (w.kind === "temple" && !seen.has(w.id) && !abroad.test(w.name)) out.push({ id: w.id, name: w.name, when: w.year ?? "", historic: false });
+    .map((s) => ({ id: s.id, name: s.name, lat: s.lat, lon: s.lon, when: s.period ?? "", era: s.era, historic: true }));
+  // the same place: same id, or within about 1 km (the Mahabodhi Temple is the Bodh Gaya site, the Shore Temple is at Mamallapuram)
+  const same = (a: { id: string; lat: number; lon: number }, b: { id: string; lat: number; lon: number }) => a.id === b.id || (Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lon - b.lon) < 0.01);
+  for (const w of wonders) if (w.kind === "temple" && !abroad.test(w.name) && !out.some((s) => same(s, w))) out.push({ id: w.id, name: w.name, lat: w.lat, lon: w.lon, when: w.year ?? "", historic: false });
   return out;
 }
 

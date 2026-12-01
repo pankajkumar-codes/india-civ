@@ -142,8 +142,8 @@ try {
       }
       if (k === "faith") { // each place in one era: Meenakshi (16th-17th c.) is Mughal-era, Ellora (6th-10th c.) Early Medieval
         const era = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#chipHist .gtable tbody tr")].map((tr) => [tr.children[2].textContent, tr.children[0].textContent])));
-        check(/Mughal/.test(era["Meenakshi Amman Temple"] ?? "") && /Early Medieval/.test(era["Ellora Caves"] ?? "") && !("Lumbini (Nepal)" in era),
-          `${vp.name}: Sacred sites puts each place in its era and leaves out Lumbini (${JSON.stringify({ meenakshi: era["Meenakshi Amman Temple"], ellora: era["Ellora Caves"] })}, #87)`);
+        check(/Mughal/.test(era["Meenakshi Amman Temple"] ?? "") && /Early Medieval/.test(era["Ellora Caves"] ?? "") && !("Lumbini (Nepal)" in era) && !("Mahabodhi Temple" in era) && "Bodh Gaya" in era,
+          `${vp.name}: Sacred sites puts each place in one era, counts it once, and leaves out Lumbini (${JSON.stringify({ meenakshi: era["Meenakshi Amman Temple"], ellora: era["Ellora Caves"] })}, #87)`);
       }
       check(r.open && r.now === chipVal && r.cards.includes(e.card) && r.bars >= 3 && r.rows === (e.rows ?? Number(chipVal)),
         `${vp.name}: ${k} chip ${shown ? (vp.hasTouch ? "tap" : "click") : "click (hidden chip)"} opens its history with today's figure, cards, chart and table (${JSON.stringify({ ...r, cards: r.cards.slice(0, 50), want: e })}, #87)`);
@@ -164,6 +164,12 @@ try {
       const tipOk = await page.evaluate(() => { const t = document.getElementById("statTip"); return !t.hidden && /Population/.test(t.textContent) && [...document.querySelectorAll(".stat")].every((c) => getComputedStyle(c).cursor === "pointer"); });
       check(tipOk, `${vp.name}: hovering a chip still shows its tooltip, and every chip has the hand pointer (#87)`);
       await page.mouse.move(5, 400);
+      // closing a panel with the mouse gives focus back to the chip without popping its tooltip up
+      await page.click("[data-stat=pop]"); await page.waitForSelector("#chipHist .gcards", { timeout: 10_000 }).catch(() => {});
+      await page.click("#chipHist .x"); await page.mouse.move(5, 400); await page.waitForTimeout(100);
+      const mc = await page.evaluate(() => ({ closed: document.getElementById("chipHist").hidden, tip: !document.getElementById("statTip").hidden, focus: document.activeElement?.dataset?.stat ?? "" }));
+      check(mc.closed && !mc.tip && mc.focus === "pop", `${vp.name}: closing a history with the mouse returns focus to its chip with no tooltip (${JSON.stringify(mc)}, #87)`);
+      await page.evaluate(() => document.activeElement?.blur?.());
     }
     await page.evaluate(() => document.querySelector("[data-stat=turn]").click()); await page.waitForTimeout(300);
     const yr = await page.evaluate(() => ({ open: !document.getElementById("almanac")?.hidden, src: /sources/i.test(document.querySelector("#almanac .on, #almanac [aria-selected=true]")?.textContent ?? "") }));
