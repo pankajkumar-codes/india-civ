@@ -105,9 +105,14 @@ export default {
       if (url.pathname.startsWith("/assets/") || res.status >= 500) console.error(line); else console.warn(line);
       // A person who mistyped or pasted a broken address gets a page with a way back to the map, not a blank 404 (#66).
       // Missing files under /assets/ stay plain 404s: a script or data request needs the status, not a page.
-      if (res.status === 404 && request.method === "GET" && !url.pathname.startsWith("/assets/")) {
-        const page = await env.ASSETS.fetch(new Request(new URL("/404", url), { headers: request.headers }));
-        if (page.ok) res = new Response(page.body, { status: 404, headers: page.headers });
+      if (res.status === 404 && (request.method === "GET" || request.method === "HEAD") && !url.pathname.startsWith("/assets/")) {
+        // no conditional headers: a 304 for /404 would hand back the empty 404 again
+        const h = new Headers(request.headers); h.delete("if-none-match"); h.delete("if-modified-since");
+        const page = await env.ASSETS.fetch(new Request(new URL("/404", url), { method: request.method, headers: h }));
+        if (page.ok) {
+          const out = new Headers(page.headers); out.delete("etag"); out.delete("last-modified");
+          res = new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers: out });
+        }
       }
     }
     return res;

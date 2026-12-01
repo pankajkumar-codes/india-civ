@@ -219,7 +219,9 @@ const hadHash = readHash();
 // not reload, so apply it here (#67). The app itself rewrites the address with replaceState, which fires no hashchange.
 window.addEventListener("hashchange", () => {
   if (!readHash()) return;
-  const adv = hashAdvisor(); if (adv !== null) void openAdvisorsPanel(adv);
+  const adv = hashAdvisor();
+  if (adv !== null) void openAdvisorsPanel(adv);
+  else void loadAdvisors().then((m) => { if (m.isAdvisorsOpen()) m.closeAdvisors(); }).catch(() => {}); // the link has no advisor open
 });
 setTimeout(measureUi, 0);
 initIntro(!hadHash);

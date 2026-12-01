@@ -37,14 +37,18 @@ export function readHash(): boolean {
     // when the lens id is unchanged, so a year change on the same lens recolours through "elYear")
     const ey = parseInt(p.get("ey") ?? "", 10), ey2 = ey >= 1951 && ey <= 9999 ? ey : 9999;
     const yearChanged = ey2 !== app.elYear; app.elYear = ey2;
-    const lens = p.get("lens"), lensOk = !!lens && hasLens(lens), lensChanged = lensOk && lens !== app.lens;
-    if (lensOk) app.lens = lens!;
+    // a parameter the link leaves out means its default (links never write defaults), so a link pasted into an open tab
+    // lands where it would in a new tab (#67); at boot these are already the defaults
+    const lens = p.get("lens"), lensOk = !!lens && hasLens(lens), want = lensOk ? lens! : "terrain", lensChanged = want !== app.lens;
+    app.lens = want;
     if (yearChanged && !lensChanged) emit("elYear");
-    if (lensOk || yearChanged) emit("lens");
+    if (lensOk || lensChanged || yearChanged) emit("lens");
     const mode = p.get("mode"); if (mode === "history") { app.mode = "history"; const yr = parseInt(p.get("year") ?? "", 10); if (isFinite(yr)) { app.year = Math.max(YEAR_MIN, Math.min(YEAR_MAX, yr)); app.yearTouched = true; } emit("mode"); emit("year"); }
+    else if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
     const sel = p.get("sel"); if (sel && sel.includes(":")) { const i = sel.indexOf(":"); const sl = { kind: sel.slice(0, i), id: sel.slice(i + 1) } as Selection; showLayerFor(sl); select(sl, !(isFinite(x) && isFinite(y))); } // keep an explicit camera from the link
     else if (app.selection) select(null); // a new link without a place closes the previous place's panel (#67)
     emit("camera");
   } finally { applying = false; }
+  if (p.get("sel") && !app.selection) writeHashSoon(); // an unknown place was dropped: take it out of the address too (#68)
   return true;
 }
