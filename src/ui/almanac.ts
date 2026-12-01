@@ -189,8 +189,9 @@ function render() {
   makeOperable($("almBody"), "[data-lens]");
 }
 export function openAlmanac(section = "about") {
-  cur = section; $("almanac").hidden = false; render();
-  void loadProv();
+  cur = section; $("almanac").hidden = false;
+  void loadProv(); // first: a retry after a failure clears the failure note before the section is drawn
+  render();
 }
 export function initAlmanac() {
   const m = $("almanac");
