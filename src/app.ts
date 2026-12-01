@@ -17,14 +17,14 @@ import { initIntro } from "./ui/intro";
 import { initPedia } from "./ui/pedia";
 import { initRankings } from "./ui/rankings";
 import { readHash, writeHashSoon, applyHashAdvisor } from "./ui/hash";
-import { initAlmanac } from "./ui/almanac";
+import { initAlmanac, warmAlmanac } from "./ui/almanac";
 import { initShare } from "./ui/share";
 import { init3D, fly3D, toast } from "./ui/view3dctl";
 import { initMobile } from "./ui/mobile";
 import { isSmall } from "./ui/device";
 import { lastPointerType } from "./view";
 import type { Selection, HighlightKind } from "./state";
-import { loadRoads } from "./core/data";
+import { loadRoads, loadDetails, whenDetails } from "./core/data";
 import { report } from "./core/report";
 
 const cv = document.getElementById("map") as HTMLCanvasElement;
@@ -67,9 +67,12 @@ function updateLoading() {
   (loading.querySelector(".lbar i") as HTMLElement).style.width = Math.round(p * 100) + "%";
   if ((!basePending && performance.now() - loadStart > 350) || performance.now() - loadStart > 6000) {
     loaded = true; loading.classList.add("gone"); setTimeout(() => loading.remove(), 600);
-    // the map is up: fetch the road network now (#49). Starting it earlier took bandwidth from the startup files on
-    // slow phone networks; from here it arrives within about 0.5 s (fast 4G) to 2 s (slow 4G).
+    // the map is up: fetch the panels' detail fields (#74) and the road network (#49) now. Starting them earlier took
+    // bandwidth from the startup files on slow phone networks; from here roads arrive within about 0.5 s (fast 4G) to
+    // 2 s (slow 4G), the smaller details sooner.
+    void loadDetails();
     void loadRoads();
+    warmAlmanac(); // the Almanac's source-proof list (#74)
     warmSearchIcons(); // in idle time, so the first search lists its icons as fast as before
     setTimeout(() => { buildLanes(); app.dirty = true; }, 400);
   }
@@ -152,7 +155,8 @@ export const advisorHooks = {
   setLens(lensId: string) { setLens(lensId); },
   onHoverMap(cb: (hit: HoverHit) => void) { hoverSubs.add(cb); return () => { hoverSubs.delete(cb); }; },
 };
-const loadAdvisors = () => import("./ui/advisors/index");
+// the advisors read detail fields when their module first runs (NFHS-5 keys, #74), so every way in loads those first
+const loadAdvisors = () => loadDetails().then(() => import("./ui/advisors/index"));
 async function openAdvisorsPanel(advisorId?: string) {
   try { const m = await loadAdvisors(); m.openAdvisors(advisorHooks, advisorId || undefined); }
   catch (e) { console.error("advisors failed", e); report("advisors", e); toast("Advisors could not be opened."); }
@@ -219,7 +223,12 @@ const hadHash = readHash();
 applyHashAdvisor();
 // another indiaciv link pasted into this tab, or followed from a page, changes only the part after "#": the browser does
 // not reload, so apply it here (#67). The app itself rewrites the address with replaceState, which fires no hashchange.
-window.addEventListener("hashchange", () => { if (readHash()) applyHashAdvisor(); });
+// (after the detail fields, which the place, lens or advisor it names may show, #74; the link is kept as it arrived,
+// since panning while they load rewrites the address)
+window.addEventListener("hashchange", () => {
+  const h = location.hash;
+  whenDetails(() => { if (location.hash !== h) history.replaceState(null, "", h); if (readHash()) applyHashAdvisor(); });
+});
 setTimeout(measureUi, 0);
 initIntro(!hadHash);
 let prevLens = "terrain";

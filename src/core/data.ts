@@ -1,15 +1,17 @@
 // Data registry. The JSON files are loaded once by main.ts (inlined in the single-file build, fetched as
 // cache-friendly hashed assets in the web build) and handed to initData() BEFORE the app modules are imported,
-// so every module can read these live bindings at import time. Exception: in the web build `roadnet` is empty until
+// so every module can read these live bindings at import time. Exceptions in the web build: `roadnet` is empty until
 // loadRoads() resolves (#49); code that caches anything built from it registers onRoadsLoaded (as render/scene.ts
-// does) or awaits loadRoads() (as ui/view3dctl.ts does).
+// does) or awaits loadRoads() (as ui/view3dctl.ts does). And districts and cities lack their detail fields (DETAILS
+// in core/late.ts: census, NFHS-5, notes, city ranks, peers, ...) until loadDetails() resolves (#74); code that reads
+// those waits with whenDetails() or awaits loadDetails().
 import type {
   WorldFile, StateInfo, City, Wonder, Resource, Infra, Route, HistoryFile, CultureFile, NatureFile,
   DistrictInfo, SourceInfo, RailNet, RoadNet, Indicator, Breakdown, MilitarySite, HazardZone, HazardEvent, FreightFlow, Traffic,
   ElectionsFile, ElhistFile, MonsoonFile, LayersFile,
 } from "./types";
 import { inlineRaw } from "@databoot";
-import type { LateFile } from "./late";
+import { DETAIL_FILES, mergeDetail, type LateFile, type DetailFile } from "./late";
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : d);
@@ -89,11 +91,12 @@ export function initData(files: Record<string, unknown>) {
   const cm = (get<{ freight?: FreightFlow[]; traffic?: Traffic[] }>("commerce") || {});
   commerce = { freight: arr(cm.freight), traffic: arr<Traffic>(cm.traffic).filter(okLL) };
   const el = get<ElectionsFile>("elections");
-  elections = el && Array.isArray(el.pcs) && Array.isArray(el.parties) && Array.isArray(el.cells) ? { ...el, approx: arr(el.approx), noPolygon: arr(el.noPolygon) } : null;
+  // (the web build starts these without their value tables, DETAILS in core/late.ts: they arrive with loadDetails())
+  elections = el && Array.isArray(el.parties) ? { ...el, pcs: arr(el.pcs), cells: arr(el.cells), approx: arr(el.approx), noPolygon: arr(el.noPolygon) } : null;
   const eh = get<ElhistFile>("elhist");
-  elhist = eh && Array.isArray(eh.parties) && Array.isArray(eh.ls) && eh.units && eh.ae ? { ...eh, pcs: eh.pcs || {}, noData: arr(eh.noData) } : null;
+  elhist = eh && Array.isArray(eh.parties) && Array.isArray(eh.ls) && eh.units ? { ...eh, ae: eh.ae || {}, pcs: eh.pcs || {}, noData: arr(eh.noData) } : null;
   const mo = get<MonsoonFile>("monsoon");
-  monsoon = mo && mo.data && typeof mo.data.d === "object" ? { ...mo.data, s: mo.data.s || {} } : null;
+  monsoon = mo && mo.data && typeof mo.data.season === "string" ? { ...mo.data, d: mo.data.d || {}, s: mo.data.s || {} } : null;
   const ly = get<LayersFile>("layers");
   layers = ly && typeof ly === "object" ? ly : {};
   stateById = new Map(states.map((s) => [s.id, s]));
@@ -129,6 +132,45 @@ export function loadRoads(): Promise<void> {
 }
 /** run f when the road network arrives after startup (to drop caches built from the empty one and repaint) */
 export function onRoadsLoaded(f: () => void) { roadsCbs.push(f); }
+
+// ---- detail fields loaded after the map first appears (#74) ----
+// What only panels and lenses read (DETAILS in core/late.ts) is left out of the web build's startup files and fetched
+// as soon as the map first appears (earlier when a shared link needs it), then merged into the same objects, so
+// cityById / districtById and the live bindings above keep working. Modules that build tables from these values
+// rebuild them through onDetailsLoaded (core/layers.ts, core/elhist.ts). The single-file build has everything inline:
+// details are always loaded.
+let detailFetch: ((name: DetailFile) => Promise<unknown>) | null = null;
+let detailsP: Promise<void> | null = null;
+let detailsIn = true;
+const detailCbs: (() => void)[] = [];
+/** where each file's detail fields go back: the records of `each` files, else the (copied) file object */
+type Rec = Record<string, unknown>;
+const detailTarget = (n: DetailFile): Rec[] | Rec | null => (
+  n === "districts" ? districts : n === "cities" ? cities : n === "elections" ? elections : n === "elhist" ? elhist
+    : n === "monsoon" ? (monsoon ? { data: monsoon } : null) : layers // monsoon keeps only the file's `data` object
+) as unknown as Rec[] | Rec | null;
+/** main.ts (web build) hands over the loader for the detail fields */
+export function setDetailLoader(f: (name: DetailFile) => Promise<unknown>) { detailFetch = f; detailsIn = false; detailsP = null; }
+/** true once the detail fields are merged in or their loading has failed (always true in the single-file build) */
+export const detailsLoaded = () => detailsIn;
+/** Starts loading the detail fields if they are not in yet; resolves once they are (or once loading has failed: then
+ *  panels show what the startup files have). Safe to call any number of times. */
+export function loadDetails(): Promise<void> {
+  if (!detailsP) {
+    const f = detailFetch;
+    detailsP = detailsIn || !f ? Promise.resolve() : Promise.all(DETAIL_FILES.map((n) => f(n).then(
+      (raw) => {
+        const t = detailTarget(n), d = (raw ?? {}) as Record<string, Record<string, unknown>>;
+        if (Array.isArray(t)) { for (const r of t) { const x = d[r.id as string]; if (x) mergeDetail(r, x); } } else if (t) mergeDetail(t, d);
+        if (n === "cities") for (const c of cities) c.facts = arr<string>(c.facts); // as initData does
+      }, () => {}))).then(() => { detailsIn = true; for (const cb of detailCbs) cb(); });
+  }
+  return detailsP;
+}
+/** run f when the detail fields arrive after startup, before anything waiting on loadDetails() (to rebuild tables) */
+export function onDetailsLoaded(f: () => void) { detailCbs.push(f); }
+/** run f now if the detail fields are in, else once they arrive (for views that show them: panels, lenses, lists) */
+export function whenDetails(f: () => void) { if (detailsIn) f(); else void loadDetails().then(f); }
 
 // single-file build: the "@databoot" alias resolves to data-inline.ts, so data is ready before any other module runs
 if (inlineRaw) initData(inlineRaw);

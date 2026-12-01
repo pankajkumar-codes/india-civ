@@ -1,6 +1,6 @@
 // Top bar (national yields), quick lens bar + grouped lens picker, layer toggles, legend, zoom buttons, data-as-of chip.
 import { app, emit, on, DEFAULT_LAYERS, type Layers } from "../state";
-import { states, cities, wonders, history, indicatorById, breakdowns, sourceFor } from "../core/data";
+import { states, cities, wonders, history, indicatorById, breakdowns, sourceFor, detailsLoaded, loadDetails } from "../core/data";
 import { LENSES, LENS_GROUPS, QUICK_LENSES, lensById, hasLens, resolveLensId, type LensDef } from "../render/lens";
 import { liveValue, liveNational } from "../core/live";
 import { isPhone } from "./device";
@@ -143,10 +143,15 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
 }
 
 /** switch to a lens (or "history" mode) from anywhere */
+let lensReq = 0; // the latest setLens call: a lens waiting for the detail fields gives way to any lens picked after it
 export function setLens(id: string) {
+  const req = ++lensReq;
   if (id === "mode:history") { if (app.mode !== "history") { app.mode = "history"; emit("mode"); } return; }
   id = resolveLensId(id);
   if (!hasLens(id)) { console.warn("unknown lens", id); return; }
+  // a lens that colours by detail values (census, NFHS-5, election and layer tables) picked before they arrive switches
+  // once they have (#74, #75); every other lens switches at once
+  if (lensById(id).details && !detailsLoaded()) { void loadDetails().then(() => { if (req === lensReq) setLens(id); }); return; }
   if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
   app.legendRange = null; app.lens = id; emit("lens");
 }

@@ -16,6 +16,10 @@ const frame = (page) => page.evaluate(() => {
   return Array.from(g.getImageData(0, 0, 160, 100).data);
 });
 const changed = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return n; };
+// a route handler that holds requests until release() is called
+const held = () => { let release; const gate = new Promise((r) => (release = r)); return { release, handler: async (r) => { await gate; await r.continue(); } }; };
+// the detail halves of districts, cities, elections, elhist, monsoon and layers, fetched after the map appears (#74, #75)
+const DETAIL = /\.d-[\w-]+\.json$/, DETAIL_COUNT = 6;
 
 try {
   for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
@@ -78,11 +82,18 @@ try {
     const late = await page.waitForFunction(() => {
       const rs = performance.getEntriesByType("resource"), road = rs.find((r) => /\/roadnet-[\w-]+\.json$/.test(r.name));
       if (!road) return false;
-      const startupEnd = Math.max(...rs.filter((r) => r.name.endsWith(".json") && r !== road).map((r) => r.responseEnd));
+      const startupEnd = Math.max(...rs.filter((r) => r.name.endsWith(".json") && r !== road && !/\.d-[\w-]+\.json$/.test(r.name)).map((r) => r.responseEnd));
       return { start: Math.round(road.startTime), gone: Math.round(window.__goneAt), startupEnd: Math.round(startupEnd) };
     }, null, { timeout: 15_000, polling: 100 }).then((h) => h.jsonValue(), () => null);
     check(!!late && late.start >= late.gone - 50 && late.start >= late.startupEnd,
       `${vp.name}: road network loads after the map appears (${late ? `requested at ${late.start} ms, map up at ${late.gone} ms, startup files in at ${late.startupEnd} ms` : "never requested"}, #49)`);
+    // ... and so do the panels' and lenses' details (#74, #75)
+    const det = await page.waitForFunction((n) => {
+      const ds = performance.getEntriesByType("resource").filter((r) => /\.d-[\w-]+\.json$/.test(r.name));
+      return ds.length >= n && { n: ds.length, start: Math.round(Math.min(...ds.map((r) => r.startTime))), gone: Math.round(window.__goneAt) };
+    }, DETAIL_COUNT, { timeout: 15_000, polling: 100 }).then((h) => h.jsonValue(), () => null);
+    check(!!det && det.n === DETAIL_COUNT && det.start >= det.gone - 50,
+      `${vp.name}: panel and lens details load after the map appears (${det ? `${det.n} files, requested at ${det.start} ms, map up at ${det.gone} ms` : "never requested"}, #74, #75)`);
 
     // close the intro card if shown (the Explore button), then wait for it to fade out
     const explore = page.locator("#btnExplore");
@@ -97,6 +108,7 @@ try {
     await panel.waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
     const text = (await panel.isVisible()) ? await panel.innerText() : "";
     check(/Mumbai/i.test(text), `${vp.name}: search "Mumbai" opens the city panel`);
+    check(/Most similar cities/i.test(text) && /Population of its district\(s\), 2011\s*[\d,]+/.test(text), `${vp.name}: the city panel has its details (district population, similar cities, #74)`);
     // landmarks drawn in 3D are also wonders that search finds and opens (#46)
     // ... and extra spaces, easy to type on a phone keyboard, are ignored ("new  delhi", #70)
     for (const [q, name] of [["India Gate", "India Gate"], ["Bandra Worli", "Bandra-Worli Sea Link"], ["new  delhi", "New Delhi"]]) {
@@ -232,7 +244,6 @@ try {
     };
     const tickRoads = (page) => page.evaluate(() => { const i = document.querySelector("input[data-layer=roads]"); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); });
     const transport = (page) => page.evaluate(() => document.querySelector("#view3d [data-transport]")?.getAttribute("data-transport") ?? "");
-    const held = () => { let release; const gate = new Promise((r) => (release = r)); return { release, handler: async (r) => { await gate; await r.continue(); } }; };
 
     let h = held(); let page = await open(h.handler);
     // tick Roads while the data is held, and wait until the map settles (terrain fills in for a moment after the
@@ -263,6 +274,98 @@ try {
     await page.waitForFunction(() => !!document.querySelector("#view3d [data-transport]"), null, { timeout: 60_000 }).catch(() => {});
     const trF = await transport(page);
     check(trF.split(",").includes("rail") && !trF.includes("Highways"), `late roads: if roads fail to load, 3D still opens with rail (${trF || "3D did not open"})`);
+    await page.close();
+    await ctx.close();
+  }
+  // District and city details arrive after the map appears (#74). Hold them back to check that a place and a district
+  // lens picked before they arrive open whole once they do, that a shared link naming a place has them on its first
+  // paint, and that if they fail to load the map and panels still work.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const open = async (hash, onDetail) => {
+      const page = await ctx.newPage();
+      page.on("pageerror", (e) => errors.push(`[late details] ${e.message}`));
+      page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(`[late details] console: ${m.text()}`); }); // the 500 below is logged by the browser
+      await page.route(DETAIL, onDetail);
+      await page.goto(url + hash, { waitUntil: "load" });
+      await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 });
+      return page;
+    };
+    const search = async (page, q) => { await page.fill("#search", q); await page.waitForSelector("#results .res[data-i]", { timeout: 10_000 }); await page.press("#search", "Enter"); };
+    const panelText = (page) => page.evaluate(() => { const p = document.getElementById("panel"); return p && !p.hidden ? p.innerText : ""; });
+    const legendText = (page) => page.evaluate(() => document.getElementById("legend")?.innerText ?? "");
+
+    const h = held(); let page = await open("#x=-955&y=405&z=3", h.handler);
+    await search(page, "Pune district");
+    await page.waitForTimeout(800);
+    const pBefore = await panelText(page);
+    await search(page, "Literacy by district");
+    await page.waitForTimeout(800);
+    const lBefore = await legendText(page);
+    h.release();
+    await page.waitForFunction(() => /Literacy by district/i.test(document.getElementById("legend")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
+    const lAfter = await legendText(page), pAfter = await panelText(page);
+    check(!pBefore && /Census 2011[\s\S]*Literacy/i.test(pAfter), `late details: a district picked before its details arrive opens with them when they do (${pBefore ? "opened early" : "waited"}, then ${/Census 2011/i.test(pAfter) ? "census shown" : "no census"})`);
+    check(!/Literacy by district/i.test(lBefore) && /Literacy by district/i.test(lAfter), `late details: a district lens picked before the details arrive switches on when they do (${lBefore.split("\n")[0]} -> ${lAfter.split("\n")[0]})`);
+    await page.close();
+
+    // an election lens and a state's election history read values that arrive with the details (#75): both picked
+    // while the details are held open with them when they arrive, and hovering the map then names constituencies
+    const h2 = held(); page = await open("#x=-955&y=405&z=3", h2.handler);
+    await search(page, "Lok Sabha 2024: winning party");
+    await search(page, "Maharashtra");
+    await page.waitForTimeout(800);
+    const eBefore = await legendText(page), sBefore = await panelText(page);
+    h2.release();
+    await page.waitForFunction(() => /Lok Sabha 2024/.test(document.getElementById("legend")?.innerText ?? "") && /assembly ·/.test(document.getElementById("panel")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
+    const eAfter = await legendText(page);
+    check(!/Lok Sabha 2024/.test(eBefore) && /Lok Sabha 2024/.test(eAfter), `late details: the Lok Sabha 2024 lens picked before its results arrive switches on with them (${eBefore.split("\n")[0]} -> ${eAfter.split("\n")[0]})`);
+    const hist = /(\d+) assembly · (\d+) Lok Sabha/.exec(await panelText(page));
+    check(!sBefore && !!hist && +hist[1] > 0 && +hist[2] > 0, `late details: a state panel picked before the details arrive opens with its election history (${sBefore ? "opened early" : "waited"}, ${hist ? hist[0] : "none"}, #75)`);
+    let tip = "";
+    for (let k = 0; k < 24 && !/margin [\d,]+ votes/.test(tip); k++) {
+      await page.mouse.move(250 + (k % 6) * 60, 300 + Math.floor(k / 6) * 60); await page.waitForTimeout(80);
+      tip = await page.evaluate(() => { const t = document.getElementById("hoverTag"); return t && !t.hidden ? t.innerText : ""; });
+    }
+    check(/margin [\d,]+ votes/.test(tip), `late details: hovering the Lok Sabha 2024 lens names the constituency and its result (${tip.replace(/\n/g, " ").slice(0, 90) || "no tag"})`);
+    await page.close();
+
+    // the A shortcut before the details arrive: the advisors open once they have, with their NFHS-5 measures
+    const h3 = held(); page = await open("#x=-955&y=405&z=3", h3.handler);
+    await page.mouse.click(700, 450); await page.keyboard.press("a");
+    await page.waitForTimeout(800);
+    h3.release();
+    await page.waitForFunction(() => /Council|Explorer|Treasury/.test(document.body.innerText), null, { timeout: 15_000 }).catch(() => {});
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("open-advisor", { detail: "prosperity" })));
+    const advOk = await page.waitForFunction(() => /Stunted under-5s/.test(document.body.innerText), null, { timeout: 15_000 }).then(() => true, () => false);
+    check(advOk, "late details: Advisors opened with the A key before the details arrive still list the NFHS-5 measures");
+    await page.close();
+
+    // a link pasted into the tab while the details load, then a pan that rewrites the address: the link still opens
+    const h4 = held(); page = await open("#x=-955&y=405&z=3", h4.handler);
+    await page.evaluate(() => { location.hash = "#sel=city:mumbai"; });
+    await page.mouse.move(700, 450); await page.mouse.down(); await page.mouse.move(600, 400, { steps: 5 }); await page.mouse.up();
+    await page.waitForTimeout(800);
+    h4.release();
+    await page.waitForFunction(() => /Mumbai/.test(document.getElementById("panel")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
+    check(/Most similar cities/i.test(await panelText(page)), "late details: a link pasted while the details load opens its place when they arrive, even after a pan");
+    await page.close();
+
+    page = await open("#sel=district:mh-pune", (r) => r.continue());
+    const pLink = await panelText(page);
+    const early = await page.evaluate(() => { const ds = performance.getEntriesByType("resource").filter((r) => /\.d-[\w-]+\.json$/.test(r.name)); return ds.length; });
+    check(early === DETAIL_COUNT && /Census 2011[\s\S]*Literacy/i.test(pLink), `late details: a shared link to a district shows its census as the map appears (${early} detail files fetched at startup)`);
+    await page.close();
+
+    page = await open("#x=-955&y=405&z=3", (r) => r.fulfill({ status: 500 }));
+    await search(page, "Pune district");
+    await page.waitForFunction(() => /Pune/.test(document.getElementById("panel")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
+    const pFail = await panelText(page);
+    await search(page, "Mumbai");
+    await page.waitForFunction(() => /Mumbai/.test(document.getElementById("panel")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
+    const cFail = await panelText(page);
+    check(/Pune/.test(pFail) && /Mumbai/.test(cFail), `late details: if the details fail to load, district and city panels still open`);
     await page.close();
     await ctx.close();
   }

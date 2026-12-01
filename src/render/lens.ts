@@ -21,6 +21,9 @@ export interface Legend {
 export interface LensDef {
   id: string; name: string; short: string; group: LensGroup; desc?: string;
   level: "base" | "state" | "district" | "overlay";
+  /** colours by values that reach the web build after the map appears (DETAILS in core/late.ts, #74, #75): picking
+   *  it before then waits for them (ui/hud.ts setLens) */
+  details?: boolean;
   /** draw terrain glyphs + terrain-style borders (not a choropleth) */
   terrainLike?: boolean;
   base?: "terrain" | "elevation" | "muted";
@@ -136,6 +139,7 @@ function districtLens(o: DistLensOpts): LensDef {
   };
   const at = (i: number) => { const k = districtIdx[i]; return k ? o.get(k) : undefined; };
   return {
+    details: true, // census and NFHS-5 values
     id: o.id, name: o.name, short: o.short, group: o.group, level: "district", stops: o.stops, source: o.source, desc: o.desc,
     cellColor: (i) => { if (!stateIdx[i]) return undefined; const v = at(i); return v === undefined || !isFinite(v) ? null : ramp(o.stops, R().norm(v)); },
     cellT: (i) => { if (!stateIdx[i]) return undefined; const v = at(i); return v === undefined || !isFinite(v) ? undefined : R().norm(v); },
@@ -305,10 +309,10 @@ function buildLenses(): LensDef[] {
     districtLens({ id: "d:st", name: "Scheduled Tribes share by district", short: "ST share", group: "People", get: c11("stPct"), stops: SEQ.green, fmt: (v) => `${fmtN(v, 1)}%`, scale: "sqrt", source: SRC.dCensus }),
     districtLens({ id: "d:sc", name: "Scheduled Castes share by district", short: "SC share", group: "People", get: c11("scPct"), stops: SEQ.purple, fmt: (v) => `${fmtN(v, 1)}%`, source: SRC.dCensus }),
     districtLens({ id: "d:households", name: "Households by district", short: "Households", group: "Daily life", get: c11("households"), stops: SEQ.people, fmt: (v) => (v >= 1e6 ? `${fmtN(v / 1e6, 2)} mn` : fmtN(v)), scale: "log", source: SRC.dCensus }),
-    districtLens({ id: "d:area", name: "District area", short: "Area (district)", group: "Land", get: (k) => { const v = districtInfoAt[k]?.areaKm2; return typeof v === "number" && v > 0 ? v : undefined; }, stops: SEQ.green, fmt: (v) => `${fmtN(v)} km²`, scale: "log", source: SRC.dCensus, desc: "Geographic area of each district (km²)." }),
+    { ...districtLens({ id: "d:area", name: "District area", short: "Area (district)", group: "Land", get: (k) => { const v = districtInfoAt[k]?.areaKm2; return typeof v === "number" && v > 0 ? v : undefined; }, stops: SEQ.green, fmt: (v) => `${fmtN(v)} km²`, scale: "log", source: SRC.dCensus, desc: "Geographic area of each district (km²)." }), details: false }, // area is in the startup file
     districtLens({ id: "d:workers", name: "Workers share by district", short: "Workers %", group: "Prosperity", get: c11("workersPct"), stops: SEQ.gold, fmt: (v) => `${fmtN(v, 1)}%`, source: SRC.dCensus }),
     {
-      id: "d:religion", name: "Largest religion by district", short: "Religion", group: "Faith & culture", level: "district", source: SRC.dRel, desc: "The religion with the largest share in each district (Census 2011); shade = size of that share.",
+      id: "d:religion", details: true, name: "Largest religion by district", short: "Religion", group: "Faith & culture", level: "district", source: SRC.dRel, desc: "The religion with the largest share in each district (Census 2011); shade = size of that share.",
       stops: ["#e67e22", "#27ae60", "#2980b9", "#d4a017", "#c0392b"],
       cellColor: (i) => { if (!stateIdx[i]) return undefined; const r = districtInfoAt[districtIdx[i]]?.census2011?.religion; if (!r) return null; const [top, v] = Object.entries(r).sort((a, b) => b[1] - a[1])[0] ?? []; if (!top) return null; return mix([245, 240, 228], hexToRgb(RELIGION_COLOR[top] ?? "#888"), 0.35 + 0.65 * Math.min(1, (v - 30) / 60)); },
       cellValue: (i) => { const r = districtInfoAt[districtIdx[i]]?.census2011?.religion; if (!r) return "no data"; const [top, v] = Object.entries(r).sort((a, b) => b[1] - a[1])[0] ?? []; if (!top) return "no data"; return `${top} ${fmtN(v, 1)}%`; },
@@ -320,7 +324,7 @@ function buildLenses(): LensDef[] {
     L.push(districtLens({ id: "nf:" + key, name: `${m.label} (district)`, short: m.short, group: m.group, get: nf(key), stops: m.good === false ? BAD : GOOD,
       fmt: (v) => (isRatio ? `${fmtN(v)}${m.unit}` : `${fmtN(v, 1)}%`), source: SRC.dNfhs, desc: `NFHS-5 district factsheet indicator.`, note: "NFHS-5 covers 707 districts as they stood in 2019-21" }));
   }
-  L.push(...layerLenses());
+  L.push(...layerLenses()); // (each marks whether it reads the detail tables)
   for (const ind of indicators) if (ind.level === "state") L.push(indicatorLens(ind));
   for (const k of ["all", ...HAZARD_KINDS]) L.push(hazardLens(k));
   L.push({ id: "military", name: "Defence establishments", short: "Defence", group: "History", level: "overlay", overlay: "military", base: "muted", terrainLike: true, source: SRC.mil,

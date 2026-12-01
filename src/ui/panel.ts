@@ -1,6 +1,6 @@
 // Right-side panel (bottom sheet on phones) for selections + hex clicks.
 import { app, emit, type Selection } from "../state";
-import { cities, wonders, resources, infra, history, nature, culture, stateById, cityById, cultureByState, districts, districtById, military, hazards, indicatorById, commerce } from "../core/data";
+import { cities, wonders, resources, infra, history, nature, culture, stateById, cityById, cultureByState, districts, districtById, military, hazards, indicatorById, commerce, detailsLoaded, loadDetails } from "../core/data";
 import { yieldBreakdown, YIELD_RULE, YIELD_UNIT, YIELD_YEAR, SCALE_RULE, AREA_RULE, DISTRICT_RULE, PEER_RULE, SRC_WORKERS, SRC_GSDP, SRC_WORSHIP, type YKey } from "../core/yieldcalc";
 import { fmt } from "./advisors/format";
 import { projectLonLat } from "../core/geo";
@@ -159,6 +159,9 @@ const YIELD = [["food", "#6aa84f", "F", "Food"], ["production", "#b5653a", "P", 
 
 function render() {
   const sel = app.selection; const el = panel(); if (!sel) { el.hidden = true; return; }
+  // city, state and district panels show detail fields (census, NFHS-5, city ranks...): one picked in the moment
+  // before they arrive opens once they have (#74). Other places read none and open at once.
+  if ((sel.kind === "city" || sel.kind === "state" || sel.kind === "district") && !detailsLoaded()) { void loadDetails().then(render); return; }
   let html = "";
   if (sel.kind === "city") html = cityPanel(sel.id);
   else if (sel.kind === "state") html = statePanel(sel.id);

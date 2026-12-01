@@ -1,5 +1,5 @@
 // Compare two states or two cities side by side.
-import { states, cities, stateById, cityById } from "../core/data";
+import { states, cities, stateById, cityById, detailsLoaded, loadDetails } from "../core/data";
 import { $, esc, fmtBig } from "./hud";
 import { dialogFocus } from "./a11y";
 
@@ -30,6 +30,7 @@ const CITY_ROWS: Row[] = [
 ];
 
 export function openCompare(k?: Kind, id?: string) {
+  if (!detailsLoaded()) { void loadDetails().then(() => openCompare(k, id)); return; } // city rows read city details (#74)
   if (k) { kind = k; }
   const list = kind === "state" ? states.map((s) => [s.id, s.name]) : cities.map((c) => [c.id, c.name]);
   if (id) { a = id; if (b === a || !list.some((x) => x[0] === b)) b = list.find((x) => x[0] !== a)?.[0] ?? ""; }
