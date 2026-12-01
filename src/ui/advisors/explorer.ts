@@ -50,7 +50,7 @@ function colsFor(l: Level): Col[] {
     out.push({ key: "gsdpEst", label: "Economy of the city's district(s), est.", unit: "₹ crore", group: "City", src: "RBI state GSDP 2023-24 × Census 2011 population share", approx: true, get: (id) => c(id)?.counts?.gold ?? undefined });
     out.push({ key: "tier", label: "Tier (1 = megacity)", unit: "", group: "City", src: "indiaciv", get: (id) => c(id)?.tier });
     for (const y of ["food", "production", "gold", "science", "culture", "faith"] as const)
-      out.push({ key: "y:" + y, label: `Yield: ${y}`, unit: "", group: "Yields (1–30, log of a real count)", src: "Census 2011 workers / RBI GSDP / Overture places; rules in the Almanac", get: (id) => c(id)?.yields[y] });
+      out.push({ key: "y:" + y, label: `${y[0].toUpperCase() + y.slice(1)} score (out of 30)`, unit: "", group: "City scores (out of 30, log of a real count)", src: "Census 2011 workers / RBI GSDP / Overture places; rules in the Almanac", get: (id) => c(id)?.yields[y] });
   }
   colCache.set(l, out);
   return out;
