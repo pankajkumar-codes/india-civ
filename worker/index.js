@@ -4,6 +4,8 @@
 // searchable); see docs/MONITORING.md for where to read and count them.
 // Each browser failure report is also written to Workers Analytics Engine (binding FAILURES), which the hourly
 // "Monitor failures" GitHub Action reads to open or update GitHub issues (scripts/monitor/).
+// (3) Cron triggers (wrangler.jsonc "triggers"): start the repository's scheduled GitHub workflows, because
+// GitHub drops many of its own scheduled runs under load (#79). See scheduled() below.
 
 import { trafficSource } from "./source.js";
 
@@ -91,7 +93,44 @@ async function handleLog(request, url, env) {
   return new Response(null, { status: 204 });
 }
 
+// Cron trigger -> GitHub workflow it starts (workflow_dispatch on main). Each workflow keeps its own GitHub
+// schedule as a backup. The refresh workflow checks for itself whether the month is already done
+// (refresh/schedule.py), so starting it every day is safe.
+const REPO = "pankajkumar-codes/india-civ";
+export const DISPATCH = {
+  "17 3 * * *": "refresh-data.yml",     // daily 08:47 IST: monthly data refresh (a no-op once the month is done)
+  "23 * * * *": "monitor-failures.yml", // hourly: failure monitor, which also flags an overdue refresh
+};
+
+// Needs the Worker secret GH_DISPATCH_TOKEN: a fine-grained GitHub token for this repository only, with
+// "Actions: Read and write" (nothing else). Without it the trigger only logs a warning.
+export async function dispatch(cron, env, fetchImpl = fetch) {
+  const workflow = DISPATCH[cron];
+  if (!workflow) { console.warn({ event: "refresh_dispatch", cron, outcome: "unknown cron" }); return "unknown"; }
+  if (!env.GH_DISPATCH_TOKEN) { console.warn({ event: "refresh_dispatch", workflow, outcome: "no GH_DISPATCH_TOKEN secret" }); return "no-token"; }
+  const res = await fetchImpl(`https://api.github.com/repos/${REPO}/actions/workflows/${workflow}/dispatches`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`,
+      accept: "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "user-agent": "indiaciv-worker",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ ref: "main" }),
+  });
+  // 204 = started. Anything else is logged as an error (searchable as event refresh_dispatch in Workers Logs).
+  const line = { event: "refresh_dispatch", workflow, status: res.status };
+  if (res.status === 204) { console.log(line); return "started"; }
+  console.error({ ...line, body: (await res.text()).slice(0, 300) });
+  throw new Error(`dispatch ${workflow} failed: HTTP ${res.status}`); // marks the cron invocation as failed in the dashboard
+}
+
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(dispatch(controller.cron, env));
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/log") return handleLog(request, url, env);

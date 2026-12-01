@@ -1,16 +1,28 @@
 name: Refresh data
+# A run limited to some feeds gets its own title, so refresh/schedule.py does not count it as the month's refresh.
+run-name: ${{ inputs.feeds && format('Refresh data ({0})', inputs.feeds) || 'Refresh data' }}
 
 # The repository is public, so anyone can see this workflow and its runs; only people with write
 # access can press "Run workflow". Secrets never reach the website.
+# Runs once a month, on the first day it succeeds (#79). GitHub can drop scheduled runs under load (it dropped
+# this workflow's only run on 1 Dec 2026), so it is started every morning at 08:47 IST by two independent
+# clocks: the site's Cloudflare Worker cron trigger (worker/index.js, workflow_dispatch) and, as a backup,
+# the schedule below. The `due` job stops every start after the month's first successful refresh, so the
+# refresh itself runs on the 1st, or the next day a start gets through. The hourly "Monitor failures"
+# workflow opens an issue from the 3rd if the month still has no successful refresh (refresh/schedule.py).
 on:
   schedule:
-    - cron: "30 1 1 * *"   # 1st of every month, 07:00 IST
+    - cron: "17 3 * * *"   # daily 08:47 IST backup (an off-peak minute); a no-op once the month is done
   workflow_dispatch:
     inputs:
       feeds:
         description: "Feed ids to refresh (space separated, blank = all)"
         required: false
         default: ""
+      force:
+        description: "Run even if this month already has a successful refresh"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -22,7 +34,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      due: ${{ steps.check.outputs.due }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: refresh
+      - name: Has this month had a successful refresh?
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          FORCE: ${{ inputs.force && 'true' || 'false' }}
+        run: python3 refresh/schedule.py due
+
   refresh:
+    needs: due
+    if: needs.due.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,7 +80,9 @@ jobs:
         env:
           DATA_GOV_IN_API_KEY: ${{ secrets.DATA_GOV_IN_API_KEY }}
           FEEDS: ${{ github.event.inputs.feeds }}
-        run: python3 refresh/run.py $FEEDS
+        run: |
+          echo "STARTED=$(date -u +%Y-%m-%dT%H:%M:%S)" >> "$GITHUB_ENV"
+          python3 refresh/run.py $FEEDS
       - name: Validate all data (revert data on failure)
         run: |
           if ! (python3 data/validate.py && python3 data/validate_history.py && python3 data/validate_advisors.py && python3 data/validate_layers.py); then
@@ -92,3 +130,17 @@ jobs:
             gh pr create --repo "$REPO" --base main --head "$branch" --title "Data refresh $day" --body "$body"
           fi
           gh workflow run ci.yml --repo "$REPO" --ref "$branch"
+      # A run only counts as this month's refresh if every enabled feed worked. Otherwise the job fails here
+      # (after the PR step, so the status and any good feeds still reach the refresh PR) and tomorrow's start
+      # tries again.
+      - name: Fail if a feed failed, so tomorrow retries
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          started = os.environ["STARTED"]  # only feeds this run checked (lastChecked is ISO UTC, so strings compare)
+          bad = {k: v.get("message", "") for k, v in json.load(open("data/refresh-status.json")).items()
+                 if v.get("status") == "failed" and v.get("lastChecked", "")[:19] >= started}
+          for k, m in bad.items():
+              print(f"::error::{k}: {m}")
+          sys.exit(1 if bad else 0)
+          PY

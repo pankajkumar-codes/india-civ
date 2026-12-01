@@ -68,7 +68,7 @@ For "files missing after a deploy", filter `event` equals `not_found` and `path`
 
 ## Automatic GitHub issues
 
-You do not need to read the logs to find real problems. Every hour the **Monitor failures** GitHub Action
+You do not need to read the logs to find real problems. Every hour (started by the Worker's cron trigger, with GitHub's own schedule as a backup, because GitHub drops many scheduled runs; see #79) the **Monitor failures** GitHub Action
 (`.github/workflows/monitor-failures.yml`, code in `scripts/monitor/`) does it:
 
 1. The Worker writes each browser failure report to **Workers Analytics Engine** (dataset `indiaciv_failures`), tagged with where it
@@ -128,11 +128,13 @@ Worker's own binding is in `wrangler.jsonc`). Until it is on, Workers Builds fai
 GitHub pauses scheduled workflows in a public repository after 60 days without commits; if **Actions** shows
 **Monitor failures** as disabled, click **Enable workflow**.
 Analytics Engine is included in the Workers Free plan (100,000 data points written and 10,000 queries a day; the
-Action makes 24 queries a day).
+Action makes 24 to 48 queries a day, as both the Worker and GitHub's schedule may start it in an hour).
 
 ## Alerts
 
-New `reported-by-monitoring` issues are the alert. Cloudflare's **Notifications** page (account home →
+New `reported-by-monitoring` issues are the alert. The same hourly run also opens a `data-refresh-overdue` issue
+from the 3rd of a month that still has no successful data refresh (see `refresh/README.md`); a failed start of a
+workflow by the Worker's cron trigger is logged as `refresh_dispatch` with its HTTP status. Cloudflare's **Notifications** page (account home →
 **Notifications** → **Add**) also lists the Workers alerts your plan offers.
 
 ## Limits (Workers Free plan)
