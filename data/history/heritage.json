@@ -1,0 +1,292 @@
+{
+ "feed": "unesco-whs",
+ "fetchedAt": "2026-12-01T00:00:00+00:00",
+ "data": {
+  "source": "UNESCO World Heritage Centre (UNESCO open data, dataset whc001)",
+  "url": "https://whc.unesco.org/en/statesparties/in",
+  "total": 45,
+  "sites": [
+   {
+    "id": 251,
+    "name": "Agra Fort",
+    "year": 1983,
+    "category": "Cultural"
+   },
+   {
+    "id": 242,
+    "name": "Ajanta Caves",
+    "year": 1983,
+    "category": "Cultural"
+   },
+   {
+    "id": 243,
+    "name": "Ellora Caves",
+    "year": 1983,
+    "category": "Cultural"
+   },
+   {
+    "id": 252,
+    "name": "Taj Mahal",
+    "year": 1983,
+    "category": "Cultural"
+   },
+   {
+    "id": 249,
+    "name": "Group of Monuments at Mahabalipuram",
+    "year": 1984,
+    "category": "Cultural"
+   },
+   {
+    "id": 246,
+    "name": "Sun Temple, Konârak",
+    "year": 1984,
+    "category": "Cultural"
+   },
+   {
+    "id": 337,
+    "name": "Kaziranga National Park",
+    "year": 1985,
+    "category": "Natural"
+   },
+   {
+    "id": 340,
+    "name": "Keoladeo National Park",
+    "year": 1985,
+    "category": "Natural"
+   },
+   {
+    "id": 338,
+    "name": "Manas Wildlife Sanctuary",
+    "year": 1985,
+    "category": "Natural"
+   },
+   {
+    "id": 234,
+    "name": "Churches and Convents of Goa",
+    "year": 1986,
+    "category": "Cultural"
+   },
+   {
+    "id": 255,
+    "name": "Fatehpur Sikri",
+    "year": 1986,
+    "category": "Cultural"
+   },
+   {
+    "id": 241,
+    "name": "Group of Monuments at Hampi",
+    "year": 1986,
+    "category": "Cultural"
+   },
+   {
+    "id": 240,
+    "name": "Khajuraho Group of Monuments",
+    "year": 1986,
+    "category": "Cultural"
+   },
+   {
+    "id": 244,
+    "name": "Elephanta Caves",
+    "year": 1987,
+    "category": "Cultural"
+   },
+   {
+    "id": 250,
+    "name": "Great Living Chola Temples",
+    "year": 1987,
+    "category": "Cultural",
+    "extended": [
+     2004
+    ]
+   },
+   {
+    "id": 239,
+    "name": "Group of Monuments at Pattadakal",
+    "year": 1987,
+    "category": "Cultural"
+   },
+   {
+    "id": 452,
+    "name": "Sundarbans National Park",
+    "year": 1987,
+    "category": "Natural"
+   },
+   {
+    "id": 335,
+    "name": "Nanda Devi and Valley of Flowers National Parks",
+    "year": 1988,
+    "category": "Natural",
+    "extended": [
+     2005
+    ]
+   },
+   {
+    "id": 524,
+    "name": "Buddhist Monuments at Sanchi",
+    "year": 1989,
+    "category": "Cultural"
+   },
+   {
+    "id": 232,
+    "name": "Humayun's Tomb, Delhi",
+    "year": 1993,
+    "category": "Cultural"
+   },
+   {
+    "id": 233,
+    "name": "Qutb Minar and its Monuments, Delhi",
+    "year": 1993,
+    "category": "Cultural"
+   },
+   {
+    "id": 944,
+    "name": "Mountain Railways of India",
+    "year": 1999,
+    "category": "Cultural",
+    "extended": [
+     2005,
+     2008
+    ]
+   },
+   {
+    "id": 1056,
+    "name": "Mahabodhi Temple Complex at Bodh Gaya",
+    "year": 2002,
+    "category": "Cultural"
+   },
+   {
+    "id": 925,
+    "name": "Rock Shelters of Bhimbetka",
+    "year": 2003,
+    "category": "Cultural"
+   },
+   {
+    "id": 1101,
+    "name": "Champaner-Pavagadh Archaeological Park",
+    "year": 2004,
+    "category": "Cultural"
+   },
+   {
+    "id": 945,
+    "name": "Chhatrapati Shivaji Terminus (formerly Victoria Terminus)",
+    "year": 2004,
+    "category": "Cultural"
+   },
+   {
+    "id": 231,
+    "name": "Red Fort Complex",
+    "year": 2007,
+    "category": "Cultural"
+   },
+   {
+    "id": 1338,
+    "name": "The Jantar Mantar, Jaipur",
+    "year": 2010,
+    "category": "Cultural"
+   },
+   {
+    "id": 1342,
+    "name": "Western Ghats",
+    "year": 2012,
+    "category": "Natural"
+   },
+   {
+    "id": 247,
+    "name": "Hill Forts of Rajasthan",
+    "year": 2013,
+    "category": "Cultural"
+   },
+   {
+    "id": 1406,
+    "name": "Great Himalayan National Park Conservation Area",
+    "year": 2014,
+    "category": "Natural"
+   },
+   {
+    "id": 922,
+    "name": "Rani-ki-Vav (the Queen’s Stepwell) at Patan, Gujarat",
+    "year": 2014,
+    "category": "Cultural"
+   },
+   {
+    "id": 1502,
+    "name": "Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar",
+    "year": 2016,
+    "category": "Cultural"
+   },
+   {
+    "id": 1513,
+    "name": "Khangchendzonga National Park",
+    "year": 2016,
+    "category": "Mixed"
+   },
+   {
+    "id": 1321,
+    "name": "The Architectural Work of Le Corbusier, an Outstanding Contribution to the Modern Movement",
+    "year": 2016,
+    "category": "Cultural",
+    "transboundary": true
+   },
+   {
+    "id": 1551,
+    "name": "Historic City of Ahmadabad",
+    "year": 2017,
+    "category": "Cultural"
+   },
+   {
+    "id": 1480,
+    "name": "Victorian Gothic and Art Deco Ensembles of Mumbai",
+    "year": 2018,
+    "category": "Cultural"
+   },
+   {
+    "id": 1605,
+    "name": "Jaipur City, Rajasthan",
+    "year": 2019,
+    "category": "Cultural"
+   },
+   {
+    "id": 1645,
+    "name": "Dholavira: a Harappan City",
+    "year": 2021,
+    "category": "Cultural"
+   },
+   {
+    "id": 1570,
+    "name": "Kakatiya Rudreshwara (Ramappa) Temple, Telangana",
+    "year": 2021,
+    "category": "Cultural"
+   },
+   {
+    "id": 1670,
+    "name": "Sacred Ensembles of the Hoysalas",
+    "year": 2023,
+    "category": "Cultural"
+   },
+   {
+    "id": 1375,
+    "name": "Santiniketan",
+    "year": 2023,
+    "category": "Cultural"
+   },
+   {
+    "id": 1711,
+    "name": "Moidams – the Mound-Burial System of the Ahom Dynasty",
+    "year": 2024,
+    "category": "Cultural"
+   },
+   {
+    "id": 1739,
+    "name": "Maratha Military Landscapes of India",
+    "year": 2025,
+    "category": "Cultural"
+   },
+   {
+    "id": 927,
+    "name": "Ancient Buddhist Site of Sarnath",
+    "year": 2026,
+    "category": "Cultural"
+   }
+  ]
+ }
+}

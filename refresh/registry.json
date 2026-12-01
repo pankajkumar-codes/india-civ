@@ -34,6 +34,24 @@
       "params": {}
     },
     {
+      "id": "worldbank-history",
+      "dataset": "India population, farm output and industry output for every year since 1960 (top bar Population, Food and Production panels)",
+      "fetcher": "worldbank_history",
+      "target": "data/history/national.json",
+      "cadence": "monthly (the World Bank updates WDI a few times a year)",
+      "enabled": true,
+      "params": {}
+    },
+    {
+      "id": "unesco-whs",
+      "dataset": "India's UNESCO World Heritage properties by year inscribed (top bar Heritage sites panel and count)",
+      "fetcher": "unesco_whs",
+      "target": "data/history/heritage.json",
+      "cadence": "monthly (the World Heritage Committee inscribes new sites once a year, usually in July)",
+      "enabled": true,
+      "params": {}
+    },
+    {
       "id": "datagovin-resources",
       "dataset": "State-level tables published on data.gov.in (Open Government Data Platform India)",
       "fetcher": "datagovin",

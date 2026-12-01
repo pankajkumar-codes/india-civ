@@ -586,5 +586,26 @@
   "vintage": "Annual 1950-51 to 2025-26 (provisional estimate), quarterly to Q2 2026-27 (Jul–Sep); 2011-12 prices before 2023-24, 2022-23 prices from 2023-24; refreshed monthly",
   "url": "https://esankhyiki.mospi.gov.in/macroindicators?product=nas",
   "license": "Government of India open data (no licence stated; attribute MoSPI)"
+ },
+ {
+  "dataset": "India population, farm output and industry output by year since 1960 (history/national.json)",
+  "source": "World Bank, World Development Indicators: Population, total (SP.POP.TOTL); Agriculture, forestry, and fishing, value added (NV.AGR.TOTL.CD); Industry (including construction), value added (NV.IND.TOTL.CD)",
+  "vintage": "1960 to 2025 (population to 2025), World Bank update of 2026-11-11; refreshed monthly",
+  "url": "https://data.worldbank.org/country/india",
+  "license": "CC BY 4.0"
+ },
+ {
+  "dataset": "India's UNESCO World Heritage properties by year inscribed (history/heritage.json)",
+  "source": "UNESCO World Heritage Centre, World Heritage List (UNESCO open data platform, dataset whc001)",
+  "vintage": "45 properties, 1983 to 2026; refreshed monthly",
+  "url": "https://whc.unesco.org/en/statesparties/in",
+  "license": "UNESCO open data (CC BY-SA 3.0 IGO)"
+ },
+ {
+  "dataset": "IITs and IIMs by founding year (history/institutes.json)",
+  "source": "Wikipedia: Indian Institutes of Technology; Indian Institutes of Management (lists of institutes)",
+  "vintage": "23 IITs and 22 IIMs, revisions 1387694340, 1388129346 (Dec 2026)",
+  "url": "https://en.wikipedia.org/w/index.php?title=Indian_Institutes_of_Technology&oldid=1387694340",
+  "license": "CC BY-SA 4.0"
  }
 ]

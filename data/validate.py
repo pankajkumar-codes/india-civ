@@ -186,6 +186,25 @@ else:
     for k in ("latestQuarter", "latestYear", "bases", "source", "url"):
         if k not in g["data"]: err(f"gdp.json: missing {k}")
 
+# ---- top bar click-for-history panels (history/*.json, #87): refresh-feed checks, and the chips' counts match the lists ----
+from fetchers import worldbank_history, unesco_whs  # noqa: E402
+for name, mod in (("national", worldbank_history), ("heritage", unesco_whs)):
+    h = load(f"history/{name}.json")
+    if not isinstance(h, dict) or not isinstance(h.get("data"), dict): err(f"history/{name}.json: missing or no data object"); continue
+    for m in mod.validate(h["data"], None): err(f"history/{name}.json: {m}")
+ins = load("history/institutes.json")
+_ind = {i["id"]: i for i in load("indicators.json")["indicators"]}
+if not isinstance(ins, dict) or not isinstance(ins.get("data"), dict): err("history/institutes.json: missing or no data object")
+else:
+    for k, iid in (("iit", "iit_count"), ("iim", "iim_count")):
+        lst, n = ins["data"].get(k) or [], sum(_ind[iid]["values"].values())
+        if len(lst) != n: err(f"history/institutes.json: {len(lst)} {k.upper()}s listed, but {iid} adds up to {n}")
+        for r in lst:
+            if not (1800 <= r.get("founded", 0) <= r.get("joined", 0) <= 2100) or not r.get("name") or not r.get("state"): err(f"history/institutes.json: bad row {r}")
+her = load("history/heritage.json")
+if isinstance(her, dict) and isinstance(her.get("data"), dict) and _ind["unesco_whs_count"].get("nationalTotal") != her["data"].get("total"):
+    err(f"indicators unesco_whs_count.nationalTotal ({_ind['unesco_whs_count'].get('nationalTotal')}) is not the number of properties in history/heritage.json ({her['data'].get('total')})")
+
 # ---- report ----
 counts = dict(states=len(states), cities=len(cities), wonders=len(wonders), resources=len(resources), infra=len(infra), routes=len(routes))
 print("counts:", counts)

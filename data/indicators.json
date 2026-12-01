@@ -1929,13 +1929,13 @@
    "unit": "count",
    "level": "state",
    "higherIsBetter": true,
-   "description": "Indian Institutes of Management located in the state (21 in total, incl. IIM Mumbai, ex-NITIE, from 2023).",
+   "description": "Indian Institutes of Management located in the state (22 in total, incl. IIM Mumbai, ex-NITIE, from 2023, and IIM Guwahati, set up by the IIM (Amendment) Act 2025).",
    "source": "Ministry of Education — IIM list",
-   "vintage": "2024",
+   "vintage": "2025",
    "values": {
     "AP": 1,
     "AR": 0,
-    "AS": 0,
+    "AS": 1,
     "BR": 1,
     "CT": 1,
     "GA": 0,
@@ -2449,7 +2449,8 @@
     "url": "https://www.unesco.org/en/articles/ancient-buddhist-site-sarnath-inscribed-unesco-world-heritage-list",
     "note": "adopted",
     "adopted": true
-   }
+   },
+   "nationalTotal": 45
   },
   {
    "id": "domestic_tourist_visits_mn",
