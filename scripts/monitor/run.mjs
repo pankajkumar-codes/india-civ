@@ -4,7 +4,7 @@
 //
 // Env: CLOUDFLARE_API_TOKEN (Account Analytics: Read), CLOUDFLARE_ACCOUNT_ID, GITHUB_TOKEN, GITHUB_REPOSITORY.
 // DRY_RUN=1 prints the plan without touching GitHub. FIXTURE=path.json reads rows from a file instead of Cloudflare;
-// FIXTURE_DEPLOYS='["2026-11-30T14:55:00Z"]' gives deploy times instead of reading main's commits.
+// FIXTURE_DEPLOYS='["2026-11-30T14:55:00Z"]' gives deploy times instead of reading releases, Deploy runs and main's commits.
 import { readFile } from "node:fs/promises";
 import { DEFAULTS, rowsToEvents, group, plan, BLOBS, datasetListed } from "./failures.mjs";
 
@@ -45,17 +45,27 @@ async function gh(path, init = {}) {
   return r.status === 204 ? null : r.json();
 }
 
-// Deploy times: Workers Builds deploys every push to main within a few minutes, so main's commit times are used.
+// Deploy times: releases' publish times, manual Deploy runs (rollbacks), and main's commit times. Since #88 only
+// the Deploy workflow (.github/workflows/deploy.yml) changes the live site; main's commits stay in the list so a
+// deploy still counts if Workers Builds is ever set back to deploying main. Extra times only widen the grace windows.
 async function deployTimes() {
   if (env.FIXTURE_DEPLOYS) return JSON.parse(env.FIXTURE_DEPLOYS).map(Date.parse);
   if (!env.GITHUB_TOKEN || !env.GITHUB_REPOSITORY) return [];
-  const since = new Date(Date.now() - DEFAULTS.historyDays * 864e5).toISOString();
-  const out = [];
-  for (let page = 1; ; page++) {
-    const batch = await gh(`/commits?sha=main&since=${since}&per_page=100&page=${page}`);
-    out.push(...batch.map((c) => Date.parse(c.commit.committer.date)));
-    if (batch.length < 100) return out;
-  }
+  const sinceMs = Date.now() - DEFAULTS.historyDays * 864e5;
+  const since = new Date(sinceMs).toISOString();
+  const pages = async (path, pick) => {
+    const out = [];
+    for (let page = 1; ; page++) {
+      const batch = pick(await gh(`${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`));
+      out.push(...batch);
+      if (batch.length < 100) return out;
+    }
+  };
+  const commits = await pages(`/commits?sha=main&since=${since}`, (b) => b.map((c) => Date.parse(c.commit.committer.date)));
+  const releases = (await pages("/releases", (b) => b.map((r) => Date.parse(r.published_at)))).filter((t) => t >= sinceMs);
+  const manual = await pages(`/actions/workflows/deploy.yml/runs?event=workflow_dispatch&status=success&created=>=${since.slice(0, 10)}`,
+    (b) => b.workflow_runs.map((r) => Date.parse(r.updated_at))).catch(() => []);
+  return [...commits, ...releases, ...manual];
 }
 
 async function existingIssues() {
