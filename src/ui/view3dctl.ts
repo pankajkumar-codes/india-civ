@@ -81,6 +81,7 @@ export async function enter3D() {
     document.getElementById("loading")?.remove(); document.getElementById("intro")?.remove();
     btn.title = "Back to the 2D map"; btn.setAttribute("aria-label", "Back to the 2D map");
     applyLens(); syncCenter();
+    applyTransport(); // Roads ticked while 3D was opening, or the road network still on its way: drape it when it arrives
     emit("view3d");
   } catch (e) {
     console.error("3D view failed", e);
