@@ -58,7 +58,7 @@ function bootPreload(): Plugin {
   };
 }
 
-// `vite build` -> dist/index.html, one offline file (Claude artifact).
+// `vite build` -> dist/index.html, one offline file that also runs inside a sandboxed frame.
 // `vite build --mode web` -> dist-web/, normal multi-file build: hashed JS chunks (three.js lazy) + hashed data JSON fetched at boot.
 export default defineConfig(({ mode }) => {
   const web = mode === "web";

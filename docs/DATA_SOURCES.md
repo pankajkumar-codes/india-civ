@@ -21,7 +21,7 @@ Run `python3 data/validate.py` to check them against the interfaces in `src/core
 - **`gdpUsdBn`:** given only for about 28 large metros. These are loose metro-economy estimates drawn from published think-tank / consultancy studies (e.g. Oxford Economics, Brookings Global Metro Monitor) and state data. They have wide error bars.
 - **Tier rule:** 1 = 8 largest metros; 2 = other million-plus UAs (Census 2011); 3 = 250k–1M; 4 = smaller.
 - **Coordinates:** standard city-centre coordinates (two decimals), cross-checked against the DataMeet state boundaries in `pipeline/cache`.
-- **Yields (1–30):** a game abstraction, not a measurement. They are computed from city size, `gdpUsdBn` and district types (e.g. holy → faith, university/space/tech → science, steel/mining/petro → production, agri/fishing/tea → food, plus a regional farm base), with a few manual adjustments for headline cities.
+- **Yields:** counts from fetched tables for each city's Census 2011 district(s): workers counted for Food (farm), Production (industry), Science (sections J–M) and Culture (arts and other services, R–U) from Census 2011 B-04, a GSDP-share estimate for gold (RBI state GSDP) and places of worship (Overture Places). Each count is shown on a 1–30 display scale, and the city panel shows the count and the rule. See `pipeline/README.md`, "City yields".
 - **Facts:** short, commonly documented facts (UNESCO listings, founding dates, institutions).
 
 ## Wonders (`wonders.json`)
