@@ -1,8 +1,13 @@
+// Writes src/view3d/foot.ts: the footprint and height of every landmark and object model, measured once offline
+// so the 3D view does not build models at startup to measure them. Run after changing a model:
+//   npx --yes tsx scripts/foot/gen.ts
+import { writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import * as THREE from "three";
-import { MB, KINDS } from "/home/claude/india-civ/src/view3d/mb";
-import { defFor } from "/home/claude/india-civ/src/view3d/lmdefs";
-import { DEFS } from "/home/claude/india-civ/src/view3d/objdefs";
-import wonders from "/home/claude/india-civ/data/wonders.json";
+import { MB, KINDS } from "../../src/view3d/mb";
+import { defFor } from "../../src/view3d/lmdefs";
+import { DEFS } from "../../src/view3d/objdefs";
+import wonders from "../../data/wonders.json";
 const r1 = (v: number) => Math.round(v * 10) / 10;
 function m(build: (b: MB) => void, compact: boolean, s = 1) {
   const b = new MB(); b.compact = compact; build(b);
@@ -18,5 +23,5 @@ for (const w of list) { const d = defFor(w); out += `  ${JSON.stringify(w.id)}: 
 out += "};\n/** object prototypes: half-extent radius (metres, before OBJ_SCALE * s) */\nexport const OBJ_FOOT: Record<string, number> = {\n";
 for (const [k, d] of Object.entries(DEFS)) { const f = m(d.build, false); out += `  ${JSON.stringify(k)}: ${r1(Math.max(f[1] - f[0], f[3] - f[2]) * 0.5)},\n`; }
 out += "};\n";
-require("fs").writeFileSync("/home/claude/india-civ/src/view3d/foot.ts", out);
+writeFileSync(fileURLToPath(new URL("../../src/view3d/foot.ts", import.meta.url)), out);
 console.log("ok", list.length, Object.keys(DEFS).length);

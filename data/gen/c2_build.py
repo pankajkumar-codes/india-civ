@@ -1,5 +1,6 @@
-import json,sys,colorsys
-sys.path.insert(0,'.')
+import json,os,sys,colorsys
+HERE=os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0,HERE)
 from c1_states import build_states
 # name|family|speakersMn (Census 2011, L1)|script
 LANG = """Hindi|Indo-Aryan|528.3|Devanagari
@@ -71,5 +72,5 @@ for n,y,s in UNESCO:
     if s: e["state"]=s
     un.append(e)
 d={"states":build_states(),"languages":langs,"unescoIntangible":un}
-json.dump(d,open('/home/claude/india-civ/data/culture.json','w'),indent=1,ensure_ascii=False)
+json.dump(d,open(os.path.join(HERE,'..','culture.json'),'w'),indent=1,ensure_ascii=False)
 print({k:len(v) for k,v in d.items()})

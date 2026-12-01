@@ -242,7 +242,7 @@ button.yield.on { background: #fff8e4; border-color: #b8923f; box-shadow: 0 0 0 
 }
 @media (hover: none) { #hint span:last-child { display: none; } }
 
-/* ---- round 2 ---- */
+/* ---- keyboard focus ---- */
 :focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
 .btn:focus-visible, .tab:focus-visible, .pnav:focus-visible { box-shadow: 0 0 0 3px rgba(255,224,138,.55); }
 #search:focus-visible { outline: none; }
@@ -314,7 +314,7 @@ button.yield.on { background: #fff8e4; border-color: #b8923f; box-shadow: 0 0 0 
   #hint { bottom: 64px; max-width: calc(100% - 20px); } #hint span { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .lhex { animation: none; } #panel, #intro, #loading { animation: none; transition: none; } }
-/* ---- QA pass ---- */
+/* ---- compare picker, small-screen dialogs ---- */
 .cmp-pick select { width: 100%; min-width: 0; }
 @media (max-width: 640px) {
   .mbox .mh { font-size: 16px; gap: 8px; padding: 10px 10px 10px 12px; }
@@ -327,8 +327,7 @@ button.yield.on { background: #fff8e4; border-color: #b8923f; box-shadow: 0 0 0 
 }
 .ptable tr.rowlink { cursor: pointer; }
 
-/* ===== round 3 ===== */
-/* top bar yields */
+/* ===== top bar yields ===== */
 .yico { width: 17px; height: 17px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: bold 10px/1 var(--sans, system-ui); color: #fff; flex: none; box-shadow: inset 0 -1px 2px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.35); font-style: normal; }
 .stat.dim b { color: #8a826e; }
 .stat:focus-visible { outline: 2px solid var(--gold2); outline-offset: 1px; }
@@ -479,7 +478,7 @@ kbd { background: #fff; border: 1px solid #b8a77a; border-bottom-width: 2px; bor
 #btnLenses { position: sticky; right: 0; z-index: 1; background: #2a3b5c; box-shadow: -4px 0 8px rgba(13,22,38,.9); }
 @media (min-width: 1181px) { #quickbar { max-width: calc(100% - 460px); } }
 
-/* ===== QA pass ===== */
+/* ===== desktop layout around the panel and drawer ===== */
 /* Desktop: keep the quick bar, data chip and hint row centred in the map area left clear by the side panel
    (right) and the advisors drawer (left), instead of sliding underneath them. */
 @media (min-width: 901px) {
@@ -515,7 +514,7 @@ kbd { background: #fff; border: 1px solid #b8a77a; border-bottom-width: 2px; bor
 @media (max-width: 640px) { #lensFilter { min-width: 0; max-width: none; } .lp-title { font-size: 16px; letter-spacing: .04em; } }
 
 /* ===================================================================================================
-   Mobile-first pass. html.phone / html.land / html.touch are set by src/ui/device.ts.
+   Phones and touch. html.phone / html.land / html.touch are set by src/ui/device.ts.
    Phones: one-row header (logo · scrolling yield chips · search icon · ☰ menu), quick lens bar docked at the
    bottom, legend pill + layers/home buttons floating just above it, every panel and dialog a bottom sheet.
    =================================================================================================== */
