@@ -47,7 +47,7 @@ export function dialogFocus(modal: HTMLElement) {
     const els = Array.from(modal.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.getClientRects().length > 0);
     if (!els.length) return;
     const first = els[0], last = els[els.length - 1], a = document.activeElement;
-    if (e.shiftKey && (a === first || !modal.contains(a))) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && (a === last || !modal.contains(a))) { e.preventDefault(); first.focus(); }
+    if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
   });
 }

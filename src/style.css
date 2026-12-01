@@ -115,7 +115,7 @@ button.yield.on { background: #fff8e4; border-color: #b8923f; box-shadow: 0 0 0 
 /* a row that opens a place is a button filling its list item, laid out like a plain row */
 .list li:has(> .link) { padding: 0; }
 .list .link { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; width: 100%; padding: 4px 0; cursor: pointer; }
-.list .link:hover { background: rgba(176,141,87,.2); }
+.list li:has(> .link:hover) { background: rgba(176,141,87,.2); } /* on the item, so the tint covers its separator too */
 .list .link:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
 .facts { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.45; }
 .bar { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 6px; font-size: 12.5px; margin: 3px 0; }
@@ -292,7 +292,7 @@ button.yield.on { background: #fff8e4; border-color: #b8923f; box-shadow: 0 0 0 
 .board li.muted { padding: 4px; }
 /* each ranked row is a button filling its list item */
 .board .brow { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 34px minmax(140px, 1.2fr) 2fr 110px; gap: 8px; align-items: center; padding: 4px 4px; cursor: pointer; }
-.board .brow:hover { background: rgba(176,141,87,.18); }
+.board li:has(> .brow:hover) { background: rgba(176,141,87,.18); }
 .board .brow:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
 .board .rk { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #d8c494; font-weight: bold; font-family: var(--serif); }
 .board .rk.m0 { background: linear-gradient(#ffe08a, #c9a24a); } .board .rk.m1 { background: linear-gradient(#f0f0f0, #a8a8a8); } .board .rk.m2 { background: linear-gradient(#e8b088, #a86a3a); }

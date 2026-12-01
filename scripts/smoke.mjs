@@ -360,6 +360,20 @@ try {
     await page.waitForTimeout(200);
     const nowYear = await page.$eval("#tlYear", (e) => e.textContent).catch(() => "");
     check(!!evYear && nowYear === evYear, `keyboard: Enter on a Chronicle event jumps to its year (${evYear} → ${nowYear}, #56)`);
+    // a narrow window (phone layout without touch, e.g. a zoomed-in desktop): search is folded behind its button,
+    // so closing the panel from the keyboard hands focus to that button
+    const narrow = await browser.newPage({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
+    await narrow.route("**/log", (r) => r.fulfill({ status: 204 }));
+    narrow.on("pageerror", (e) => errors.push(`[keyboard narrow] ${e.message}`));
+    await narrow.goto(url + "#x=-330&y=-690&z=0.6&sel=state:MH", { waitUntil: "load" });
+    await narrow.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await narrow.waitForSelector("#panel .list .link[data-sel]", { timeout: 15_000 }).catch(() => {});
+    await narrow.locator("#panel .list .link[data-sel^='city:']").first().focus().catch(() => {});
+    await narrow.keyboard.press("Enter"); await narrow.waitForTimeout(300); // opens the city; focus moves to its Close button
+    await narrow.keyboard.press("Enter"); await narrow.waitForTimeout(100);
+    const nc = await narrow.evaluate(() => ({ phone: document.documentElement.classList.contains("phone"), hidden: document.getElementById("panel").hidden, focus: document.activeElement?.id || document.activeElement?.tagName }));
+    check(nc.phone && nc.hidden && nc.focus === "btnSearch", `keyboard: in a narrow window, closing the panel moves focus to the search button (${JSON.stringify(nc)}, #56)`);
+    await narrow.close();
     await ctx.close();
   }
   // Hand-edited links: a centre outside India's bounding box opens the home view (which fits all of India), a tiny

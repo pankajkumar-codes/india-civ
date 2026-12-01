@@ -64,9 +64,11 @@ export function select(sel: Selection, fly = true) {
   app.selection = sel; emit("select");
   if (!sel) {
     // closing from the keyboard: hand focus to search, the keyboard way back into places, not to the top of the page
-    // (after the current key handler, since Escape blurs whatever has focus)
+    // (after the current key handler, since Escape blurs whatever has focus). The phone layout hides the search field
+    // until its button opens it, so focus that button there.
     const kb = !!panel().querySelector(":focus-visible");
-    panel().hidden = true; if (kb) queueMicrotask(() => $("search").focus());
+    panel().hidden = true;
+    if (kb) queueMicrotask(() => { const s = $("search"); (s.getClientRects().length ? s : $("btnSearch")).focus(); });
     return;
   }
   if (fly && app.view3d) { const f = selFocus(sel); if (f) follow3D(f); }
