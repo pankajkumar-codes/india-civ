@@ -1,0 +1,112 @@
+name: Deploy
+
+# The live site (https://indiaciv.3yp.workers.dev/) changes only through this workflow (#88):
+# - a GitHub Release is published (not a pre-release): that release's tag is built and deployed;
+# - "Run workflow" with a tag: rolls the site back (or forward) to that release;
+# - a push to main that changes data/: if every file changed since the latest release is under data/
+#   (a merged data refresh), the next patch release (v1.0.x) is cut here and deployed. If main also holds
+#   unreleased code, the data waits for the next release, so no code goes live without a release.
+# Workers Builds still builds every branch and pull request, but its build of main only uploads a version
+# (`wrangler versions upload`); it no longer deploys. README "Releases and deploys" has the full process.
+# Needs repository secrets CLOUDFLARE_DEPLOY_TOKEN ("Edit Cloudflare Workers" token) and CLOUDFLARE_ACCOUNT_ID.
+run-name: ${{ github.event_name == 'release' && format('Deploy {0}', github.event.release.tag_name) || github.event_name == 'workflow_dispatch' && format('Deploy {0} (manual)', inputs.tag) || 'Release data refresh' }}
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to deploy, e.g. v1.0.0 (an older tag rolls the site back)"
+        required: true
+  push:
+    branches: [main]
+    paths: ["data/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # One release decision at a time, so two data merges never pick the same patch number. A queued run that
+    # GitHub replaces loses nothing: the next run compares main with the latest release again.
+    concurrency:
+      group: release-plan
+      cancel-in-progress: false
+    permissions:
+      contents: write   # create the data-refresh patch release
+    outputs:
+      tag: ${{ steps.pick.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pick the release to deploy
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: bash scripts/release/plan.sh
+
+  deploy:
+    needs: plan
+    if: needs.plan.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Deploys run one after another; a newer request replaces one still waiting, so the last request wins.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://indiaciv.3yp.workers.dev/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ needs.plan.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the tag is a commit on main
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$TAG is not on main. Only commits that passed the main branch checks are deployed."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Build the website (same command as Workers Builds)
+        run: npm run build:web
+      - name: Deploy to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Repository secret CLOUDFLARE_DEPLOY_TOKEN or CLOUDFLARE_ACCOUNT_ID is missing. See README, 'Releases and deploys'. The live site was not changed."
+            exit 1
+          fi
+          # Settings (name, assets, crons, observability) come from wrangler.jsonc, as in Workers Builds.
+          npx --yes wrangler@4.168.0 deploy --tag "$TAG" --message "Release $TAG ($(git rev-parse --short HEAD))"
+      - name: Check the live site serves this build
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: node scripts/release/verify-live.mjs dist-web/index.html https://indiaciv.3yp.workers.dev/
+      - name: Summary
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: echo "Deployed **$TAG** ($(git rev-parse --short HEAD)) to https://indiaciv.3yp.workers.dev/" >> "$GITHUB_STEP_SUMMARY"

@@ -30,9 +30,9 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - name: Failure monitor and Worker cron unit tests (grouping, noise filter, threshold, issue text, workflow starts)
+      - name: Failure monitor, Worker cron and release-plan unit tests (grouping, noise filter, threshold, issue text, workflow starts, which release deploys)
         run: |
-          node --test scripts/monitor/*.test.mjs
+          node --test scripts/monitor/*.test.mjs scripts/release/*.test.mjs
           FIXTURE=scripts/monitor/fixture.json FIXTURE_DEPLOYS='["2026-11-30T14:55:00Z"]' DRY_RUN=1 node scripts/monitor/run.mjs
       - name: Type check and build the website (tsc + vite build --mode web)
         run: npm run build:web
