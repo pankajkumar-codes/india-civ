@@ -1,94 +1,17 @@
 name: CI
-
-# Required checks for pull requests to main: build, data-validation, ui-smoke.
-# workflow_dispatch lets the monthly data refresh start these checks on its own PR branch
-# (PRs opened with the built-in token do not trigger pull_request runs).
+# One-off check (#80): can GitHub-hosted runners reach MoSPI's NAS API? This branch is deleted after the run.
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
-concurrency:
-  group: ci-${{ github.ref }}
-  # PR and refresh runs are superseded by newer pushes; runs on main are not cancelled mid-run.
-  cancel-in-progress: ${{ github.event_name != 'push' }}
-
 jobs:
-  build:
-    name: build
+  mospi:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-      - run: npm ci
-      - name: Failure monitor and Worker cron unit tests (grouping, noise filter, threshold, issue text, workflow starts)
+      - name: Fetch the four GDP queries the mospi-gdp feed uses
         run: |
-          node --test scripts/monitor/*.test.mjs
-          FIXTURE=scripts/monitor/fixture.json FIXTURE_DEPLOYS='["2026-11-30T14:55:00Z"]' DRY_RUN=1 node scripts/monitor/run.mjs
-      - name: Type check and build the website (tsc + vite build --mode web)
-        run: npm run build:web
-      - name: Build the single-file offline version
-        run: npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dist-web
-          path: dist-web
-          retention-days: 3
-
-  data-validation:
-    name: data-validation
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      # These four validators use only the Python standard library, so nothing is installed.
-      # validate_districts.py is left out: it needs the raw district shapefiles (not in the repo)
-      # plus shapely and pyshp.
-      - run: python3 data/validate.py
-      - run: python3 data/validate_history.py
-      - run: python3 data/validate_advisors.py
-      - run: python3 data/validate_layers.py
-      - name: Monthly refresh schedule tests (due once a month, overdue issue)
-        run: python3 -m unittest refresh/test_schedule.py
-
-  ui-smoke:
-    name: ui-smoke
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-      - run: npm ci
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist-web
-          path: dist-web
-      - id: img
-        run: echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        id: pw-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.img.outputs.os }}-${{ hashFiles('package-lock.json') }}
-      - if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-      - if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-      - name: Open the built site on desktop and phone sizes, check it boots and search works
-        run: npm run smoke
+          for q in "base_year=2011-12&series=Back&frequency_code=1" "base_year=2011-12&series=Current&frequency_code=1" "base_year=2022-23&series=Current&frequency_code=1" "base_year=2022-23&series=Current&frequency_code=2"; do
+            u="https://api.mospi.gov.in/api/nas/getNASData?indicator_code=5&account_code=1&${q}&page=1&limit=200"
+            curl -sS -m 60 -o out.json -w "%{http_code} %{size_download} bytes  $q\n" "$u" || echo "FAILED $q"
+            python3 -c "import json; r=json.load(open('out.json')); print(r.get('statusCode'), r.get('msg'), len(r.get('data') or []))" || true
+          done
