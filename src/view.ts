@@ -18,11 +18,10 @@ function clampPos() {
   app.cx = Math.max(MAP_X0 - m, Math.min(MAP_X0 + MAP_W + m, app.cx));
   app.cy = Math.max(MAP_Y0 - m, Math.min(MAP_Y0 + MAP_H + m, app.cy));
 }
-/** a view read from a link: keep the zoom inside its limits and the centre over India's bounding box */
+/** a view read from a link: keep the zoom inside its limits; a centre outside India's bounding box opens the home view */
 export function clampView() {
+  if (!(app.cx >= ix0 && app.cx <= ix1 && app.cy >= iy0 && app.cy <= iy1)) { homeView(); return; }
   app.s = clampS(app.s);
-  app.cx = Math.max(ix0, Math.min(ix1, app.cx));
-  app.cy = Math.max(iy0, Math.min(iy1, app.cy));
 }
 export function homeView() { app.s = fitScale(); app.cx = (ix0 + ix1) / 2; app.cy = (iy0 + iy1) / 2 + 20 / app.s; }
 

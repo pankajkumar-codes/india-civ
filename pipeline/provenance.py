@@ -73,10 +73,12 @@ def main():
     if not os.path.isdir(CACHE) and old_prov:
         # no cache here: keep the existing rows (cache rows cannot be recomputed); the record files are re-added below
         print("pipeline/cache/ not found: keeping the cache rows from data/provenance.json")
+        # cache rows are the ones whose file is a path under pipeline/cache/ (REG and DEM above); every other row
+        # (data/provenance/*.json records, the LGD snapshot, OSM) is rebuilt below, so an old one is not carried over
         for d in old_prov["datasets"]:
             n = RENAMED.get(d["dataset"], d["dataset"])
             if n in out:
-                out[n] += d["files"]
+                out[n] += [f for f in d["files"] if "/" in f.get("file", "") and not f["file"].startswith("data/")]
     for pat, url, ds in REG:
         n = match(ds)
         if not n:

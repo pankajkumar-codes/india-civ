@@ -278,8 +278,8 @@ try {
     check((await layerState()) === defaults, "Reset to default restores the opening layers");
     await ctx.close();
   }
-  // Hand-edited links: a far-off centre, a tiny zoom or an out-of-range year must still land on India. The home
-  // view fits India's bounding box on screen, so every clamped centre must lie inside the home view's area.
+  // Hand-edited links: a centre outside India's bounding box opens the home view (which fits all of India), a tiny
+  // zoom or an out-of-range year is clamped, and an ordinary link keeps its view.
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
@@ -294,11 +294,15 @@ try {
     };
     const home = await view("#x=0&y=0&z=1", true);
     check(home.z > 0, `home view has a zoom (${home.z})`);
-    const hw = 720 / home.z, hh = 450 / home.z;
-    for (const link of ["#x=99999999&y=-99999999&z=0.3", "#x=-99999999&y=99999999", "#x=99999999&y=-99999999&z=99999"]) {
+    const near = (v, w) => Math.abs(v.x - w.x) < 1 && Math.abs(v.y - w.y) < 1;
+    for (const link of ["#x=99999999&y=-99999999&z=0.3", "#x=-99999999&y=99999999", "#x=99999999&y=-99999999&z=99999", "#x=99999999&y=99999999&z=99999"]) {
       const v = await view(link);
-      check(Math.abs(v.x - home.x) <= hw && Math.abs(v.y - home.y) <= hh, `link ${link} lands over India (centre ${v.x}, ${v.y}; home ${home.x}, ${home.y})`);
+      check(near(v, home) && Math.abs(v.z - home.z) < home.z * 0.05, `link ${link} opens the home view (${v.x}, ${v.y}, z ${v.z}; home ${home.x}, ${home.y}, z ${home.z})`);
     }
+    const bad = await view("#x=abc&y=&z=2");
+    check(near(bad, home) && bad.z > home.z, `a link with an unreadable centre keeps the home centre and its zoom (${bad.x}, ${bad.y}, z ${bad.z})`);
+    const kept = await view("#x=-985&y=330&z=6");
+    check(near(kept, { x: -985, y: 330 }), `an ordinary link keeps its view (${kept.x}, ${kept.y})`);
     const tiny = await view("#z=0.000001");
     check(tiny.z >= home.z * 0.5, `link #z=0.000001 is clamped to a usable zoom (${tiny.z})`);
     check((await view("#mode=history&year=99999")).year === "2024", "link year=99999 is clamped to 2024");
