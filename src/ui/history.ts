@@ -7,6 +7,7 @@ import { flyTo } from "../view";
 import { $, esc } from "./hud";
 import { select } from "./panel";
 import { isPhone } from "./device";
+import { makeOperable, activateOnKey } from "./a11y";
 
 const Y0 = -2600, Y1 = 2024;
 const SEG: [number, number, number, number][] = [[-2600, -500, 0, 260], [-500, 1000, 260, 560], [1000, 2024, 560, 1000]];
@@ -17,7 +18,7 @@ const ERA_COLORS = ["#8a5a3a", "#b0703a", "#a08a2a", "#5a7a3a", "#3a6a7a", "#5a4
 export function initHistory() {
   const tl = $("timeline"), evp = $("events");
   const eras = history.eras;
-  tl.innerHTML = `<div class="tl-top"><button class="btn round" id="tlPlay" title="Play through time">▶</button><div class="tl-year" id="tlYear"></div><div class="tl-era" id="tlEra"></div>
+  tl.innerHTML = `<div class="tl-top"><button class="btn round" id="tlPlay" title="Play through time" aria-label="Play through time">▶</button><div class="tl-year" id="tlYear"></div><div class="tl-era" id="tlEra"></div>
     <button class="btn" id="tlBack" title="Back 25 years">−25</button><button class="btn" id="tlFwd" title="Forward 25 years">+25</button></div>
     <div class="tl-track"><div class="tl-eras">${eraBands()}</div><input type="range" id="tlSlider" min="0" max="1000" step="1" aria-label="Year"/>
     <div class="tl-ticks">${[-2500, -1500, -500, 0, 500, 1000, 1500, 1800, 2000].map((y) => `<span class="${[-1500, -500, 500, 1800].includes(y) ? "mn" : ""}" style="left:${yearToPos(y) / 10}%">${y < 0 ? -y + " BCE" : y}</span>`).join("")}</div></div>`;
@@ -36,6 +37,7 @@ export function initHistory() {
   evp.innerHTML = `<h4 role="button" tabindex="0" aria-expanded="false">Chronicle<span class="ev-tog" aria-hidden="true"></span></h4><div id="evList">${history.events.map((e, i) => `<div class="ev" data-i="${i}"><span class="y">${fmtYear(e.year)}</span> · <span class="t">${esc(e.title)}</span>${e.blurb ? `<div class="b">${esc(e.blurb)}</div>` : ""}</div>`).join("") || `<div class="ev near">No events catalogued.</div>`}</div><div id="empList"></div>`;
   // phones: the chronicle is a slim strip; tapping its title opens it as a sheet (with the realms list)
   const h4 = evp.querySelector("h4")!;
+  makeOperable(evp, ".ev[data-i]"); activateOnKey(evp);
   const tog = () => { if (!isPhone()) return; const o = evp.classList.toggle("open"); h4.setAttribute("aria-expanded", String(o)); lastNear = -1; requestAnimationFrame(update); };
   h4.addEventListener("click", tog); h4.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } });
   const slider = $<HTMLInputElement>("tlSlider");
@@ -51,7 +53,7 @@ export function initHistory() {
 
   let raf = 0, lastT = 0, pos = 0;
   const playBtn = $("tlPlay");
-  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; app.playing = false; playBtn.textContent = "▶"; };
+  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; app.playing = false; playBtn.textContent = "▶"; playBtn.setAttribute("aria-label", "Play through time"); };
   const step = (t: number) => {
     const dt = Math.min(50, t - lastT); lastT = t; pos += dt * 0.022;
     if (pos >= 1000) { pos = 1000; app.year = Y1; emit("year"); stop(); return; }
@@ -62,13 +64,14 @@ export function initHistory() {
     if (raf) { stop(); return; }
     if (app.year >= Y1 - 1 || !app.yearTouched) app.year = Y0;
     app.yearTouched = true;
-    pos = yearToPos(app.year); lastT = performance.now(); app.playing = true; playBtn.textContent = "❚❚"; raf = requestAnimationFrame(step);
+    pos = yearToPos(app.year); lastT = performance.now(); app.playing = true; playBtn.textContent = "❚❚"; playBtn.setAttribute("aria-label", "Pause"); raf = requestAnimationFrame(step);
   };
 
   let lastNear = -1;
   const update = () => {
     const y = app.year;
     if (document.activeElement !== slider) slider.value = String(yearToPos(y));
+    slider.setAttribute("aria-valuetext", fmtYear(y));
     $("tlYear").textContent = fmtYear(y);
     const era = eras.filter((e) => y >= e.start && y <= e.end).map((e) => e.name);
     $("tlEra").textContent = era.length ? era.join(" · ") : "";
@@ -84,6 +87,7 @@ export function initHistory() {
     }
     const act = history.empires.filter((e) => y >= e.start && y <= e.end);
     $("empList").innerHTML = `<div style="color:#e8c36a;font-family:Georgia,serif;margin-bottom:3px">Realms in ${fmtYear(y)}</div>` + (act.length ? act.map((e) => `<div class="emp" data-id="${esc(e.id)}"><i style="background:${e.color}"></i>${esc(e.name)}</div>`).join("") : `<div class="muted" style="color:#9a927e">No mapped realm.</div>`);
+    makeOperable($("empList"), ".emp[data-id]");
   };
   on("year", update);
   // era names only where the band is wide enough to show them whole (tooltips keep the rest)

@@ -5,6 +5,7 @@ import { worldStates } from "../core/world";
 import { $, esc, fmtBig, nationalTotals, srcCap, srcOf } from "./hud";
 import { select } from "./panel";
 import { OFFICIAL_DISTRICTS as OD } from "../core/official";
+import { dialogFocus } from "./a11y";
 
 type Tab = "cities" | "states" | "districts" | "india";
 let tab: Tab = "india", metric = "", lowFirst = false;
@@ -85,7 +86,11 @@ function board() {
     <ol class="board">${top.map((x, i) => `<li data-id="${esc(x.r.id)}" tabindex="0"><span class="rk ${i < 3 ? "m" + i : ""}">${i + 1}</span><span class="nm">${esc(x.r.name)}${tab !== "states" ? `<small>${esc(stateById.get(x.r.state ?? "")?.name ?? "")}</small>` : ""}</span><span class="bt"><i style="width:${(x.v! / mx) * 100}%;background:${m.color}"></i></span><span class="vl">${m.fmt(x.v!)}</span></li>`).join("") || "<li class='muted'>No data</li>"}</ol>${srcCap(src, tab === "cities")}`;
 }
 function render() {
-  $("rankBody").innerHTML = tab === "india" ? national() : board();
+  // keep keyboard focus on the metric or order button that was pressed (the board is rebuilt)
+  const f = document.activeElement as HTMLElement | null, body = $("rankBody");
+  const back = f && body.contains(f) ? (f.dataset.metric ? `[data-metric="${f.dataset.metric}"]` : f.dataset.order ? "[data-order]" : "") : "";
+  body.innerHTML = tab === "india" ? national() : board();
+  if (back) body.querySelector<HTMLElement>(back)?.focus();
   $("rankings").querySelectorAll<HTMLElement>("[data-tab]").forEach((b) => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-selected", String(b.dataset.tab === tab)); });
 }
 export function initRankings() {
@@ -101,4 +106,5 @@ export function initRankings() {
   });
   m.addEventListener("keydown", (e) => { if (e.key === "Enter") (e.target as HTMLElement).click(); });
   $("btnRank").onclick = () => { m.hidden = false; render(); };
+  dialogFocus(m, () => m.querySelector<HTMLElement>(".x"));
 }

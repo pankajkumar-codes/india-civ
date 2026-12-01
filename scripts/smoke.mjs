@@ -278,6 +278,65 @@ try {
     check((await layerState()) === defaults, "Reset to default restores the opening layers");
     await ctx.close();
   }
+  // Keyboard and screen readers (#56): panel rows, dialogs, search results and the timeline work without a mouse
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[keyboard] ${e.message}`));
+    await page.goto(url + "#x=-330&y=-690&z=0.6&sel=state:MH", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await page.waitForSelector("#panel li.link[data-sel]", { timeout: 15_000 }).catch(() => {});
+    const rows = await page.$$eval("#panel li.link[data-sel]", (els) => ({ n: els.length, ok: els.filter((e) => e.tabIndex >= 0 && e.getAttribute("role") === "button").length }));
+    check(rows.n > 0 && rows.ok === rows.n, `keyboard: every info-panel row can take focus (${rows.ok} of ${rows.n}, #56)`);
+    const row = page.locator("#panel li.link[data-sel^='city:']").first();
+    const rowName = await row.evaluate((e) => e.firstChild?.textContent?.replace("★", "").trim() ?? "").catch(() => "");
+    await row.focus().catch(() => {});
+    await page.keyboard.press("Enter");
+    await page.waitForFunction((n) => !!n && (document.querySelector("#panel h2")?.textContent ?? "").includes(n), rowName, { timeout: 10_000 }).catch(() => {});
+    const h2 = await page.$eval("#panel h2", (e) => e.textContent).catch(() => "");
+    check(!!rowName && h2.includes(rowName), `keyboard: Enter on a focused panel row opens it ("${rowName}" → "${h2}", #56)`);
+    check(await page.evaluate(() => document.getElementById("panel").contains(document.activeElement)), "keyboard: focus stays in the panel after opening a row (#56)");
+    await page.keyboard.press("Escape");
+    for (const [btn, dlg] of [["btnAlmanac", "almanac"], ["btnRank", "rankings"], ["btnCompare", "compare"], ["btnShare", "share"]]) {
+      await page.focus(`#${btn}`);
+      await page.keyboard.press("Enter");
+      await page.waitForFunction((d) => !document.getElementById(d).hidden, dlg, { timeout: 5_000 }).catch(() => {});
+      await page.waitForTimeout(50);
+      const got = await page.evaluate((d) => { const m = document.getElementById(d); return { focus: m.contains(document.activeElement), dialog: !!m.querySelector("[role=dialog]") }; }, dlg);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(50);
+      const back = await page.evaluate(() => document.activeElement?.id ?? "");
+      check(got.focus && got.dialog && back === btn, `keyboard: ${dlg} is a dialog that takes focus on open and gives it back to #${btn} on close (${JSON.stringify({ ...got, back })}, #56)`);
+    }
+    const unnamed = await page.evaluate(() => { document.getElementById("btnCompare").click(); const n = [...document.querySelectorAll("#compare select")].filter((e) => !e.getAttribute("aria-label")).length; document.getElementById("compare").hidden = true; return n; });
+    check(unnamed === 0, `keyboard: Compare's selects have names (${unnamed} unnamed, #56)`);
+    await page.fill("#search", "Pune");
+    await page.waitForSelector("#results .res[data-i]", { timeout: 10_000 }).catch(() => {});
+    await page.press("#search", "ArrowDown");
+    const sr = await page.evaluate(() => {
+      const inp = document.getElementById("search"), opts = [...document.querySelectorAll("#results .res[data-i]")];
+      const act = inp.getAttribute("aria-activedescendant"), el = act ? document.getElementById(act) : null;
+      return { options: opts.length, allOptions: opts.every((o) => o.getAttribute("role") === "option"), expanded: inp.getAttribute("aria-expanded"), act, selected: el?.getAttribute("aria-selected") ?? null };
+    });
+    check(sr.options > 1 && sr.allOptions && sr.expanded === "true" && sr.act === "res-1" && sr.selected === "true", `keyboard: search results are options and the arrow keys move the announced one (${JSON.stringify(sr)}, #56)`);
+    await page.press("#search", "Escape");
+    check(await page.$eval("#search", (e) => e.getAttribute("aria-expanded")) === "false", "keyboard: closing search marks the list collapsed (#56)");
+    // history: the timeline speaks the year, and Chronicle events open from the keyboard
+    await page.goto("about:blank"); await page.goto(url + "#mode=history&year=1600", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await page.waitForSelector("#timeline:not([hidden])", { timeout: 10_000 }).catch(() => {});
+    const tl = await page.evaluate(() => ({ valuetext: document.getElementById("tlSlider")?.getAttribute("aria-valuetext"), label: document.getElementById("tlYear")?.textContent }));
+    check(!!tl.valuetext && tl.valuetext === tl.label, `keyboard: the timeline slider announces the year (${JSON.stringify(tl)}, #56)`);
+    const ev = page.locator("#evList .ev[data-i]").nth(3);
+    const evYear = await ev.locator(".y").textContent().catch(() => "");
+    await ev.focus().catch(() => {});
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(200);
+    const nowYear = await page.$eval("#tlYear", (e) => e.textContent).catch(() => "");
+    check(!!evYear && nowYear === evYear, `keyboard: Enter on a Chronicle event jumps to its year (${evYear} → ${nowYear}, #56)`);
+    await ctx.close();
+  }
 } catch (e) {
   check(false, `smoke run crashed: ${e.message}`);
 } finally {

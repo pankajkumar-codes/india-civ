@@ -1,6 +1,7 @@
 // Compare two states or two cities side by side.
 import { states, cities, stateById, cityById } from "../core/data";
 import { $, esc, fmtBig } from "./hud";
+import { dialogFocus } from "./a11y";
 
 type Kind = "state" | "city";
 let kind: Kind = "state", a = "", b = "";
@@ -54,8 +55,13 @@ function render() {
     t += `<tr><td class="a">${cell(va, wa)}</td><td class="k">${esc(r.k)}</td><td class="b">${cell(vb, wb)}</td></tr>`;
   }
   t += `</table>`;
-  $("compare").innerHTML = `<div class="mbox"><div class="mh">Compare <span class="mode-sw"><button data-kind="state" class="${kind === "state" ? "on" : ""}">States</button><button data-kind="city" class="${kind === "city" ? "on" : ""}">Cities</button></span><button class="btn round x" title="Close">✕</button></div>
-    <div class="mb">${list.length < 2 ? `<p class="muted">Not enough data to compare yet.</p>` : `<div class="cmp-pick"><select id="cmpA">${opts(a)}</select><span class="vs">vs</span><select id="cmpB">${opts(b)}</select></div>${t}`}</div></div>`;
+  const what = kind === "state" ? "state" : "city";
+  // a re-render replaces the focused control: put keyboard focus back on the same one
+  const m = $("compare"), f = document.activeElement as HTMLElement | null;
+  const back = f && m.contains(f) ? (f.id ? `#${f.id}` : f.dataset.kind ? `[data-kind="${f.dataset.kind}"]` : f.classList.contains("x") ? ".x" : "") : "";
+  m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true" aria-label="Compare two states or cities"><div class="mh">Compare <span class="mode-sw"><button data-kind="state" class="${kind === "state" ? "on" : ""}" aria-pressed="${kind === "state"}">States</button><button data-kind="city" class="${kind === "city" ? "on" : ""}" aria-pressed="${kind === "city"}">Cities</button></span><button class="btn round x" title="Close" aria-label="Close">✕</button></div>
+    <div class="mb">${list.length < 2 ? `<p class="muted">Not enough data to compare yet.</p>` : `<div class="cmp-pick"><select id="cmpA" aria-label="First ${what}">${opts(a)}</select><span class="vs">vs</span><select id="cmpB" aria-label="Second ${what}">${opts(b)}</select></div>${t}`}</div></div>`;
+  if (back) m.querySelector<HTMLElement>(back)?.focus();
 }
 export function initCompare() {
   const m = $("compare");
@@ -66,4 +72,5 @@ export function initCompare() {
   });
   m.addEventListener("change", (e) => { const s = e.target as HTMLSelectElement; if (s.id === "cmpA") a = s.value; if (s.id === "cmpB") b = s.value; render(); });
   $("btnCompare").onclick = () => openCompare();
+  dialogFocus(m, () => m.querySelector<HTMLElement>(".x"));
 }

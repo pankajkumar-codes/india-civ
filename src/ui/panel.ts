@@ -17,6 +17,7 @@ import { follow3D } from "./view3dctl";
 import type { Focus3D } from "../view3d/index";
 import { panelInsets } from "./mobile";
 import { isPhone } from "./device";
+import { makeOperable, activateOnKey } from "./a11y";
 import { ehParties, aeHistory, lsHistory } from "../core/elhist";
 import { pcAtCell, pcsInCells, parties, seatsBy, monsoonAt, monsoonState, monsoonInfo, pm25At, pm25State, pm25Info, cropsAt, cropsState, cropsInfo, motherTongueAt, digitalState, groundwaterAt, groundwaterState, groundwaterInfo, gwCategory, migrationAt, migrationState, migrationInfo, type Pc } from "../core/layers";
 import { N } from "../core/world";
@@ -54,6 +55,7 @@ export function initPanel() {
     const cmp = t.closest<HTMLElement>("[data-compare]"); if (cmp) { const [k, id] = cmp.dataset.compare!.split(":"); openCompare(k as "state" | "city", id); return; }
     const yr = t.closest<HTMLElement>("[data-year]"); if (yr) { app.yearTouched = true; app.year = parseInt(yr.dataset.year!, 10); if (app.mode !== "history") { app.mode = "history"; emit("mode"); } emit("year"); }
   });
+  activateOnKey(panel());
 }
 
 let keepZoomForHex = false;
@@ -129,7 +131,7 @@ function selPos(sel: NonNullable<Selection>): [number, number] | null {
 }
 
 function header(title: string, epi?: string, meta?: string, icon?: string) {
-  return `<div class="ph"><h2>${icon ? `<img src="${icon}" width="26" height="26" alt="">` : ""}${esc(title)}</h2>${epi ? `<div class="epi">${esc(epi)}</div>` : ""}${meta ? `<div class="meta">${meta}</div>` : ""}<button class="close" title="Close (Esc)">✕</button></div>`;
+  return `<div class="ph"><h2>${icon ? `<img src="${icon}" width="26" height="26" alt="">` : ""}${esc(title)}</h2>${epi ? `<div class="epi">${esc(epi)}</div>` : ""}${meta ? `<div class="meta">${meta}</div>` : ""}<button class="close" title="Close (Esc)" aria-label="Close">✕</button></div>`;
 }
 const kv = (rows: [string, string][]) => `<dl class="kv">${rows.filter((r) => r[1] && r[1] !== "—").map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
 const bars = (rows: { label: string; v: number; color?: string }[], unit = "%", max?: number) => {
@@ -155,7 +157,13 @@ function render() {
   else if (sel.kind === "district") html = districtPanel(sel.id);
   else html = miscPanel(sel);
   if (!html) { el.hidden = true; app.selection = null; return; } // unknown id (e.g. stale link): drop it
+  // a re-render replaces the focused control: keep keyboard focus on the same control, or on the new panel's close button
+  const a = document.activeElement as HTMLElement | null, had = !!a && el.contains(a);
+  const same = had ? ["data-tab", "data-dsort", "data-yield"].find((k) => a!.hasAttribute(k)) : undefined;
+  const key = same ? `[${same}="${CSS.escape(a!.getAttribute(same)!)}"]` : "";
   el.innerHTML = html; el.hidden = false;
+  makeOperable(el, "[data-sel], [data-lens]");
+  if (had) (el.querySelector<HTMLElement>(key || ".close") ?? el.querySelector<HTMLElement>(".close"))?.focus();
 }
 
 const YIELD_WHAT: Record<YKey, string> = {
