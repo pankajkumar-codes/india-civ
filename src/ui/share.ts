@@ -5,6 +5,7 @@ import { lensById } from "../render/lens";
 import { $, esc } from "./hud";
 import { toast } from "./view3dctl";
 import { readHash, hashAdvisor } from "./hash";
+import { dialogFocus } from "./a11y";
 
 let shot = "";
 function picture(): string {
@@ -61,7 +62,8 @@ async function copyImage() {
   } catch { toast("Copying pictures is blocked here: right-click (or long-press) the picture and choose “Copy image” or “Save image”."); }
 }
 function render() {
-  const m = $("share");
+  const m = $("share"), f = document.activeElement as HTMLElement | null;
+  const back = f && m.contains(f) && f.id ? f.id : ""; // keep keyboard focus on the same control after a rebuild
   const dl = !ARTIFACT && shot ? `<a class="pbtn" id="shDl" href="${shot}" download="indiaciv-${Date.now().toString(36)}.png">Download PNG</a>` : "";
   m.innerHTML = `<div class="mbox share-box" role="dialog" aria-modal="true" aria-label="Share this view"><div class="mh">Share this view<button class="btn round x" aria-label="Close">✕</button></div><div class="mb">
     <label class="sh-l" for="shareUrl">${codeOnly ? "View code for this view" : "Link to this view"}</label>
@@ -71,11 +73,13 @@ function render() {
     <div class="sh-row"><button class="pbtn" id="shSnap">${shot ? "Retake picture" : "Make a picture of the map"}</button>${shot ? `<button class="pbtn" id="shCopyImg">Copy image</button>` : ""}${dl}</div>
     ${shot ? `<p class="muted small">${ARTIFACT ? "Downloads are blocked in this copy: use “Copy image”, or right-click (or long-press) the picture and choose “Save image”." : "If the download is blocked, right-click (or long-press) the picture and choose “Save image”."}</p><img class="sh-img" src="${shot}" alt="Picture of the current map view">` : ""}
   </div></div>`;
+  if (back) document.getElementById(back)?.focus();
 }
 export function initShare() {
   const m = $("share");
   m.addEventListener("keydown", (e) => { if (e.key === "Enter" && codeOnly && (e.target as HTMLElement).id === "shareUrl") goToCode(); });
   $("btnShare").onclick = () => { shot = ""; m.hidden = false; render(); };
+  dialogFocus(m);
   m.addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
     if (t === m || t.closest(".x")) { m.hidden = true; return; }
