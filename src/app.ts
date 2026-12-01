@@ -16,7 +16,7 @@ import { initCompare } from "./ui/compare";
 import { initIntro } from "./ui/intro";
 import { initPedia } from "./ui/pedia";
 import { initRankings } from "./ui/rankings";
-import { readHash, writeHashSoon, hashAdvisor } from "./ui/hash";
+import { readHash, writeHashSoon, applyHashAdvisor } from "./ui/hash";
 import { initAlmanac } from "./ui/almanac";
 import { initShare } from "./ui/share";
 import { init3D, fly3D, toast } from "./ui/view3dctl";
@@ -160,6 +160,8 @@ async function openAdvisorsPanel(advisorId?: string) {
 document.getElementById("btnAdvisors")?.addEventListener("click", () => void openAdvisorsPanel());
 // the open advisor rides along in the URL hash (#…&adv=economy) so a shared link reopens it
 window.addEventListener("open-advisor", (e) => void openAdvisorsPanel((e as CustomEvent<string>).detail));
+// only sent while an advisor is open (app.advisor), so the advisors' code is never downloaded just to close nothing
+window.addEventListener("close-advisor", () => void loadAdvisors().then((m) => m.closeAdvisors()).catch(() => {}));
 window.addEventListener("advisor-change", (e) => { app.advisor = (e as CustomEvent<string | null>).detail; writeHashSoon(); setTimeout(measureUi, 260); });
 if (app.debug) Object.assign(window as unknown as Record<string, unknown>, { __hooks: advisorHooks });
 
@@ -214,7 +216,10 @@ initShare();
 initMobile();
 init3D({ colors: () => terrainLayer.colors, select: (sel) => select(sel as Selection), focus: () => selFocus(app.selection) });
 const hadHash = readHash();
-{ const adv = hashAdvisor(); if (adv !== null) void openAdvisorsPanel(adv); }
+applyHashAdvisor();
+// another indiaciv link pasted into this tab, or followed from a page, changes only the part after "#": the browser does
+// not reload, so apply it here (#67). The app itself rewrites the address with replaceState, which fires no hashchange.
+window.addEventListener("hashchange", () => { if (readHash()) applyHashAdvisor(); });
 setTimeout(measureUi, 0);
 initIntro(!hadHash);
 let prevLens = "terrain";

@@ -1,6 +1,6 @@
 // indiaciv Worker. Static files are served by Workers Static Assets before this code runs, so it only
 // runs for (1) POST /log, failure reports from visitors' browsers (src/core/report.ts), and
-// (2) paths that match no file. Both are written to Workers Logs as structured objects (each field is
+// (2) paths that match no file (a person gets public/404.html). Both are written to Workers Logs as structured objects (each field is
 // searchable); see docs/MONITORING.md for where to read and count them.
 // Each browser failure report is also written to Workers Analytics Engine (binding FAILURES), which the hourly
 // "Monitor failures" GitHub Action reads to open or update GitHub issues (scripts/monitor/).
@@ -97,12 +97,23 @@ export default {
     if (url.pathname === "/log") return handleLog(request, url, env);
     // No file matched. A miss under /assets/ means a page is asking for a file this deploy does not
     // have (usually an old cached page after a deploy): log it as an error so it can be counted.
-    const res = await env.ASSETS.fetch(request);
+    let res = await env.ASSETS.fetch(request);
     if (res.status >= 400) {
       const ua = cut(request.headers.get("user-agent") || "", 200);
       const line = { event: res.status === 404 ? "not_found" : "asset_error", status: res.status, path: cut(url.pathname, 200), source: trafficSource(ua, request.cf?.asn) };
       // Logs only: the browser's own report of a missing file (with its visit ID) is what the monitor counts.
       if (url.pathname.startsWith("/assets/") || res.status >= 500) console.error(line); else console.warn(line);
+      // A person who mistyped or pasted a broken address gets a page with a way back to the map, not a blank 404 (#66).
+      // Missing files under /assets/ stay plain 404s: a script or data request needs the status, not a page.
+      if (res.status === 404 && (request.method === "GET" || request.method === "HEAD") && !url.pathname.startsWith("/assets/")) {
+        // no conditional headers: a 304 for /404 would hand back the empty 404 again
+        const h = new Headers(request.headers); h.delete("if-none-match"); h.delete("if-modified-since");
+        const page = await env.ASSETS.fetch(new Request(new URL("/404", url), { method: request.method, headers: h }));
+        if (page.ok) {
+          const out = new Headers(page.headers); out.delete("etag"); out.delete("last-modified");
+          res = new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers: out });
+        }
+      }
     }
     return res;
   },

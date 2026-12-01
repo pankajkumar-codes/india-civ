@@ -13,7 +13,7 @@ import { select, setStateTab } from "./panel";
 // icon: a data URL, or a function that makes one. Badge icons are made only when a result is shown: making all
 // ~800 at startup froze the page for seconds in GPU-accelerated browsers (#49).
 interface Item { name: string; sub: string; icon: string | (() => string); sel: Selection; rank: number; year?: number; norm: string; act?: () => void; match?: string }
-const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
+const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/ +/g, " "); // "new  delhi" = "new delhi" (#70)
 let items: Item[] = [];
 const iconMakers = new Map<string, () => string>();
 

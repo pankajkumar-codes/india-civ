@@ -98,12 +98,13 @@ try {
     const text = (await panel.isVisible()) ? await panel.innerText() : "";
     check(/Mumbai/i.test(text), `${vp.name}: search "Mumbai" opens the city panel`);
     // landmarks drawn in 3D are also wonders that search finds and opens (#46)
-    for (const [q, name] of [["India Gate", "India Gate"], ["Bandra Worli", "Bandra-Worli Sea Link"]]) {
+    // ... and extra spaces, easy to type on a phone keyboard, are ignored ("new  delhi", #70)
+    for (const [q, name] of [["India Gate", "India Gate"], ["Bandra Worli", "Bandra-Worli Sea Link"], ["new  delhi", "New Delhi"]]) {
       if (vp.isMobile) await page.tap("#btnSearch").catch(() => {});
       await page.fill("#search", q);
       await page.waitForSelector("#results .res[data-i]", { timeout: 10_000 }).catch(() => {});
       const first = await page.$eval("#results .res[data-i] .nm", (e) => e.textContent).catch(() => "");
-      check(first === name, `${vp.name}: search "${q}" lists "${name}" first (${first || "no matches"}, #46)`);
+      check(first === name, `${vp.name}: search "${q}" lists "${name}" first (${first || "no matches"}, ${q.includes("  ") ? "#70" : "#46"})`);
       await page.press("#search", "Escape");
     }
     if (vp.isMobile) {
@@ -405,6 +406,33 @@ try {
     check(tiny.z >= home.z * 0.5, `link #z=0.000001 is clamped to a usable zoom (${tiny.z})`);
     check((await view("#mode=history&year=99999")).year === "2024", "link year=99999 is clamped to 2024");
     check((await view("#mode=history&year=-99999")).year === "-2600", "link year=-99999 is clamped to 2600 BCE");
+    // an unknown place in a link opens no panel, for states too (#68)
+    const panelShown = () => page.evaluate(() => { const p = document.getElementById("panel"); return !p.hidden ? p.querySelector("h2")?.textContent ?? "?" : ""; });
+    await page.goto("about:blank"); await page.goto(url + "#x=0.0&y=0.0&z=0.3000&sel=state:ZZ", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const zzHash = await page.evaluate(() => location.hash);
+    check((await panelShown()) === "" && !zzHash.includes("sel="), `link sel=state:ZZ opens no panel and leaves the address ("${await panelShown()}", ${zzHash}, #68)`);
+    // another link pasted into the open tab changes only the hash: the map follows it; what the link leaves out goes back
+    // to its default (terrain, the map, no panel), the same as opening the link in a new tab (#67).
+    // The map is nudged before reading so the address is rewritten from the app's own state.
+    const paste = async (hash) => {
+      await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(800);
+      await page.mouse.move(720, 450); await page.mouse.wheel(0, -1); await page.waitForTimeout(600);
+      const h = new URLSearchParams((await page.evaluate(() => location.hash)).slice(1));
+      return { panel: await panelShown(), lens: h.get("lens"), mode: h.get("mode") };
+    };
+    const p1 = await paste("#x=0.0&y=0.0&z=0.3000&lens=population&sel=city:mumbai");
+    check(/Mumbai/.test(p1.panel) && p1.lens === "population", `a link pasted into the open tab opens its place and lens (${JSON.stringify(p1)}, #67)`);
+    const p2 = await paste("#x=0.0&y=0.0&z=0.3000&mode=history&year=1650");
+    check(p2.panel === "" && p2.lens === null && p2.mode === "history", `a pasted link without a place or lens closes the panel and returns to terrain (${JSON.stringify(p2)}, #67)`);
+    const p3 = await paste("#x=0.0&y=0.0&z=0.3000");
+    check(p3.mode === null, `a pasted link without a mode returns to the map (${JSON.stringify(p3)}, #67)`);
+    const advOpen = () => page.evaluate(() => { const a = document.querySelector(".adv"); return !!a && !a.hidden && a.getClientRects().length > 0; });
+    await page.evaluate(() => { location.hash = "#x=0.0&y=0.0&z=0.3000&adv=people"; }); await page.waitForTimeout(2500);
+    const opened = await advOpen();
+    await page.evaluate(() => { location.hash = "#x=0.0&y=0.0&z=0.3000"; }); await page.waitForTimeout(1200);
+    check(opened && !(await advOpen()), `a pasted link opens the advisor it names, and one without an advisor closes it (${opened}, #67)`);
     await ctx.close();
   }
 } catch (e) {

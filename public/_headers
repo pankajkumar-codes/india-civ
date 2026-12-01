@@ -1,3 +1,13 @@
+# Every response. The site loads nothing from other hosts at runtime: data, code, fonts and icons are its own files,
+# and pictures it draws itself are data: or blob: URLs. Inline styles stay allowed (panels set a few style attributes).
+# HTTPS is already forced for every .dev domain by the browsers' preload list, so there is no Strict-Transport-Security.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
