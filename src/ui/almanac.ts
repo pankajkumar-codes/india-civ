@@ -1,11 +1,16 @@
 // Almanac: the reference book — how the map is built, yields, states, terrain, lenses, resources, sources & credits, help.
 import { states, cities, districts, sources, worldFile, wonders } from "../core/data";
-import provRaw from "../../data/provenance.json";
 import { OFFICIAL_DISTRICTS as OD } from "../core/official";
 
-// source proof: the raw files each dataset was built from (URL, retrieval date, size, SHA-256)
+// source proof: the raw files each dataset was built from (URL, retrieval date, size, SHA-256). Only the Sources section
+// shows it, so the web build fetches it as its own file the first time the Almanac opens instead of at startup (#74).
 interface ProvFile { file: string; url?: string; retrieved?: string; bytes?: number; sha256?: string; note?: string }
-const PROV = provRaw as { generated: string; note: string; datasets: { dataset: string; files: ProvFile[] }[] };
+type Prov = { generated: string; note: string; datasets: { dataset: string; files: ProvFile[] }[] };
+let PROV: Prov = { generated: "", note: "", datasets: [] };
+let provP: Promise<void> | null = null;
+const loadProv = () => (provP ??= import("../../data/provenance.json").then((m) => { PROV = m.default as Prov; }, (e) => {
+  provP = null; throw e; // let the next open try again
+}));
 const kb = (b?: number) => (b === undefined ? "" : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} kB`);
 function proofCell(dataset: string) {
   const fs = PROV.datasets.find((d) => d.dataset === dataset)?.files ?? [];
@@ -26,6 +31,8 @@ import { setLens } from "./hud";
 import { select } from "./panel";
 import { refreshStatus, liveNational } from "../core/live";
 import { makeOperable, activateOnKey, dialogFocus } from "./a11y";
+import { toast } from "./view3dctl";
+import { report } from "../core/report";
 const ST_LABEL: Record<string, [string, string]> = { updated: ["Updated", "#3f8f6a"], unchanged: ["Unchanged", "#5b7fb0"], pending: ["Pending", "#c9a13a"], failed: ["Failed — last good data kept", "#b8492e"], disabled: ["Disabled", "#8a8170"] };
 function refreshTable() {
   const rows = Object.entries(refreshStatus);
@@ -165,7 +172,10 @@ function render() {
   $("almBody").innerHTML = s.html(); $("almBody").scrollTop = 0;
   makeOperable($("almBody"), "[data-lens]");
 }
-export function openAlmanac(section = "about") { cur = section; $("almanac").hidden = false; render(); }
+export function openAlmanac(section = "about") {
+  cur = section;
+  void loadProv().then(() => { $("almanac").hidden = false; render(); }, (e) => { console.warn("data load failed", "provenance", e); report("data", e, { file: "provenance" }); toast("The Almanac could not be opened. Please try again."); });
+}
 export function initAlmanac() {
   const m = $("almanac");
   m.innerHTML = `<div class="alm-box" role="dialog" aria-modal="true" aria-label="Almanac"><div class="mh"><span class="pedia-title">Almanac</span><button class="btn round x" aria-label="Close Almanac">✕</button></div><div class="alm-main"><nav id="almNav" aria-label="Almanac sections"></nav><div id="almBody"></div></div></div>`;

@@ -1,14 +1,32 @@
 import { report } from "./report";
-import { LATE_FILES, type LateFile } from "./late";
+import { LATE_FILES, type LateFile, type DetailFile } from "./late";
+import districtsUrl from "../../data/districts.json?split=light&url";
+import districtsDetailUrl from "../../data/districts.json?split=detail&url";
+import citiesUrl from "../../data/cities.json?split=light&url";
+import citiesDetailUrl from "../../data/cities.json?split=detail&url";
 
 // Web (hosted) build: data JSON ships as separate content-hashed assets (long-cacheable), fetched in parallel at boot.
 const urls = import.meta.glob(
-  ["../../data/world.json", "../../data/states.json", "../../data/cities.json", "../../data/wonders.json", "../../data/resources.json",
+  ["../../data/world.json", "../../data/states.json", "../../data/wonders.json", "../../data/resources.json",
    "../../data/infra.json", "../../data/routes.json", "../../data/history.json", "../../data/culture.json", "../../data/nature.json",
-   "../../data/districts.json", "../../data/sources.json", "../../data/indicators.json", "../../data/military.json", "../../data/hazards.json", "../../data/commerce.json", "../../data/railnet.json",
+   "../../data/sources.json", "../../data/indicators.json", "../../data/military.json", "../../data/hazards.json", "../../data/commerce.json", "../../data/railnet.json",
    "../../data/elections.json", "../../data/elhist.json", "../../data/monsoon.json", "../../data/layers.json"],
   { eager: true, query: "?url", import: "default" },
 ) as Record<string, string>;
+// districts and cities start without their detail fields (DETAILS in core/late.ts, #74); loadDetail fetches those later
+urls["../../data/districts.json"] = districtsUrl; urls["../../data/cities.json"] = citiesUrl;
+const detailUrls: Record<DetailFile, string> = { districts: districtsDetailUrl, cities: citiesDetailUrl };
+const detailP = new Map<DetailFile, Promise<unknown>>();
+/** the detail fields of one file, by record id (fetched once; a second call reuses the first fetch) */
+export function loadDetail(name: DetailFile): Promise<unknown> {
+  let p = detailP.get(name);
+  if (!p) {
+    p = fetch(detailUrls[name]).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .catch((e) => { console.warn("data load failed", name + " details", e); report("data", e, { file: name + ".d" }); throw e; });
+    detailP.set(name, p);
+  }
+  return p;
+}
 // Fetched once the map first appears, so it does not slow the first paint. Must list exactly the files in LATE_FILES
 // (core/late.ts); vite.config.ts fails the build if one is missing here. A late file also listed above is skipped at
 // startup by loadRaw, so the overlap costs nothing.

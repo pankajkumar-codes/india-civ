@@ -1,6 +1,6 @@
 // Rankings / Demographics: strategy-game style leaderboards + national summary.
 import { app, emit } from "../state";
-import { states, cities, wonders, history, culture, nature, infra, routes, railnet, resources, stateById, districts, military, hazards } from "../core/data";
+import { states, cities, wonders, history, culture, nature, infra, routes, railnet, resources, stateById, districts, military, hazards, whenDetails } from "../core/data";
 import { worldStates } from "../core/world";
 import { $, esc, fmtBig, nationalTotals, srcCap, srcOf } from "./hud";
 import { select } from "./panel";
@@ -104,6 +104,6 @@ export function initRankings() {
     const mb = t.closest<HTMLElement>("[data-metric]"); if (mb) { metric = mb.dataset.metric!; render(); return; }
     const li = t.closest<HTMLElement>(".brow[data-id]"); if (li) { m.hidden = true; if (app.mode !== "map") { app.mode = "map"; emit("mode"); } select({ kind: tab === "cities" ? "city" : tab === "districts" ? "district" : "state", id: li.dataset.id! }); }
   });
-  $("btnRank").onclick = () => { m.hidden = false; render(); };
+  $("btnRank").onclick = () => whenDetails(() => { m.hidden = false; render(); }); // district rows read census and NFHS-5 (#74)
   dialogFocus(m);
 }
