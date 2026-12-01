@@ -81,8 +81,8 @@ python3 pipeline/preview.py                       # optional QA render -> pipeli
 python3 data/gen/gen_states.py
 python3 data/gen/gen_misc.py
 (cd data/gen && python3 build_history.py && python3 c2_build.py && python3 n_build.py)
-python3 data/gen/build_districts_data.py         # districts.json, after pipeline/build_districts.py (see its header)
-python3 data/gen/build_sources.py                # data/sources.json, the Sources page
+python3 data/gen/build_districts_data.py          # districts.json, after pipeline/build_districts.py (see its header)
+python3 data/gen/build_sources.py                 # data/sources.json, the Sources page
 for f in indicators military hazards commerce sources; do python3 data/gen/adv_$f.py; done   # advisor datasets
 
 # 3. City yields: real counts from fetched tables -> data/cities.json (see pipeline/README.md, "City yields")
@@ -115,7 +115,7 @@ Every pull request to `main` runs `.github/workflows/ci.yml`, three jobs that br
 
 - **build**: `npm ci`, the failure-monitor unit tests (`node --test scripts/monitor/*.test.mjs`), `npm run build:web` (TypeScript check + web build) and `npm run build` (offline single file)
 - **data-validation**: `data/validate.py`, `validate_history.py`, `validate_advisors.py`, `validate_layers.py`
-- **ui-smoke**: `npm run smoke` serves the built site and checks, at desktop and phone sizes, the main flows: the map paints, search finds places and opens their panels, 3D opens on the selected place and draws rail and roads, election links and the year picker work, animated units move under reduced motion, Reset restores the default layers, an uncaught error is reported to `/log` once, and no other page errors occur
+- **ui-smoke**: `npm run smoke` serves the built site and checks the main flows. At desktop and phone sizes: the map paints, startup encodes only a few icons before the loading screen clears and requests the road network only after the map is up, and search finds places and opens their panels. At phone size: 3D opens close on the selected place, draws rail and national highways and names places. At desktop size: election links and the year picker work, 3D draws rail and every road class, and an uncaught error is reported to `/log` once (a normal visit sends none). Separate runs check that roads arriving late are drawn in 2D and draped in 3D, that 3D still opens with rail if the road file fails, that animated units move under reduced motion, and that Reset restores the default layers. No page errors may occur
 
 Ruleset for `main` (Settings → Rules): require a pull request; require status checks `build`, `data-validation`, `ui-smoke` with source **GitHub Actions** (so no other app's check of the same name counts); require branches to be up to date; block force pushes; no bypass list.
 

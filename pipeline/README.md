@@ -7,6 +7,7 @@ Builds `data/world.json` (the `WorldFile` contract in `src/core/types.ts`): an o
 
 ```sh
 pip install numpy shapely pillow pyshp      # shapely >= 2.1 (uses coverage_simplify)
+pip install scipy                           # for build_relief.py only
 python3 pipeline/build_world.py             # downloads inputs into pipeline/cache/ on first run (~80 MB), ~20 s + ~35 s districts
 python3 pipeline/build_districts.py         # (re)apply only the district layer to an existing data/world.json
 python3 data/gen/build_districts_data.py    # data/districts.json (needs the district layer's cache output)
@@ -79,7 +80,7 @@ python3 pipeline/build_city_yields.py        # -> data/cities.json (deterministi
 
 Rules: Food = cultivators + agricultural labourers + livestock/forestry/fishing/plantation workers; Production = mining + manufacturing (household and other) + electricity/gas/water + construction workers; Science = information & communication + finance/real estate/professional workers (Census sections J, K–M); Culture = arts, entertainment, other services and household employers (R–U); Gold = state GSDP 2023-24 × the city district(s)' share of state population (Census 2011), an estimate; Faith = Overture places of worship with confidence ≥ 0.5 in the city's district(s). Display = 1 + 29 × (ln count − ln min) ÷ (ln max − ln min). A district badge appears when the city's share of workers in an industry is ≥ 1.25 × India's share (top 5); the title comes from the strongest one.
 
-Not available when the city yields were built (Nov 2026): censusindia.gov.in, data.gov.in, MoSPI, UN WUP, the World Bank API and the Overpass API could not be downloaded from by script, so the B-04 table comes via Mint's collation, there is no recent city population estimate (only Census 2011), no PLFS state totals, and places of worship come from Overture rather than OSM directly.
+Not available when the city yields were built (Nov 2026): censusindia.gov.in, data.gov.in, MoSPI, UN WUP, the World Bank API and the Overpass API were not reachable from the build machine at the time, so the B-04 table comes via Mint's collation, there is no recent city population estimate (only Census 2011), no PLFS state totals, and places of worship come from Overture rather than OSM directly.
 ## Data layers (elections, monsoon, air, crops, languages, digital)
 
 Each layer is one reproducible script. Raw downloads go to `pipeline/cache/layers/<layer>/` (git-ignored) and every
