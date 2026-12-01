@@ -95,8 +95,16 @@ function score(it: Item, q: string): number {
 export function initSearch() {
   build();
   const inp = $<HTMLInputElement>("search"), box = $("results");
-  const ph = () => { inp.placeholder = app.W <= 640 ? "Search India…" : app.W < 1400 ? "Search places, lenses…  ( / )" : "Search cities, districts, wonders, lenses…  ( / )"; };
-  ph(); window.addEventListener("resize", ph);
+  // the longest placeholder that fits the field's text box, measured in its own font (never cut mid-word)
+  const PH = ["Search cities, districts, wonders, lenses…  ( / )", "Search places, lenses…  ( / )", "Search places…", "Search India…"];
+  const measure = document.createElement("canvas").getContext("2d");
+  const ph = () => {
+    const cs = getComputedStyle(inp), room = inp.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (!measure || !(room > 0)) { inp.placeholder = app.W <= 640 ? "Search India…" : "Search places, lenses…  ( / )"; return; }
+    measure.font = cs.font;
+    inp.placeholder = PH.find((t) => measure.measureText(t).width <= room) ?? PH[PH.length - 1];
+  };
+  ph(); window.addEventListener("resize", ph); void document.fonts?.ready.then(ph);
   let res: Item[] = [], active = 0;
   // combobox (see index.html): the list is announced as open or closed, and arrow keys announce the highlighted row
   const setOpen = (o: boolean) => { box.classList.toggle("open", o); inp.setAttribute("aria-expanded", String(o)); if (!o) inp.removeAttribute("aria-activedescendant"); };

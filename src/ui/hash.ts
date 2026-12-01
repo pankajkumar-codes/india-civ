@@ -2,6 +2,8 @@
 import { app, emit, showLayerFor, type Selection } from "../state";
 import { hasLens } from "../render/lens";
 import { select } from "./panel";
+import { clampView } from "../view";
+import { YEAR_MIN, YEAR_MAX } from "./history";
 
 let timer = 0, applying = false;
 export function writeHashSoon() {
@@ -30,6 +32,7 @@ export function readHash(): boolean {
     const x = parseFloat(p.get("x") ?? ""), y = parseFloat(p.get("y") ?? ""), z = parseFloat(p.get("z") ?? "");
     if (isFinite(x) && isFinite(y)) { app.cx = x; app.cy = y; }
     if (isFinite(z) && z > 0) app.s = z;
+    clampView(); // a hand-edited or truncated link must still land on the map
     // election year first, so a new lens is built once with it; "lens" also re-renders the legend (setLens is a no-op
     // when the lens id is unchanged, so a year change on the same lens recolours through "elYear")
     const ey = parseInt(p.get("ey") ?? "", 10), ey2 = ey >= 1951 && ey <= 9999 ? ey : 9999;
@@ -38,7 +41,7 @@ export function readHash(): boolean {
     if (lensOk) app.lens = lens!;
     if (yearChanged && !lensChanged) emit("elYear");
     if (lensOk || yearChanged) emit("lens");
-    const mode = p.get("mode"); if (mode === "history") { app.mode = "history"; const yr = parseInt(p.get("year") ?? "", 10); if (isFinite(yr)) { app.year = yr; app.yearTouched = true; } emit("mode"); emit("year"); }
+    const mode = p.get("mode"); if (mode === "history") { app.mode = "history"; const yr = parseInt(p.get("year") ?? "", 10); if (isFinite(yr)) { app.year = Math.max(YEAR_MIN, Math.min(YEAR_MAX, yr)); app.yearTouched = true; } emit("mode"); emit("year"); }
     const sel = p.get("sel"); if (sel && sel.includes(":")) { const i = sel.indexOf(":"); const sl = { kind: sel.slice(0, i), id: sel.slice(i + 1) } as Selection; showLayerFor(sl); select(sl, !(isFinite(x) && isFinite(y))); } // keep an explicit camera from the link
     emit("camera");
   } finally { applying = false; }

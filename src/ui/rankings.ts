@@ -58,7 +58,7 @@ function national() {
   const hp = [...nature.peaks].sort((a, b) => b.elevationM - a.elevationM)[0];
   const card = (label: string, val: string, sub = "") => `<div class="ncard"><b>${val}</b><span>${esc(label)}</span>${sub ? `<i>${esc(sub)}</i>` : ""}</div>`;
   return `<div class="ngrid">
-    ${card("Population", fmtBig(t.pop), "sum of states")}${card("GDP (gold)", "$" + fmtBig(t.gdp), "sum of GSDP, nominal")}
+    ${card("Population", fmtBig(t.pop), t.livePop ? `World Bank ${t.livePop.year ?? ""}`.trim() : "sum of state projections, 2025")}${card("GDP (gold)", "$" + fmtBig(t.gdp), t.liveGdp ? `World Bank ${t.liveGdp.year ?? ""}, nominal`.replace(" ,", ",") : "sum of GSDP, nominal")}
     ${card("Per capita", "$" + n0(t.gdp / t.pop))}${card("Literacy (2011)", litW ? n1(litW) + "%" : "—", "population-weighted")}
     ${card("Area", (OFFICIAL_AREA / 1e6).toFixed(2) + "M km²", area ? `official · states sum ${(area / 1e6).toFixed(2)}M` : "official total")}${card("States & UTs", String(worldStates.length || states.length))}
     ${card("Cities on map", String(cities.length))}${card("Wonders", String(wonders.length))}

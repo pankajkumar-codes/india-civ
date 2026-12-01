@@ -362,6 +362,37 @@ try {
     check(!!evYear && nowYear === evYear, `keyboard: Enter on a Chronicle event jumps to its year (${evYear} → ${nowYear}, #56)`);
     await ctx.close();
   }
+  // Hand-edited links: a centre outside India's bounding box opens the home view (which fits all of India), a tiny
+  // zoom or an out-of-range year is clamped, and an ordinary link keeps its view.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[links] ${e.message}`));
+    const view = async (hash, home = false) => {
+      await page.goto("about:blank"); await page.goto(url + hash, { waitUntil: "load" });
+      await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+      if (home) { await page.click("#zhome"); await page.waitForTimeout(2500); } // the home view fits all of India
+      await page.mouse.move(720, 450); await page.mouse.wheel(0, -1); await page.waitForTimeout(600); // nudge so the address bar is rewritten
+      const h = new URLSearchParams((await page.evaluate(() => location.hash)).slice(1));
+      return { x: +h.get("x"), y: +h.get("y"), z: +h.get("z"), year: h.get("year") };
+    };
+    const home = await view("#x=0&y=0&z=1", true);
+    check(home.z > 0, `home view has a zoom (${home.z})`);
+    const near = (v, w) => Math.abs(v.x - w.x) < 1 && Math.abs(v.y - w.y) < 1;
+    for (const link of ["#x=99999999&y=-99999999&z=0.3", "#x=-99999999&y=99999999", "#x=99999999&y=-99999999&z=99999", "#x=99999999&y=99999999&z=99999"]) {
+      const v = await view(link);
+      check(near(v, home) && Math.abs(v.z - home.z) < home.z * 0.05, `link ${link} opens the home view (${v.x}, ${v.y}, z ${v.z}; home ${home.x}, ${home.y}, z ${home.z})`);
+    }
+    const bad = await view("#x=abc&y=&z=2");
+    check(near(bad, home) && bad.z > home.z, `a link with an unreadable centre keeps the home centre and its zoom (${bad.x}, ${bad.y}, z ${bad.z})`);
+    const kept = await view("#x=-985&y=330&z=6");
+    check(near(kept, { x: -985, y: 330 }), `an ordinary link keeps its view (${kept.x}, ${kept.y})`);
+    const tiny = await view("#z=0.000001");
+    check(tiny.z >= home.z * 0.5, `link #z=0.000001 is clamped to a usable zoom (${tiny.z})`);
+    check((await view("#mode=history&year=99999")).year === "2024", "link year=99999 is clamped to 2024");
+    check((await view("#mode=history&year=-99999")).year === "-2600", "link year=-99999 is clamped to 2600 BCE");
+    await ctx.close();
+  }
 } catch (e) {
   check(false, `smoke run crashed: ${e.message}`);
 } finally {

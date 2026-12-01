@@ -4,7 +4,7 @@ The site is static. Fresh data reaches it through a scheduled GitHub Action in t
 
 1. `.github/workflows/refresh-data.yml` runs on the 1st of each month (07:00 IST) or when you press **Actions → Refresh data → Run workflow**.
 2. `refresh/run.py` runs every enabled feed in `refresh/registry.json`: fetch → validate (plausible ranges, coverage, no going backwards) → write.
-3. **Last-known-good:** if a source is down, slow, or returns odd values, its file is left untouched. All data validators run afterwards; if any fails, `data/` is restored.
+3. **Last-known-good:** if a source is down, slow, or returns odd values, its file is left untouched. All data validators run afterwards; if any fails, `data/` is restored (changed files are checked out again and new files are removed) and the feeds this run wrote are recorded as failed (`python3 refresh/run.py --mark-reverted`). A feed can also update its own `sources.json` caption after writing: the monsoon feed sets the season and dates there. If that step fails, the feed's file is put back.
 4. `data/refresh-status.json` records `lastChecked`, `lastUpdated`, `status` and `message` per feed; the Almanac's data-refresh table shows it.
 5. Every run that changes anything (the feed status file always changes) rebuilds the `data-refresh` branch from `main`, force-pushes it, and opens a pull request, or updates the one already open, so there is never more than one refresh PR. It then starts CI on the branch. Merging the PR redeploys the site. This needs Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests" turned on.
 

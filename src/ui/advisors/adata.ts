@@ -76,7 +76,7 @@ export const CENSUS_FIELDS: { key: string; label: string; unit: string }[] = [
   { key: "scPct", label: "Scheduled Castes (2011)", unit: "%" },
   { key: "stPct", label: "Scheduled Tribes (2011)", unit: "%" },
   { key: "workersPct", label: "Workers (2011)", unit: "%" },
-  { key: "households", label: "Households (2011)", unit: "persons" },
+  { key: "households", label: "Households (2011)", unit: "count" },
 ];
 export const NFHS_LABELS: Record<string, string> = {
   anaemia_children_6_59m_pct: "Anaemic children (6–59 m)", anaemia_women_15_49_pct: "Anaemic women (15–49)",

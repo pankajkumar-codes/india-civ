@@ -32,7 +32,7 @@ const YI = (bg: string, sym: string, fg = "#fff") => `<i class="yico" style="bac
 export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () => void }) {
   const t = nationalTotals();
   const NAME: Record<string, [string, string]> = {
-    turn: ["Year", "The year the map shows. It is today's India; in History mode it is the year on the timeline."],
+    turn: ["Year", "The year the map shows. Outside History mode the map shows today's India (boundaries Nov 2026), and each figure has its own vintage, listed under Data as of; in History mode it is the year on the timeline."],
     pop: ["Population of India", "How many people live in India."],
     food: ["Food: farm output", "What India's farms, livestock, forests and fisheries produce in a year, in US dollars."],
     prod: ["Production: industry output", "What India's mines, factories, power plants and construction produce in a year, in US dollars."],
@@ -137,7 +137,7 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
 
   // data-as-of chip
   const v = (needle: string, fallback: string) => { const s = sourceFor(needle); const m = s?.vintage.match(/(19|20)\d\d(-\d\d)?/); return m ? m[0] : fallback; };
-  $("asof").innerHTML = `<button class="asof" title="Every figure reflects its own source's vintage. Click for the full list of sources." aria-label="Data vintages: open the sources list">Data as of: Census 2011 · GSDP ${esc(v("State GSDP", "2023-24"))} · NFHS-5 2019-21 · Boundaries Nov 2026 · <u>details</u></button>`;
+  $("asof").innerHTML = `<button class="asof" title="Every figure reflects its own source's vintage. Click for the full list of sources." aria-label="Data vintages: open the sources list">Data as of: Census 2011 · GSDP ${esc(v("State GSDP", "2023-24"))} · NFHS-5/6 2019-21, 2023-24 · Boundaries Nov 2026 · <u>details</u></button>`;
   void sources; void military; void hazards; void nature; void indicators;
   on("lens", renderLegend); on("mode", renderLegend);
   renderLegend(); syncStats();
