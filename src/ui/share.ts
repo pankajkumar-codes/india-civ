@@ -1,5 +1,5 @@
 // Share: copy a link to this exact view, or render the map to a PNG (shown in a dialog so it can be
-// right-click-saved even where downloads are blocked, e.g. inside a sandboxed artifact frame).
+// right-click-saved even where downloads are blocked, e.g. inside a sandboxed frame).
 import { app } from "../state";
 import { lensById } from "../render/lens";
 import { $, esc } from "./hud";
@@ -26,7 +26,7 @@ function picture(): string {
   g.fillText(`${lens}  ·  data: Census 2011, NFHS-5, MoSPI & others  ·  © OpenStreetMap contributors`, 110 * app.dpr, h + bar / 2);
   return out.toDataURL("image/png");
 }
-// Single-file (artifact) build: downloads are blocked and the page usually runs inside a sandboxed frame whose
+// Single-file offline build: downloads are blocked and the page usually runs inside a sandboxed frame whose
 // address is not the one people see, so it shares a "view code" (the URL hash) instead of a full link.
 const ARTIFACT = import.meta.env.MODE !== "web";
 const framed = (() => { try { return window.top !== window.self; } catch { return true; } })();
