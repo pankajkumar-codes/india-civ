@@ -160,10 +160,20 @@ try {
         // for 5-13 s, so wait for the render loop (data-dist is written every 250 ms) before timing the flight
         await page.waitForFunction(() => !!document.querySelector("#view3d [data-dist]"), null, { timeout: 60_000 }).catch(() => {});
         check(await near(5), `${vp.name}: 3D opens close on the selected wonder (${await dist()} km, #31)`);
-        // rail, national highways and expressways are drawn in 3D under "Rail & roads" (#47)
-        const tr = (await page.evaluate(() => document.querySelector("#view3d [data-transport]")?.getAttribute("data-transport") ?? "")).split(",");
-        check(["rail", "nationalHighways", "expressways"].every((n) => tr.includes(n)), `${vp.name}: 3D draws rail, national highways and expressways (${tr.join(", ")}, #47)`);
+        // 3D drapes only the routes ticked in Layers: by default rail alone (#72) ...
+        const routes3d = () => page.evaluate(() => document.querySelector("#view3d [data-transport]")?.getAttribute("data-transport") ?? "").then((s) => s.split(","));
+        const tr0 = await routes3d();
+        check(tr0.includes("rail") && !tr0.some((n) => /Highways|expressways/.test(n)), `${vp.name}: 3D draws only the routes ticked in Layers, rail by default (${tr0.join(", ")}, #72)`);
+        // ... and ticking highways and expressways while in 3D adds them: national highways and expressways (#47)
+        await page.evaluate(() => { for (const k of ["roads", "expressway"]) { const i = document.querySelector(`input[data-layer=${k}]`); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); } });
+        await page.waitForFunction(() => /nationalHighways/.test(document.querySelector("#view3d [data-transport]")?.getAttribute("data-transport") ?? ""), null, { timeout: 30_000 }).catch(() => {});
+        const tr = await routes3d();
+        check(["rail", "nationalHighways", "expressways"].every((n) => tr.includes(n)), `${vp.name}: ticking Roads and Expressways in 3D draws national highways and expressways (${tr.join(", ")}, #47, #72)`);
         check(!tr.includes("stateHighways"), `${vp.name}: phones leave State Highways out of 3D (#47)`);
+        await page.evaluate(() => { const i = document.querySelector("input[data-layer=roads]"); i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true })); });
+        await page.waitForTimeout(300);
+        const tr2 = await routes3d();
+        check(!tr2.includes("nationalHighways") && tr2.includes("expressways"), `${vp.name}: unticking Roads in 3D hides the highways (${tr2.join(", ")}, #72)`);
         await pick("Taj", "Taj Mahal");
         await page.waitForTimeout(500);
         check(await page.evaluate(() => document.body.classList.contains("v3d")), `${vp.name}: picking a search result in 3D stays in 3D (#32)`);
@@ -202,9 +212,10 @@ try {
       // wait for the legend title itself: the year label can switch a frame before the title re-renders
       await page.waitForFunction(() => /Lok Sabha 1980/.test(document.getElementById("legend")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
       check(/Lok Sabha 1980/.test(await legend.innerText()), `${vp.name}: year picker steps to the 1980 election`);
-      // desktop 3D draws State Highways too, under "Rail & roads" (#47)
+      // desktop 3D draws State Highways too, when Roads is ticked in Layers (#47, #72)
       await page.goto("about:blank"); await page.goto(url + "#x=-330&y=-690&z=0.6", { waitUntil: "load" });
       await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+      await page.evaluate(() => { for (const k of ["roads", "expressway"]) { const i = document.querySelector(`input[data-layer=${k}]`); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); } });
       await page.click("#btn3d").catch(() => {});
       const d3 = await page.waitForFunction(() => document.body.classList.contains("v3d") && !!document.querySelector("#view3d [data-transport]"), null, { timeout: 30_000 }).then(() => true, () => false);
       if (!d3) console.log("SKIP desktop 3D check: the 3D view did not start in this browser (no WebGL)");
@@ -248,6 +259,7 @@ try {
     await page.close();
 
     h = held(); page = await open(h.handler);
+    await tickRoads(page); // 3D drapes highways only when Roads is ticked (#72)
     await page.click("#btn3d");
     await page.waitForTimeout(800);
     h.release();
@@ -257,6 +269,7 @@ try {
     await page.close();
 
     page = await open((r) => r.fulfill({ status: 500 }));
+    await tickRoads(page);
     await page.click("#btn3d");
     await page.waitForFunction(() => !!document.querySelector("#view3d [data-transport]"), null, { timeout: 60_000 }).catch(() => {});
     const trF = await transport(page);

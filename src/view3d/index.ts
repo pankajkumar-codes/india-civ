@@ -6,7 +6,7 @@ import { MapControls } from "three/examples/jsm/controls/MapControls.js";
 import { cities as allCities, wonders as allWonders, infra, resources, military, nature, history, commerce, districtById } from "../core/data";
 import { COLS, MAP_X0, MAP_Y0, MAP_W, MAP_H, cellX, cellY, districtGeo } from "../core/world";
 import { buildTerrain, heightAt, cellIndexAt, hUnit, isLand, LAND_BASE } from "./terrain";
-import { buildProps } from "./props";
+import { buildProps, type TransportOn } from "./props";
 import { buildLandmarks, type Landmarks } from "./landmarks";
 import { buildObjects, type Objects } from "./objects";
 import { buildDistricts, type Districts3D } from "./districts3d";
@@ -33,6 +33,8 @@ export interface View3DOptions {
   /** the place selected in 2D (a wonder, airport, site...): opening 3D flies in close to it and names it (with
    *  restoreView, only names it) */
   focusPlace?: Focus3D;
+  /** the route types to drape (the 2D Layers panel's routes, #72); default all */
+  transport?: TransportOn;
 }
 /** a selected place: world km, its selection kind ("wonder", "infra", "city"...) and the name to label it with */
 export interface Focus3D { x: number; y: number; kind: string; name?: string }
@@ -49,6 +51,8 @@ export interface View3DHandle {
   /** the selection was cleared: drop the selected place's name label */
   clearFocus(): void;
   setLens?(colorFn: ((cellIndex: number) => string | null) | null): void;
+  /** follow the 2D Layers panel's routes (#72); roads need roadnet loaded first */
+  setTransport(on: TransportOn): void;
   resize(): void;
   /** extra controls / diagnostics */
   setTimeOfDay(t: number): void;
@@ -146,8 +150,10 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   const L = buildLandmarks(U, renderer, allWonders, true); lap("landmarks");
   const O = buildObjects({ infra, resources, military, parks: nature.parks, peaks: nature.peaks, passes: nature.passes, sites: history.sites, traffic: commerce.traffic, cities: allCities },
     L.mats, L.sites, true); lap("objects");
-  const P = buildProps(U, allCities, L.sites.map((s) => ({ x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1, bank: s.def.bank })), { mobile }); lap("props");
-  if (typeof navigator !== "undefined" && navigator.webdriver) root.dataset.transport = P.transport.children.map((c) => c.name).join(","); // for the smoke test only
+  const P = buildProps(U, allCities, L.sites.map((s) => ({ x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1, bank: s.def.bank })), { mobile, transport: opts.transport }); lap("props");
+  // the route meshes drawn now, for the smoke test only
+  const markTransport = () => { if (typeof navigator !== "undefined" && navigator.webdriver) root.dataset.transport = P.transport.children.filter((c) => c.visible).map((c) => c.name).join(","); };
+  markTransport();
   const D = buildDistricts(P.feet, L.sites, O.points, P.segs, L.mats, true); lap("districts");
   // near-camera buildings and trees keep clear of every monument, map object and district footprint
   const clears = [...L.sites.map((s) => ({ x: s.cx, z: s.cz, r: s.rc + 0.02 })), ...O.points.map((o) => ({ x: o.x, z: o.z, r: o.r / 0.8 + 0.01 })), ...D.sites.filter((d) => d.group).map((d) => ({ x: d.x, z: d.z, r: d.r + 0.01 }))];
@@ -671,6 +677,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   };
   return {
     getView, dispose, flyTo, focusOn, clearFocus, setCenterOffset, setLens, resize,
+    setTransport: (on) => { if (!disposed) { P.setTransport(on); markTransport(); } },
     setTimeOfDay: setTod, setExaggeration: setEx,
     setCamera: (x, y, dist, polarDeg, azimDeg) => { anim = null; tLift = 0; setView(x, y, dist, polarDeg === undefined ? DEFAULT.polar : THREE.MathUtils.degToRad(polarDeg), THREE.MathUtils.degToRad(azimDeg ?? 0)); controls.update(); },
     _debug: { scene, camera, controls, L, O, D, X, flush: () => { L.buildAll(); D.buildAll(); X.flush(); } },
