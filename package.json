@@ -1,8 +1,7 @@
 {
   "name": "india-civ",
   "version": "1.0.0",
-  "description": "indiaciv: an original strategy-game-style interactive hex map of India (single-file offline build)",
-  "main": "index.js",
+  "description": "indiaciv: India as a strategy map, from real data. An interactive hex map of India's states, districts and cities.",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
