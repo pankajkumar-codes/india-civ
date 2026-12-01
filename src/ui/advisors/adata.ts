@@ -1,5 +1,5 @@
 // Data access for the Council dashboards. Reuses core/data exports; loads the advisor-layer JSON directly.
-import type { Indicator, Breakdown, MilitarySite, HazardZone, HazardEvent, FreightFlow, Traffic, DistrictInfo, SourceInfo, StateInfo, City } from "../../core/types";
+import type { Indicator, Breakdown, MilitarySite, HazardZone, HazardEvent, FreightFlow, Traffic, DistrictInfo, StateInfo, City } from "../../core/types";
 import * as D from "../../core/data";
 import { states, cities, culture, nature, wonders, resources, infra, stateById, cityById } from "../../core/data";
 import { stateIdAtLL } from "../../core/world";
@@ -13,7 +13,6 @@ export const hazardEvents: HazardEvent[] = [...D.hazards.events].filter((e) => t
 export const freight: FreightFlow[] = D.commerce.freight;
 export const traffic: Traffic[] = D.commerce.traffic;
 export const districts: DistrictInfo[] = D.districts;
-export const sources: SourceInfo[] = D.sources;
 
 export { states, cities, culture, nature, wonders, resources, infra, stateById, cityById };
 export const indById = new Map(indicators.map((i) => [i.id, i]));
@@ -101,10 +100,6 @@ export function distVal(d: DistrictInfo, field: string): number | undefined {
   const c = d.census2011 as Record<string, unknown> | undefined;
   const v = c?.[field];
   return typeof v === "number" ? v : undefined;
-}
-
-export function districtSourceNote(): string {
-  return "Census 2011 (district tables); NFHS-5 district fact sheets 2019-21";
 }
 
 export function populationWeight(sid: string): number {

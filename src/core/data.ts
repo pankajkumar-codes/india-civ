@@ -11,10 +11,6 @@ import type {
 import { inlineRaw } from "@databoot";
 import type { LateFile } from "./late";
 
-/** data/<name>.json files the app reads (world.stub.json and generated folders are excluded) */
-export const DATA_FILES = ["world", "states", "cities", "wonders", "resources", "infra", "routes", "history", "culture", "nature",
-  "districts", "sources", "indicators", "military", "hazards", "commerce", "railnet", "roadnet", "elections", "elhist", "monsoon", "layers"] as const;
-
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : d);
 const okLL = (o: { lat?: unknown; lon?: unknown }) => typeof o?.lat === "number" && typeof o?.lon === "number";

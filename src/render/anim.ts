@@ -2,7 +2,7 @@
 import { app } from "../state";
 import { infra } from "../core/data";
 import { projectLonLat } from "../core/geo";
-import { N, COLS, ROWS, terrain, cellAt, cellX, cellY, inGrid, neighbor, hash2, HW, MAP_X0, MAP_Y0, MAP_W, MAP_H, isWater, hexRing } from "../core/world";
+import { N, COLS, terrain, cellAt, cellX, cellY, inGrid, neighbor, hash2, HW, MAP_X0, MAP_Y0, MAP_W, MAP_H, hexRing } from "../core/world";
 import { Terrain } from "../core/types";
 import { routeGeo, type RouteGeo } from "./scene";
 import { isSmall } from "../ui/device";
@@ -76,7 +76,6 @@ function getCloud() {
   }
   return (cloudSprite = cv);
 }
-void ROWS; void isWater;
 
 export function animActive() {
   if (document.hidden || app.mode !== "map") return false;

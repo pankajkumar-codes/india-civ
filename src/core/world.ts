@@ -1,7 +1,6 @@
 // Decoded world grid + odd-r pointy-top hex math.
-import { Terrain } from "./types";
+import { Terrain, type DistrictInfo } from "./types";
 import { worldFile, states as stateInfos, districtById } from "./data";
-import type { DistrictInfo } from "./types";
 import { projectLonLat } from "./geo";
 
 function b64(s: string): ArrayBuffer {
@@ -39,16 +38,14 @@ export const MAP_X0 = OX - HW / 2, MAP_Y0 = OY - R; // world-space bounding box 
 export const cellX = (c: number, r: number) => OX + HW * (c + 0.5 * (r & 1));
 export const cellY = (r: number) => OY + RS * r;
 export const isWater = (t: number) => t === Terrain.Ocean || t === Terrain.Coast || t === Terrain.Lake;
-export const isIndia = (i: number) => stateIdx[i] > 0;
 
 /** world km -> cell index or -1 */
 export function cellAt(x: number, y: number): [number, number] {
   const px = x - OX, py = y - OY;
   const q = ((Math.sqrt(3) / 3) * px - py / 3) / R, r = ((2 / 3) * py) / R;
-  let rx = Math.round(q), rz = Math.round(r); const ry0 = -q - r; let ry = Math.round(ry0);
+  let rx = Math.round(q), rz = Math.round(r); const ry0 = -q - r; const ry = Math.round(ry0);
   const dx = Math.abs(rx - q), dz = Math.abs(rz - r), dy = Math.abs(ry - ry0);
-  if (dx > dy && dx > dz) rx = -ry - rz; else if (dz > dy) rz = -rx - ry; else ry = -rx - rz;
-  void ry;
+  if (dx > dy && dx > dz) rx = -ry - rz; else if (dz > dy) rz = -rx - ry;
   const row = rz, col = rx + (row - (row & 1)) / 2;
   return [col, row];
 }
@@ -144,5 +141,3 @@ export const districtGeoById = new Map<string, DistrictGeo>();
 }
 /** districts listed in districts.json that have no cells on the grid (tiny or point-only) */
 export const pointDistricts = [...districtById.values()].filter((d) => !districtGeoById.has(d.id) && typeof d.lat === "number");
-/** district id at a world cell (or "") */
-export const districtAtCell = (i: number) => districtIdOf(districtIdx[i]);

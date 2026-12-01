@@ -1,13 +1,12 @@
 // Camera: pan/zoom/inertia/fly-to + input handling.
 import { app, emit } from "./state";
-import { HW, stateGeo, MAP_X0, MAP_Y0, MAP_W, MAP_H, COLS, ROWS, stateIdx, cellX, cellY } from "./core/world";
+import { HW, MAP_X0, MAP_Y0, MAP_W, MAP_H, COLS, ROWS, stateIdx, cellX, cellY } from "./core/world";
 
 // India bounding box (from state cells)
 let ix0 = 1e9, iy0 = 1e9, ix1 = -1e9, iy1 = -1e9;
 for (let r = 0; r < ROWS; r += 2) for (let c = 0; c < COLS; c += 2) if (stateIdx[r * COLS + c]) { const x = cellX(c, r), y = cellY(r); ix0 = Math.min(ix0, x); ix1 = Math.max(ix1, x); iy0 = Math.min(iy0, y); iy1 = Math.max(iy1, y); }
 if (ix0 > ix1) { ix0 = MAP_X0; iy0 = MAP_Y0; ix1 = MAP_X0 + MAP_W; iy1 = MAP_Y0 + MAP_H; }
 export const INDIA_BOX = { x0: ix0, y0: iy0, x1: ix1, y1: iy1 };
-void stateGeo;
 
 export const fitScale = () => Math.min(app.W / (ix1 - ix0), (app.H - 60) / (iy1 - iy0)) * 0.94;
 export const minScale = () => fitScale() * 0.6;

@@ -5,8 +5,6 @@ import * as M from "./models";
 import * as M2 from "./models2";
 
 export type Icon = "dome" | "temple" | "fort" | "tower" | "arch" | "tree" | "falls" | "peak" | "lake" | "cave";
-export const ICONS: Icon[] = ["dome", "temple", "fort", "tower", "arch", "tree", "falls", "peak", "lake", "cave"];
-export const ICON_BG: Record<Icon, string> = { dome: "#f2efe6", temple: "#f0b44a", fort: "#c4573a", tower: "#c98a5a", arch: "#d9bf91", tree: "#4f9a3c", falls: "#4aa3d0", peak: "#e8eef4", lake: "#3a86c0", cave: "#8a7560" };
 
 /** bank: the model is built with its own riverfront on its north side (the river ribbon is laid along that edge) */
 export interface Def { build: (b: MB) => void; icon: Icon; pri?: number; bank?: boolean }

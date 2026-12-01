@@ -25,7 +25,6 @@ export const SECTOR_LABEL: Record<Sector, string> = {
   eduhealth: "Education, health and social work (P–Q)",
   services: "Arts, entertainment, other services, household employers (R–U)",
 };
-export const SECTORS = Object.keys(SECTOR_LABEL) as Sector[];
 
 /** which worker groups each count-based yield adds up */
 export const YIELD_SECTORS: Partial<Record<YKey, Sector[]>> = {

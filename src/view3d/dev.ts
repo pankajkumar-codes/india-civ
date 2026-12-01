@@ -1,4 +1,4 @@
-// Standalone harness: http://localhost:5173/src/view3d/dev.html  (?t=0..3 time of day, ?ex=1, ?fly=x,y,dist)
+// Standalone harness: http://localhost:5173/src/view3d/dev.html  (?t=0..3 time of day, ?ex=1, ?cam=x,y,dist[,polar,azimuth], ?fly=x,y,dist, ?lens=1)
 import { mount3D } from "./index";
 const qs = new URLSearchParams(location.search);
 const log = document.getElementById("log")!;

@@ -67,17 +67,16 @@ export function buildObjects(D: ObjData, mats: LmMats, landmarks: LmSite[], shad
       protos.set(key, p);
     }
     // exact coordinates; only when the true position lies inside a landmark's own footprint is it stepped just outside
-    const sc = 1;
     for (const s of landmarks) {
       const dx = x - s.cx, dz = z - s.cz, d = Math.hypot(dx, dz), need = s.r + p.r;
       if (d >= s.r) continue;
       const a = d > 1e-3 ? Math.atan2(dz, dx) : 0.7; x = s.cx + Math.cos(a) * need; z = s.cz + Math.sin(a) * need;
     }
-    const land = landAt(x, z), pr = p.r * sc;
+    const land = landAt(x, z);
     const h = land ? Math.max(0, heightAt(x, z, 1) - LAND_BASE) : 0;
     const rot = ry ?? hash2(Math.round(x * 7), Math.round(z * 7)) * Math.PI * 2;
-    p.inst.push({ x, z, ry: rot, h, lift: land ? LAND_BASE + 0.0003 : 0.001, s: sc });
-    points.push({ x, z, r: pr * 0.8, kind: key, name });
+    p.inst.push({ x, z, ry: rot, h, lift: land ? LAND_BASE + 0.0003 : 0.001, s: 1 });
+    points.push({ x, z, r: p.r * 0.8, kind: key, name });
   }
 
   // --- infrastructure (exact coordinates)
@@ -87,9 +86,9 @@ export function buildObjects(D: ObjData, mats: LmMats, landmarks: LmSite[], shad
     const key = infraKind[f.kind]; if (!key) continue;
     const [x, z] = projectLonLat(f.lon, f.lat);
     let ry: number | undefined;
+    // ports and nuclear plants face the sea (a plant's cooling water is on its +z side)
     if (key === "port" || key === "nuclear" || key === "spaceport") { const d = seaDir(x, z); if (d) ry = ryToward(d) + (key === "spaceport" ? -Math.PI / 2 : 0); }
     if (key === "hydro") { const d = riverDir(x, z); if (d) ry = ryToward(d); }
-    if (key === "nuclear" && ry !== undefined) ry += 0; // cooling water (+z) towards the sea
     place(key, f.lon, f.lat, f.name, ry);
     if (key === "wind") { const p = protos.get("wind")!; wind.push(p.inst[p.inst.length - 1]); }
   }

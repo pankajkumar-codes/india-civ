@@ -1,9 +1,9 @@
 // People and land: Rolls (people), Preceptor (knowledge), Heritage (culture & wellbeing), Fields (land).
 import { fmt, num, esc, indian } from "./format";
 import { hbar, stacked, legend, donut, dots, kpis, timeline, type BarRow, type Ev } from "./charts";
-import { card, indBars, indSwitch, indCap, stateLink, distLink, note } from "./ui";
+import { card, indBars, indSwitch, indCap, stateLink, distLink } from "./ui";
 import {
-  indById, stateShort, stateName, culture, districts, infra, wonders, nature, hazardZones, hazardEvents, states, stateAt,
+  indById, stateShort, stateName, culture, districts, infra, wonders, nature, hazardZones, hazardEvents, stateAt,
   populationWeight, nationalFromDesc,
 } from "./adata";
 import { terrain, stateIdx, N } from "../../core/world";
@@ -225,7 +225,4 @@ export const land: Dash = (root) => {
     render: (c) => stacked((c.expanded ? ids : ids.slice(0, 14)).map((id) => ({ label: stateShort(id), values: by.get(id)!, link: stateLink(id) })), pkL, pkC, { title: "Parks by state", unit: "", fmt: (v) => num(v, 0) }) + legend(pkL, pkC),
   }));
   add(root, indBars("coastline_km", { title: "Coastline by state", sub: "km, 2023-24 re-measurement" }));
-  void states;
 };
-
-export { note };

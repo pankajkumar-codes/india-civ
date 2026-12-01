@@ -217,7 +217,7 @@ export function scatter(pts: Pt[], o: { title: string; xLabel: string; yLabel: s
   for (const t of ticks(ymin, ymax, 5)) { const y = T + (1 - (t - ymin) / (ymax - ymin)) * (h - T - B); s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="tick" x="${L - 4}" y="${y + 3}" text-anchor="end">${esc(o.fy(unty(t)))}</text>`; }
   s += `<text class="axl" x="${(L + W - R) / 2}" y="${h - 4}" text-anchor="middle">${esc(o.xLabel)}${o.logX ? " (log)" : ""}</text>`;
   s += `<text class="axl" transform="translate(11,${(T + h - B) / 2}) rotate(-90)" text-anchor="middle">${esc(o.yLabel)}${o.logY ? " (log)" : ""}</text>`;
-  const order = pts.map((p, i) => i).sort((a, b) => (pts[b].r ?? 4) - (pts[a].r ?? 4));
+  const order = pts.map((_, i) => i).sort((a, b) => (pts[b].r ?? 4) - (pts[a].r ?? 4));
   for (const i of order) {
     const p = pts[i];
     const tip = `${p.label}: ${o.xLabel} ${o.fx(p.x)} · ${o.yLabel} ${o.fy(p.y)}`;
@@ -238,20 +238,6 @@ export function scatter(pts: Pt[], o: { title: string; xLabel: string; yLabel: s
       s += `<text class="ptl" x="${x + (right ? 6 : -6)}" y="${y - 5}" text-anchor="${right ? "start" : "end"}">${esc(clip(p.label, 90, 10))}</text>`;
     }
   }
-  return s + `</svg>`;
-}
-
-// ---------- vertical mini bars (sparkline-style) ----------
-export function miniBars(vals: { label: string; value: number; link?: Link }[], o: { title: string; fmt: (v: number) => string; h?: number }): string {
-  const h = o.h ?? 64, n = vals.length || 1, bw = W / n;
-  const maxV = Math.max(...vals.map((v) => v.value), 1e-9);
-  let s = svgOpen(h + 14, o.title);
-  vals.forEach((v, i) => {
-    const bh = Math.max(1, (v.value / maxV) * (h - 4));
-    const tip = `${v.label}: ${o.fmt(v.value)}`;
-    s += `<g${linkAttrs({ ...(v.link ?? {}), tip, label: tip })}><rect class="hit" x="${i * bw}" y="0" width="${bw}" height="${h}"/><rect class="bar" x="${i * bw + 1}" y="${h - bh}" width="${Math.max(1, bw - 2)}" height="${bh}" rx="1"/></g>`;
-  });
-  s += `<text class="tick" x="0" y="${h + 12}">${esc(vals[0]?.label ?? "")}</text><text class="tick" x="${W}" y="${h + 12}" text-anchor="end">${esc(vals[n - 1]?.label ?? "")}</text>`;
   return s + `</svg>`;
 }
 

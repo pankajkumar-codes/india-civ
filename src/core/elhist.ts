@@ -9,7 +9,6 @@ export const ehInfo = elhist ? { source: elhist.source, url: elhist.url, noData:
 export const lsElections: ElLs[] = elhist?.ls ?? [];
 export const lsYears = lsElections.map((e) => e.y);
 export const aeYears = [...new Set(Object.values(elhist?.ae ?? {}).flatMap((l) => l.map((e) => e[0])))].sort((a, b) => a - b);
-export const ehLatest = Math.max(lsYears[lsYears.length - 1] ?? 0, aeYears[aeYears.length - 1] ?? 0);
 const units = elhist?.units ?? {};
 const seatsOf = (rows: ElSeatRow[]) => rows.reduce((a, r) => a + r[1], 0);
 

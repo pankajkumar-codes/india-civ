@@ -24,9 +24,7 @@ export interface PatchOpts {
   key: string;
   side?: boolean;    // ribbons: aSide = perpendicular * true half width (km), aMinPx = minimum half width in screen px
   drape?: boolean;   // y comes from the DEM height texture at the vertex (exactly like the terrain), + uDrape lift
-  vcol?: boolean;    // terrain: aCol (sRGB rgba8, a = hex-edge factor) multiplies diffuse, darkened at hex edges
   windows?: boolean; // city buildings: procedural lit windows at night + aGlow towers
-  grow?: boolean;    // footprint grows with camera distance (uLineW), e.g. night glow pools
   hole?: { value: THREE.Vector3 }; // instanced: hide instances whose origin is within z of (x, y) (xz plane)
   night?: number;    // floodlit at night: emissive += diffuse * uNight * night
   lamp?: boolean;    // self-lit lamps: dim by day, bright at night
@@ -57,7 +55,6 @@ export function patch<M extends THREE.Material>(m: M, U: SharedUniforms, o: Patc
     let decl = "attribute float aH;\nuniform float uEx;\nuniform float uLineW;\nuniform float uNight;\n";
     let begin = "vec3 transformed = vec3( position );\n";
     let proj = PROJECT, wp = WORLDPOS;
-    if (o.grow) begin += "transformed.xz *= 0.6 + 0.4 * uLineW;\n";
     if (o.hole) { sh.uniforms.uHole = o.hole; decl += "uniform vec3 uHole;\n"; begin += "#ifdef USE_INSTANCING\nif (distance(vec2(instanceMatrix[3][0], instanceMatrix[3][2]), uHole.xy) < uHole.z) transformed = vec3(0.0);\n#endif\n"; }
     if (o.drape) {
       decl += "uniform sampler2D tH;\nuniform sampler2D tM;\nuniform vec4 uRUV;\nuniform float uLandBase;\nuniform float uDrape;\n"
@@ -71,7 +68,6 @@ export function patch<M extends THREE.Material>(m: M, U: SharedUniforms, o: Patc
         transformed.xz += sd * max(hw, aMinPx * dc * uPxK); }\n`;
     }
     if (o.drape) begin += "transformed.y = max(yC, drapeY(transformed.xz)) + uDrape + position.y;\n";
-    if (o.vcol) { decl += "attribute vec4 aCol;\nvarying vec4 vCol;\n"; begin += "vCol = aCol;\n"; }
     if (o.windows) {
       decl += "attribute float aGlow;\nvarying float vGlow;\nvarying vec3 vWP;\nvarying vec3 vWN;\n";
       begin += "vGlow = aGlow;\n";
@@ -84,12 +80,6 @@ export function patch<M extends THREE.Material>(m: M, U: SharedUniforms, o: Patc
       .replace("#include <project_vertex>", proj)
       .replace("#include <worldpos_vertex>", wp);
     let fdecl = "uniform float uNight;\n";
-    if (o.vcol) {
-      fdecl += "varying vec4 vCol;\n";
-      sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
-        float eFade = 1.0 - smoothstep(0.08, 0.3, fwidth(vCol.a));
-        diffuseColor.rgb *= pow(vCol.rgb, vec3(2.2)) * mix(1.0, 0.66, smoothstep(0.78, 1.0, vCol.a) * eFade);`);
-    }
     if (o.windows) {
       fdecl += "varying float vGlow;\nvarying vec3 vWP;\nvarying vec3 vWN;\n";
       sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
@@ -123,8 +113,7 @@ export function depthMat(U: SharedUniforms, key: string) {
 }
 
 // ---------- water ----------
-export interface GridInfo { ox: number; oy: number; hw: number; rs: number; cols: number; rows: number }
-export function waterMaterial(U: SharedUniforms, _coast: THREE.Texture, _g?: GridInfo) {
+export function waterMaterial(U: SharedUniforms) {
   // sea surface at y = 0; colour from the real bathymetry / shoreline raster (relief.ts): turquoise over shelves and
   // reefs, deep blue offshore, a faint surf line along the anti-aliased Natural Earth coast
   const uniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {

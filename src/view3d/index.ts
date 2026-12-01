@@ -3,11 +3,9 @@
 //   const v = mount3D(div, { onSelectCity, onSelectHex, onExit }); ... v.dispose();
 import * as THREE from "three";
 import { MapControls } from "three/examples/jsm/controls/MapControls.js";
-import { cities as allCities, wonders as allWonders, infra, resources, military, nature, history, commerce } from "../core/data";
-import { COLS, ROWS, HW, RS, OX, OY, MAP_X0, MAP_Y0, MAP_W, MAP_H, cellX, cellY } from "../core/world";
-import { districtGeo } from "../core/world";
-import { districtById } from "../core/data";
-import { buildTerrain, buildCoastTexture, heightAt, cellIndexAt, hUnit, isLand, LAND_BASE } from "./terrain";
+import { cities as allCities, wonders as allWonders, infra, resources, military, nature, history, commerce, districtById } from "../core/data";
+import { COLS, MAP_X0, MAP_Y0, MAP_W, MAP_H, cellX, cellY, districtGeo } from "../core/world";
+import { buildTerrain, heightAt, cellIndexAt, hUnit, isLand, LAND_BASE } from "./terrain";
 import { buildProps } from "./props";
 import { buildLandmarks, type Landmarks } from "./landmarks";
 import { buildObjects, type Objects } from "./objects";
@@ -140,8 +138,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
   const T = buildTerrain(U, { mobile: coarse, shadows: shadowsOn }); lap("terrain");
   scene.add(T.object);
 
-  const coastTex = buildCoastTexture(); lap("coast");
-  const waterMat = waterMaterial(U, coastTex, { ox: OX, oy: OY, hw: HW, rs: RS, cols: COLS, rows: ROWS });
+  const waterMat = waterMaterial(U);
   const water = new THREE.Mesh(new THREE.PlaneGeometry(50000, 50000).rotateX(-Math.PI / 2), waterMat);
   water.position.set(MAP_X0 + MAP_W / 2, 0, MAP_Y0 + MAP_H / 2);
   scene.add(water);
@@ -661,7 +658,7 @@ export function mount3D(container: HTMLElement, opts: View3DOptions = {}): View3
       if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
     });
     geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); texs.forEach((t) => t.dispose());
-    coastTex.dispose(); T.dispose();
+    T.dispose();
     sun.shadow.map?.dispose();
     renderer.dispose(); renderer.forceContextLoss();
     root.remove();

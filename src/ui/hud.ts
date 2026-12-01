@@ -1,6 +1,6 @@
 // Top bar (national yields), quick lens bar + grouped lens picker, layer toggles, legend, zoom buttons, data-as-of chip.
 import { app, emit, on, DEFAULT_LAYERS, type Layers } from "../state";
-import { states, cities, wonders, history, nature, indicators, indicatorById, breakdowns, military, hazards, sources, sourceFor } from "../core/data";
+import { states, cities, wonders, history, indicatorById, breakdowns, sourceFor } from "../core/data";
 import { LENSES, LENS_GROUPS, QUICK_LENSES, lensById, hasLens, resolveLensId, type LensDef } from "../render/lens";
 import { liveValue, liveNational } from "../core/live";
 import { isPhone } from "./device";
@@ -138,7 +138,6 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
   // data-as-of chip
   const v = (needle: string, fallback: string) => { const s = sourceFor(needle); const m = s?.vintage.match(/(19|20)\d\d(-\d\d)?/); return m ? m[0] : fallback; };
   $("asof").innerHTML = `<button class="asof" title="Every figure reflects its own source's vintage. Click for the full list of sources." aria-label="Data vintages: open the sources list">Data as of: Census 2011 · GSDP ${esc(v("State GSDP", "2023-24"))} · NFHS-5 2019-21 · Boundaries Nov 2026 · <u>details</u></button>`;
-  void sources; void military; void hazards; void nature; void indicators;
   on("lens", renderLegend); on("mode", renderLegend);
   renderLegend(); syncStats();
 }

@@ -21,15 +21,6 @@ export function indian(v: number): string {
   return num(v, 0);
 }
 
-/** Generic compact K/M/B. */
-export function compact(v: number): string {
-  const a = Math.abs(v);
-  if (a >= 1e9) return num(v / 1e9, 1) + "B";
-  if (a >= 1e6) return num(v / 1e6, 1) + "M";
-  if (a >= 1e4) return num(v / 1e3, 0) + "K";
-  return num(v);
-}
-
 /** Value with unit, short form for chart labels. */
 export function fmt(v: number | undefined | null, unit = ""): string {
   if (v == null || !isFinite(v)) return "—";
@@ -76,5 +67,3 @@ export function shortUnit(u: string): string {
     .replace("children per woman", "per woman")
     .replace("colleges per lakh (18-23)", "/lakh");
 }
-
-export const pct = (v: number, d = 1) => num(v, d) + "%";

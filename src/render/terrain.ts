@@ -7,7 +7,6 @@ import {
 import { TERRAIN_RGB, hypso, mix, rgb, type RGB } from "./palette";
 import { lensById, politicalColor, NODATA } from "./lens";
 import { owner } from "../core/territory";
-import { cities } from "../core/data";
 import { drawGlyph } from "./glyphs";
 
 export interface LayerFlags { rivers: boolean; grid: boolean; territory: boolean; districts: boolean; }
@@ -257,7 +256,6 @@ export function renderRegion(ctx: CanvasRenderingContext2D, colors: CellColors, 
       ctx.strokeStyle = rgb(mix(col, [255, 255, 255], 0.35), 0.95); ctx.lineWidth = Math.max(1.2 * lw, R * 0.07); ctx.stroke(p);
     }
   }
-  void cities;
   const iw = Math.max(2.2 * lw, Math.min(7 * lw, R * 0.32));
   ctx.strokeStyle = "rgba(40,15,10,0.6)"; ctx.lineWidth = iw; ctx.stroke(ib);
   ctx.strokeStyle = "#e0a63e"; ctx.lineWidth = iw * 0.45; ctx.stroke(ib);
@@ -306,7 +304,7 @@ export class TerrainLayer {
   draw(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number, W: number, H: number, budgetMs = 9): boolean {
     this.frame++;
     const b = Math.max(B_MIN, Math.min(B_MAX, Math.ceil(Math.log2(s) + 3 - 1e-6)));
-    const sb = bucketScale(b), cw = CHUNK_PX / sb, k = s / sb;
+    const sb = bucketScale(b), cw = CHUNK_PX / sb;
     const vx0 = cx - W / 2 / s, vy0 = cy - H / 2 / s, vx1 = cx + W / 2 / s, vy1 = cy + H / 2 / s;
     // background + overview fallback
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
@@ -315,12 +313,10 @@ export class TerrainLayer {
     const j0 = Math.max(0, Math.floor((vy0 - MAP_Y0) / cw)), j1 = Math.min(Math.ceil(MAP_H / cw) - 1, Math.floor((vy1 - MAP_Y0) / cw));
     const missing: [number, number, number, number][] = [];
     const t0 = performance.now();
-    const dsz = CHUNK_PX * k;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const key = `${b}:${i}:${j}`; let ch = this.cache.get(key);
       const dx = Math.round((MAP_X0 + i * cw - vx0) * s), dy = Math.round((MAP_Y0 + j * cw - vy0) * s);
       const dw = Math.round((MAP_X0 + (i + 1) * cw - vx0) * s) - dx, dh = Math.round((MAP_Y0 + (j + 1) * cw - vy0) * s) - dy;
-      void dsz;
       if (!ch) {
         // parent fallback
         let fb = 0;
