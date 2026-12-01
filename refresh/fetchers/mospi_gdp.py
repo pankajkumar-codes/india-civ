@@ -113,7 +113,8 @@ def build(raw):
     sw = next((r for r in annual if r["base"] == "2022-23"), None)
     if not lq or not la or not sw:
         raise ValueError("no quarter with a growth rate" if not lq else "no year with a growth rate" if not la else "no year at 2022-23 prices")
-    before = f"{fy_start(sw['fy']) - 1}-{str(fy_start(sw['fy']))[2:]}"  # the year before the switch, for the captions
+    i = annual.index(sw)
+    before = annual[i - 1]["fy"] if i else annual[0]["fy"]  # MoSPI's own label for the year before the switch, for the captions
     return {
         "source": "MoSPI, National Statistics Office: National Accounts (eSankhyiki NAS API), GDP at constant prices",
         "url": "https://esankhyiki.mospi.gov.in/macroindicators?product=nas",
