@@ -76,13 +76,17 @@ const views = [
   { name: "79-migration-lens", hash: "#x=0&y=-50&z=0.32&lens=migration:inter" },
   { name: "80-district-panel-puducherry", hash: "#x=-230&y=1110&z=3&sel=district:py-puducherry" },
   { name: "81-search-india-gate", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#search"); await p.keyboard.type("india gate"); } },
-  { name: "82-3d-roads-rail-north", hash: "#x=-330&y=-690&z=0.6", act: async (p) => { await open3D(p); await p.waitForTimeout(4000); } }, // national + state highways, rail, expressways (#47)
+  { name: "82-3d-roads-rail-north", hash: "#x=-330&y=-690&z=0.6", act: async (p) => { await tickRoutes(p); await open3D(p); await p.waitForTimeout(4000); } }, // national + state highways, rail, expressways (#47), ticked in Layers (#72)
 ];
 // phone search: open the field, type, and (pick) take the first result with Enter
 async function phoneSearch(p, q, pick = true) {
   if (await p.locator("#btnSearch").isVisible()) await p.click("#btnSearch");
   await p.fill("#search", q); await p.waitForSelector("#results .res[data-i]");
   if (pick) await p.press("#search", "Enter");
+}
+// 3D drapes only the routes ticked in Layers (#72)
+async function tickRoutes(p) {
+  await p.evaluate(() => { for (const k of ["roads", "expressway"]) { const i = document.querySelector(`input[data-layer=${k}]`); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); } });
 }
 async function open3D(p) {
   await p.evaluate(() => { const z = document.getElementById("z3d"); (z && z.offsetParent ? z : document.getElementById("btn3d")).click(); });

@@ -23,11 +23,18 @@ export interface Seg { ax: number; az: number; bx: number; bz: number; hw: numbe
 /** a landmark footprint (world AABB) that rivers must not run through; bank = the model carries a riverfront edge */
 export interface Pad { x0: number; x1: number; z0: number; z1: number; bank?: boolean }
 
+/** which route types 3D draws: the 2D Layers panel's Railways, Highways and main roads, Expressways (#72) */
+export interface TransportOn { rail: boolean; roads: boolean; expressway: boolean }
+export const ALL_TRANSPORT: TransportOn = { rail: true, roads: true, expressway: true };
+
 export interface Props {
   group: THREE.Group; cities: THREE.Group;
   borders: THREE.Group; adminBorders: THREE.Mesh; rivers: THREE.Object3D; transport: THREE.Group; cityGlow: THREE.Mesh;
   cityPts: { city: City; x: number; z: number; i: number; top: number }[];
   feet: CityFoot[]; segs: Seg[];
+  /** show the route types that are on; a type is built the first time it is turned on (roads only once roadnet has
+   *  arrived: call again after loadRoads()) */
+  setTransport(on: TransportOn): void;
 }
 
 // regional building character: palette + height factor (by city name, else by state)
@@ -61,7 +68,7 @@ export function urbanArea(pop: number): number {
   return pop / (10000 + 15000 * t);
 }
 
-export function buildProps(U: SharedUniforms, cities: City[], pads: Pad[], opts: { mobile?: boolean } = {}): Props {
+export function buildProps(U: SharedUniforms, cities: City[], pads: Pad[], opts: { mobile?: boolean; transport?: TransportOn } = {}): Props {
   const group = new THREE.Group();
   // ---- city urban footprints (true size from population)
   const cityPts: Props["cityPts"] = [], feet: CityFoot[] = [];
@@ -140,42 +147,60 @@ export function buildProps(U: SharedUniforms, cities: City[], pads: Pad[], opts:
   // ---- transport: the real rail network (data/railnet.json), highways (data/roadnet.json) and expressways, draped on
   // the terrain at real widths. The minimum on-screen width (minPx = half width in px) keeps them readable from a
   // region-wide view, like the 2D Rail and Roads layers; close up they shrink to their true width.
+  // Each route type is built only when its 2D layer is on (#72): the highways alone are ~85k points of ribbons, and
+  // building them for a layer the viewer turned off made opening 3D slower for nothing.
   const transport = new THREE.Group(); transport.name = "transport";
   // lift = extra polygon offset for a ribbon drawn over another one at the same place (expressway core over its casing)
   const flatMat = (color: string, key: string, lift = 0) => patch(new THREE.MeshBasicMaterial({ color, toneMapped: false, transparent: true, polygonOffset: true, polygonOffsetFactor: -3 - lift, polygonOffsetUnits: -3 - lift }), U, { key, side: true, drape: true });
-  const addRibbons = (lines: Line[], step: number, mat: THREE.Material, order: number, name: string) => {
-    if (!lines.length) return;
-    const m = new THREE.Mesh(ribbons(lines, step), mat); m.frustumCulled = false; m.renderOrder = order; m.name = name; transport.add(m);
+  const ribbonMesh = (lines: Line[], step: number, mat: THREE.Material, order: number, name: string): THREE.Mesh[] => {
+    if (!lines.length) return [];
+    const m = new THREE.Mesh(ribbons(lines, step), mat); m.frustumCulled = false; m.renderOrder = order; m.name = name; transport.add(m); return [m];
   };
-  // National Highways (c 0) everywhere; State Highways (c 1) on desktop only (≈ 52k more points); district roads stay 2D-only
-  const q = roadnet.q || 1000, maxC = opts.mobile ? 0 : 1;
-  const roadLines: Line[][] = [[], []];
-  for (const l of roadnet.lines) {
-    if (l.c > maxC) continue;
-    const pts: [number, number][] = [];
-    let x = l.p[0], y = l.p[1];
-    for (let i = 0; i < l.p.length; i += 2) { if (i) { x += l.p[i]; y += l.p[i + 1]; } pts.push(projectLonLat(x / q, y / q) as [number, number]); }
-    if (pts.length > 1) roadLines[l.c].push({ pts, hw: l.c ? 0.0065 : 0.01, minPx: l.c ? 0.45 : 0.9 });
-  }
-  for (const rl of roadLines) toSegs(rl, 0.006);
-  addRibbons(roadLines[1], 2, flatMat("#a8864f", "road-sh"), 3, "stateHighways");
-  addRibbons(roadLines[0], 2, flatMat("#a8452a", "road-nh"), 3, "nationalHighways");
-  const railLines: Line[] = railnet.lines.map((l) => {
-    const pts: [number, number][] = []; for (let i = 0; i < l.p.length; i += 2) pts.push(projectLonLat(l.p[i], l.p[i + 1]) as [number, number]);
-    // Dedicated Freight Corridors (f) are drawn as wide as the busiest trunk lines
-    return { pts, hw: l.f || l.t >= 60 ? 0.012 : l.t >= 6 ? 0.008 : 0.006, minPx: l.f || l.t >= 60 ? 1.2 : l.t >= 20 ? 0.95 : l.t >= 6 ? 0.75 : 0.55 };
-  });
-  toSegs(railLines, 0.008);
-  addRibbons(railLines, 1.5, flatMat("#2e221a", "rail"), 4, "rail");
-  // expressways: the 2D map's look (orange core on a dark casing; paler while under construction), always on top
-  const xr = routes.filter((r) => r.kind === "expressway" && r.path && r.path.length > 1);
-  const xLine = (r: (typeof xr)[number], hw: number, minPx: number): Line => ({ pts: r.path!.map(([lo, la]) => projectLonLat(lo, la) as [number, number]), hw, minPx });
-  const building = (r: (typeof xr)[number]) => /construction/.test(r.status ?? "");
-  const xCase = xr.map((r) => xLine(r, 0.025, building(r) ? 1.4 : 1.8));
-  toSegs(xCase, 0.005);
-  addRibbons(xCase, 1.0, flatMat("#63351a", "xway-case"), 5, "expressways");
-  addRibbons(xr.filter((r) => !building(r)).map((r) => xLine(r, 0.017, 1.0)), 1.0, flatMat("#f08a24", "xway", 2), 6, "expresswaysOpen");
-  addRibbons(xr.filter(building).map((r) => xLine(r, 0.012, 0.75)), 1.0, flatMat("#e8b880", "xway-build", 2), 6, "expresswaysBuilding");
+  const buildRoads = () => {
+    // National Highways (c 0) everywhere; State Highways (c 1) on desktop only (≈ 52k more points); district roads stay 2D-only
+    const q = roadnet.q || 1000, maxC = opts.mobile ? 0 : 1;
+    const roadLines: Line[][] = [[], []];
+    for (const l of roadnet.lines) {
+      if (l.c > maxC) continue;
+      const pts: [number, number][] = [];
+      let x = l.p[0], y = l.p[1];
+      for (let i = 0; i < l.p.length; i += 2) { if (i) { x += l.p[i]; y += l.p[i + 1]; } pts.push(projectLonLat(x / q, y / q) as [number, number]); }
+      if (pts.length > 1) roadLines[l.c].push({ pts, hw: l.c ? 0.0065 : 0.01, minPx: l.c ? 0.45 : 0.9 });
+    }
+    for (const rl of roadLines) toSegs(rl, 0.006);
+    return [...ribbonMesh(roadLines[1], 2, flatMat("#a8864f", "road-sh"), 3, "stateHighways"), ...ribbonMesh(roadLines[0], 2, flatMat("#a8452a", "road-nh"), 3, "nationalHighways")];
+  };
+  const buildRail = () => {
+    const railLines: Line[] = railnet.lines.map((l) => {
+      const pts: [number, number][] = []; for (let i = 0; i < l.p.length; i += 2) pts.push(projectLonLat(l.p[i], l.p[i + 1]) as [number, number]);
+      // Dedicated Freight Corridors (f) are drawn as wide as the busiest trunk lines
+      return { pts, hw: l.f || l.t >= 60 ? 0.012 : l.t >= 6 ? 0.008 : 0.006, minPx: l.f || l.t >= 60 ? 1.2 : l.t >= 20 ? 0.95 : l.t >= 6 ? 0.75 : 0.55 };
+    });
+    toSegs(railLines, 0.008);
+    return ribbonMesh(railLines, 1.5, flatMat("#2e221a", "rail"), 4, "rail");
+  };
+  const buildExpressways = () => {
+    // the 2D map's look (orange core on a dark casing; paler while under construction), always on top
+    const xr = routes.filter((r) => r.kind === "expressway" && r.path && r.path.length > 1);
+    const xLine = (r: (typeof xr)[number], hw: number, minPx: number): Line => ({ pts: r.path!.map(([lo, la]) => projectLonLat(lo, la) as [number, number]), hw, minPx });
+    const building = (r: (typeof xr)[number]) => /construction/.test(r.status ?? "");
+    const xCase = xr.map((r) => xLine(r, 0.025, building(r) ? 1.4 : 1.8));
+    toSegs(xCase, 0.005);
+    return [
+      ...ribbonMesh(xCase, 1.0, flatMat("#63351a", "xway-case"), 5, "expressways"),
+      ...ribbonMesh(xr.filter((r) => !building(r)).map((r) => xLine(r, 0.017, 1.0)), 1.0, flatMat("#f08a24", "xway", 2), 6, "expresswaysOpen"),
+      ...ribbonMesh(xr.filter(building).map((r) => xLine(r, 0.012, 0.75)), 1.0, flatMat("#e8b880", "xway-build", 2), 6, "expresswaysBuilding"),
+    ];
+  };
+  const builders: Record<keyof TransportOn, () => THREE.Mesh[]> = { rail: buildRail, roads: buildRoads, expressway: buildExpressways };
+  const built: Partial<Record<keyof TransportOn, THREE.Mesh[]>> = {};
+  const setTransport = (on: TransportOn) => {
+    for (const k of Object.keys(builders) as (keyof TransportOn)[]) {
+      if (on[k] && !built[k] && (k !== "roads" || roadnet.lines.length)) built[k] = builders[k]();
+      for (const m of built[k] ?? []) m.visible = on[k];
+    }
+  };
+  setTransport(opts.transport ?? ALL_TRANSPORT);
   group.add(transport);
 
   // ---- borders: state (pale) + international (gold, with halo) - not physical, so a constant on-screen width
@@ -195,7 +220,7 @@ export function buildProps(U: SharedUniforms, cities: City[], pads: Pad[], opts:
   adminBorders.frustumCulled = false; adminBorders.renderOrder = 4; adminBorders.name = "districtBorders";
   bordersGroup.add(adminBorders);
 
-  return { group, cities: cityGroup, borders: bordersGroup, adminBorders, rivers: riverMesh, transport, cityGlow, cityPts, feet, segs };
+  return { group, cities: cityGroup, borders: bordersGroup, adminBorders, rivers: riverMesh, transport, cityGlow, cityPts, feet, segs, setTransport };
 }
 
 /** hex edges between two districts of the same state (state borders are drawn separately), chained into polylines */
