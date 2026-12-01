@@ -38,7 +38,7 @@ The phone layout is in [`docs/screens/17-mobile-india.png`](docs/screens/17-mobi
 - **Demographics.** National summary cards plus leaderboards of states and cities by GSDP, per-capita income, literacy, population, yields and more.
 - **Compare.** Any two states or cities side by side.
 - **Share.** The URL hash stores the camera, lens, mode, year, selection and open advisor, for example `#x=-985&y=330&z=6&sel=city:mumbai`, `#lens=d:literacy&sel=district:mh-pune&adv=people` or `#mode=history&year=1650`. A hand-edited link is kept in range: a centre outside India opens the whole-India view, the zoom stays within its limits, and a year outside 2600 BCE to 2024 opens the nearest end of the timeline. The Share dialog copies the link and makes a captioned picture of the map (2D or 3D) that you can copy to the clipboard or download. In the single-file build, which usually runs inside a sandboxed frame, it copies a view code instead of a link (paste it back into Share → **Go to view**) and offers copy and right-click save instead of a download.
-- **Keyboard and screen readers.** <kbd>/</kbd> search · <kbd>A</kbd> advisors · <kbd>L</kbd> cycles the quick-bar lenses · <kbd>R</kbd> toggles resources · <kbd>Esc</kbd> closes dialogs, then the panel · arrow keys pan · <kbd>+</kbd>/<kbd>−</kbd> zoom. Everything clickable can also be reached with <kbd>Tab</kbd> and used with <kbd>Enter</kbd> or <kbd>Space</kbd>: panel rows and tabs, Rankings, Compare, the Almanac, the history timeline, realms and chronicle events. Dialogs keep focus inside while open and return it to where it was when they close. Search results are a list you move through with the arrow keys, and buttons, lists and the year slider carry labels for screen readers.
+- **Keyboard and screen readers.** <kbd>/</kbd> search · <kbd>A</kbd> advisors · <kbd>L</kbd> cycles the quick-bar lenses (<kbd>Shift</kbd>+<kbd>L</kbd> goes back) · <kbd>R</kbd> switches to the Resources lens and back · <kbd>Esc</kbd> closes dialogs, then the panel · arrow keys pan · <kbd>+</kbd>/<kbd>−</kbd> zoom. The clickable rows and controls can also be reached with <kbd>Tab</kbd> and used with <kbd>Enter</kbd> or <kbd>Space</kbd>: panel rows and tabs, Rankings, Compare, the Almanac's lens list, the history timeline, realms and Chronicle events. The Almanac, Rankings, Compare and Share dialogs keep focus inside while open and return it to where it was when they close. Search results are a list you move through with the arrow keys, and buttons, lists and the year slider carry labels for screen readers.
 - **Responsive HUD.** At narrow widths the lower-priority top-bar chips hide themselves instead of being clipped. The layout works on desktop, tablet and phone.
 - **Two builds.** `npm run build` makes one offline file, `dist/index.html` (about 10 MB, about 4.5 MB gzipped, all data inlined) that runs from `file://` or inside a sandboxed frame with no network. `npm run build:web` makes `dist-web/` for hosting: hashed JS chunks (three.js and the advisors load only when used) and every data JSON as a separate content-hashed, long-cacheable file.
 
@@ -91,14 +91,14 @@ python3 pipeline/fetch_overture_worship.py        # places of worship (reads ~30
 python3 pipeline/fetch_city_sources.py            # Census 2011 worker tables, RBI GSDP; writes data/provenance/cities.json
 python3 pipeline/build_city_yields.py
 
-# 4. Validate against the TypeScript data contract (src/core/types.ts)
+# 4. Source proof: URL, date, size and SHA-256 of each archived raw input -> data/provenance.json
+python3 pipeline/provenance.py                    # keeps existing cache rows when pipeline/cache/ is absent
+
+# 5. Validate against the TypeScript data contract (src/core/types.ts)
 python3 data/validate.py
 python3 data/validate_history.py
 python3 data/validate_advisors.py
 python3 data/validate_layers.py
-
-# 5. Source proof: URL, date, size and SHA-256 of every raw input -> data/provenance.json
-python3 pipeline/provenance.py                    # keeps existing cache rows when pipeline/cache/ is absent
 ```
 
 For the projection, grid and terrain rules, see [`pipeline/README.md`](pipeline/README.md). For per-field sourcing, see [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md), and for the fact-check log, see [`docs/FACTCHECK.md`](docs/FACTCHECK.md).
@@ -118,13 +118,13 @@ Every pull request to `main` runs `.github/workflows/ci.yml`, three jobs that br
 
 - **build**: `npm ci`, the failure-monitor unit tests (`node --test scripts/monitor/*.test.mjs`), `npm run build:web` (TypeScript check + web build) and `npm run build` (offline single file)
 - **data-validation**: `data/validate.py`, `validate_history.py`, `validate_advisors.py`, `validate_layers.py` (which also fails if a dataset on the Sources page has no entry in `data/provenance.json`)
-- **ui-smoke**: `npm run smoke` serves the built site and checks the main flows. At desktop and phone sizes: the map paints, startup encodes only a few icons before the loading screen clears and requests the road network only after the map is up, search finds places and opens their panels, and hand-edited links with an off-map centre, an extreme zoom or an out-of-range year open the home view or the nearest year. Keyboard checks cover the panel, Rankings, Compare, the Almanac, Share, the timeline and search, including focus returning after a dialog closes, at desktop size and in the narrow layout. At phone size: 3D opens close on the selected place, draws rail, national highways and expressways without State Highways, and names places. At desktop size: election links and the year picker work, 3D draws rail, national and state highways and expressways, and an uncaught error is reported to `/log` once (a normal visit sends none). Separate runs check that roads arriving late are drawn in 2D and draped in 3D, that 3D still opens with rail if the road file fails, that animated units move under reduced motion, and that Reset restores the default layers. No page errors may occur.
+- **ui-smoke**: `npm run smoke` serves the built site and checks the main flows. At desktop and phone sizes: the map paints, startup encodes only a few icons before the loading screen clears and requests the road network only after the map is up, and search finds places and opens their panels. At phone size: 3D opens close on the selected place, draws rail, national highways and expressways without State Highways, and names places. At desktop size: election links and the year picker work, 3D draws rail, national and state highways and expressways, and an uncaught error is reported to `/log` once (a normal visit sends none). Separate runs check that roads arriving late are drawn in 2D and draped in 3D, that 3D still opens with rail if the road file fails, that animated units move under reduced motion, that Reset restores the default layers, and, at desktop size, that hand-edited links with a centre outside India's bounding box open the home view while a tiny zoom or an out-of-range year is clamped, and that the panel, Rankings, Compare, the Almanac, Share, the timeline and search work from the keyboard, with focus returning after a dialog closes. In a narrow 360 px window, closing the panel from the keyboard moves focus to the search button. No page errors may occur.
 
 Ruleset for `main` (Settings → Rules): require a pull request; require status checks `build`, `data-validation`, `ui-smoke` with source **GitHub Actions** (so no other app's check of the same name counts); require branches to be up to date; block force pushes; no bypass list.
 
 ## Data refresh (owner only)
 
-A monthly GitHub Action re-fetches open feeds (World Bank national figures, IMD district monsoon rainfall, optionally data.gov.in), validates them, keeps the last good data if anything fails (if the full validation fails, `data/` is restored and the feeds that run wrote are marked as failed), and opens (or updates) one pull request from the `data-refresh` branch; merging it redeploys the site. The status appears in the Almanac. Setup, feeds and API-key secrets are described in [`refresh/README.md`](refresh/README.md).
+A monthly GitHub Action re-fetches open feeds (World Bank national figures, IMD district monsoon rainfall, optionally data.gov.in), validates them and keeps the last good data if anything fails. If the full data validation fails after the feeds are written, `data/` is restored and the feeds written in that run are marked as failed. It then opens (or updates) one pull request from the `data-refresh` branch; merging it redeploys the site. The status appears in the Almanac. Setup, feeds and API-key secrets are described in [`refresh/README.md`](refresh/README.md).
 
 ## Data sources and licenses
 
@@ -146,7 +146,7 @@ A monthly GitHub Action re-fetches open feeds (World Bank national figures, IMD 
 | Groundwater use; migration | CGWB National Compilation on Dynamic Ground Water Resources of India 2025; Census of India 2011 table D-02 | Government of India publications |
 | State health and household indicators | NFHS-6 2023-24 and NFHS-5 2019-21 (IIPS / MoHFW) | Government of India publications |
 | State unemployment and women's labour force participation | MoSPI Periodic Labour Force Survey, Annual Report 2025 | Government of India publications |
-| State installed power capacity | Central Electricity Authority, 31 Aug 2026 (the split by source is 31 Mar 2024) | Government of India publications |
+| State installed power capacity | Central Electricity Authority, 31 Aug 2026; the split by source is CEA and MNRE, 31 Mar 2024 | Government of India publications |
 | Mother tongue by district | Census of India 2011 table C-16, via the saketlab/censusindia package | Government of India open data; package MIT |
 | Crop production by district | Directorate of Economics & Statistics (MoA&FW) Crops APY 2022-23, via Bharatnomy-in/BN-DATA | Government of India open data (GODL-India) |
 | Air quality (PM2.5) | ACAG / Washington University in St. Louis, SatPM V6.GL.03, annual mean 2024 | **CC BY 4.0**. Cite Shen et al. (satpm.org) |
@@ -163,7 +163,7 @@ A monthly GitHub Action re-fetches open feeds (World Bank national figures, IMD 
 
 **Not Survey of India data.** State lines come from DataMeet and district lines from OpenStreetMap, adjusted to India's official depiction. They are not Survey of India boundaries and not an official or survey-grade map.
 
-**Credit lines:** District boundaries © OpenStreetMap contributors (ODbL). India state boundaries by DataMeet India community (CC BY 4.0). Natural Earth (public domain). Terrain: AWS Terrain Tiles; SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Air routes: OpenFlights (ODbL). Statistics: Census of India 2011, NFHS-5 and NFHS-6, MoSPI (including PLFS), RBI, CEA, IMD, ECI, LGD and DES. Air quality: ACAG SatPM (CC BY 4.0, Shen et al.). Places of worship: Overture Maps Foundation (CDLA-Permissive-2.0). National figures: World Bank (CC BY 4.0). Heritage and nature: UNESCO, ASI, NTCA, MoEFCC and Ramsar.
+**Credit lines:** District boundaries © OpenStreetMap contributors (ODbL). India state boundaries by DataMeet India community (CC BY 4.0). Natural Earth (public domain). Terrain: AWS Terrain Tiles; SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Air routes: OpenFlights (ODbL). Statistics: Census of India 2011, NFHS-5 and NFHS-6, MoSPI (including PLFS), RBI, CEA, MNRE, IMD, ECI, LGD and DES. Air quality: ACAG SatPM (CC BY 4.0, Shen et al.). Places of worship: Overture Maps Foundation (CDLA-Permissive-2.0). National figures: World Bank (CC BY 4.0). Heritage and nature: UNESCO, ASI, NTCA, MoEFCC and Ramsar.
 
 ## Disclaimer
 
@@ -177,13 +177,14 @@ A monthly GitHub Action re-fetches open feeds (World Bank national figures, IMD 
 ```
 index.html            app shell (HUD, panels, modals)
 src/
-  main.ts             boot, render loop (cached terrain base + per-frame overlay), input wiring
+  main.ts             boot and data loading
+  app.ts              render loop (cached terrain base + per-frame overlay), input wiring
   state.ts            global app state + tiny event bus
   view.ts             camera: pan / zoom / inertia / fly-to, pointer, touch and keyboard input
   core/               data loading, hex grid & projection, territories, lore text, data contract (types.ts)
   render/             terrain chunks, lenses, fog/clouds, scene overlay (cities, labels, markers), animation, icons
   ui/                 HUD + lens picker, panel, search, minimap, history timeline, compare, Gazetteer, rankings,
-                      almanac, share, 3D toggle, intro, URL hash
+                      almanac, share, 3D toggle, intro, URL hash, keyboard and screen-reader helpers (a11y.ts)
   ui/advisors/        council of advisors drawer, charts, Explorer
   view3d/             three.js diorama (lazy-loaded)
   style.css
