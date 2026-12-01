@@ -19,5 +19,15 @@
   "lastChecked": "2026-11-29T09:13:05+00:00",
   "status": "unchanged",
   "message": "source has no new data"
+ },
+ "worldbank-history": {
+  "status": "pending",
+  "dataset": "India population, farm output and industry output for every year since 1960 (top bar Population, Food and Production panels)",
+  "message": "First built 1 Dec 2026 from saved World Bank API responses (data/gen/build_chip_history.py); the monthly refresh takes over from its next run"
+ },
+ "unesco-whs": {
+  "status": "pending",
+  "dataset": "India's UNESCO World Heritage properties by year inscribed (top bar Heritage sites panel and count)",
+  "message": "First built 1 Dec 2026 from saved UNESCO open data API response (data/gen/build_chip_history.py); the monthly refresh takes over from its next run"
  }
 }

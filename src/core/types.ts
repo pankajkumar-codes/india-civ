@@ -142,6 +142,7 @@ export interface Indicator {
   source: string; vintage: string;            // e.g. "PLFS 2023-24"
   values: Record<string, number>;             // key = state id / district id / city id
   sourceUrl?: string; tableRef?: string;
+  nationalTotal?: number;                     // India-wide total where state values double-count (unesco_whs_count, #87)
   /** memory = typed from recall of the published table; derived = computed from repo data; fetched = read from a retrieved file */
   provenance?: "memory" | "derived" | "fetched"; retrieved?: string;
   /** newer edition than `vintage` (adopted=false: values not yet updated) */

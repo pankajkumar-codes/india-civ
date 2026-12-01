@@ -1,0 +1,93 @@
+{
+ "_doc": "Raw responses behind data/history/*.json (data/gen/build_chip_history.py). national.json and heritage.json are refreshed monthly from the same URLs (refresh/fetchers/worldbank_history.py, unesco_whs.py).",
+ "entries": [
+  {
+   "source": "World Bank WDI API, Population, total (SP.POP.TOTL)",
+   "url": "https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?format=json&per_page=100",
+   "file": "wb_SP.POP.TOTL.json",
+   "retrieved": "2026-12-01",
+   "bytes": 12990,
+   "sha256": "559ef8331ff1d97ed5b423c8cd28852eb098fc8afc3c301f3a03012a6a680a81",
+   "usedBy": [
+    "data/history/national.json"
+   ]
+  },
+  {
+   "source": "World Bank WDI API, Agriculture, forestry, and fishing, value added (NV.AGR.TOTL.CD)",
+   "url": "https://api.worldbank.org/v2/country/IND/indicator/NV.AGR.TOTL.CD?format=json&per_page=100",
+   "file": "wb_NV.AGR.TOTL.CD.json",
+   "retrieved": "2026-12-01",
+   "bytes": 16517,
+   "sha256": "d7f283fa01212c3f8addb50bde2551beb7257ba0a3102c364b31e9118e6dcde6",
+   "usedBy": [
+    "data/history/national.json"
+   ]
+  },
+  {
+   "source": "World Bank WDI API, Industry (including construction), value added (NV.IND.TOTL.CD)",
+   "url": "https://api.worldbank.org/v2/country/IND/indicator/NV.IND.TOTL.CD?format=json&per_page=100",
+   "file": "wb_NV.IND.TOTL.CD.json",
+   "retrieved": "2026-12-01",
+   "bytes": 16443,
+   "sha256": "24ec96e8948b00a246329646c7353f1b104b8d1b4a89fc8b39ca411d383c9589",
+   "usedBy": [
+    "data/history/national.json"
+   ]
+  },
+  {
+   "source": "UNESCO open data API, World Heritage List (whc001), India",
+   "url": "https://data.unesco.org/api/explore/v2.1/catalog/datasets/whc001/records?select=id_no%2Cname_en%2Cdate_inscribed%2Csecondary_dates%2Ccategory%2Ctransboundary%2Cdanger%2Cstates_names&refine=states_names%3AIndia&order_by=date_inscribed%2Cid_no&limit=100",
+   "file": "whc_india.json",
+   "retrieved": "2026-12-01",
+   "bytes": 9699,
+   "sha256": "da4e1b1f9afacbb5f45bac59e847ad7839dbe6b6e7d2695d3388283221407187",
+   "usedBy": [
+    "data/history/heritage.json"
+   ]
+  },
+  {
+   "source": "Wikipedia (MediaWiki parse API): Indian Institutes of Technology, revision 1387694340",
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1387694340&prop=wikitext|revid&format=json&formatversion=2",
+   "file": "wp_iit_rev.json",
+   "retrieved": "2026-12-01",
+   "bytes": 112482,
+   "sha256": "1a2cd969972501eac23a6356acb4187be9b15168b87acb75a811cc1a4232c920",
+   "usedBy": [
+    "data/history/institutes.json"
+   ]
+  },
+  {
+   "source": "Wikipedia (MediaWiki parse API): Indian Institutes of Technology, revision 1387694340",
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1387694340&prop=wikitext|revid&format=json&formatversion=2",
+   "file": "wp_iit_rev.json",
+   "retrieved": "2026-12-01",
+   "bytes": 112482,
+   "sha256": "1a2cd969972501eac23a6356acb4187be9b15168b87acb75a811cc1a4232c920",
+   "usedBy": [
+    "data/indicators.json#iit_iim"
+   ]
+  },
+  {
+   "source": "Wikipedia (MediaWiki parse API): Indian Institutes of Management, revision 1388129346",
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1388129346&prop=wikitext|revid&format=json&formatversion=2",
+   "file": "wp_iim_rev.json",
+   "retrieved": "2026-12-01",
+   "bytes": 75356,
+   "sha256": "df7c8f6c2c0ad70213e9670dbce2099fd82970e580d0a69a0b7b548b0642f4c8",
+   "usedBy": [
+    "data/history/institutes.json"
+   ]
+  },
+  {
+   "source": "Wikipedia (MediaWiki parse API): Indian Institutes of Management, revision 1388129346",
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1388129346&prop=wikitext|revid&format=json&formatversion=2",
+   "file": "wp_iim_rev.json",
+   "retrieved": "2026-12-01",
+   "bytes": 75356,
+   "sha256": "df7c8f6c2c0ad70213e9670dbce2099fd82970e580d0a69a0b7b548b0642f4c8",
+   "usedBy": [
+    "data/indicators.json#iit_iim"
+   ]
+  }
+ ]
+}

@@ -62,7 +62,8 @@ I = ind.get("indicators", []); B = ind.get("breakdowns", [])
 unique_ids(I, "indicators"); unique_ids(B, "breakdowns")
 for x in I:
     w = f"indicator {x.get('id')}"
-    if not check_keys(x, w, ["id", "label", "theme", "unit", "level", "description", "source", "vintage", "values"], ["higherIsBetter"] + PROV_KEYS): continue
+    if not check_keys(x, w, ["id", "label", "theme", "unit", "level", "description", "source", "vintage", "values"], ["higherIsBetter", "nationalTotal"] + PROV_KEYS): continue
+    if "nationalTotal" in x and not (isinstance(x["nationalTotal"], int) and x["nationalTotal"] > 0): err(f"{w}: nationalTotal must be a positive whole number (India-wide total where state values double-count, #87)")
     check_prov(x, w)
     for k in ("label", "unit", "description", "source", "vintage"):
         if not nonempty(x[k]): err(f"{w}: empty {k}")

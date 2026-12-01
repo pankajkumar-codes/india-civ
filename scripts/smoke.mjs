@@ -114,6 +114,67 @@ try {
     await page.keyboard.press("Escape"); await page.waitForTimeout(50);
     gk.back = await page.evaluate(() => document.activeElement?.dataset?.stat ?? "");
     check(gk.open && gk.inside && gk.back === "gold", `${vp.name}: keyboard: Enter on the Gold chip opens GDP growth with focus inside, Escape gives focus back (${JSON.stringify(gk)}, #80)`);
+    // every other chip opens its own details too, with the figure's history loaded only then (#87)
+    const histEarly = await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => /\/(national|heritage|institutes)[-.][\w-]*\.js|history\/\w+\.json/.test(r.name)).map((r) => r.name));
+    check(histEarly.length === 0, `${vp.name}: no chip history is loaded before a chip is clicked (${JSON.stringify(histEarly)}, #87)`);
+    const nat = JSON.parse(readFileSync("data/history/national.json", "utf8")).data.series;
+    const ins = JSON.parse(readFileSync("data/history/institutes.json", "utf8")).data, her = JSON.parse(readFileSync("data/history/heritage.json", "utf8")).data;
+    const expect = {
+      pop: { rows: nat.population.points.length, card: String(nat.population.points.at(-1)[0]) },
+      food: { rows: nat.agri.points.length, card: String(nat.agri.points.at(-1)[0]) },
+      prod: { rows: nat.ind.points.length, card: String(nat.ind.points.at(-1)[0]) },
+      sci: { rows: ins.iit.length + ins.iim.length, card: String(ins.iit.length) },
+      cult: { rows: her.total, card: String(her.total) },
+      faith: { rows: null, card: "Historic sites" },
+    };
+    for (const [k, e] of Object.entries(expect)) {
+      const sel = `[data-stat=${k}]`;
+      await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ inline: "center", block: "nearest" }), sel);
+      const shown = await page.locator(sel).isVisible();
+      if (shown) await (vp.hasTouch ? page.tap(sel) : page.click(sel)); else await page.evaluate((s) => document.querySelector(s).click(), sel); // a chip the narrow top bar hides
+      await page.waitForSelector("#chipHist .gcards", { timeout: 10_000 }).catch(() => {});
+      const r = await page.evaluate(() => ({ open: !document.getElementById("chipHist").hidden, title: document.getElementById("chipHistTitle")?.textContent ?? "", now: document.querySelector("#chipHist .cnow b")?.textContent ?? "",
+        cards: document.querySelector("#chipHist .gcards")?.textContent ?? "", bars: document.querySelectorAll("#chipHist svg.gchart rect").length, rows: document.querySelectorAll("#chipHist .gtable tbody tr").length }));
+      const chipVal = await page.evaluate((s) => document.querySelector(`${s} b`)?.textContent ?? "", sel);
+      if (k === "pop") { // the history file arrives only now
+        const histNow = await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => /\/(national|heritage|institutes)[-.][\w-]*\.js|history\/\w+\.json/.test(r.name)).length);
+        check(histNow >= 1, `${vp.name}: the Population chip's click loads its history file (${histNow} requests, #87)`);
+      }
+      if (k === "faith") { // each place in one era: Meenakshi (16th-17th c.) is Mughal-era, Ellora (6th-10th c.) Early Medieval
+        const era = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#chipHist .gtable tbody tr")].map((tr) => [tr.children[2].textContent, tr.children[0].textContent])));
+        check(/Mughal/.test(era["Meenakshi Amman Temple"] ?? "") && /Early Medieval/.test(era["Ellora Caves"] ?? "") && !("Lumbini (Nepal)" in era) && !("Mahabodhi Temple" in era) && "Bodh Gaya" in era,
+          `${vp.name}: Sacred sites puts each place in one era, counts it once, and leaves out Lumbini (${JSON.stringify({ meenakshi: era["Meenakshi Amman Temple"], ellora: era["Ellora Caves"] })}, #87)`);
+      }
+      check(r.open && r.now === chipVal && r.cards.includes(e.card) && r.bars >= 3 && r.rows === (e.rows ?? Number(chipVal)),
+        `${vp.name}: ${k} chip ${shown ? (vp.hasTouch ? "tap" : "click") : "click (hidden chip)"} opens its history with today's figure, cards, chart and table (${JSON.stringify({ ...r, cards: r.cards.slice(0, 50), want: e })}, #87)`);
+      await page.keyboard.press("Escape");
+      const closed = await page.evaluate(() => document.getElementById("chipHist").hidden);
+      check(closed, `${vp.name}: Escape closes the ${k} history (#87)`);
+      await page.evaluate(() => { document.getElementById("chipHist").hidden = true; }); // cleanup if it did not
+      // keyboard: Enter opens the same panel with focus inside, Escape closes it and gives focus back to the chip
+      await page.focus(sel); await page.keyboard.press("Enter"); await page.waitForTimeout(150);
+      const kb = { open: await page.evaluate(() => !document.getElementById("chipHist").hidden), inside: await page.evaluate(() => document.getElementById("chipHist").contains(document.activeElement)) };
+      await page.keyboard.press("Escape"); await page.waitForTimeout(50);
+      kb.back = await page.evaluate(() => document.activeElement?.dataset?.stat ?? "");
+      check(kb.open && kb.inside && kb.back === k, `${vp.name}: keyboard: Enter on the ${k} chip opens its history with focus inside, Escape gives focus back (${JSON.stringify(kb)}, #87)`);
+      await page.evaluate(() => { document.getElementById("chipHist").hidden = true; document.activeElement?.blur?.(); });
+    }
+    if (!vp.hasTouch) {
+      await page.hover("[data-stat=pop]"); await page.waitForTimeout(100);
+      const tipOk = await page.evaluate(() => { const t = document.getElementById("statTip"); return !t.hidden && /Population/.test(t.textContent) && [...document.querySelectorAll(".stat")].every((c) => getComputedStyle(c).cursor === "pointer"); });
+      check(tipOk, `${vp.name}: hovering a chip still shows its tooltip, and every chip has the hand pointer (#87)`);
+      await page.mouse.move(5, 400);
+      // closing a panel with the mouse gives focus back to the chip without popping its tooltip up
+      await page.click("[data-stat=pop]"); await page.waitForSelector("#chipHist .gcards", { timeout: 10_000 }).catch(() => {});
+      await page.click("#chipHist .x"); await page.mouse.move(5, 400); await page.waitForTimeout(100);
+      const mc = await page.evaluate(() => ({ closed: document.getElementById("chipHist").hidden, tip: !document.getElementById("statTip").hidden, focus: document.activeElement?.dataset?.stat ?? "" }));
+      check(mc.closed && !mc.tip && mc.focus === "pop", `${vp.name}: closing a history with the mouse returns focus to its chip with no tooltip (${JSON.stringify(mc)}, #87)`);
+      await page.evaluate(() => document.activeElement?.blur?.());
+    }
+    await page.evaluate(() => document.querySelector("[data-stat=turn]").click()); await page.waitForTimeout(300);
+    const yr = await page.evaluate(() => ({ open: !document.getElementById("almanac")?.hidden, src: /sources/i.test(document.querySelector("#almanac .on, #almanac [aria-selected=true]")?.textContent ?? "") }));
+    check(yr.open && yr.src, `${vp.name}: the Year chip opens the sources list (${JSON.stringify(yr)}, #87)`);
+    await page.keyboard.press("Escape"); await page.evaluate(() => { const a = document.getElementById("almanac"); if (a) a.hidden = true; });
     await page.evaluate(() => document.activeElement?.blur?.());
     if (vp.isMobile) await page.tap("#btnSearch"); // phones show a search icon that expands the field
     await page.fill("#search", "Mumbai");

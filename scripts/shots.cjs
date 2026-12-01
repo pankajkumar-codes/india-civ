@@ -79,6 +79,11 @@ const views = [
   { name: "82-3d-roads-rail-north", hash: "#x=-330&y=-690&z=0.6", act: async (p) => { await tickRoutes(p); await open3D(p); await p.waitForTimeout(4000); } }, // national + state highways, rail, expressways (#47), ticked in Layers (#72)
   { name: "83-gdp-growth", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("[data-stat=gold]"); await p.waitForSelector("#gdp .gcards"); } }, // Gold chip: GDP growth since 1950-51 (#80)
   { name: "84-compare-cities", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnCompare"); await p.click("#compare [data-kind=city]"); } }, // city scores out of 30 (#81)
+  { name: "85-population-history", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.evaluate(() => document.querySelector("[data-stat=pop]").click()); await p.waitForSelector("#chipHist .gcards"); } }, // top-bar chip history (#87)
+  { name: "86-farm-output-history", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.evaluate(() => document.querySelector("[data-stat=food]").click()); await p.waitForSelector("#chipHist .gcards"); } }, // top-bar chip history (#87)
+  { name: "87-iits-iims-history", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.evaluate(() => document.querySelector("[data-stat=sci]").click()); await p.waitForSelector("#chipHist .gcards"); } }, // top-bar chip history (#87)
+  { name: "88-heritage-sites-history", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.evaluate(() => document.querySelector("[data-stat=cult]").click()); await p.waitForSelector("#chipHist .gcards"); } }, // top-bar chip history (#87)
+  { name: "89-sacred-sites-eras", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.evaluate(() => document.querySelector("[data-stat=faith]").click()); await p.waitForSelector("#chipHist .gcards"); } }, // top-bar chip history (#87)
 ];
 // phone search: open the field, type, and (pick) take the first result with Enter
 async function phoneSearch(p, q, pick = true) {

@@ -32,7 +32,7 @@ REG = [
     ("routes/of_*.dat", "https://raw.githubusercontent.com/jpatokal/openflights/master/data/{name2}", "Domestic air routes"),
 ]
 # data/provenance/*.json records whose usedBy names a layer: the sources.json dataset prefix they belong to
-USED_BY = {"data/elhist.json": "Election history", "data/gdp.json": "India GDP", "migration": "Migration", "groundwater": "Groundwater"}
+USED_BY = {"data/elhist.json": "Election history", "data/gdp.json": "India GDP", "migration": "Migration", "groundwater": "Groundwater", "data/indicators.json#iit_iim": "indicators.json: IITs, IIMs"}
 # datasets built from a file too large to archive: a row naming it, with the extract date from the data file
 OSM_URL = "https://download.geofabrik.de/asia/india.html"
 # sources.json datasets that were split or renamed: old name -> the new name that keeps its cache rows

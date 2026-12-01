@@ -1,0 +1,292 @@
+{
+ "fetchedAt": "2026-12-01T00:00:00+00:00",
+ "data": {
+  "source": "Wikipedia: Indian Institutes of Technology; Indian Institutes of Management (lists of institutes)",
+  "revisions": {
+   "iit": {
+    "title": "Indian Institutes of Technology",
+    "revid": 1387694340,
+    "url": "https://en.wikipedia.org/w/index.php?title=Indian_Institutes_of_Technology&oldid=1387694340"
+   },
+   "iim": {
+    "title": "Indian Institutes of Management",
+    "revid": 1388129346,
+    "url": "https://en.wikipedia.org/w/index.php?title=Indian_Institutes_of_Management&oldid=1388129346"
+   }
+  },
+  "iit": [
+   {
+    "name": "IIT Kharagpur",
+    "founded": 1951,
+    "joined": 1951,
+    "state": "West Bengal"
+   },
+   {
+    "name": "IIT Bombay",
+    "founded": 1958,
+    "joined": 1958,
+    "state": "Maharashtra"
+   },
+   {
+    "name": "IIT Kanpur",
+    "founded": 1959,
+    "joined": 1959,
+    "state": "Uttar Pradesh"
+   },
+   {
+    "name": "IIT Madras",
+    "founded": 1959,
+    "joined": 1959,
+    "state": "Tamil Nadu"
+   },
+   {
+    "name": "IIT Delhi",
+    "founded": 1961,
+    "joined": 1961,
+    "state": "Delhi"
+   },
+   {
+    "name": "IIT Guwahati",
+    "founded": 1994,
+    "joined": 1995,
+    "state": "Assam"
+   },
+   {
+    "name": "IIT Roorkee",
+    "founded": 1847,
+    "joined": 2002,
+    "state": "Uttarakhand"
+   },
+   {
+    "name": "IIT Bhubaneswar",
+    "founded": 2008,
+    "joined": 2008,
+    "state": "Odisha"
+   },
+   {
+    "name": "IIT Gandhinagar",
+    "founded": 2008,
+    "joined": 2008,
+    "state": "Gujarat"
+   },
+   {
+    "name": "IIT Hyderabad",
+    "founded": 2008,
+    "joined": 2008,
+    "state": "Telangana"
+   },
+   {
+    "name": "IIT Jodhpur",
+    "founded": 2008,
+    "joined": 2008,
+    "state": "Rajasthan"
+   },
+   {
+    "name": "IIT Patna",
+    "founded": 2008,
+    "joined": 2008,
+    "state": "Bihar"
+   },
+   {
+    "name": "IIT Ropar",
+    "founded": 2008,
+    "joined": 2008,
+    "state": "Punjab"
+   },
+   {
+    "name": "IIT Indore",
+    "founded": 2009,
+    "joined": 2009,
+    "state": "Madhya Pradesh"
+   },
+   {
+    "name": "IIT Mandi",
+    "founded": 2009,
+    "joined": 2009,
+    "state": "Himachal Pradesh"
+   },
+   {
+    "name": "IIT (BHU) Varanasi",
+    "founded": 1919,
+    "joined": 2012,
+    "state": "Uttar Pradesh"
+   },
+   {
+    "name": "IIT Palakkad",
+    "founded": 2015,
+    "joined": 2015,
+    "state": "Kerala"
+   },
+   {
+    "name": "IIT Tirupati",
+    "founded": 2015,
+    "joined": 2015,
+    "state": "Andhra Pradesh"
+   },
+   {
+    "name": "IIT (ISM) Dhanbad",
+    "founded": 1926,
+    "joined": 2016,
+    "state": "Jharkhand"
+   },
+   {
+    "name": "IIT Bhilai",
+    "founded": 2016,
+    "joined": 2016,
+    "state": "Chhattisgarh"
+   },
+   {
+    "name": "IIT Dharwad",
+    "founded": 2016,
+    "joined": 2016,
+    "state": "Karnataka"
+   },
+   {
+    "name": "IIT Goa",
+    "founded": 2016,
+    "joined": 2016,
+    "state": "Goa"
+   },
+   {
+    "name": "IIT Jammu",
+    "founded": 2016,
+    "joined": 2016,
+    "state": "Jammu and Kashmir"
+   }
+  ],
+  "iim": [
+   {
+    "name": "IIM Ahmedabad",
+    "founded": 1961,
+    "joined": 1961,
+    "state": "Gujarat"
+   },
+   {
+    "name": "IIM Calcutta",
+    "founded": 1961,
+    "joined": 1961,
+    "state": "West Bengal"
+   },
+   {
+    "name": "IIM Bangalore",
+    "founded": 1973,
+    "joined": 1973,
+    "state": "Karnataka"
+   },
+   {
+    "name": "IIM Lucknow",
+    "founded": 1984,
+    "joined": 1984,
+    "state": "Uttar Pradesh"
+   },
+   {
+    "name": "IIM Indore",
+    "founded": 1996,
+    "joined": 1996,
+    "state": "Madhya Pradesh"
+   },
+   {
+    "name": "IIM Kozhikode",
+    "founded": 1996,
+    "joined": 1996,
+    "state": "Kerala"
+   },
+   {
+    "name": "IIM Shillong",
+    "founded": 2007,
+    "joined": 2007,
+    "state": "Meghalaya"
+   },
+   {
+    "name": "IIM Raipur",
+    "founded": 2010,
+    "joined": 2010,
+    "state": "Chhattisgarh"
+   },
+   {
+    "name": "IIM Ranchi",
+    "founded": 2010,
+    "joined": 2010,
+    "state": "Jharkhand"
+   },
+   {
+    "name": "IIM Rohtak",
+    "founded": 2010,
+    "joined": 2010,
+    "state": "Haryana"
+   },
+   {
+    "name": "IIM Kashipur",
+    "founded": 2011,
+    "joined": 2011,
+    "state": "Uttarakhand"
+   },
+   {
+    "name": "IIM Tiruchirappalli",
+    "founded": 2011,
+    "joined": 2011,
+    "state": "Tamil Nadu"
+   },
+   {
+    "name": "IIM Udaipur",
+    "founded": 2011,
+    "joined": 2011,
+    "state": "Rajasthan"
+   },
+   {
+    "name": "IIM Amritsar",
+    "founded": 2015,
+    "joined": 2015,
+    "state": "Punjab"
+   },
+   {
+    "name": "IIM Bodh Gaya",
+    "founded": 2015,
+    "joined": 2015,
+    "state": "Bihar"
+   },
+   {
+    "name": "IIM Nagpur",
+    "founded": 2015,
+    "joined": 2015,
+    "state": "Maharashtra"
+   },
+   {
+    "name": "IIM Sambalpur",
+    "founded": 2015,
+    "joined": 2015,
+    "state": "Odisha"
+   },
+   {
+    "name": "IIM Sirmaur",
+    "founded": 2015,
+    "joined": 2015,
+    "state": "Himachal Pradesh"
+   },
+   {
+    "name": "IIM Visakhapatnam",
+    "founded": 2015,
+    "joined": 2015,
+    "state": "Andhra Pradesh"
+   },
+   {
+    "name": "IIM Jammu",
+    "founded": 2016,
+    "joined": 2016,
+    "state": "Jammu and Kashmir"
+   },
+   {
+    "name": "IIM Mumbai",
+    "founded": 1963,
+    "joined": 2023,
+    "state": "Maharashtra"
+   },
+   {
+    "name": "IIM Guwahati",
+    "founded": 2025,
+    "joined": 2025,
+    "state": "Assam"
+   }
+  ]
+ }
+}
