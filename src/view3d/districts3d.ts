@@ -1,5 +1,5 @@
 // City "districts" (IIT Patna, Bihar Secretariat, Takht Sri Patna Sahib, Nhava Sheva Docks...) as TRUE-SIZE 3D models,
-// one per district of every city (561), placed inside the city's real urban footprint. We have no exact coordinates
+// one per district of every city, placed inside the city's real urban footprint. We have no exact coordinates
 // for these, so they are placed deterministically by role (government / finance / holy near the centre, campuses in
 // the middle ring, industry / ports / airports at the edge; ports and harbours on the water) - except where the real
 // thing is already on the map at its true position (a wonder of the same name, an airport / port / mine / power plant /

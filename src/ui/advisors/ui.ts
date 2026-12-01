@@ -150,7 +150,7 @@ export function indSwitch(ids: string[], o: { title: string; labels?: string[]; 
   const total = Math.max(...list.map((i) => rankInd(i.id).length));
   return card({
     title: o.title,
-    controls: list.length > 1 ? [{ id: "m", value: list[0].id, options: list.map((i, k) => [i.id, o.labels?.[ids.indexOf(i.id)] ?? i.label] as [string, string]).filter((_, k) => k < 8), kind: list.length > 3 ? "select" : "seg" }] : [],
+    controls: list.length > 1 ? [{ id: "m", value: list[0].id, options: list.map((i) => [i.id, o.labels?.[ids.indexOf(i.id)] ?? i.label] as [string, string]).filter((_, k) => k < 8), kind: list.length > 3 ? "select" : "seg" }] : [],
     sub: (ctx) => { const i = indById.get(ctx.v.m ?? list[0].id)!; return `${i.label} · ${i.unit}${i.higherIsBetter === false ? " · lower is better" : ""}`; },
     lens: (ctx) => "ind:" + (ctx.v.m ?? list[0].id),
     cap: (ctx) => indCap(indById.get(ctx.v.m ?? list[0].id)),

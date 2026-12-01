@@ -15,7 +15,7 @@ export interface TouchOpts {
 export function attachTouch(dom: HTMLElement, camera: THREE.PerspectiveCamera, controls: OrbitControls, opts: TouchOpts = {}) {
   const pts = new Map<number, { x: number; y: number }>();
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  const hit = new THREE.Vector3(), tmp = new THREE.Vector3(), off = new THREE.Vector3(), sph = new THREE.Spherical();
+  const hit = new THREE.Vector3(), off = new THREE.Vector3(), sph = new THREE.Spherical();
   let planeY = 0, tap: { x: number; y: number; t: number } | null = null, moved = false;
   let prev: { cx: number; cy: number; d: number; a: number } | null = null; // two-finger state
   let grab: THREE.Vector3 | null = null; // one-finger: ground point held under the finger

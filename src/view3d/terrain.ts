@@ -3,8 +3,8 @@
 // pure vertical exaggeration, so `LAND_BASE + h * ex` is the surface everywhere (CPU helpers below match the GPU).
 import * as THREE from "three";
 import { Terrain } from "../core/types";
-import { COLS, ROWS, N, R, HW, OX, OY, terrain, elevation, stateIdx, cellX, cellY, hash2, cellAt, inGrid } from "../core/world";
-import { TERRAIN_RGB, hypso, mix, type RGB } from "../render/palette";
+import { COLS, ROWS, N, R, HW, OX, OY, terrain, stateIdx, cellX, cellY, cellAt, inGrid } from "../core/world";
+import type { RGB } from "../render/palette";
 import { sampleKm, sampleLand, heightTexture, maskTexture, coverTexture, RASTER_UV, COVER_UV, RW, RH, RX0, RY0, RPX, hCode, landCov, codeM } from "./relief";
 import { VERT_DECL, VERT_BEGIN, FRAG_DECL, FRAG_COLOR, FRAG_NORMAL, FRAG_AO, type TerrainUniforms } from "./terrain-shader";
 import type { SharedUniforms } from "./shaders";
@@ -12,8 +12,6 @@ import type { SharedUniforms } from "./shaders";
 /** land surface sits this far above the water plane (y = 0) regardless of exaggeration: 3 m, so coasts, quays and
  * riverfronts meet the water at true scale (no diorama cliff) */
 export const LAND_BASE = 0.003;
-/** legacy: heights are now real km (kept for importers) */
-export const H_SCALE = 1;
 
 const seaT = (t: number) => t === Terrain.Ocean || t === Terrain.Coast;
 
@@ -41,22 +39,6 @@ export function surfaceH(x: number, z: number): number {
 export function heightAt(x: number, z: number, ex: number): number {
   const h = surfaceH(x, z);
   return h < 0 ? 0 : LAND_BASE + h * ex;
-}
-/** max relief height (unexaggerated) at a point and +-(dx,dz) along a line (-1 if all sea): for draped ribbons */
-export function hMaxAround(x: number, z: number, dx: number, dz: number): number {
-  let m = -1;
-  for (let k = -1; k <= 1; k++) m = Math.max(m, surfaceH(x + dx * k, z + dz * k));
-  return m;
-}
-
-/** representative colour of a cell (sRGB 0-255) for 2D-ish uses (legend, minimap) */
-export function baseColor(i: number, c: number, r: number): RGB {
-  const t = terrain[i], e = elevation[i];
-  let col: RGB = t === Terrain.OutsideLand ? mix(hypso(e), TERRAIN_RGB[Terrain.OutsideLand], 0.45) : TERRAIN_RGB[t] ?? [128, 128, 128];
-  const snow = t === Terrain.Snow ? 1 : Math.max(0, Math.min(1, (e - 5300) / 700));
-  if (snow > 0) col = mix(col, [240, 244, 248], snow);
-  const v = 1 + (hash2(c * 7 + 3, r * 13 + 1) - 0.5) * 0.09;
-  return [Math.min(255, col[0] * v), Math.min(255, col[1] * v), Math.min(255, col[2] * v)];
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -253,9 +235,4 @@ export function buildTerrain(U: SharedUniforms, opts: TerrainOpts = {}): Terrain
     setHexGrid: (on) => { TU.uHexGrid.value = on ? 1 : 0; },
     stats: () => ({ verts: lastVerts, chunks: nVis, global: useGlobal }),
   };
-}
-
-/** texture for the sea shader: the relief height raster (sea floor depth drives shallow-water colour) */
-export function buildCoastTexture(): THREE.DataTexture {
-  return heightTexture();
 }

@@ -103,7 +103,6 @@ export interface RoadNet { source: string; license: string; date: string; classe
 export interface RailNet { source: string; license: string; km: number; stations: number; osm?: { date: string; dfcKm: number; addedKm: number }; lines: { t: number; p: number[]; f?: 1; o?: 1 }[] }
 
 // data/*.json files: states.json StateInfo[], cities.json City[], wonders.json Wonder[], resources.json Resource[], infra.json Infra[], routes.json Route[]
-export type LensId = "terrain" | "political" | "population" | "gdp" | "literacy" | "rainfall" | "language" | "elevation";
 
 // ===== History & culture layer (data/history.json, data/culture.json, data/nature.json) =====
 export interface HistoricSite { id: string; name: string; lat: number; lon: number; era: string; period: string; kind: "indus" | "vedic" | "buddhist" | "capital" | "battle" | "port" | "cave" | "temple" | "fort" | "colonial" | "freedom"; blurb: string }

@@ -26,7 +26,6 @@ export function init3D(opts: { colors: () => { css: string[] }; select: (sel: { 
   window.addEventListener("resize", () => { handle?.resize(); syncCenter(); });
   on("select", () => { syncCenter(); if (!app.selection) handle?.clearFocus(); });
 }
-export const is3D = () => app.view3d;
 /** keep the 3D camera's target in the part of the screen the info panel / bottom sheet leaves visible */
 function syncCenter() {
   if (!handle) return;

@@ -1,6 +1,6 @@
 // Minimap: overview bitmap + viewport rectangle; click/drag to move camera.
 import { app, on, emit } from "../state";
-import { MAP_X0, MAP_Y0, MAP_W, MAP_H } from "../core/world";
+import { MAP_X0, MAP_Y0 } from "../core/world";
 import type { TerrainLayer } from "../render/terrain";
 import { INDIA_BOX, stopMotion } from "../view";
 import { $ } from "./hud";
@@ -32,7 +32,6 @@ export function drawMinimap() {
   ctx.fillStyle = "#0e2a4a"; ctx.fillRect(0, 0, mw, mh);
   const ov = layer.overview, sc = layer.ovScale;
   ctx.drawImage(ov, (MAP_X0 - ox) * k, (MAP_Y0 - oy) * k, (ov.width / sc) * k, (ov.height / sc) * k);
-  void MAP_W; void MAP_H;
   const vw = app.W / app.s, vh = app.H / app.s;
   const x = (app.cx - vw / 2 - ox) * k, y = (app.cy - vh / 2 - oy) * k;
   ctx.fillStyle = "rgba(255,224,138,0.12)"; ctx.fillRect(x, y, vw * k, vh * k);

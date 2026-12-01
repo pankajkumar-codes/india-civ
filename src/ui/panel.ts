@@ -1,4 +1,4 @@
-// Right-side panel (bottom sheet on phones) for selections + hex tooltip.
+// Right-side panel (bottom sheet on phones) for selections + hex clicks.
 import { app, emit, type Selection } from "../state";
 import { cities, wonders, resources, infra, history, nature, culture, stateById, cityById, cultureByState, districts, districtById, military, hazards, indicatorById, commerce } from "../core/data";
 import { yieldBreakdown, YIELD_RULE, YIELD_UNIT, YIELD_YEAR, SCALE_RULE, AREA_RULE, DISTRICT_RULE, PEER_RULE, SRC_WORKERS, SRC_GSDP, SRC_WORSHIP, type YKey } from "../core/yieldcalc";
@@ -561,10 +561,10 @@ function stateDistricts(id: string) {
     <ul class="list dlist">${rows.map((d) => { const v = dSort === "name" ? d.census2011?.population ?? 0 : val(d); return `<li><button type="button" class="link" data-sel="district:${esc(d.id)}"><span class="dn">${esc(d.name)}${d.formed && d.formed !== "pre-2011" ? ' <i class="newd" title="Formed after 2011">new</i>' : ""}</span><span class="mini"><i style="width:${Math.max(0, (v / mx) * 100)}%"></i></span><span class="r">${fmt(d)}</span></button></li>`; }).join("")}</ul>${srcCap(srcOf("District population"))}`;
 }
 
-// ---- hex click / tooltip ----
+// ---- hex click ----
 /** click on an empty hex: open its district (or its state on state-level lenses) */
-export function showTooltip(_x: number, _y: number, i: number) {
-  const k = stateIdx[i]; const sid = stateIdOf(k); hideTooltip();
+export function selectHex(i: number) {
+  const k = stateIdx[i]; const sid = stateIdOf(k);
   if (!k || !sid) { select(null); return; }
   const L = lensById(app.lens);
   const did = districtIdOf(districtIdx[i]);
@@ -588,4 +588,3 @@ export function hoverInfo(i: number): string {
   }
   return h;
 }
-export function hideTooltip() { $("tooltip").hidden = true; }

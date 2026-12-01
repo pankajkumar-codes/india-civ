@@ -4,8 +4,8 @@ import { states, cities, wonders, resources, infra, routes, history, culture, na
 import { projectLonLat } from "../core/geo";
 import { stateIdAtLL, worldStates } from "../core/world";
 import { RESOURCE_INFO, INFRA_LABEL } from "../core/lore";
-import { fmtYear, llOf } from "../render/scene";
-import { badgeURL, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, MIL_COLOR } from "../render/icons";
+import { fmtYear } from "../render/scene";
+import { badgeURL, RESOURCE_COLOR, INFRA_COLOR, SITE_COLOR, PARK_COLOR, MIL_COLOR } from "../render/icons";
 import { HAZARD_COLOR } from "../render/lens";
 import { languageColor } from "../render/lens";
 import { flyTo, fitScale, INDIA_BOX } from "../view";
@@ -148,7 +148,6 @@ const CATS: Cat[] = [
       flyTo((Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2, Math.min(app.W / w, (app.H - 120) / h) * 0.9);
     } },
 ];
-void DISTRICT_COLOR; void llOf;
 
 let cur = CATS[0], q = "", sortK = "", sortDir = 1;
 function render() {

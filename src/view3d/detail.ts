@@ -246,7 +246,7 @@ export function buildDetail(U: SharedUniforms, feet: CityFoot[], clears: ClearC[
     const ca = m.instanceColor!.array as Float32Array; ca[k * 3] = r; ca[k * 3 + 1] = g; ca[k * 3 + 2] = b;
     (m.geometry.getAttribute("aH").array as Float32Array)[k] = h;
   }
-  function assemble(cx: number, cz: number, camH: number) {
+  function assemble(camH: number) {
     // tiles nearest the camera first; far tiles keep only their taller / more important buildings
     const list = need.filter((t) => cache.has(tkey(t.tx, t.tz)));
     list.sort((a, b) => a.d - b.d);
@@ -273,10 +273,10 @@ export function buildDetail(U: SharedUniforms, feet: CityFoot[], clears: ClearC[
       const aH = m.geometry.getAttribute("aH") as THREE.InstancedBufferAttribute; aH.needsUpdate = true; aH.clearUpdateRanges(); aH.addUpdateRange(0, n);
     }
     const ag = buildings.geometry.getAttribute("aGlow") as THREE.InstancedBufferAttribute; ag.needsUpdate = true; ag.clearUpdateRanges(); ag.addUpdateRange(0, b);
-    nB = b; nT = tc + tr; void cx; void cz;
+    nB = b; nT = tc + tr;
   }
 
-  let lastAsm = 0, camH0 = 0, cx0 = 0, cz0 = 0;
+  let lastAsm = 0;
   function update(target: THREE.Vector3, cam: THREE.Vector3, dist: number, showCities: boolean, showTrees: boolean) {
     buildings.visible = showCities && dist < 30; trees.visible = showTrees && dist < 30;
     mass.visible = showCities && dist < 900;
@@ -305,13 +305,11 @@ export function buildDetail(U: SharedUniforms, feet: CityFoot[], clears: ClearC[
     }
     while (order.length > 2500) cache.delete(order.shift()!);
     const now = performance.now();
-    if (dirty && (pending === 0 || now - lastAsm > 250)) { assemble(fx, fz, camH); lastAsm = now; dirty = pending > 0; camH0 = camH; cx0 = fx; cz0 = fz; }
-    // blocks give way to the per-plot buildings where those are generated (only once the ring is complete)
+    if (dirty && (pending === 0 || now - lastAsm > 250)) { assemble(camH); lastAsm = now; dirty = pending > 0; }
     // blocks give way only where the per-plot buildings are already generated: the largest complete disc around the focus
     let rDone = Rd;
     for (const t of need) { if (cache.has(tkey(t.tx, t.tz))) continue; const r = Math.hypot((t.tx + 0.5) * TILE - fx, (t.tz + 0.5) * TILE - fz) - TILE * 0.75; if (r < rDone) rDone = r; }
     holeU.value.set(fx, fz, Math.max(0, rDone - 0.35));
-    void camH0; void cx0; void cz0;
   }
   return {
     group, buildings, trees, mass, update,

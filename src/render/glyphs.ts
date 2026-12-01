@@ -21,14 +21,13 @@ function peak(ctx: C, px: number, py: number, w: number, ht: number, lw: number,
   ctx.beginPath(); ctx.moveTo(px - w / 2, py); ctx.lineTo(px, py - ht); ctx.lineTo(px + w / 2, py);
   ctx.strokeStyle = "rgba(40,30,25,0.55)"; ctx.lineWidth = lw * 0.9; ctx.stroke();
 }
-function conifer(ctx: C, x: number, y: number, s: number, lw: number, dark: string, light: string) {
+function conifer(ctx: C, x: number, y: number, s: number, dark: string, light: string) {
   ctx.fillStyle = "#5a3d22"; ctx.fillRect(x - s * 0.06, y - s * 0.05, s * 0.12, s * 0.22);
   for (let t = 0; t < 2; t++) {
     const by = y - t * s * 0.32, w = s * (0.5 - t * 0.12), h = s * 0.55;
     ctx.beginPath(); ctx.moveTo(x - w / 2, by); ctx.lineTo(x, by - h); ctx.lineTo(x + w / 2, by); ctx.closePath(); ctx.fillStyle = dark; ctx.fill();
     ctx.beginPath(); ctx.moveTo(x - w / 2, by); ctx.lineTo(x, by - h); ctx.lineTo(x, by); ctx.closePath(); ctx.fillStyle = light; ctx.fill();
   }
-  void lw;
 }
 function blob(ctx: C, x: number, y: number, r: number, dark: string, light: string) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = dark; ctx.fill();
@@ -39,7 +38,7 @@ function tuft(ctx: C, x: number, y: number, s: number) {
 }
 const JIT = [[-0.38, -0.12], [0.28, -0.32], [0.05, 0.12], [-0.22, 0.4], [0.38, 0.3], [-0.05, -0.45], [0.48, -0.02], [-0.48, 0.15]];
 
-/** detail: 0 = tiny (hex < 20px), 1 = normal */
+/** detail: 0 = small (hex < 26px), 1 = normal */
 export function drawGlyph(ctx: C, t: number, x: number, y: number, u: number, lw: number, c: number, r: number, elev: number, detail: number) {
   const h = hash2(c, r), h2 = hash2(r + 17, c + 3);
   switch (t) {
@@ -63,7 +62,7 @@ export function drawGlyph(ctx: C, t: number, x: number, y: number, u: number, lw
     }
     case Terrain.Forest: {
       const n = detail ? 6 : 3;
-      for (let k = 0; k < n; k++) { const j = JIT[(k + ((h * 8) | 0)) % 8]; conifer(ctx, x + j[0] * u * 1.05, y + j[1] * u + u * 0.25, u * (0.42 + hash2(c + k, r) * 0.15), lw, "#2f5a26", "#4f8a3a"); }
+      for (let k = 0; k < n; k++) { const j = JIT[(k + ((h * 8) | 0)) % 8]; conifer(ctx, x + j[0] * u * 1.05, y + j[1] * u + u * 0.25, u * (0.42 + hash2(c + k, r) * 0.15), "#2f5a26", "#4f8a3a"); }
       break;
     }
     case Terrain.Jungle: {

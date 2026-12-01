@@ -7,8 +7,8 @@ import { attachInput, stepCamera, homeView, zoomBy, screenToWorld, flyTo } from 
 import { cellAt, inGrid, COLS, idx, districtIdx, districtIdOf, stateIdx, stateIdOf, HW } from "./core/world";
 import { lensById } from "./render/lens";
 import { projectLonLat } from "./core/geo";
-import { initHud, setLens, $ } from "./ui/hud";
-import { initPanel, select, showTooltip, hideTooltip, hoverInfo, selFocus } from "./ui/panel";
+import { initHud, setLens } from "./ui/hud";
+import { initPanel, select, selectHex, hoverInfo, selFocus } from "./ui/panel";
 import { initSearch, warmSearchIcons } from "./ui/search";
 import { initMinimap, drawMinimap } from "./ui/minimap";
 import { initHistory } from "./ui/history";
@@ -21,7 +21,7 @@ import { initAlmanac } from "./ui/almanac";
 import { initShare } from "./ui/share";
 import { init3D, fly3D, toast } from "./ui/view3dctl";
 import { initMobile } from "./ui/mobile";
-import { isSmall, isTouch } from "./ui/device";
+import { isSmall } from "./ui/device";
 import { lastPointerType } from "./view";
 import type { Selection, HighlightKind } from "./state";
 import { loadRoads } from "./core/data";
@@ -108,10 +108,10 @@ function frame(now: number) {
 attachInput(cv, (x, y) => {
   hideHint();
   const sel = hitTest(x, y, lastPointerType === "mouse" ? 0 : 12);
-  if (sel) { hideTooltip(); select(sel); return; }
+  if (sel) { select(sel); return; }
   const [wx, wy] = screenToWorld(x, y); const [c, r] = cellAt(wx, wy);
-  if (!inGrid(c, r)) { hideTooltip(); return; }
-  showTooltip(x, y, idx(c, r));
+  if (!inGrid(c, r)) return;
+  selectHex(idx(c, r));
 }, (x, y) => {
   if (x < 0) { if (app.hoverCell !== -1) { app.hoverCell = -1; app.dirty = true; } return; }
   const sel = hitTest(x, y); cv.style.cursor = sel ? "pointer" : "";
@@ -152,11 +152,9 @@ export const advisorHooks = {
   setLens(lensId: string) { setLens(lensId); },
   onHoverMap(cb: (hit: HoverHit) => void) { hoverSubs.add(cb); return () => { hoverSubs.delete(cb); }; },
 };
-const advisorModule = import.meta.glob("./ui/advisors/index.ts");
+const loadAdvisors = () => import("./ui/advisors/index");
 async function openAdvisorsPanel(advisorId?: string) {
-  const load = advisorModule["./ui/advisors/index.ts"];
-  if (!load) { toast("The Advisors module is not part of this build yet."); return; }
-  try { const m = (await load()) as { openAdvisors?: (h: typeof advisorHooks, id?: string) => void }; if (m.openAdvisors) m.openAdvisors(advisorHooks, advisorId || undefined); else toast("Advisors are unavailable."); }
+  try { const m = await loadAdvisors(); m.openAdvisors(advisorHooks, advisorId || undefined); }
   catch (e) { console.error("advisors failed", e); report("advisors", e); toast("Advisors could not be opened."); }
 }
 document.getElementById("btnAdvisors")?.addEventListener("click", () => void openAdvisorsPanel());
@@ -183,7 +181,6 @@ window.addEventListener("resize", measureUi); on("mode", () => setTimeout(measur
 // keep the lens bar just under the (wrapping) top bar on narrow screens
 const topbar = document.getElementById("topbar");
 if (topbar) new ResizeObserver(() => document.documentElement.style.setProperty("--tb-h", topbar.offsetHeight + "px")).observe(topbar);
-void isTouch;
 
 // onboarding hint row
 const hint = document.getElementById("hint")!;
@@ -225,14 +222,14 @@ window.addEventListener("keydown", (e) => {
   const tgt = e.target as HTMLElement;
   if (e.key === "Escape") {
     const open = Array.from(document.querySelectorAll<HTMLElement>(".modal")).filter((m) => !m.hidden);
-    if (open.length) open.forEach((m) => (m.hidden = true)); else { select(null); hideTooltip(); }
+    if (open.length) open.forEach((m) => (m.hidden = true)); else select(null);
     (document.activeElement as HTMLElement)?.blur?.();
   }
   const typing = tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.tagName === "SELECT" || tgt.isContentEditable;
   if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "a" || e.key === "A")) {
     e.preventDefault();
-    const load = advisorModule["./ui/advisors/index.ts"];
-    if (load) void load().then((m) => { const mm = m as { isAdvisorsOpen?: () => boolean; closeAdvisors?: () => void }; if (mm.isAdvisorsOpen?.()) mm.closeAdvisors?.(); else void openAdvisorsPanel(); });
+    loadAdvisors().then((m) => { if (m.isAdvisorsOpen()) m.closeAdvisors(); else void openAdvisorsPanel(); })
+      .catch((err) => { console.error("advisors failed", err); report("advisors", err); toast("Advisors could not be opened."); });
   }
   // usaciv-style shortcuts: L cycles the quick-bar lenses (Shift+L backwards), R toggles the resources map
   if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "l" || e.key === "L")) {

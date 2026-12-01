@@ -7,7 +7,7 @@ import { badge, wonderLook, DISTRICT_COLOR, RESOURCE_COLOR, INFRA_COLOR, SITE_CO
 import { lensById, HAZARD_COLOR, hazardZonePts } from "./lens";
 import { hexYields } from "../core/territory";
 import { seaLanes } from "./anim";
-import type { City, Empire } from "../core/types";
+import type { City } from "../core/types";
 
 export const SERIF = 'Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif';
 export const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -54,6 +54,8 @@ const infraGeo = infra.map((f) => ({ f, p: P(f.lon, f.lat), k: trafficK.get(f.id
 const parkGeo = nature.parks.map((p) => ({ p, xy: P(p.lon, p.lat) }));
 const peakGeo = nature.peaks.map((p) => ({ p, xy: P(p.lon, p.lat), pass: false })).concat(nature.passes.map((p) => ({ p, xy: P(p.lon, p.lat), pass: true })));
 const siteGeo = history.sites.map((s) => ({ s, xy: P(s.lon, s.lat) }));
+const eraOf = new Map(history.eras.map((e) => [e.id, e]));
+const districtGeoByK = new Map(districtGeo.map((g) => [g.k, g]));
 export const llOf = (a: [number, number]): [number, number] => (Math.abs(a[0]) > 45 ? [a[0], a[1]] : [a[1], a[0]]); // -> [lon,lat]
 function inPoly(x: number, y: number, pts: [number, number][]) {
   let c = false;
@@ -511,7 +513,6 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   }
   if (hist && L.sites) {
     const sz = Math.min(28, 12 + hexPx * 0.16);
-    const eraOf = new Map(history.eras.map((e) => [e.id, e]));
     for (const g of siteGeo) if (vis(g.xy[0], g.xy[1])) {
       const er = eraOf.get(g.s.era); const active = !er || (app.year >= er.start - 50 && app.year <= er.end + 50);
       const pos = drawBadge(g.s.kind, SITE_COLOR[g.s.kind] ?? "#7a5a3a", g.xy[0], g.xy[1], sz, { kind: "site", id: g.s.id }, "circle", 2, active ? 1 : 0.35, !active);
@@ -662,7 +663,7 @@ export function drawScene(ctx: C, t: number, afterRoutes?: () => void) {
   }
   // hover: district outline + hex
   if (app.hoverCell >= 0 && !hist && L.admin && hexPx >= 2.5 && app.selection?.kind !== "district") {
-    const k = districtIdx[app.hoverCell]; const g = k ? districtGeo.find((x) => x.k === k) : undefined;
+    const k = districtIdx[app.hoverCell]; const g = k ? districtGeoByK.get(k) : undefined;
     const rg = g ? districtRegion(g.id) : null;
     if (rg) inWorld(() => { ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 1.6 / s; ctx.stroke(rg.edge); });
   }
@@ -748,4 +749,3 @@ export function hitTest(x: number, y: number, slop = 0): Selection {
   }
   return best?.sel ?? null;
 }
-export type { Empire };

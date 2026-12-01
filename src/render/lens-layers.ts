@@ -82,8 +82,11 @@ function distNum(o: { id: string; name: string; short: string; group: LensDef["g
   };
 }
 function stateNum(o: { id: string; name: string; short: string; group: LensDef["group"]; desc: string; source?: string; stops: string[]; get: (st: string) => number | undefined; fmt: (v: number) => string; note?: string }): LensDef {
-  const vals = () => worldStates.map((w) => o.get(w.id)).filter((v): v is number => v !== undefined && isFinite(v));
-  const rng = () => { const v = vals(); return v.length ? [Math.min(...v), Math.max(...v)] : [0, 1]; };
+  let R: [number, number] | null = null;
+  const rng = () => {
+    if (!R) { const v = worldStates.map((w) => o.get(w.id)).filter((v): v is number => v !== undefined && isFinite(v)); R = v.length ? [Math.min(...v), Math.max(...v)] : [0, 1]; }
+    return R;
+  };
   return {
     id: o.id, name: o.name, short: o.short, group: o.group, level: "state", stops: o.stops, source: o.source, desc: o.desc,
     stateColor: (k) => { const v = o.get(sid(k)); if (v === undefined) return NODATA; const [a, b] = rng(); return ramp(o.stops, (v - a) / (b - a || 1)); },

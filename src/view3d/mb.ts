@@ -99,7 +99,6 @@ export class MB {
     for (let k = 0; k < 4; k++) { this.push(cx, 0, cz, (k * Math.PI) / 2); fn(k); this.pop(); }
     return this;
   }
-  /** merge per material kind; root scale (e.g. metres -> world units) baked in */
   /** merge per material; `scale` = world units per metre, `fix` = optional per-axis real-dimension correction */
   build(scale = 1, fix?: readonly [number, number, number]): Partial<Record<MK, THREE.BufferGeometry>> {
     const out: Partial<Record<MK, THREE.BufferGeometry>> = {};

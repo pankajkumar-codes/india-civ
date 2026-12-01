@@ -34,7 +34,6 @@ export function drawFog(ctx: CanvasRenderingContext2D, cx: number, cy: number, s
   const f = Math.round(Math.max(90, Math.min(380, 0.14 * Math.min(MAP_W, MAP_H) * s0)) / R); // fade width (device px)
   const inset = f; // fog is fully opaque exactly at the grid edge, so the edge is never seen
   const ix0 = Math.round(x0 + inset), iy0 = Math.round(y0 + inset), ix1 = Math.round(x1 - inset), iy1 = Math.round(y1 - inset);
-  if (ix0 - f > W || ix1 + f < 0 || iy0 - f > H || iy1 + f < 0) { /* far outside */ }
   if (ix0 - f <= 0 && iy0 - f <= 0 && ix1 + f >= W && iy1 + f >= H && ix0 <= 0 && iy0 <= 0 && ix1 >= W && iy1 >= H) return; // fully inside: nothing to draw
   if (!fog || fog.width !== W || fog.height !== H) { fog = document.createElement("canvas"); fog.width = W; fog.height = H; }
   const g = fog.getContext("2d")!;

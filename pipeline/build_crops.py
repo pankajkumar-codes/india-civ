@@ -73,7 +73,6 @@ def main():
     p = F.get(URL, f"crops/{FN}.csv", "DES (MoA&FW) Crops APY report, district level, all crops and seasons 2010-11 to 2022-23, compiled by Bharatnomy-in/BN-DATA", "crops")
     acc = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])
     M = DistrictMatcher(aliases=ALIASES, census2011=True, fuzzy=0.86)
-    seen = set()
     with open(p, encoding="utf-8") as f:
         for r in csv.DictReader(f):
             if r["year"] != YEAR or r["production_unit"] != "Tonnes" or not r["production"]:
@@ -83,8 +82,6 @@ def main():
                 continue
             st = state_id(r["state_ut"])
             key = (st, r["district"])
-            if key not in seen:
-                seen.add(key)
             did = M(st, r["district"].strip().title())
             if not did:
                 continue

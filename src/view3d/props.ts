@@ -7,7 +7,7 @@ import { railnet, roadnet, routes } from "../core/data";
 import rivers3d from "../../data/rivers3d.json";
 import { COLS, ROWS, R, neighbor, inGrid, cellX, cellY, rivers, borders, districtIdx, stateIdx, CORNER } from "../core/world";
 import { projectLonLat } from "../core/geo";
-import { cellIndexAt, surfaceH } from "./terrain";
+import { cellIndexAt } from "./terrain";
 import { patch, type SharedUniforms } from "./shaders";
 
 // ---------------------------------------------------------------------------------------------------------
@@ -336,5 +336,3 @@ export function ribbons(lines: Line[], step: number): THREE.BufferGeometry {
   return g;
 }
 
-/** height of the land surface for placement (unexaggerated km, -1 = water) */
-export const groundH = surfaceH;

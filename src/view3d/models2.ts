@@ -62,13 +62,6 @@ export function waterfall(b: MB, o: { h?: number; rail?: boolean } = {}) {
   const R = rng(5); for (let k = 0; k < 24; k++) tree(b, (R() - 0.5) * 150, -40 + (R() - 0.5) * 50, 7 + R() * 5, k % 2 ? C.tree : "#2f6a2c", h + 6);
   if (o.rail) { b.box(150, 3, 6, 0, h * 0.55, -12, "#8a5a40"); for (let k = -3; k <= 3; k++) b.box(3, h * 0.55, 3, k * 20, 0, -12, "#8a7a6a"); }
 }
-export function snowPeak(b: MB, h = 240) {
-  pad(b, 200, 200, "#8a8070");
-  b.cone(90, h, 0, 0, 0, "#8a7e70", 7);
-  b.cone(55, h * 0.48, 0, h * 0.52, 0, C.snow, 7);
-  b.cone(45, h * 0.6, 50, 0, 30, "#7e7466", 6); b.cone(26, h * 0.27, 50, h * 0.33, 30, C.snow, 6);
-  b.cyl(0.8, 0.8, 40, 0, h - 2, 0, "#5a4a3a", 5); b.box(0.4, 10, 18, 0, h + 26, 9, "#e8742a");
-}
 export function lakeMarker(b: MB, o: { houseboats?: boolean; phumdi?: boolean; col?: Col } = {}) {
   pad(b, 220, 180, "#7a8a5a");
   b.cyl(95, 100, 0.6, 0, 0, 0, o.col ?? "#3f8fb0", 18, "water");

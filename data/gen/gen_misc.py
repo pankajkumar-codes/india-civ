@@ -259,54 +259,7 @@ for k,n,la,lo,cap in I:
     if cap: d["capacity"] = cap
     infra.append(d)
 
-# ---------------- ROUTES ----------------
-RT = [
-("rail","Delhi-Mumbai Trunk (Rajdhani route)",["delhi","mathura","kota","ratlam","vadodara","surat","vasai-virar","mumbai"]),
-("rail","Grand Chord: Delhi-Kolkata",["delhi","aligarh","kanpur","prayagraj","varanasi","gaya","dhanbad","asansol","durgapur","kolkata"]),
-("rail","Mumbai-Chennai Line",["mumbai","pune","solapur","kalaburagi","raichur","tirupati","chennai"]),
-("rail","East Coast Line: Chennai-Kolkata",["chennai","nellore","vijayawada","rajahmundry","visakhapatnam","berhampur","bhubaneswar","cuttack","kharagpur","kolkata"]),
-("rail","Grand Trunk: Delhi-Chennai",["delhi","agra","gwalior","jhansi","bhopal","nagpur","chandrapur","warangal","vijayawada","chennai"]),
-("rail","Howrah-Nagpur-Mumbai Line",["mumbai","nashik","jalgaon","akola","amravati","nagpur","bhilai","raipur","bilaspur","rourkela","jamshedpur","kharagpur","kolkata"]),
-("rail","Delhi-Guwahati (North East corridor)",["delhi","moradabad","bareilly","lucknow","gorakhpur","muzaffarpur","begusarai","purnia","siliguri","guwahati"]),
-("rail","Upper Assam Line",["guwahati","dimapur","jorhat","dibrugarh","digboi"]),
-("rail","Delhi-Jammu-Srinagar (incl. USBRL)",["delhi","panipat","ambala","ludhiana","jalandhar","jammu","katra","srinagar"]),
-("rail","Delhi-Amritsar Line",["delhi","panipat","ambala","ludhiana","jalandhar","amritsar"]),
-("rail","Konkan Railway",["mumbai","ratnagiri","margao","karwar","udupi","mangaluru"]),
-("rail","West Coast Line: Mangaluru-Kanyakumari",["mangaluru","kannur","kozhikode","malappuram","thrissur","kochi","alappuzha","kollam","thiruvananthapuram","kanyakumari"]),
-("rail","Chennai-Kochi Line (via Palakkad Gap)",["chennai","vellore","salem","erode","tiruppur","coimbatore","palakkad","thrissur"]),
-("rail","Chennai-Bengaluru-Mysuru Line",["chennai","vellore","bengaluru","mysuru"]),
-("rail","Chennai-Kanyakumari Main Line",["chennai","tiruchirappalli","madurai","tirunelveli","kanyakumari"]),
-("rail","Delhi-Ahmedabad (via Jaipur)",["delhi","gurugram","alwar","jaipur","ajmer","mount-abu","ahmedabad"]),
-("rail","Pune-Bengaluru Line",["pune","sangli","belagavi","hubballi","davanagere","bengaluru"]),
-("rail","Hyderabad-Bengaluru Line",["hyderabad","kurnool","anantapur","bengaluru"]),
-("rail","Delhi-Dehradun Line",["delhi","meerut","roorkee","haridwar","dehradun"]),
-("rail","Kolkata-Siliguri Line",["kolkata","malda","siliguri"]),
-("rail","Darjeeling Himalayan Railway",["siliguri","darjeeling"]),
-("rail","Mumbai-Ahmedabad Line",["mumbai","vasai-virar","surat","vadodara","ahmedabad"]),
-("rail","Hyderabad-Mumbai Line",["hyderabad","kalaburagi","solapur","pune"]),
-("expressway","Mumbai-Pune Expressway",["mumbai","pune"]),
-("expressway","Yamuna Expressway",["noida","agra"]),
-("expressway","Agra-Lucknow Expressway",["agra","lucknow"]),
-("expressway","Purvanchal Expressway",["lucknow","ghazipur"]),
-("expressway","Samruddhi Mahamarg (Mumbai-Nagpur)",["nagpur","aurangabad","shirdi","mumbai"]),
-("expressway","Delhi-Mumbai Expressway",["delhi","gurugram","kota","ratlam","vadodara","surat","mumbai"]),
-("expressway","Ahmedabad-Vadodara Expressway",["ahmedabad","vadodara"]),
-("expressway","Bengaluru-Mysuru Expressway",["bengaluru","mysuru"]),
-("expressway","Delhi-Meerut Expressway",["delhi","ghaziabad","meerut"]),
-]
-AIR = [("delhi","mumbai"),("delhi","bengaluru"),("mumbai","bengaluru"),("delhi","hyderabad"),("delhi","kolkata"),
- ("mumbai","hyderabad"),("delhi","chennai"),("mumbai","chennai"),("bengaluru","kolkata"),("delhi","pune"),("delhi","ahmedabad"),
- ("delhi","panaji"),("mumbai","panaji"),("delhi","srinagar"),("delhi","lucknow"),("delhi","patna"),("delhi","guwahati"),
- ("kolkata","guwahati"),("bengaluru","kochi"),("chennai","kolkata"),("delhi","leh"),("kolkata","port-blair"),("chennai","port-blair"),
- ("mumbai","kolkata"),("bengaluru","pune"),("delhi","kochi"),("hyderabad","chennai"),("bengaluru","hyderabad")]
-routes = []
-for k,n,cs in RT:
-    routes.append({"id":f"{k}-{slug(n)}","kind":k,"name":n,"cities":cs})
-for a,b in AIR:
-    routes.append({"id":f"air-{a}-{b}","kind":"air","cities":[a,b]})
-
-# routes.json is built by pipeline/build_rail.py and pipeline/build_routes.py; the RT/AIR lists above are the
-# original placeholder routes and are no longer written.
+# routes.json is built by pipeline/build_rail.py and pipeline/build_routes.py, not here.
 for name,obj in [("wonders",wonders),("resources",resources),("infra",infra)]:
     json.dump(obj, open(D+name+".json","w"), ensure_ascii=False, indent=1)
     print(name, len(obj))

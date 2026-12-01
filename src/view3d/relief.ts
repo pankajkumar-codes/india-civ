@@ -16,7 +16,6 @@ function bytesOf(b64: string): Uint8Array {
   return u;
 }
 
-const t0 = performance.now();
 const raw = bytesOf(reliefB64.trim());
 const hl = raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24);
 const H: Header = JSON.parse(new TextDecoder().decode(raw.subarray(4, 4 + hl)));
@@ -68,8 +67,6 @@ export const lakeCov = undeltaPlanar(blob("lake"), RW);
 export const cover = undelta(blob("cover"), RCW, 4);
 
 const Q = H.q, OFF = H.off;
-/** time spent decoding the raster at import (ms) */
-export const RELIEF_DECODE_MS = performance.now() - t0;
 /** metres of a height code */
 export const codeM = (c: number) => c * Q - OFF;
 

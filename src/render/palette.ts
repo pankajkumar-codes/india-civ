@@ -26,8 +26,11 @@ set(Terrain.OutsideLand, "#8e8a7c");
 export const rgb = (c: RGB, a = 1) => (a >= 1 ? `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})` : `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`);
 export const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 export const shade = (c: RGB, f: number): RGB => (f >= 0 ? mix(c, [255, 255, 255], f) : mix(c, [0, 0, 0], -f));
+// parsed colour stops, keyed by the stops array (lenses pass the same array for every cell)
+const rampRgb = new WeakMap<string[], RGB[]>();
 export function ramp(stops: string[], t: number): RGB {
-  t = Math.max(0, Math.min(1, t)); const cs = stops.map(hexToRgb);
+  t = Math.max(0, Math.min(1, t));
+  let cs = rampRgb.get(stops); if (!cs) { cs = stops.map(hexToRgb); rampRgb.set(stops, cs); }
   const f = t * (cs.length - 1), i = Math.min(cs.length - 2, Math.floor(f));
   return mix(cs[i], cs[i + 1], f - i);
 }
