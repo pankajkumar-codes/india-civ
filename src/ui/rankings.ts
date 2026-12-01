@@ -16,12 +16,12 @@ type CityT = (typeof cities)[number]; type StateT = (typeof states)[number]; typ
 const CM: Metric[] = [
   { k: "pop", label: "Population", get: (c: CityT) => c.population, fmt: fmtBig, color: "#c4553a" },
   { k: "gdp", label: "Economy est. (₹ cr)", get: (c: CityT) => c.counts?.gold ?? undefined, fmt: (v: number) => "₹" + n0(v) + " cr", color: "#d4a017" },
-  { k: "gold", label: "Gold yield", get: (c: CityT) => c.yields.gold, fmt: n0, color: "#d4a017" },
-  { k: "science", label: "Science", get: (c: CityT) => c.yields.science, fmt: n0, color: "#3d7fc4" },
-  { k: "culture", label: "Culture", get: (c: CityT) => c.yields.culture, fmt: n0, color: "#9b59b6" },
-  { k: "faith", label: "Faith", get: (c: CityT) => c.yields.faith, fmt: n0, color: "#b8a77a" },
-  { k: "production", label: "Production", get: (c: CityT) => c.yields.production, fmt: n0, color: "#b5653a" },
-  { k: "food", label: "Food", get: (c: CityT) => c.yields.food, fmt: n0, color: "#6aa84f" },
+  { k: "gold", label: "Gold score /30", get: (c: CityT) => c.yields.gold, fmt: n0, color: "#d4a017" },
+  { k: "science", label: "Science score /30", get: (c: CityT) => c.yields.science, fmt: n0, color: "#3d7fc4" },
+  { k: "culture", label: "Culture score /30", get: (c: CityT) => c.yields.culture, fmt: n0, color: "#9b59b6" },
+  { k: "faith", label: "Faith score /30", get: (c: CityT) => c.yields.faith, fmt: n0, color: "#b8a77a" },
+  { k: "production", label: "Production score /30", get: (c: CityT) => c.yields.production, fmt: n0, color: "#b5653a" },
+  { k: "food", label: "Food score /30", get: (c: CityT) => c.yields.food, fmt: n0, color: "#6aa84f" },
 ] as unknown as Metric[];
 const SM: Metric[] = [
   { k: "gsdp", label: "GSDP", get: (s: StateT) => s.gsdpUsdBn, fmt: (v: number) => "$" + n1(v) + " bn", color: "#d4a017" },

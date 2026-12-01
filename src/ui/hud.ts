@@ -37,9 +37,10 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
     food: ["Food: farm output", "What India's farms, livestock, forests and fisheries produce in a year, in US dollars."],
     prod: ["Production: industry output", "What India's mines, factories, power plants and construction produce in a year, in US dollars."],
     gold: ["Gold: the whole economy (GDP)", "The value of everything India produces in a year, in US dollars."],
-    sci: ["Science: top institutes", "Number of IITs and IIMs, India's leading technology and management institutes."],
-    cult: ["Culture: World Heritage Sites", "Number of UNESCO World Heritage Sites in India."],
-    faith: ["Faith: holy places", "Number of sacred sites on the map: holy-city districts, temple wonders and historic temples and Buddhist sites."],
+    // India-wide counts, named apart from the cities' Science / Culture / Faith scores (1-30), which measure something else (#81)
+    sci: ["IITs & IIMs", "How many IITs and IIMs India has, its leading technology and management institutes. A count for all India, not a city's Science score (out of 30)."],
+    cult: ["Heritage sites", "How many UNESCO World Heritage Sites India has. A count for all India, not a city's Culture score (out of 30)."],
+    faith: ["Sacred sites", "How many sacred sites the map marks: holy-city districts, temple wonders and historic temple and Buddhist sites. A count, not a city's Faith score (out of 30), which comes from places of worship."],
   };
   const stat = (key: string, icon: string, label: string, val: string, title: string, opt = false) =>
     `<div class="stat${opt ? " opt" : ""}" data-stat="${key}" data-src="${esc(title)}" tabindex="0" role="button" aria-describedby="statTip" aria-label="${esc((NAME[key]?.[0] ?? label) + ". " + (NAME[key]?.[1] ?? "") + " " + title)}">${icon}<span class="lbl">${label}</span><b>${val}</b></div>`;
@@ -50,9 +51,9 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
     stat("food", YI("#6aa84f", "F"), "Food", "$" + fmtBig(t.agri), `Food: agriculture & allied GVA — each state's GSDP × its farm share (${t.secVintage}, approx.)`) +
     stat("prod", YI("#b5653a", "P"), "Prod", "$" + fmtBig(t.ind), `Production: industry GVA (mining, manufacturing, power, construction) — GSDP × industry share (approx.)`) +
     stat("gold", YI("#d4a017", "G"), "Gold", "$" + fmtBig(t.gdp), t.liveGdp ? `Gold: national GDP ${t.liveGdp.year ?? ""}, current USD: World Bank (${t.liveGdp.code ?? "NY.GDP.MKTP.CD"}), refreshed automatically ${fmtDate(liveNational?.fetchedAt)}` : `Gold: national GDP as the sum of state GSDPs, nominal USD (${gsdpSrc})`) +
-    stat("sci", YI("#3d7fc4", "S"), "Science", `${t.iit + t.iim}`, `Science: ${t.iit} Indian Institutes of Technology + ${t.iim} Indian Institutes of Management`, true) +
-    stat("cult", YI("#9b59b6", "C"), "Culture", String(t.whs), `Culture: UNESCO World Heritage Sites counted by state`, true) +
-    stat("faith", YI("#efe6cc", "✦", "#6a4a22"), "Faith", String(t.holy), "Faith: holy cities' sacred districts, temple wonders and historic temple & Buddhist sites on the map", true);
+    stat("sci", YI("#3d7fc4", "S"), "IITs & IIMs", `${t.iit + t.iim}`, `${t.iit} Indian Institutes of Technology + ${t.iim} Indian Institutes of Management`, true) +
+    stat("cult", YI("#9b59b6", "C"), "Heritage sites", String(t.whs), `UNESCO World Heritage Sites, counted by state`, true) +
+    stat("faith", YI("#efe6cc", "✦", "#6a4a22"), "Sacred sites", String(t.holy), "Holy cities' sacred districts, temple wonders and historic temple & Buddhist sites on the map", true);
   // Responsive top bar: hide the lowest-priority chips (right-most first) until the rest fit without clipping.
   const statsEl = $("stats");
   const fitStats = () => {

@@ -152,7 +152,8 @@ const SECTIONS: Sec[] = [
       <li><i class="yico" style="background:#efe6cc;color:#6a4a22">✦</i><b>Faith</b> — places of worship.</li>
     </ul>
     <h3>City yields: real counts, one rule each</h3>
-    <p>Every city yield is a count for the city's Census 2011 district(s). Nothing is hand-set. Tap a yield in a city's panel to see the count, its parts, the source and year, and the arithmetic of the 1–30 scale.</p>
+    <p>Every city yield is a count for the city's Census 2011 district(s). Nothing is hand-set. A city shows it as a <b>score out of 30</b> (log scale of the count). Tap a yield in a city's panel to see the count, its parts, the source and year, and the arithmetic of the 1–30 scale.</p>
+    <p>The top bar shows <b>India-wide counts</b> instead, under their own names so they are not read as scores: <b>IITs &amp; IIMs</b> (number of institutes), <b>Heritage sites</b> (UNESCO World Heritage Sites) and <b>Sacred sites</b> (holy-city districts, temple wonders and historic temple and Buddhist sites on the map). A single city's Faith score can be higher than India's Sacred sites count because they measure different things.</p>
     <table class="atable"><thead><tr><th>Yield</th><th>Rule</th><th>Year</th></tr></thead><tbody>
       ${YKEYS.map((k) => `<tr><td><b>${k[0].toUpperCase() + k.slice(1)}</b></td><td>${esc(YIELD_RULE[k])}</td><td>${YIELD_YEAR[k]}</td></tr>`).join("")}
     </tbody></table>

@@ -728,6 +728,7 @@ html.touch #app { touch-action: pan-x pan-y; }
 .ydh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ydh .yi { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 12px; }
 .ydh b { font-family: var(--serif); font-size: 17px; }
+.ydh .yof { font-family: var(--sans); font-size: 12px; font-weight: normal; color: var(--ink2); }
 .ydh .ydr { font-size: 12px; color: var(--ink2); margin-left: auto; }
 .ydw { font-size: 13px; line-height: 1.45; margin: 6px 0 8px; }
 .ydt { width: 100%; border-collapse: collapse; font-size: 13px; }
