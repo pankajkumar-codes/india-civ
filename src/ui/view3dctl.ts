@@ -25,6 +25,16 @@ export function init3D(opts: { colors: () => { css: string[] }; select: (sel: { 
   on("lens", () => applyLens()); on("legendRange", () => applyLens()); on("elYear", () => applyLens());
   window.addEventListener("resize", () => { handle?.resize(); syncCenter(); });
   on("select", () => { syncCenter(); if (!app.selection) handle?.clearFocus(); });
+  on("layers", () => applyTransport());
+}
+/** the route types ticked in the 2D Layers panel: 3D drapes these and no others (#72) */
+const routesOn = () => ({ rail: !!app.layers.rail, roads: !!app.layers.roads, expressway: !!app.layers.expressway });
+/** a route layer changed while in 3D: show or hide it there too (highways wait for the road network if it is still loading) */
+function applyTransport() {
+  if (!handle) return;
+  const on = routesOn(), h = handle;
+  h.setTransport(on);
+  if (on.roads) void loadRoads().then(() => { if (handle === h) h.setTransport(routesOn()); });
 }
 /** keep the 3D camera's target in the part of the screen the info panel / bottom sheet leaves visible */
 function syncCenter() {
@@ -47,8 +57,9 @@ export async function enter3D() {
   if (app.view3d || loading) return;
   loading = true; const btn = $("btn3d"); btn.classList.add("busy"); btn.textContent = "3D…";
   try {
-    // 3D drapes highways too; roads normally arrived long ago, and otherwise load alongside the 3D code (#49)
-    const [mod] = await Promise.all([import("../view3d/index"), loadRoads()]);
+    // 3D drapes the routes ticked in Layers (#72). Highways only when Roads is on: then they normally arrived long ago,
+    // and otherwise load alongside the 3D code (#49); with Roads off, opening 3D neither waits for them nor builds them
+    const [mod] = await Promise.all([import("../view3d/index"), app.layers.roads ? loadRoads() : Promise.resolve()]);
     saved = { cx: app.cx, cy: app.cy, s: app.s };
     if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
     const box = $("view3d"); box.hidden = false;
@@ -61,6 +72,7 @@ export async function enter3D() {
       focusCity: app.selection?.kind === "city" ? app.selection.id : undefined,
       focusPlace: fp && !AREA.has(fp.kind) ? fp : undefined,
       restoreView,
+      transport: routesOn(),
       onSelectCity: (id) => selectFn?.({ kind: "city", id }),
       onSelectHex: (c, r) => { const i = idx(c, r); const d = districtIdOf(districtIdx[i]); if (d) selectFn?.({ kind: "district", id: d }); },
       onExit: () => exit3D(),

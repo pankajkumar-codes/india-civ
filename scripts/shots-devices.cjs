@@ -40,7 +40,8 @@ const views = [
   // desktop data layers
   { name: "51-rail-network", hash: "#x=-400&y=-300&z=0.55" },
   { name: "52-air-routes", hash: INDIA, act: (p) => layer(p, "air") },
-  { name: "53-3d-rail-roads", hash: "#x=-500&y=-400&z=1.6", act: to3d },
+  // 3D drapes only the routes ticked in Layers (#72): tick highways and expressways for this one
+  { name: "53-3d-rail-roads", hash: "#x=-500&y=-400&z=1.6", act: async (p) => { await layer(p, "roads"); await layer(p, "expressway"); await to3d(p); } },
   { name: "57-yield-breakdown", hash: "#sel=city:patna", act: (p) => p.click("[data-yield=food]") },
   { name: "54-3d-taj-yamuna", dev: { viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1 }, query: "?debug", hash: "#x=-348&y=-573&z=1.6", act: async (p) => { await to3d(p); await p.evaluate(() => window.__hooks.flyTo(78.042, 27.175, 2.5)); await p.waitForTimeout(6000); } },
   { name: "55-3d-city-districts", dev: { viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1 }, hash: "#sel=city:patna", act: to3d },
