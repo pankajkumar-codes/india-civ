@@ -62,9 +62,11 @@ Dev helpers (they need Playwright):
 
 ```sh
 node scripts/shots.cjs [outdir] [name-filter…]           # docs/screens views 01-49, 51 and 65-82, from dist/index.html
-node scripts/shots-devices.cjs [outdir] [name-filter…]   # views 50-64, city-yield-breakdown, 3d-mobile-iphone, m-* devices, adv-* dashboards
+node scripts/shots-devices.cjs [outdir] [name-filter…]   # views 50 and 52-64, city-yield-breakdown, 3d-mobile-iphone, m-* devices, adv-* dashboards
 node scripts/perf.cjs                                    # pan frame-time benchmark at three zoom levels
 ```
+
+Both scripts write `51-rail-network.png` with different cameras. The committed image is the `shots.cjs` view, so run `shots-devices.cjs` first or give it name filters that leave 51 out.
 
 The other `3d-*` images and `adv-linking.png` come from the standalone dev harnesses, not the app: `src/view3d/dev.html` (`?cam=x,y,dist,pitch,azimuth`, `?t=` time of day) and `src/ui/advisors/dev.html` (`?adv=`). Open them with `npm run dev` and capture by hand. Both scripts exit non-zero and keep the committed file when a view fails.
 
