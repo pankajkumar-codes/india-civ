@@ -428,6 +428,11 @@ try {
     check(p2.panel === "" && p2.lens === null && p2.mode === "history", `a pasted link without a place or lens closes the panel and returns to terrain (${JSON.stringify(p2)}, #67)`);
     const p3 = await paste("#x=0.0&y=0.0&z=0.3000");
     check(p3.mode === null, `a pasted link without a mode returns to the map (${JSON.stringify(p3)}, #67)`);
+    const advOpen = () => page.evaluate(() => { const a = document.querySelector(".adv"); return !!a && !a.hidden && a.getClientRects().length > 0; });
+    await page.evaluate(() => { location.hash = "#x=0.0&y=0.0&z=0.3000&adv=people"; }); await page.waitForTimeout(2500);
+    const opened = await advOpen();
+    await page.evaluate(() => { location.hash = "#x=0.0&y=0.0&z=0.3000"; }); await page.waitForTimeout(1200);
+    check(opened && !(await advOpen()), `a pasted link opens the advisor it names, and one without an advisor closes it (${opened}, #67)`);
     await ctx.close();
   }
 } catch (e) {

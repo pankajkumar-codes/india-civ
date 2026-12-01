@@ -4,7 +4,7 @@ import { app } from "../state";
 import { lensById } from "../render/lens";
 import { $, esc } from "./hud";
 import { toast } from "./view3dctl";
-import { readHash, hashAdvisor } from "./hash";
+import { readHash, applyHashAdvisor } from "./hash";
 import { dialogFocus } from "./a11y";
 
 let shot = "";
@@ -51,7 +51,7 @@ function goToCode() {
   if (!/(^|&)(x|lens|sel|mode|adv)=/.test(code)) { toast("That does not look like a view code (it starts with #x=…)."); return; }
   history.replaceState(null, "", "#" + code); $("share").hidden = true;
   readHash();
-  const adv = hashAdvisor(); if (adv !== null) window.dispatchEvent(new CustomEvent("open-advisor", { detail: adv }));
+  applyHashAdvisor();
 }
 async function copyImage() {
   try {

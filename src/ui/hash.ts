@@ -25,6 +25,12 @@ export function hashAdvisor(): string | null {
   const v = new URLSearchParams(location.hash.slice(1)).get("adv");
   return v === null ? null : v === "council" ? "" : v;
 }
+/** after readHash: open the advisor the link names, or close an open one when it names none (app.ts listens) */
+export function applyHashAdvisor() {
+  const adv = hashAdvisor();
+  if (adv !== null) window.dispatchEvent(new CustomEvent("open-advisor", { detail: adv }));
+  else if (app.advisor !== null) window.dispatchEvent(new Event("close-advisor"));
+}
 export function readHash(): boolean {
   const h = location.hash.slice(1); if (!h) return false;
   const p = new URLSearchParams(h); applying = true;
@@ -41,6 +47,7 @@ export function readHash(): boolean {
     // lands where it would in a new tab (#67); at boot these are already the defaults
     const lens = p.get("lens"), lensOk = !!lens && hasLens(lens), want = lensOk ? lens! : "terrain", lensChanged = want !== app.lens;
     app.lens = want;
+    if (lensChanged) { app.legendRange = null; app.previewRange = null; } // a legend filter belongs to the old lens, as in setLens
     if (yearChanged && !lensChanged) emit("elYear");
     if (lensOk || lensChanged || yearChanged) emit("lens");
     const mode = p.get("mode"); if (mode === "history") { app.mode = "history"; const yr = parseInt(p.get("year") ?? "", 10); if (isFinite(yr)) { app.year = Math.max(YEAR_MIN, Math.min(YEAR_MAX, yr)); app.yearTouched = true; } emit("mode"); emit("year"); }
