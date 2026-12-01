@@ -17,6 +17,7 @@ import { follow3D } from "./view3dctl";
 import type { Focus3D } from "../view3d/index";
 import { panelInsets } from "./mobile";
 import { isPhone } from "./device";
+import { makeOperable, activateOnKey } from "./a11y";
 import { ehParties, aeHistory, lsHistory } from "../core/elhist";
 import { pcAtCell, pcsInCells, parties, seatsBy, monsoonAt, monsoonState, monsoonInfo, pm25At, pm25State, pm25Info, cropsAt, cropsState, cropsInfo, motherTongueAt, digitalState, groundwaterAt, groundwaterState, groundwaterInfo, gwCategory, migrationAt, migrationState, migrationInfo, type Pc } from "../core/layers";
 import { N } from "../core/world";
@@ -54,13 +55,22 @@ export function initPanel() {
     const cmp = t.closest<HTMLElement>("[data-compare]"); if (cmp) { const [k, id] = cmp.dataset.compare!.split(":"); openCompare(k as "state" | "city", id); return; }
     const yr = t.closest<HTMLElement>("[data-year]"); if (yr) { app.yearTouched = true; app.year = parseInt(yr.dataset.year!, 10); if (app.mode !== "history") { app.mode = "history"; emit("mode"); } emit("year"); }
   });
+  activateOnKey(panel());
 }
 
 let keepZoomForHex = false;
 export function select(sel: Selection, fly = true) {
   if (!sel || sel.kind !== "city" || openYield?.city !== sel.id) openYield = null;
   app.selection = sel; emit("select");
-  if (!sel) { panel().hidden = true; return; }
+  if (!sel) {
+    // closing from the keyboard: hand focus to search, the keyboard way back into places, not to the top of the page
+    // (after the current key handler, since Escape blurs whatever has focus). The phone layout hides the search field
+    // until its button opens it, so focus that button there.
+    const kb = !!panel().querySelector(":focus-visible");
+    panel().hidden = true;
+    if (kb) queueMicrotask(() => { const s = $("search"); (s.getClientRects().length ? s : $("btnSearch")).focus(); });
+    return;
+  }
   if (fly && app.view3d) { const f = selFocus(sel); if (f) follow3D(f); }
   else if (fly) {
     const p = selPos(sel);
@@ -129,7 +139,7 @@ function selPos(sel: NonNullable<Selection>): [number, number] | null {
 }
 
 function header(title: string, epi?: string, meta?: string, icon?: string) {
-  return `<div class="ph"><h2>${icon ? `<img src="${icon}" width="26" height="26" alt="">` : ""}${esc(title)}</h2>${epi ? `<div class="epi">${esc(epi)}</div>` : ""}${meta ? `<div class="meta">${meta}</div>` : ""}<button class="close" title="Close (Esc)">✕</button></div>`;
+  return `<div class="ph"><h2>${icon ? `<img src="${icon}" width="26" height="26" alt="">` : ""}${esc(title)}</h2>${epi ? `<div class="epi">${esc(epi)}</div>` : ""}${meta ? `<div class="meta">${meta}</div>` : ""}<button class="close" title="Close (Esc)" aria-label="Close">✕</button></div>`;
 }
 const kv = (rows: [string, string][]) => `<dl class="kv">${rows.filter((r) => r[1] && r[1] !== "—").map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
 const bars = (rows: { label: string; v: number; color?: string }[], unit = "%", max?: number) => {
@@ -139,9 +149,9 @@ const bars = (rows: { label: string; v: number; color?: string }[], unit = "%", 
 const chips = (arr?: string[]) => (arr && arr.length ? `<div class="chips">${arr.map((a) => `<span class="chip">${esc(a)}</span>`).join("")}</div>` : `<div class="muted">No entries yet.</div>`);
 function nearby(p: [number, number], km: number, exclude?: string) {
   const items: { d: number; html: string }[] = [];
-  for (const w of wonders) { const d = dist(p, projectLonLat(w.lon, w.lat)); if (d < km && w.id !== exclude) items.push({ d, html: `<li class="link" data-sel="wonder:${esc(w.id)}"><img src="${badgeURL(w.kind, "#6a2a5a", 22, "diamond")}" alt="">${esc(w.name)}<span class="r">${Math.round(d)} km</span></li>` }); }
-  for (const r of resources) { const d = dist(p, projectLonLat(r.lon, r.lat)); if (d < km) items.push({ d: d + 0.1, html: `<li class="link" data-sel="resource:${esc(r.id)}"><img src="${badgeURL(r.kind, RESOURCE_COLOR[r.kind] ?? "#777")}" alt="">${esc(r.label || cap(r.kind))}<span class="r">${Math.round(d)} km</span></li>` }); }
-  for (const pk of nature.parks) { const d = dist(p, projectLonLat(pk.lon, pk.lat)); if (d < km && pk.id !== exclude) items.push({ d: d + 0.2, html: `<li class="link" data-sel="park:${esc(pk.id)}"><img src="${badgeURL(pk.kind, PARK_COLOR[pk.kind] ?? "#2f7a3a")}" alt="">${esc(pk.name)}<span class="r">${Math.round(d)} km</span></li>` }); }
+  for (const w of wonders) { const d = dist(p, projectLonLat(w.lon, w.lat)); if (d < km && w.id !== exclude) items.push({ d, html: `<li><button type="button" class="link" data-sel="wonder:${esc(w.id)}"><img src="${badgeURL(w.kind, "#6a2a5a", 22, "diamond")}" alt="">${esc(w.name)}<span class="r">${Math.round(d)} km</span></button></li>` }); }
+  for (const r of resources) { const d = dist(p, projectLonLat(r.lon, r.lat)); if (d < km) items.push({ d: d + 0.1, html: `<li><button type="button" class="link" data-sel="resource:${esc(r.id)}"><img src="${badgeURL(r.kind, RESOURCE_COLOR[r.kind] ?? "#777")}" alt="">${esc(r.label || cap(r.kind))}<span class="r">${Math.round(d)} km</span></button></li>` }); }
+  for (const pk of nature.parks) { const d = dist(p, projectLonLat(pk.lon, pk.lat)); if (d < km && pk.id !== exclude) items.push({ d: d + 0.2, html: `<li><button type="button" class="link" data-sel="park:${esc(pk.id)}"><img src="${badgeURL(pk.kind, PARK_COLOR[pk.kind] ?? "#2f7a3a")}" alt="">${esc(pk.name)}<span class="r">${Math.round(d)} km</span></button></li>` }); }
   items.sort((a, b) => a.d - b.d);
   return items.slice(0, 10).map((i) => i.html).join("");
 }
@@ -155,7 +165,13 @@ function render() {
   else if (sel.kind === "district") html = districtPanel(sel.id);
   else html = miscPanel(sel);
   if (!html) { el.hidden = true; app.selection = null; return; } // unknown id (e.g. stale link): drop it
+  // a re-render replaces the focused control: keep keyboard focus on the same control, or on the new panel's close button
+  const a = document.activeElement as HTMLElement | null, had = !!a && el.contains(a);
+  const same = had ? ["data-tab", "data-dsort", "data-yield"].find((k) => a!.hasAttribute(k)) : undefined;
+  const key = same ? `[${same}="${CSS.escape(a!.getAttribute(same)!)}"]` : "";
   el.innerHTML = html; el.hidden = false;
+  makeOperable(el, "[data-sel], [data-lens]");
+  if (had) (el.querySelector<HTMLElement>(key || ".close") ?? el.querySelector<HTMLElement>(".close"))?.focus();
 }
 
 const YIELD_WHAT: Record<YKey, string> = {
@@ -236,7 +252,7 @@ function cityPanel(id: string) {
     h += `<h3>Ranks among ${cities.length} cities</h3>` + kv(Object.entries(c.ranks).map(([m, r]) => [RANK_LABEL[m] ?? m, r ? `#${r[0]} <span class="muted">of ${r[1]}</span>` : "no data"]));
   }
   if (c.peers?.length) {
-    h += `<h3>Most similar cities</h3><ul class="list">${c.peers.map((p) => { const x = cityById.get(p.id); return x ? `<li class="link" data-sel="city:${esc(x.id)}">${esc(x.name)}<span class="r">${esc(x.title ?? "")} · distance ${p.d.toFixed(2)}</span></li>` : ""; }).join("")}</ul>`;
+    h += `<h3>Most similar cities</h3><ul class="list">${c.peers.map((p) => { const x = cityById.get(p.id); return x ? `<li><button type="button" class="link" data-sel="city:${esc(x.id)}">${esc(x.name)}<span class="r">${esc(x.title ?? "")} · distance ${p.d.toFixed(2)}</span></button></li>` : ""; }).join("")}</ul>`;
     h += `<details class="rule"><summary>The rule</summary><p>${esc(PEER_RULE)}</p></details>`;
   }
   const g = cityGeoById.get(id);
@@ -263,12 +279,12 @@ function statePanel(id: string) {
       ["Per capita", s.perCapitaUsd ? `$${n0(s.perCapitaUsd)}` : "—"], ["Urban", s.urbanPct ? `${n1(s.urbanPct)}%` : "—"],
       ["Normal rainfall", s.rainfallMm ? `${n0(s.rainfallMm)} mm` : "—"],
     ]);
-    if (top.length) h += `<h3>Top cities</h3><ul class="list">${top.slice(0, 10).map((c) => `<li class="link" data-sel="city:${esc(c.id)}">${c.capital ? "★ " : ""}${esc(c.name)}<span class="r">${fmtBig(c.population)}</span></li>`).join("")}</ul>`;
+    if (top.length) h += `<h3>Top cities</h3><ul class="list">${top.slice(0, 10).map((c) => `<li><button type="button" class="link" data-sel="city:${esc(c.id)}">${c.capital ? "★ " : ""}${esc(c.name)}<span class="r">${fmtBig(c.population)}</span></button></li>`).join("")}</ul>`;
     const res = resources.filter((r) => stateOfLL(r.lon, r.lat) === id);
     if (res.length) h += `<h3>Resources</h3><div class="chips">${[...new Set(res.map((r) => r.kind))].map((k) => `<span class="chip"><img src="${badgeURL(k, RESOURCE_COLOR[k] ?? "#777", 14)}" style="width:14px;height:14px;vertical-align:-2px" alt=""> ${cap(k)}</span>`).join("")}</div>`;
     const inf = infra.filter((r) => stateOfLL(r.lon, r.lat) === id);
     h += stateLayers(id);
-    if (inf.length) h += `<h3>Infrastructure</h3><ul class="list">${inf.slice(0, 12).map((f) => `<li class="link" data-sel="infra:${esc(f.id)}"><img src="${badgeURL(f.kind, INFRA_COLOR[f.kind] ?? "#556", 22, "diamond")}" alt="">${esc(f.name)}<span class="r">${cap(f.kind)}</span></li>`).join("")}</ul>`;
+    if (inf.length) h += `<h3>Infrastructure</h3><ul class="list">${inf.slice(0, 12).map((f) => `<li><button type="button" class="link" data-sel="infra:${esc(f.id)}"><img src="${badgeURL(f.kind, INFRA_COLOR[f.kind] ?? "#556", 22, "diamond")}" alt="">${esc(f.name)}<span class="r">${cap(f.kind)}</span></button></li>`).join("")}</ul>`;
   }
   if (stateTab === "people") {
     if (s) h += kv([["Literacy (2011)", s.literacy ? `${n1(s.literacy)}%` : "—"], ["Sex ratio", s.sexRatio ? `${n0(s.sexRatio)} ♀ / 1000 ♂` : "—"], ["Urban population", s.urbanPct ? `${n1(s.urbanPct)}%` : "—"]]);
@@ -327,7 +343,7 @@ function miscPanel(sel: NonNullable<Selection>) {
         tr = [f.kind === "airport" ? "Passengers" : "Cargo", `${best.value.toLocaleString("en-IN")} ${esc(best.unit)} · #${rk} of ${same.length} on the map <span class="muted">(${esc(best.vintage)})</span>`]; } }
     return header(f.name, INFRA_LABEL[f.kind] ?? cap(f.kind), stateNameLL(f.lon, f.lat), badgeURL(f.kind, INFRA_COLOR[f.kind] ?? "#556", 26, "diamond")) +
       `<div class="pb"><p class="blurb">${esc(INFRA_INFO[f.kind] ?? "")}</p>${kv([["Type", esc(INFRA_LABEL[f.kind] ?? cap(f.kind))], ...(tr ? [tr] : []), ["Capacity", f.capacity ? esc(f.capacity) : "—"], ["State", stateNameLL(f.lon, f.lat) || "—"], ["Nearest city", nc ? `<a data-sel="city:${esc(nc.c.id)}" style="cursor:pointer;color:#6a3a10">${esc(nc.c.name)}</a> (${Math.round(nc.d)} km)` : "—"], ["Coordinates", `${f.lat.toFixed(2)}°N, ${f.lon.toFixed(2)}°E`]])}
-      <h3>Other ${esc(INFRA_LABEL[f.kind] ?? f.kind)}s</h3><ul class="list">${infra.filter((x) => x.kind === f.kind && x.id !== f.id).slice(0, 12).map((x) => `<li class="link" data-sel="infra:${esc(x.id)}">${esc(x.name)}<span class="r">${stateNameLL(x.lon, x.lat)}</span></li>`).join("") || "<li class='muted'>—</li>"}</ul></div>`;
+      <h3>Other ${esc(INFRA_LABEL[f.kind] ?? f.kind)}s</h3><ul class="list">${infra.filter((x) => x.kind === f.kind && x.id !== f.id).slice(0, 12).map((x) => `<li><button type="button" class="link" data-sel="infra:${esc(x.id)}">${esc(x.name)}<span class="r">${stateNameLL(x.lon, x.lat)}</span></button></li>`).join("") || "<li class='muted'>—</li>"}</ul></div>`;
   }
   if (sel.kind === "resource") {
     const r = resources.find((x) => x.id === sel.id); if (!r) return "";
@@ -337,7 +353,7 @@ function miscPanel(sel: NonNullable<Selection>) {
     return header(r.label ? `${info?.name ?? cap(r.kind)} · ${r.label}` : info?.name ?? cap(r.kind), `${info?.cat ?? "Bonus"} resource`, stateNameLL(r.lon, r.lat), badgeURL(r.kind, RESOURCE_COLOR[r.kind] ?? "#777", 26)) +
       `<div class="pb">${info ? `<p class="blurb">${esc(info.desc)}</p>` : ""}${kv([["Resource", esc(info?.name ?? cap(r.kind))], ["Producing region", r.label ? esc(r.label) : "—"], ["State", stateNameLL(r.lon, r.lat) || "—"], ["Nearest city", nc ? `<a data-sel="city:${esc(nc.c.id)}" style="cursor:pointer;color:#6a3a10">${esc(nc.c.name)}</a> (${Math.round(nc.d)} km)` : "—"], ["Coordinates", `${r.lat.toFixed(2)}°N, ${r.lon.toFixed(2)}°E`]])}
       <h3>Where else (${same.length} deposits on map)</h3><div class="chips">${[...byState].sort((a, b) => b[1] - a[1]).map(([st, n]) => `<span class="chip">${st} ×${n}</span>`).join("")}</div>
-      <ul class="list" style="margin-top:6px">${same.filter((x) => x.id !== r.id).slice(0, 12).map((x) => `<li class="link" data-sel="resource:${esc(x.id)}">${esc(x.label || cap(x.kind))}<span class="r">${stateNameLL(x.lon, x.lat)}</span></li>`).join("") || "<li class='muted'>—</li>"}</ul></div>`;
+      <ul class="list" style="margin-top:6px">${same.filter((x) => x.id !== r.id).slice(0, 12).map((x) => `<li><button type="button" class="link" data-sel="resource:${esc(x.id)}">${esc(x.label || cap(x.kind))}<span class="r">${stateNameLL(x.lon, x.lat)}</span></button></li>`).join("") || "<li class='muted'>—</li>"}</ul></div>`;
   }
   if (sel.kind === "empire") {
     const e = history.empires.find((x) => x.id === sel.id); if (!e) return "";
@@ -349,7 +365,7 @@ function miscPanel(sel: NonNullable<Selection>) {
     const nc = nearestCity(m.lon, m.lat);
     return header(m.name, `${cap(m.branch)} · ${cap(m.kind)}`, stateNameLL(m.lon, m.lat), badgeURL("military", MIL_COLOR[m.branch] ?? "#4b5320", 26, "diamond")) +
       `<div class="pb">${m.blurb ? `<p class="blurb">${esc(m.blurb)}</p>` : ""}${kv([["Branch", esc(cap(m.branch))], ["Type", esc(cap(m.kind))], ["State", stateNameLL(m.lon, m.lat) || "—"], ["Nearest city", nc ? `<a data-sel="city:${esc(nc.c.id)}" class="ilink">${esc(nc.c.name)}</a> (${Math.round(nc.d)} km)` : "—"]])}
-      <h3>Others of this branch</h3><ul class="list">${military.filter((x) => x.branch === m.branch && x.id !== m.id).slice(0, 12).map((x) => `<li class="link" data-sel="military:${esc(x.id)}">${esc(x.name)}<span class="r">${stateNameLL(x.lon, x.lat)}</span></li>`).join("")}</ul>${srcCap(srcOf("military.json"))}</div>`;
+      <h3>Others of this branch</h3><ul class="list">${military.filter((x) => x.branch === m.branch && x.id !== m.id).slice(0, 12).map((x) => `<li><button type="button" class="link" data-sel="military:${esc(x.id)}">${esc(x.name)}<span class="r">${stateNameLL(x.lon, x.lat)}</span></button></li>`).join("")}</ul>${srcCap(srcOf("military.json"))}</div>`;
   }
   if (sel.kind === "hazard") {
     const ev = hazards.events.find((x) => x.id === sel.id);
@@ -361,13 +377,13 @@ function miscPanel(sel: NonNullable<Selection>) {
         `<div class="pb">${kv([["Hazard", esc(cap(z.kind))], ["Severity", `${"●".repeat(z.severity)}${"○".repeat(5 - z.severity)} (${z.severity}/5)`]])}
         <p class="muted small">Zones are simplified outlines of official hazard maps, drawn for orientation only.</p>
         <p><a class="ilink" data-lens="hz:${esc(z.kind)}">Show the ${esc(z.kind)} hazard lens</a></p>
-        ${others.length ? `<h3>Other ${esc(z.kind)} zones</h3><ul class="list">${others.map((x) => `<li class="link" data-sel="hazard:${esc(x.id)}">${esc(x.label)}<span class="r">${x.severity}/5</span></li>`).join("")}</ul>` : ""}
-        ${evs.length ? `<h3>Past ${esc(z.kind)} disasters</h3><ul class="list">${evs.map((x) => `<li class="link" data-sel="hazard:${esc(x.id)}">${esc(x.name)}<span class="r">${x.year}</span></li>`).join("")}</ul>` : ""}
+        ${others.length ? `<h3>Other ${esc(z.kind)} zones</h3><ul class="list">${others.map((x) => `<li><button type="button" class="link" data-sel="hazard:${esc(x.id)}">${esc(x.label)}<span class="r">${x.severity}/5</span></button></li>`).join("")}</ul>` : ""}
+        ${evs.length ? `<h3>Past ${esc(z.kind)} disasters</h3><ul class="list">${evs.map((x) => `<li><button type="button" class="link" data-sel="hazard:${esc(x.id)}">${esc(x.name)}<span class="r">${x.year}</span></button></li>`).join("")}</ul>` : ""}
         ${srcCap(srcOf("hazards.json: zones", "hazard"), true)}</div>`;
     }
     return header(ev.name, `${cap(ev.kind)} · ${ev.year}`, stateNameLL(ev.lon, ev.lat), badgeURL("hazard", HAZARD_COLOR[ev.kind] ?? "#7a1f1a", 26)) +
       `<div class="pb"><p class="blurb">${esc(ev.blurb)}</p>${kv([["Year", String(ev.year)], ["Deaths (approx.)", ev.deaths ? n0(ev.deaths) : "—"], ["Where", stateNameLL(ev.lon, ev.lat) || "—"]])}
-      <h3>Other ${esc(ev.kind)} disasters</h3><ul class="list">${hazards.events.filter((x) => x.kind === ev.kind && x.id !== ev.id).sort((a, b) => b.year - a.year).slice(0, 10).map((x) => `<li class="link" data-sel="hazard:${esc(x.id)}">${esc(x.name)}<span class="r">${x.year}</span></li>`).join("")}</ul>${srcCap(srcOf("hazards.json: events"), true)}</div>`;
+      <h3>Other ${esc(ev.kind)} disasters</h3><ul class="list">${hazards.events.filter((x) => x.kind === ev.kind && x.id !== ev.id).sort((a, b) => b.year - a.year).slice(0, 10).map((x) => `<li><button type="button" class="link" data-sel="hazard:${esc(x.id)}">${esc(x.name)}<span class="r">${x.year}</span></button></li>`).join("")}</ul>${srcCap(srcOf("hazards.json: events"), true)}</div>`;
   }
   return "";
 }
@@ -528,7 +544,7 @@ function districtPanel(id: string) {
   const inside = districtCities(id);
   const p = g ? [g.cx, g.cy] as [number, number] : d ? projectLonLat(d.lon, d.lat) : null;
   const near = p ? cities.filter((x) => !inside.includes(x)).map((x) => ({ x, d: dist(p, projectLonLat(x.lon, x.lat)) })).sort((a, b) => a.d - b.d).slice(0, 5) : [];
-  if (inside.length || near.length) h += `<h3>Cities</h3><ul class="list">${inside.map((x) => `<li class="link" data-sel="city:${esc(x.id)}">★ ${esc(x.name)}<span class="r">in district · ${fmtBig(x.population)}</span></li>`).join("")}${near.map(({ x, d: dd }) => `<li class="link" data-sel="city:${esc(x.id)}">${esc(x.name)}<span class="r">${Math.round(dd)} km</span></li>`).join("")}</ul>`;
+  if (inside.length || near.length) h += `<h3>Cities</h3><ul class="list">${inside.map((x) => `<li><button type="button" class="link" data-sel="city:${esc(x.id)}">★ ${esc(x.name)}<span class="r">in district · ${fmtBig(x.population)}</span></button></li>`).join("")}${near.map(({ x, d: dd }) => `<li><button type="button" class="link" data-sel="city:${esc(x.id)}">${esc(x.name)}<span class="r">${Math.round(dd)} km</span></button></li>`).join("")}</ul>`;
   const sib = districts.filter((x) => x.state === stId && x.id !== id).length;
   h += `<button class="pbtn" data-sel="state:${esc(stId)}" data-statetab="districts">All ${sib + 1} districts of ${esc(st?.name ?? stId)}</button>`;
   return h + `</div>`;
@@ -542,7 +558,7 @@ function stateDistricts(id: string) {
   const mx = Math.max(1, ...rows.map((d) => (dSort === "name" ? d.census2011?.population ?? 0 : val(d))));
   const fmt = (d: (typeof ds)[number]) => dSort === "lit" ? (d.census2011?.literacy ? n1(d.census2011.literacy) + "%" : "—") : dSort === "density" ? (d.census2011?.density ? n0(d.census2011.density) + "/km²" : "—") : (d.census2011?.population ? fmtBig(d.census2011.population) : d.formed && d.formed !== "pre-2011" ? `new ${esc(d.formed)}` : "—");
   return `<div class="dsort">Sort: ${(["pop", "density", "lit", "name"] as const).map((k) => `<button class="chip ${dSort === k ? "on" : ""}" data-dsort="${k}">${{ pop: "Population", density: "Density", lit: "Literacy", name: "A–Z" }[k]}</button>`).join("")}</div>
-    <ul class="list dlist">${rows.map((d) => { const v = dSort === "name" ? d.census2011?.population ?? 0 : val(d); return `<li class="link" data-sel="district:${esc(d.id)}"><span class="dn">${esc(d.name)}${d.formed && d.formed !== "pre-2011" ? ' <i class="newd" title="Formed after 2011">new</i>' : ""}</span><span class="mini"><i style="width:${Math.max(0, (v / mx) * 100)}%"></i></span><span class="r">${fmt(d)}</span></li>`; }).join("")}</ul>${srcCap(srcOf("District population"))}`;
+    <ul class="list dlist">${rows.map((d) => { const v = dSort === "name" ? d.census2011?.population ?? 0 : val(d); return `<li><button type="button" class="link" data-sel="district:${esc(d.id)}"><span class="dn">${esc(d.name)}${d.formed && d.formed !== "pre-2011" ? ' <i class="newd" title="Formed after 2011">new</i>' : ""}</span><span class="mini"><i style="width:${Math.max(0, (v / mx) * 100)}%"></i></span><span class="r">${fmt(d)}</span></button></li>`; }).join("")}</ul>${srcCap(srcOf("District population"))}`;
 }
 
 // ---- hex click ----
