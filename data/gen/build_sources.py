@@ -1,6 +1,8 @@
 """Write data/sources.json (SourceInfo[], src/core/types.ts): every dataset used in the app, with its vintage.
 Run: python3 data/gen/build_sources.py"""
-import json, os
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from shared_figures import INR_PER_USD
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "sources.json")
 
@@ -51,8 +53,8 @@ S = [
      "Census 2011", "https://censusindia.gov.in/", "Government of India publication (no licence stated; attribute the publisher)"),
     ("State population projections (populationProj2025)", "MoHFW / National Commission on Population, Report of the Technical Group on Population Projections 2011-2036 (2020); same values as indicators.json population_2025_proj",
      "Projection for 1 March 2025 (approx., rounded)", "https://files.givewell.org//files/DWDA%202009/Interventions/KMC/India-gov_MoH-Population-Projections_2011-2036.pdf", "Government of India publication (no licence stated; attribute the publisher)"),
-    ("State GSDP (gsdpUsdBn)", "MoSPI state-wise GSDP at current prices; RBI Handbook of Statistics on Indian States; PRS state budgets (UP, Odisha); same values as indicators.json gsdp_lakh_cr",
-     "2023-24 (converted at Rs 82.8 per US$, the FY2023-24 average used everywhere)", "https://mospi.gov.in/", "Government of India publication (no licence stated; attribute the publisher)"),
+    ("State GSDP (gsdpUsdBn)", "NSO (MoSPI) / State DES GSDP at current prices via RBI Handbook of Statistics on Indian States 2025-26 (Table 21); exchange rate from RBI Handbook of Statistics on the Indian Economy 2025-26 (Table 133); same values as indicators.json gsdp_lakh_cr",
+     f"2024-25 (Nagaland, Ladakh 2023-24; DNH&DD, Lakshadweep 2023-24 estimates); converted at Rs {INR_PER_USD} per US$, the FY2024-25 average used everywhere", "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+States", "Government of India publication (no licence stated; attribute the publisher)"),
     ("State rainfall (rainfallMm)", "India Meteorological Department normal annual rainfall by state / subdivision",
      "IMD normals (1971-2020 period)", "https://mausam.imd.gov.in/", "Government of India publication (no licence stated; attribute the publisher)"),
     ("Languages (states.json, culture.json)", "Census of India 2011 language tables (Statement 1, C-16)", "Census 2011", "https://censusindia.gov.in/", "Government of India publication (no licence stated; attribute the publisher)"),

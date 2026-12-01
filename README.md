@@ -136,7 +136,7 @@ A monthly GitHub Action re-fetches open feeds (World Bank national figures, IMD 
 | Coastline, rivers, lakes, neighbouring countries | Natural Earth 1:10m | Public domain |
 | Elevation and bathymetry | AWS Terrain Tiles (Mapzen terrarium) | Public-domain sources with required attribution ([Tilezen list](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)): "SRTM data courtesy of the U.S. Geological Survey", "GMTED2010 data courtesy of the U.S. Geological Survey", "Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration" |
 | Population, literacy, sex ratio, urbanisation, languages, religion | Census of India 2011 (Office of the Registrar General & Census Commissioner) | Government of India open data |
-| GSDP and per-capita income | MoSPI state GSDP releases, RBI Handbook of Statistics on Indian States, state economic surveys | Government of India open data |
+| GSDP and per-capita income | NSO (MoSPI) state estimates via the RBI Handbook of Statistics on Indian States 2025-26 (2024-25; Nagaland and Ladakh 2023-24); India GDP and the FY2024-25 rupee-dollar rate from the RBI Handbook of Statistics on the Indian Economy 2025-26 | Government of India open data |
 | Normal rainfall | India Meteorological Department (IMD) | Government of India open data |
 | Wonders and intangible heritage | UNESCO World Heritage Centre and ICH lists, Archaeological Survey of India | Facts only; all blurbs are original |
 | Tiger reserves, parks, biosphere reserves, wetlands | NTCA, WII / ENVIS, MoEFCC, Ramsar Sites Information Service | Facts only |
@@ -144,9 +144,15 @@ A monthly GitHub Action re-fetches open feeds (World Bank national figures, IMD 
 | Infrastructure and routes | Ministry of Ports, AAI, CEA, CWC, ISRO, Ministry of Education, PPAC, Indian Railways, NHAI / MoRTH | Facts only; Government of India publications |
 | Rail freight corridors and extra track; highways and main roads | OpenStreetMap, Geofabrik India extract (data of 29 Nov 2026) | **ODbL 1.0**. "© OpenStreetMap contributors (ODbL)". See the ODbL note below |
 | Groundwater use; migration | CGWB National Compilation on Dynamic Ground Water Resources of India 2025; Census of India 2011 table D-02 | Government of India publications |
-| State health and household indicators | NFHS-6 2023-24 and NFHS-5 2019-21 (IIPS / MoHFW) | Government of India publications |
+| State health and household indicators | NFHS-6 2023-24 and NFHS-5 2019-21 (IIPS / MoHFW; NFHS-5 for clean cooking fuel, sex ratio at birth and anaemia, which the NFHS-6 state fact sheets do not report) | Government of India publications |
 | State unemployment and women's labour force participation | MoSPI Periodic Labour Force Survey, Annual Report 2025 | Government of India publications |
-| State installed power capacity | Central Electricity Authority, 31 Aug 2026; the split by source is CEA and MNRE, 31 Mar 2024 | Government of India publications |
+| State installed power capacity | Central Electricity Authority (location-wise state tables) and MNRE state-wise renewable capacity, both 31 Oct 2026 | Government of India publications |
+| State FDI equity inflows | DPIIT Quarterly FDI Fact Sheet to March 2026 (2025-26, top 10 states) | Government of India publications |
+| State household consumption | MoSPI Household Consumption Expenditure Survey 2023-24 (HCES), Fact Sheet | Government of India publications |
+| State higher education | Ministry of Education, AISHE Final Report 2023-24 | Government of India publications |
+| State infant mortality | Office of the Registrar General, SRS Statistical Report 2024 | Government of India publications |
+| State forest cover | Forest Survey of India, India State of Forest Report 2023 (ISFR 2023) | Government of India publications |
+| State port cargo | Ministry of Ports, Shipping and Waterways (Transport Research Wing), cargo handled at major and non-major ports, 2025-26 | Government of India publications |
 | Mother tongue by district | Census of India 2011 table C-16, via the saketlab/censusindia package | Government of India open data; package MIT |
 | Crop production by district | Directorate of Economics & Statistics (MoA&FW) Crops APY 2022-23, via Bharatnomy-in/BN-DATA | Government of India open data (GODL-India) |
 | Air quality (PM2.5) | ACAG / Washington University in St. Louis, SatPM V6.GL.03, annual mean 2024 | **CC BY 4.0**. Cite Shen et al. (satpm.org) |
@@ -163,7 +169,7 @@ A monthly GitHub Action re-fetches open feeds (World Bank national figures, IMD 
 
 **Not Survey of India data.** State lines come from DataMeet and district lines from OpenStreetMap, adjusted to India's official depiction. They are not Survey of India boundaries and not an official or survey-grade map.
 
-**Credit lines:** District boundaries © OpenStreetMap contributors (ODbL). India state boundaries by DataMeet India community (CC BY 4.0). Natural Earth (public domain). Terrain: AWS Terrain Tiles; SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Air routes: OpenFlights (ODbL). Statistics: Census of India 2011, NFHS-5 and NFHS-6, MoSPI (including PLFS), RBI, CEA, MNRE, IMD, ECI, LGD and DES. Air quality: ACAG SatPM (CC BY 4.0, Shen et al.). Places of worship: Overture Maps Foundation (CDLA-Permissive-2.0). National figures: World Bank (CC BY 4.0). Heritage and nature: UNESCO, ASI, NTCA, MoEFCC and Ramsar.
+**Credit lines:** District boundaries © OpenStreetMap contributors (ODbL). India state boundaries by DataMeet India community (CC BY 4.0). Natural Earth (public domain). Terrain: AWS Terrain Tiles; SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Air routes: OpenFlights (ODbL). Statistics: Census of India 2011, NFHS-5 and NFHS-6, MoSPI (including PLFS and HCES 2023-24), RBI (Handbooks of Statistics on Indian States and on the Indian Economy, 2025-26), CEA and MNRE (31 Oct 2026), DPIIT (FDI 2025-26), Ministry of Education (AISHE 2023-24), Office of the Registrar General (SRS 2024), Forest Survey of India (ISFR 2023), MoPSW (port cargo 2025-26), IMD, ECI, LGD and DES. Air quality: ACAG SatPM (CC BY 4.0, Shen et al.). Places of worship: Overture Maps Foundation (CDLA-Permissive-2.0). National figures: World Bank (CC BY 4.0). Heritage and nature: UNESCO, ASI, NTCA, MoEFCC and Ramsar.
 
 ## Disclaimer
 

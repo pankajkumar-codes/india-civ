@@ -14,6 +14,23 @@ Tables:
     Values the sheet prints in brackets (few cases) or as * (suppressed) are left out. Manipur was not surveyed.
 
 Run: python3 data/gen/fetch_official.py   (needs pdfplumber)
+
+data/provenance/official_2026b.json (Dec 2026, issue #27) has the same per-table layout ({table, files[{url, landing?,
+retrieved, sha256, bytes, page?}], values}) but was not written by this script: the Indian government hosts it reads
+from are not reachable from the build machine, so each file was fetched in a desktop browser on 1 Dec 2026 from its
+official URL, hashed there (SHA-256 of the exact bytes) and parsed in the page (pdf.js for PDFs, the XLSX sheet XML
+for RBI tables), and only the parsed values were kept. Its tables:
+  - SRS Statistical Report 2024 (ORGI), Statement 46: IMR, total.
+  - ISFR 2023 (FSI): forest cover as % of geographical area (Vol. 2 state tables; India from Vol. 1 Table 2.4).
+  - AISHE Final Report 2023-24: Table 19 GER (18-23) and Table 4 colleges per lakh population (18-23).
+  - HCES 2023-24 Fact Sheet (MoSPI), Statement 7: average MPCE, rural and urban.
+  - RBI Handbook of Statistics on Indian States 2025-26: Table 21 GSDP and Table 19 per-capita NSDP, current prices.
+  - RBI Handbook of Statistics on the Indian Economy 2025-26: Table 133 (Rs per USD) and Table 1 (GDP).
+  - CEA installed capacity as on 31 Oct 2026 by mode, and MNRE state-wise RE capacity as on 31.10.2026.
+  - DPIIT quarterly FDI fact sheet to March 2026: top 10 states, FDI equity inflow by year.
+  - MoPSW cargo handled at major and non-major ports, March 2026 reports: 2024-25 and 2025-26 by port.
+To check that a published file is unchanged: python3 data/gen/fetch_official.py --verify-b
+(re-downloads each file into pipeline/cache/official/b/ and compares its size and SHA-256 with the record).
 """
 import datetime, hashlib, json, os, re, sys, urllib.request
 
@@ -186,5 +203,32 @@ def main():
         f.write("\n")
 
 
+def verify_b():
+    """Re-download every file recorded in official_2026b.json and compare size and SHA-256."""
+    recs = json.load(open(os.path.join(ROOT, "data", "provenance", "official_2026b.json"), encoding="utf-8"))
+    seen, bad = {}, 0
+    for t in recs.values():
+        for f in t["files"]:
+            seen[f["url"]] = f
+    d = os.path.join(CACHE, "b")
+    os.makedirs(d, exist_ok=True)
+    for url, f in seen.items():
+        p = os.path.join(d, hashlib.sha256(url.encode()).hexdigest()[:16] + "_" + os.path.basename(url.split("?")[0]))
+        if not os.path.exists(p):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": UA})
+                with urllib.request.urlopen(req, timeout=180) as r, open(p, "wb") as out:
+                    out.write(r.read())
+            except Exception as e:  # noqa: BLE001
+                print(f"UNREACHABLE {url}: {e}")
+                bad += 1
+                continue
+        m = meta(url, p)
+        ok = m["sha256"] == f["sha256"] and m["bytes"] == f["bytes"]
+        bad += not ok
+        print(("OK        " if ok else "CHANGED   ") + url)
+    return 1 if bad else 0
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(verify_b() if "--verify-b" in sys.argv else main())

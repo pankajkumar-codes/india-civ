@@ -1,0 +1,1604 @@
+{
+ "srs2024_imr": {
+  "table": "SRS Statistical Report 2024 (ORGI), Statement 46: infant mortality rate by sex and residence, India and States/UTs, 2024, Total column (smaller states, UTs and Himachal Pradesh: three-year period 2022-24)",
+  "files": [
+   {
+    "url": "https://censusindia.gov.in/nada/index.php/catalog/47152/download/51396/SRS_STAT_2024.pdf",
+    "retrieved": "2026-12-01",
+    "sha256": "f922a4a817e612c78a7827e4f526f69dc433d68c4af287b76d418337637c946a",
+    "bytes": 20714495,
+    "page": 171
+   }
+  ],
+  "values": {
+   "AN": 9,
+   "AP": 18,
+   "AR": 17,
+   "AS": 29,
+   "BR": 23,
+   "CH": 6,
+   "CT": 36,
+   "DH": 9,
+   "DL": 11,
+   "GA": 7,
+   "GJ": 19,
+   "HP": 11,
+   "HR": 24,
+   "IN": 24,
+   "JH": 27,
+   "JK": 14,
+   "KA": 15,
+   "KL": 8,
+   "LA": 3,
+   "LD": 3,
+   "MH": 13,
+   "ML": 31,
+   "MN": 2,
+   "MP": 35,
+   "MZ": 12,
+   "NL": 12,
+   "OR": 28,
+   "PB": 16,
+   "PY": 7,
+   "RJ": 28,
+   "SK": 7,
+   "TG": 17,
+   "TN": 11,
+   "TR": 12,
+   "UP": 35,
+   "UT": 19,
+   "WB": 16
+  }
+ },
+ "isfr2023_forest_pct": {
+  "table": "ISFR 2023 (FSI, Dec 2024): forest cover 2023 as % of geographical area. States/UTs: Volume 2, 'Table 10.x.2 Forest Cover of <State/UT>', Total row (J&K and Ladakh: % of the SoI digitized boundary area). India: Volume 1, Table 2.4, total forest cover 2023 (T) / geographical area (A)",
+  "files": [
+   {
+    "url": "https://fsi.nic.in/uploads/isfr2023/isfr_book_eng-vol-1_2023.pdf",
+    "retrieved": "2026-12-01",
+    "sha256": "09a76c890e42aabdd7607ea62b7cef523c3a1b16a76b226502a0e7918bc1a78f",
+    "bytes": 20145512,
+    "page": 85
+   },
+   {
+    "url": "https://fsi.nic.in/uploads/isfr2023/isfr_book_eng-vol-2_2023.pdf",
+    "retrieved": "2026-12-01",
+    "sha256": "86029d090ae3687a20f9353e86841959434e76b15f28a7bbc0511f853dbae344",
+    "bytes": 15294980,
+    "page": "one page per state, tables 10.x.2 (e.g. Kerala 179, A&N 369, DNH&DD 387, J&K 395, Ladakh 405, Puducherry 419)"
+   }
+  ],
+  "values": {
+   "AN": 81.62,
+   "AP": 18.46,
+   "AR": 78.67,
+   "AS": 36.1,
+   "BR": 8,
+   "CH": 21.93,
+   "CT": 41.28,
+   "DH": 37.48,
+   "DL": 13.17,
+   "GA": 61.2,
+   "GJ": 7.65,
+   "HP": 27.99,
+   "HR": 3.65,
+   "IN": 21.76,
+   "JH": 29.81,
+   "JK": 39.07,
+   "KA": 20.47,
+   "KL": 56.78,
+   "LA": 1.36,
+   "LD": 91.33,
+   "MH": 16.53,
+   "ML": 75.65,
+   "MN": 74.29,
+   "MP": 25,
+   "MZ": 85.34,
+   "NL": 73.72,
+   "OR": 33.67,
+   "PB": 3.67,
+   "PY": 9.04,
+   "RJ": 4.84,
+   "SK": 47.33,
+   "TG": 18.89,
+   "TN": 20.34,
+   "TR": 72.33,
+   "UP": 6.24,
+   "UT": 45.44,
+   "WB": 18.96
+  }
+ },
+ "aishe2324_ger": {
+  "table": "AISHE Final Report 2023-24 (Ministry of Education), Table 19: GER in higher education (18-23), based on 2011 population, all categories, total",
+  "files": [
+   {
+    "url": "https://cdnbbsr.s3waas.gov.in/s392049debbe566ca5782a3045cf300a3c/uploads/2026/07/202607131602421770.pdf",
+    "landing": "https://aishe.gov.in/aishe-final-report/",
+    "retrieved": "2026-12-01",
+    "sha256": "2f99b6cfd00c1131620be85f41ed3f57a433b81cb0ce0906dbf5ac11874b7fa9",
+    "bytes": 3924015,
+    "page": 160
+   }
+  ],
+  "values": {
+   "AN": 13.5,
+   "AP": 35.5,
+   "AR": 34.3,
+   "AS": 19.8,
+   "BR": 17.7,
+   "CH": 58.5,
+   "CT": 24.8,
+   "DH": 10.5,
+   "DL": 53,
+   "GA": 33.9,
+   "GJ": 26.3,
+   "HP": 46.4,
+   "HR": 35.1,
+   "IN": 30,
+   "JH": 19.4,
+   "JK": 21.5,
+   "KA": 41.9,
+   "KL": 41.2,
+   "LA": 11.9,
+   "LD": 7.1,
+   "MH": 36.4,
+   "ML": 29.1,
+   "MN": 30.7,
+   "MP": 29,
+   "MZ": 31.5,
+   "NL": 18.4,
+   "OR": 24.9,
+   "PB": 30.8,
+   "PY": 72.3,
+   "RJ": 29.5,
+   "SK": 42.5,
+   "TG": 46.6,
+   "TN": 52.3,
+   "TR": 22.9,
+   "UP": 26,
+   "UT": 48.5,
+   "WB": 24.6
+  }
+ },
+ "aishe2324_colleges": {
+  "table": "AISHE Final Report 2023-24 (Ministry of Education), Table 4: number of colleges per lakh population aged 18-23",
+  "files": [
+   {
+    "url": "https://cdnbbsr.s3waas.gov.in/s392049debbe566ca5782a3045cf300a3c/uploads/2026/07/202607131602421770.pdf",
+    "landing": "https://aishe.gov.in/aishe-final-report/",
+    "retrieved": "2026-12-01",
+    "sha256": "2f99b6cfd00c1131620be85f41ed3f57a433b81cb0ce0906dbf5ac11874b7fa9",
+    "bytes": 3924015,
+    "page": 88
+   }
+  ],
+  "values": {
+   "AN": 17,
+   "AP": 51,
+   "AR": 24,
+   "AS": 17,
+   "BR": 8,
+   "CH": 14,
+   "CT": 31,
+   "DH": 15,
+   "DL": 8,
+   "GA": 35,
+   "GJ": 34,
+   "HP": 51,
+   "HR": 35,
+   "IN": 32,
+   "JH": 9,
+   "JK": 20,
+   "KA": 69,
+   "KL": 50,
+   "LA": 17,
+   "LD": 60,
+   "MH": 42,
+   "ML": 21,
+   "MN": 32,
+   "MP": 28,
+   "MZ": 28,
+   "NL": 27,
+   "OR": 32,
+   "PB": 35,
+   "PY": 58,
+   "RJ": 47,
+   "SK": 25,
+   "TG": 56,
+   "TN": 44,
+   "TR": 13,
+   "UP": 31,
+   "UT": 43,
+   "WB": 16
+  }
+ },
+ "hces2324_mpce_rural": {
+  "table": "HCES 2023-24 Fact Sheet (MoSPI), Statement 7: average MPCE (Rs.) for each State/UT, rural (without imputed values of free items)",
+  "files": [
+   {
+    "url": "https://www.mospi.gov.in/sites/default/files/publication_reports/HCES%20FactSheet%202023-24.pdf",
+    "retrieved": "2026-12-01",
+    "sha256": "31d4ce93ce9396b4042d226408b6d12e4be2006e0b716a0d63995d913b13f76e",
+    "bytes": 2615083,
+    "page": 12
+   }
+  ],
+  "values": {
+   "AN": 7771,
+   "AP": 5327,
+   "AR": 5995,
+   "AS": 3793,
+   "BR": 3670,
+   "CH": 8857,
+   "CT": 2739,
+   "DH": 4311,
+   "DL": 7400,
+   "GA": 8048,
+   "GJ": 4116,
+   "HP": 5825,
+   "HR": 5377,
+   "IN": 4122,
+   "JH": 2946,
+   "JK": 4774,
+   "KA": 4903,
+   "KL": 6611,
+   "LA": 5010,
+   "LD": 6350,
+   "MH": 4145,
+   "ML": 3852,
+   "MN": 4531,
+   "MP": 3441,
+   "MZ": 5963,
+   "NL": 5155,
+   "OR": 3357,
+   "PB": 5817,
+   "PY": 7598,
+   "RJ": 4510,
+   "SK": 9377,
+   "TG": 5435,
+   "TN": 5701,
+   "TR": 6259,
+   "UP": 3481,
+   "UT": 5003,
+   "WB": 3620
+  }
+ },
+ "hces2324_mpce_urban": {
+  "table": "HCES 2023-24 Fact Sheet (MoSPI), Statement 7: average MPCE (Rs.) for each State/UT, urban (without imputed values of free items)",
+  "files": [
+   {
+    "url": "https://www.mospi.gov.in/sites/default/files/publication_reports/HCES%20FactSheet%202023-24.pdf",
+    "retrieved": "2026-12-01",
+    "sha256": "31d4ce93ce9396b4042d226408b6d12e4be2006e0b716a0d63995d913b13f76e",
+    "bytes": 2615083,
+    "page": 12
+   }
+  ],
+  "values": {
+   "AN": 10453,
+   "AP": 7182,
+   "AR": 9832,
+   "AS": 6794,
+   "BR": 5080,
+   "CH": 13425,
+   "CT": 4927,
+   "DH": 6837,
+   "DL": 8534,
+   "GA": 9726,
+   "GJ": 7175,
+   "HP": 9223,
+   "HR": 8428,
+   "IN": 6996,
+   "JH": 5393,
+   "JK": 6327,
+   "KA": 8076,
+   "KL": 7783,
+   "LA": 7533,
+   "LD": 6377,
+   "MH": 7363,
+   "ML": 7839,
+   "MN": 5945,
+   "MP": 5538,
+   "MZ": 8709,
+   "NL": 8022,
+   "OR": 5825,
+   "PB": 7359,
+   "PY": 8637,
+   "RJ": 6574,
+   "SK": 13927,
+   "TG": 8978,
+   "TN": 8165,
+   "TR": 8034,
+   "UP": 5395,
+   "UT": 7486,
+   "WB": 5775
+  }
+ },
+ "hsis_gsdp": {
+  "table": "RBI Handbook of Statistics on Indian States 2025-26 (30 Nov 2026), Table 21: GSDP at current prices, base 2011-12, Rs lakh (source NSO/MoSPI); [2023-24, 2024-25]",
+  "files": [
+   {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Publications/PDFs/0HSIS30112026_FL51CD1464EA2843638B1C96BC30BE2889.PDF",
+    "landing": "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+States",
+    "retrieved": "2026-12-01",
+    "sha256": "eba69b90de5974a53697197031e5992e1319549839836fbf3397d016e57037e6",
+    "bytes": 2796832,
+    "page": "81-82"
+   }
+  ],
+  "values": {
+   "AN": [
+    1248492,
+    1306398
+   ],
+   "AP": [
+    142389952,
+    159122618
+   ],
+   "AR": [
+    3763607,
+    4426100
+   ],
+   "AS": [
+    56928729,
+    64366669
+   ],
+   "BR": [
+    87722973,
+    99049185
+   ],
+   "CH": [
+    6244741,
+    6807260
+   ],
+   "CT": [
+    51207251,
+    56584541
+   ],
+   "DL": [
+    111364569,
+    121285106
+   ],
+   "GA": [
+    9783856,
+    11707900
+   ],
+   "GJ": [
+    245273648,
+    270351819
+   ],
+   "HP": [
+    20938538,
+    23058682
+   ],
+   "HR": [
+    108551028,
+    121395104
+   ],
+   "JH": [
+    46563801,
+    51625536
+   ],
+   "JK": [
+    23605885,
+    26235823
+   ],
+   "KA": [
+    259356675,
+    290606252
+   ],
+   "KL": [
+    113537156,
+    124853301
+   ],
+   "LA": [
+    830417,
+    null
+   ],
+   "MH": [
+    411837496,
+    462213838
+   ],
+   "ML": [
+    5322333,
+    5962563
+   ],
+   "MN": [
+    4342523,
+    5030947
+   ],
+   "MP": [
+    136242127,
+    150242761
+   ],
+   "MZ": [
+    3327673,
+    3834300
+   ],
+   "NL": [
+    3980865,
+    null
+   ],
+   "OR": [
+    82085246,
+    90305659
+   ],
+   "PB": [
+    75762650,
+    82593209
+   ],
+   "PY": [
+    4694498,
+    5216267
+   ],
+   "RJ": [
+    152206285,
+    170119020
+   ],
+   "SK": [
+    4798761,
+    5334020
+   ],
+   "TG": [
+    145538308,
+    160990236
+   ],
+   "TN": [
+    268896332,
+    311859030
+   ],
+   "TR": [
+    7823426,
+    8716994
+   ],
+   "UP": [
+    266694978,
+    302462098
+   ],
+   "UT": [
+    31497269,
+    34798131
+   ],
+   "WB": [
+    165011475,
+    181237155
+   ]
+  }
+ },
+ "hsis_pc_nsdp": {
+  "table": "RBI Handbook of Statistics on Indian States 2025-26 (30 Nov 2026), Table 19: per capita NSDP at current prices, base 2011-12, Rs (source NSO/MoSPI); [2023-24, 2024-25]",
+  "files": [
+   {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Publications/PDFs/0HSIS30112026_FL51CD1464EA2843638B1C96BC30BE2889.PDF",
+    "landing": "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+States",
+    "retrieved": "2026-12-01",
+    "sha256": "eba69b90de5974a53697197031e5992e1319549839836fbf3397d016e57037e6",
+    "bytes": 2796832,
+    "page": "77-78"
+   }
+  ],
+  "values": {
+   "AN": [
+    275648,
+    288584
+   ],
+   "AP": [
+    239311,
+    266699
+   ],
+   "AR": [
+    212363,
+    249075
+   ],
+   "AS": [
+    143852,
+    159185
+   ],
+   "BR": [
+    62204,
+    69211
+   ],
+   "CH": [
+    452994,
+    489173
+   ],
+   "CT": [
+    149781,
+    162848
+   ],
+   "DL": [
+    457708,
+    492592
+   ],
+   "GA": [
+    542341,
+    636703
+   ],
+   "GJ": [
+    299861,
+    327195
+   ],
+   "HP": [
+    234436,
+    258196
+   ],
+   "HR": [
+    319363,
+    353182
+   ],
+   "JH": [
+    106529,
+    116663
+   ],
+   "JK": [
+    139468,
+    155398
+   ],
+   "KA": [
+    346737,
+    386156
+   ],
+   "KL": [
+    281269,
+    308338
+   ],
+   "LA": [
+    242360,
+    null
+   ],
+   "MH": [
+    285290,
+    317801
+   ],
+   "ML": [
+    141195,
+    157141
+   ],
+   "MN": [
+    119967,
+    138535
+   ],
+   "MP": [
+    141756,
+    154124
+   ],
+   "MZ": [
+    234996,
+    268145
+   ],
+   "NL": [
+    154828,
+    null
+   ],
+   "OR": [
+    155125,
+    171025
+   ],
+   "PB": [
+    201062,
+    216592
+   ],
+   "PY": [
+    252164,
+    281478
+   ],
+   "RJ": [
+    167027,
+    185095
+   ],
+   "SK": [
+    585295,
+    646183
+   ],
+   "TG": [
+    346165,
+    380031
+   ],
+   "TN": [
+    313329,
+    361619
+   ],
+   "TR": [
+    169418,
+    187049
+   ],
+   "UP": [
+    98048,
+    109844
+   ],
+   "UT": [
+    232457,
+    250736
+   ],
+   "WB": [
+    150221,
+    164141
+   ]
+  }
+ },
+ "rbi_hsie_usd_inr": {
+  "table": "RBI Handbook of Statistics on the Indian Economy 2025-26 (31 Jul 2026), Table 133: exchange rate of the rupee, financial-year annual average, Rs per US dollar; [2023-24, 2024-25]",
+  "files": [
+   {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Publications/DOCs/133T_HBIE3107202637939AFB4EE946719F742BEB8AEC5E18.XLSX",
+    "landing": "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+Economy",
+    "retrieved": "2026-12-01",
+    "sha256": "a89a3c6f58cb5caf191bb0e9f9d83de8d671feaa4e7aca9931f9ba5a6f1d32fc",
+    "bytes": 14713
+   }
+  ],
+  "values": {
+   "IN": [
+    82.7897,
+    84.5756
+   ]
+  }
+ },
+ "rbi_hsie_gdp": {
+  "table": "RBI Handbook of Statistics on the Indian Economy 2025-26 (31 Jul 2026), Table 1: macro-economic aggregates at current prices, Gross Domestic Product, Rs crore, base year 2022-23; [2023-24, 2024-25 (first revised estimate)]. The same table prints 2022-23 on both bases: 2,68,90,473 crore on the 2011-12 base and 2,61,17,627 crore on the 2022-23 base (overlap2022_23)",
+  "overlap2022_23": {"base2011_12": 26890473, "base2022_23": 26117627},
+  "files": [
+   {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Publications/DOCs/1T_HBIE310720260FBAA53A59A94B94A78CB8313C150B62.XLSX",
+    "landing": "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+Economy",
+    "retrieved": "2026-12-01",
+    "sha256": "5d9d86f40d813bb094d62b05cb6c43bd5ebf686520fa960beb94b9a47ab7338b",
+    "bytes": 12282
+   }
+  ],
+  "values": {
+   "IN": [
+    28983909,
+    31807309
+   ]
+  }
+ },
+ "mnre_re_oct2026": {
+  "table": "MNRE: State-wise (location based) installed capacity of renewable power as on 31.10.2026, MW; [solar total, wind, bio-power total, small hydro, large hydro, total RE] (blank cells = 0; 'Others' row of 49.31 MW not assigned to a state)",
+  "files": [
+   {
+    "url": "https://mnre.gov.in/static/uploads/2026/11/4519bf2a3faca1ef18d71b8a267812a6.pdf",
+    "landing": "https://mnre.gov.in/documents/guidelines/physical-achievements-kzN2kTMtQWa?pageTitle=Physical-Achievements",
+    "retrieved": "2026-12-01",
+    "sha256": "1a47d414a775f7824906148f12ccec59c6c9568a92bf3bc2e3b160125244797f",
+    "bytes": 249638
+   }
+  ],
+  "values": {
+   "AN": [
+    33.14,
+    0,
+    0,
+    5.25,
+    0,
+    38.39
+   ],
+   "AP": [
+    8981.95,
+    4604.68,
+    637.52,
+    164.51,
+    3290,
+    17678.66
+   ],
+   "AR": [
+    17.12,
+    0,
+    0,
+    140.61,
+    2365,
+    2522.73
+   ],
+   "AS": [
+    892.77,
+    0,
+    8,
+    34.11,
+    346,
+    1280.88
+   ],
+   "BR": [
+    613.55,
+    0,
+    146.47,
+    70.7,
+    0,
+    830.72
+   ],
+   "CH": [
+    80.24,
+    0,
+    0,
+    0,
+    0,
+    80.24
+   ],
+   "CT": [
+    2312.71,
+    0,
+    289.92,
+    116.4,
+    120,
+    2839.03
+   ],
+   "DH": [
+    144.02,
+    0,
+    3.75,
+    0,
+    0,
+    147.77
+   ],
+   "DL": [
+    472.63,
+    0,
+    85.17,
+    0,
+    0,
+    557.8
+   ],
+   "GA": [
+    104.81,
+    0,
+    1.94,
+    0.05,
+    0,
+    106.8
+   ],
+   "GJ": [
+    36791.84,
+    17253.26,
+    140.11,
+    113.3,
+    1990,
+    56288.51
+   ],
+   "HP": [
+    390.09,
+    0,
+    10.2,
+    1013.46,
+    11571.02,
+    12984.77
+   ],
+   "HR": [
+    2946.73,
+    0,
+    335.57,
+    73.5,
+    0,
+    3355.8
+   ],
+   "IN": [
+    174547.05,
+    59529.67,
+    11882.83,
+    5189.26,
+    52314.67,
+    303463.48
+   ],
+   "JH": [
+    447.4,
+    0,
+    20.14,
+    4.05,
+    210,
+    681.59
+   ],
+   "JK": [
+    283.84,
+    0,
+    5,
+    189.93,
+    3360,
+    3838.77
+   ],
+   "KA": [
+    12696.07,
+    8989.94,
+    1923.77,
+    1284.73,
+    3689.2,
+    28583.71
+   ],
+   "KL": [
+    2753.08,
+    71.52,
+    2.5,
+    276.52,
+    2008.15,
+    5111.77
+   ],
+   "LA": [
+    19.61,
+    0,
+    0,
+    45.79,
+    89,
+    154.4
+   ],
+   "LD": [
+    9.6,
+    0,
+    0,
+    0,
+    0,
+    9.6
+   ],
+   "MH": [
+    20648.39,
+    6542.11,
+    3042.26,
+    384.28,
+    3047,
+    33664.04
+   ],
+   "ML": [
+    4.28,
+    0,
+    13.8,
+    55.03,
+    322,
+    395.11
+   ],
+   "MN": [
+    18.45,
+    0,
+    0,
+    5.45,
+    105,
+    128.9
+   ],
+   "MP": [
+    6744,
+    3756.45,
+    165.37,
+    123.71,
+    2235,
+    13024.53
+   ],
+   "MZ": [
+    35.87,
+    0,
+    0,
+    45.47,
+    60,
+    141.34
+   ],
+   "NL": [
+    4.77,
+    0,
+    0,
+    35.07,
+    75,
+    114.84
+   ],
+   "OR": [
+    1361.25,
+    0,
+    64.22,
+    140.63,
+    2154.55,
+    3720.65
+   ],
+   "PB": [
+    1706.65,
+    0,
+    584.17,
+    176.1,
+    1096.3,
+    3563.22
+   ],
+   "PY": [
+    94.73,
+    0,
+    0,
+    0,
+    0,
+    94.73
+   ],
+   "RJ": [
+    45627.96,
+    5840.29,
+    229.2,
+    23.85,
+    412.5,
+    52133.8
+   ],
+   "SK": [
+    7.56,
+    0,
+    0,
+    55.11,
+    2282,
+    2344.67
+   ],
+   "TG": [
+    5188,
+    128.1,
+    246.48,
+    89.67,
+    2405.6,
+    8057.85
+   ],
+   "TN": [
+    14680.62,
+    12339.02,
+    1055.12,
+    123.05,
+    2203.2,
+    30401.01
+   ],
+   "TR": [
+    50.83,
+    0,
+    0,
+    16.01,
+    0,
+    66.84
+   ],
+   "UP": [
+    6968.58,
+    0,
+    2358.8,
+    50.6,
+    501.6,
+    9879.58
+   ],
+   "UT": [
+    1005.37,
+    0,
+    161.49,
+    233.82,
+    5035.35,
+    6436.03
+   ],
+   "WB": [
+    363.5,
+    0,
+    351.86,
+    98.5,
+    1341.2,
+    2155.06
+   ]
+  }
+ },
+ "cea_oct2026_modes": {
+  "table": "CEA installed capacity (location-wise, state-wise) as on 31/10/2026, 'Total of <state>' row, MW; [coal, lignite, gas, diesel, thermal total, hydro, RES, nuclear, grand total]",
+  "files": [
+   {
+    "url": "https://npp.gov.in/public-reports/cea/monthly/installcap/2026/OCT/capacity2-Northern-2026-10.pdf",
+    "retrieved": "2026-12-01",
+    "sha256": "0b8b5524a76af1310a8adcbd33bb56e5a351db44eb670b85a275567583b618df",
+    "bytes": 38165
+   },
+   {
+    "url": "https://npp.gov.in/public-reports/cea/monthly/installcap/2026/OCT/capacity2-Western-2026-10.pdf",
+    "retrieved": "2026-12-01",
+    "sha256": "195369026e88230520140741d215d65b29e94cefca1a85b6777a1ab39f856e1e",
+    "bytes": 32018
+   },
+   {
+    "url": "https://npp.gov.in/public-reports/cea/monthly/installcap/2026/OCT/capacity2-Southern-2026-10.pdf",
+    "retrieved": "2026-12-01",
+    "sha256": "83ff36230e0c62485140ab8d4a81dbd0f38c47fbb4beeed1c1def6cc99862035",
+    "bytes": 32831
+   },
+   {
+    "url": "https://npp.gov.in/public-reports/cea/monthly/installcap/2026/OCT/capacity2-Eastern-2026-10.pdf",
+    "retrieved": "2026-12-01",
+    "sha256": "d6a9e05457be8b24c68c84c72ddf0bdadc493a792c80cd51a6282a49fb432108",
+    "bytes": 32177
+   },
+   {
+    "url": "https://npp.gov.in/public-reports/cea/monthly/installcap/2026/OCT/capacity2-North-Eastern-2026-10.pdf",
+    "retrieved": "2026-12-01",
+    "sha256": "4e6c56082997a418093e7af41c7778dfa3ba5dd17e8e11b9218583d9753942d2",
+    "bytes": 32174
+   }
+  ],
+  "values": {
+   "AN": [
+    0,
+    0,
+    0,
+    92.71,
+    92.71,
+    0,
+    38.39,
+    0,
+    131.1
+   ],
+   "AP": [
+    13890,
+    0,
+    1504,
+    36.8,
+    15430.8,
+    3290,
+    14388.66,
+    0,
+    33109.46
+   ],
+   "AR": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2365,
+    157.73,
+    0,
+    2522.73
+   ],
+   "AS": [
+    750,
+    0,
+    582.36,
+    0,
+    1332.36,
+    346,
+    934.88,
+    0,
+    2613.23
+   ],
+   "BR": [
+    10830,
+    0,
+    0,
+    0,
+    10830,
+    0,
+    830.72,
+    0,
+    11660.72
+   ],
+   "CH": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    80.24,
+    0,
+    80.24
+   ],
+   "CT": [
+    24093,
+    0,
+    0,
+    0,
+    24093,
+    120,
+    2719.03,
+    0,
+    26932.03
+   ],
+   "DH": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    147.77,
+    0,
+    147.77
+   ],
+   "DL": [
+    0,
+    0,
+    2010.4,
+    0,
+    2010.4,
+    0,
+    557.8,
+    0,
+    2568.2
+   ],
+   "GA": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    106.8,
+    0,
+    106.8
+   ],
+   "GJ": [
+    14692,
+    1400,
+    6065.31,
+    0,
+    22157.31,
+    1990,
+    54298.51,
+    1840,
+    80285.82
+   ],
+   "HP": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    11571.01,
+    1413.75,
+    0,
+    12984.76
+   ],
+   "HR": [
+    5330,
+    0,
+    431.59,
+    0,
+    5761.59,
+    0,
+    3355.8,
+    0,
+    9117.39
+   ],
+   "JH": [
+    7830,
+    0,
+    0,
+    0,
+    7830,
+    210,
+    471.59,
+    0,
+    8511.59
+   ],
+   "JK": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    3360,
+    478.77,
+    0,
+    3838.77
+   ],
+   "KA": [
+    9480,
+    0,
+    370.05,
+    0,
+    9850.05,
+    3689.2,
+    24894.51,
+    880,
+    39313.76
+   ],
+   "KL": [
+    0,
+    0,
+    359.58,
+    96,
+    455.58,
+    2008.15,
+    3103.62,
+    0,
+    5567.35
+   ],
+   "LA": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    89,
+    65.4,
+    0,
+    154.4
+   ],
+   "LD": [
+    0,
+    0,
+    0,
+    26.83,
+    26.83,
+    0,
+    9.6,
+    0,
+    36.43
+   ],
+   "MH": [
+    23196.01,
+    0,
+    2819.08,
+    0,
+    26015.09,
+    3047,
+    30617.04,
+    1400,
+    61079.13
+   ],
+   "ML": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    322,
+    73.11,
+    0,
+    395.11
+   ],
+   "MN": [
+    0,
+    0,
+    0,
+    36,
+    36,
+    105,
+    23.9,
+    0,
+    164.9
+   ],
+   "MP": [
+    21170,
+    0,
+    0,
+    0,
+    21170,
+    2235,
+    10789.53,
+    0,
+    34194.53
+   ],
+   "MZ": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    60,
+    81.34,
+    0,
+    141.34
+   ],
+   "NL": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    75,
+    39.84,
+    0,
+    114.84
+   ],
+   "OR": [
+    9950,
+    0,
+    0,
+    0,
+    9950,
+    2154.55,
+    1566.1,
+    0,
+    13670.65
+   ],
+   "PB": [
+    5680,
+    0,
+    0,
+    0,
+    5680,
+    1096.3,
+    2466.92,
+    0,
+    9243.22
+   ],
+   "PY": [
+    0,
+    0,
+    32.5,
+    0,
+    32.5,
+    0,
+    94.73,
+    0,
+    127.23
+   ],
+   "RJ": [
+    9244,
+    1330,
+    1019.83,
+    0,
+    11593.83,
+    412.5,
+    51721.3,
+    1780,
+    65507.64
+   ],
+   "SK": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2282,
+    62.67,
+    0,
+    2344.67
+   ],
+   "TG": [
+    12580,
+    0,
+    0,
+    0,
+    12580,
+    2405.6,
+    5652.25,
+    0,
+    20637.85
+   ],
+   "TN": [
+    12202.5,
+    3640,
+    724.58,
+    0,
+    16567.08,
+    2203.2,
+    28247.12,
+    2440,
+    49457.4
+   ],
+   "TR": [
+    0,
+    0,
+    1067.6,
+    0,
+    1067.6,
+    0,
+    66.84,
+    0,
+    1134.44
+   ],
+   "UP": [
+    30255,
+    0,
+    1493.14,
+    0,
+    31748.14,
+    501.6,
+    9377.98,
+    440,
+    42067.72
+   ],
+   "UT": [
+    0,
+    0,
+    664,
+    0,
+    664,
+    5035.35,
+    1400.68,
+    0,
+    7100.03
+   ],
+   "WB": [
+    13895,
+    0,
+    0,
+    0,
+    13895,
+    1341.2,
+    813.86,
+    0,
+    16050.06
+   ]
+  }
+ },
+ "dpiit_fdi_fy26": {
+  "table": "DPIIT Quarterly FDI Fact Sheet, April 2000 to March 2026 (3 Jun 2026), section F 'States/UTs attracting highest FDI equity inflow' (top 10 by cumulative inflow), USD million; [2023-24, 2024-25, 2025-26]",
+  "files": [
+   {
+    "url": "https://www.dpiit.gov.in/static/uploads/2026/06/41192ca92c1de34eb064800fbffa0379.pdf",
+    "landing": "https://www.dpiit.gov.in/documents/publications",
+    "retrieved": "2026-12-01",
+    "sha256": "c2c3773b67ac1aa01d9d84ea673b607140be6606156fd40284b2dcb06cfa7c4c",
+    "bytes": 508637,
+    "page": 3
+   }
+  ],
+  "values": {
+   "DL": [
+    6523,
+    6091,
+    6182
+   ],
+   "GJ": [
+    7300,
+    5711,
+    5713
+   ],
+   "HR": [
+    1908,
+    3147,
+    4526
+   ],
+   "JH": [
+    11,
+    7,
+    4
+   ],
+   "KA": [
+    6571,
+    6619,
+    12939
+   ],
+   "MH": [
+    15116,
+    19589,
+    18418
+   ],
+   "RJ": [
+    265,
+    374,
+    1009
+   ],
+   "TG": [
+    3029,
+    2994,
+    2253
+   ],
+   "TN": [
+    2436,
+    3681,
+    4724
+   ],
+   "UP": [
+    334,
+    436,
+    950
+   ]
+  }
+ },
+ "mopsw_port_cargo_fy26": {
+  "table": "MoPSW Transport Research Wing, 'Cargo handling status' reports for March 2026, Table 1 of each (major ports by port authority; non-major ports by State Maritime Board / Directorate of Ports): total cargo handled, tonnes. Each entry is [state id, April-March 2024-25 (P), April-March 2025-26 (A)]. The 2025-26 entries add up to the printed totals (914,727,195 t major, 753,069,232 t non-major).",
+  "files": [
+   {
+    "url": "https://shipmin.gov.in/sites/default/files/Cargo%20handled%20at%20Major%20Ports%20March%202026.pdf",
+    "landing": "https://shipmin.gov.in/en/division/transport-research",
+    "retrieved": "2026-12-01",
+    "sha256": "c069102893a29ed6913e8c89461d8c21a8f22e134807969791122f4f31a17b6f",
+    "bytes": 1053038,
+    "page": 6
+   },
+   {
+    "url": "https://shipmin.gov.in/sites/default/files/Cargo%20handled%20at%20Non-Major%20Ports%20March%202026.pdf",
+    "landing": "https://shipmin.gov.in/en/division/transport-research",
+    "retrieved": "2026-12-01",
+    "sha256": "1b139d81c49c1d73e39039f131964c8f75c9eccf9bb984453d69e9497c103437",
+    "bytes": 989979,
+    "page": 6
+   }
+  ],
+  "major": {
+   "SMP Kolkata (KDS + HDC)": [
+    "WB",
+    63950884,
+    70697660
+   ],
+   "Paradip": [
+    "OR",
+    150408490,
+    156450830
+   ],
+   "Visakhapatnam": [
+    "AP",
+    82623000,
+    91166346
+   ],
+   "Kamarajar": [
+    "TN",
+    48407000,
+    49080525
+   ],
+   "Chennai": [
+    "TN",
+    54961512,
+    57902975
+   ],
+   "V.O. Chidambaranar": [
+    "TN",
+    41724349,
+    43210136
+   ],
+   "Cochin": [
+    "KL",
+    37745444,
+    38062547
+   ],
+   "New Mangalore": [
+    "KA",
+    46014422,
+    50049129
+   ],
+   "Mormugao": [
+    "GA",
+    18126000,
+    20837353
+   ],
+   "Mumbai": [
+    "MH",
+    68625000,
+    75147516
+   ],
+   "JNPA": [
+    "MH",
+    92115130,
+    102007881
+   ],
+   "Deendayal": [
+    "GJ",
+    150157000,
+    160114297
+   ]
+  },
+  "nonMajor": {
+   "Gujarat Maritime Board": [
+    "GJ",
+    487727000,
+    485247822
+   ],
+   "Maharashtra Maritime Board": [
+    "MH",
+    70516403,
+    70556110
+   ],
+   "Tamil Nadu Maritime Board": [
+    "TN",
+    11899395,
+    11307641
+   ],
+   "Captain of Ports, Goa": [
+    "GA",
+    30700,
+    253970
+   ],
+   "Kerala Maritime Board": [
+    "KL",
+    101435,
+    97381
+   ],
+   "Directorate of Ports, Puducherry": [
+    "PY",
+    12945285,
+    13405999
+   ],
+   "Andhra Pradesh Maritime Board": [
+    "AP",
+    104316985,
+    116765871
+   ],
+   "A & N Islands Ports Management Board": [
+    "AN",
+    2034796,
+    1566400
+   ],
+   "Directorate of Ports, Karnataka": [
+    "KA",
+    606766,
+    749966
+   ],
+   "Directorate of Ports, Odisha": [
+    "OR",
+    52075925,
+    52952277
+   ],
+   "Directorate of Ports, Lakshadweep": [
+    "LD",
+    156591,
+    165795
+   ]
+  }
+ }
+}

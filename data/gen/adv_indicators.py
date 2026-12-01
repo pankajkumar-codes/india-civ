@@ -2,19 +2,24 @@
 """Build data/indicators.json (state-level advisor indicators + breakdowns).
 
 Values are transcribed from the named public publications from memory of the published
-tables; where the exact figure is uncertain the description says "approx." and values are
-rounded. Missing states are omitted, never filled. Run: python3 data/gen/adv_indicators.py
-(run adv_military.py and adv_commerce.py first: two derived indicators read their output).
+tables, except those read from data/provenance/official_2026.json and official_2026b.json
+(provenance "fetched", and the indicators derived from them); where a transcribed figure is
+uncertain the description says "approx." and values are rounded. Missing states are omitted, never filled. Run: python3 data/gen/adv_indicators.py
+(run adv_military.py first: one derived indicator reads its output).
 """
 import os, json
 from adv_common import V, load, dump, STATE_ORDER, nearest_state, cities
-from shared_figures import GSDP_LAKH_CR, INR_PER_USD, POP_PROJ_2025_MN, RAIL_BG_ROUTE_KM, RAIL_BG_ROUTE_KM_SRC
+from shared_figures import (GSDP_LAKH_CR, GSDP_YEAR, GSDP_OLDER_YEAR, INR_PER_USD, OFFICIAL_B, POP_PROJ_2025_MN,
+                            RAIL_BG_ROUTE_KM, RAIL_BG_ROUTE_KM_SRC)
 from provenance import PROV, apply_provenance
 
 STATES = {s["id"]: s for s in load("states.json")}
 # newer official state tables, fetched and parsed by fetch_official.py (provenance "fetched")
 OFFICIAL = json.load(open(os.path.join(os.path.dirname(__file__), "..", "provenance", "official_2026.json"), encoding="utf-8"))
 OFF = {k: {s: v for s, v in t["values"].items() if s != "IN"} for k, t in OFFICIAL.items()}
+# newer official state tables read in the owner's browser (Dec 2026, issue #27); see fetch_official.py, "2026b"
+OFB = {k: {s: v for s, v in t["values"].items() if s != "IN"} for k, t in OFFICIAL_B.items() if "values" in t}
+OFB_IN = {k: t["values"].get("IN") for k, t in OFFICIAL_B.items() if "values" in t}
 IND, BRK = [], []
 
 def ind(id, label, theme, unit, hib, desc, source, vintage, values):
@@ -33,26 +38,31 @@ def brk(id, label, theme, unit, source, vintage, cats, rows):
                     unit=unit, categories=cats, values=vals))
 
 # ------------------------------------------------------------------ ECONOMY
-GSDP = GSDP_LAKH_CR  # shared with gen_states.py (UP 24.39, OR 8.65 per PRS; see shared_figures.py)
+GSDP = GSDP_LAKH_CR  # shared with gen_states.py (RBI Handbook of Statistics on Indian States 2025-26; see shared_figures.py)
+_older = ", ".join(sorted(STATES[k]["name"] for k in GSDP_OLDER_YEAR))
 ind("gsdp_lakh_cr", "GSDP", "economy", "₹ lakh crore", True,
-    "Gross State Domestic Product at current prices, 2023-24 (approx., rounded; latest state estimates, some are advance/quick estimates). No series for DNH&DD, Ladakh or Lakshadweep.",
-    "MoSPI / State DES — GSDP at current prices (RBI Handbook of Statistics on Indian States)", "2023-24", GSDP)
-# INR_PER_USD (82.8, FY2023-24 average) comes from shared_figures.py; states.json uses the same rate
+    f"Gross State Domestic Product at current prices, {GSDP_YEAR} (2011-12 base; latest state estimates, some are advance or quick estimates). {_older}: 2023-24, the latest year published. No series for DNH&DD or Lakshadweep.",
+    "MoSPI / NSO via RBI Handbook of Statistics on Indian States 2025-26, Table 21", GSDP_YEAR, GSDP)
+# INR_PER_USD (FY2024-25 average, RBI) comes from shared_figures.py; states.json uses the same rate
 ind("gsdp_usd_bn", "GSDP (USD)", "economy", "USD bn", True,
-    f"GSDP 2023-24 converted at the FY2023-24 average of ₹{INR_PER_USD}/USD (derived from gsdp_lakh_cr; approx.).",
-    "Derived: MoSPI GSDP ÷ RBI FY24 average exchange rate", "2023-24",
+    f"GSDP {GSDP_YEAR} converted at the FY2024-25 average of ₹{INR_PER_USD}/USD (RBI Handbook of Statistics on the Indian Economy, Table 133; derived from gsdp_lakh_cr). {_older}: 2023-24 GSDP at the same rate.",
+    "Derived: RBI Handbook GSDP ÷ RBI FY2024-25 average exchange rate", GSDP_YEAR,
     {k: round(v * 1e12 / INR_PER_USD / 1e9, 1) for k, v in GSDP.items()})
-NATIONAL_GDP = 295.4  # ₹ lakh cr, 2023-24 (MoSPI provisional estimates, May 2024)
-ind("gdp_share_pct", "Share of national GDP", "economy", "%", True,
-    "State GSDP 2023-24 as a share of India's nominal GDP (₹295.4 lakh cr). Sum exceeds 100% slightly because state and national estimates are compiled separately (approx.).",
-    "Derived: MoSPI GSDP ÷ national GDP (Provisional Estimates 2023-24)", "2023-24",
-    {k: round(v / NATIONAL_GDP * 100, 2) for k, v in GSDP.items()})
+NATIONAL_GDP = round(OFB_IN["rbi_hsie_gdp"][1] / 1e5, 2)  # ₹ crore -> lakh crore, 2024-25 (first revised estimate, 2022-23 base)
+# Shares are taken of the sum of all states' GSDP from the same HSIS table (same 2011-12 base, adds up to 100%); the
+# national GDP is on the new 2022-23 base, and dividing by it pushed the shares to about 107% in total (about 3% from
+# the base change, the rest because state and national estimates are compiled separately). The national figure
+# is still stated (the Economy dashboard's "India's GDP" card reads it from this description).
+ALL_STATE_GDP = round(sum(GSDP.values()), 2)
+ind("gdp_share_pct", "Share of all-state GSDP", "economy", "%", True,
+    f"State GSDP {GSDP_YEAR} as a share of the sum of GSDP over all states and UTs with a published series (about {ALL_STATE_GDP:,.1f} lakh crore, same RBI table and 2011-12 base), so the shares add up to 100%. {_older}: 2023-24 GSDP, included in the sum. No series for DNH&DD or Lakshadweep. For reference, India's nominal GDP 2024-25 is ₹{NATIONAL_GDP} lakh cr (RBI Handbook of Statistics on the Indian Economy, Table 1, new 2022-23 base, so not directly comparable).",
+    "Derived: RBI Handbook of Statistics on Indian States 2025-26, Table 21 (state GSDP ÷ sum over states)", GSDP_YEAR,
+    {k: round(v / ALL_STATE_GDP * 100, 2) for k, v in GSDP.items()})
+_pc = OFB["hsis_pc_nsdp"]
 ind("nsdp_per_capita", "Per-capita income (NSDP)", "economy", "₹ thousand", True,
-    "Per-capita Net State Domestic Product at current prices, 2023-24 (approx., rounded to ₹ thousand). National per-capita NNI ≈ ₹185k.",
-    "MoSPI / State DES — per-capita NSDP at current prices", "2023-24",
-    """SK 588 GA 520 DL 462 CH 370 TG 356 KA 332 HR 325 TN 315 GJ 297 KL 281 MH 278 UT 260
-       PY 262 AN 255 AP 242 HP 235 AR 215 MZ 210 PB 196 TR 177 RJ 167 OR 162 WB 154 NL 150
-       CT 147 MP 142 JK 142 ML 140 AS 136 MN 110 JH 105 UP 94 BR 60""")
+    f"Per-capita Net State Domestic Product at current prices, 2024-25 (2011-12 base; rounded to ₹ thousand). {', '.join(sorted(STATES[k]['name'] for k, v in _pc.items() if v[1] is None))}: 2023-24, the latest year published. No series for DNH&DD or Lakshadweep.",
+    "MoSPI / NSO via RBI Handbook of Statistics on Indian States 2025-26, Table 19", "2024-25",
+    {k: round((v[1] if v[1] is not None else v[0]) / 1000) for k, v in _pc.items()})
 brk("gva_sector_share", "Economy by sector (share of GSVA)", "economy", "%",
     "MoSPI / RBI Handbook of Statistics on Indian States — sectoral GSVA at current prices", "2022-23 (approx., rounded)",
     ["Agriculture & allied", "Industry", "Services"], """
@@ -93,10 +103,11 @@ ind("merch_exports_usd_bn", "Merchandise exports", "economy", "USD bn", True,
     "Merchandise exports by state of origin, FY2023-24 (approx., rounded; only states with widely reported totals). India total ≈ USD 437 bn. Gujarat is the FY2024-25 figure, ₹9.83 trn ≈ USD 116 bn (FIEO via Business Standard, Aug 2025); the earlier USD 125 bn FY24 value exceeded both the FY25 and the FY26 (≈ USD 110 bn) totals.",
     "DGCI&S / Ministry of Commerce — state-wise export data (NIRYAT portal); Gujarat: FIEO FY2024-25", "2023-24 (Gujarat 2024-25)",
     "GJ 116 MH 72 TN 43 KA 26 UP 21 AP 20 HR 18 TG 14 WB 13 OR 13 RJ 10 DL 9 MP 7.5 PB 7 KL 4")
+_fdi = OFB["dpiit_fdi_fy26"]
 ind("fdi_equity_usd_bn", "FDI equity inflows", "economy", "USD bn", True,
-    "FDI equity inflows reported to RBI regional offices, FY2023-24 (approx.; DPIIT attributes inflows to the RBI regional office of the investee's registered office, so HQ states are over-represented). Top states only. Karnataka is the FY2025-26 figure (USD 12.93 bn, Outlook Money); the other states are still FY2023-24, so do not rank Karnataka against them.",
-    "DPIIT — FDI Factsheet (state-wise equity inflows); Karnataka: FY2025-26 as reported by Outlook Money", "2023-24 (Karnataka 2025-26)",
-    "MH 15.1 GJ 7.3 KA 12.93 DL 6.0 TG 3.0 TN 2.3 HR 1.9")
+    "FDI equity inflows, FY2025-26 (April-March), for the ten states DPIIT lists by cumulative inflow; other states are not published in the factsheet. DPIIT attributes inflows to the RBI regional office of the investee's registered office, so HQ states are over-represented.",
+    "DPIIT — Quarterly FDI Fact Sheet to March 2026, section F (states/UTs attracting highest FDI equity inflow)", "2025-26",
+    {k: round(v[2] / 1000, 2 if v[2] >= 100 else 3) for k, v in _fdi.items()})
 GST_MONTHLY = V("""MH 26.8 KA 12.1 GJ 9.6 TN 9.6 UP 8.6 HR 7.9 DL 5.2 WB 5.2 TG 5.0 OR 4.8 RJ 4.0
  AP 3.6 MP 3.3 JH 3.0 CT 3.0 KL 2.6 PB 2.1 UT 1.5 BR 1.5 AS 1.2 HP 0.85 JK 0.55 GA 0.5
  DH 0.4 SK 0.3 CH 0.25 PY 0.22 ML 0.18 AR 0.1 TR 0.08 MN 0.06 NL 0.06 MZ 0.06 AN 0.03 LA 0.02""")
@@ -127,25 +138,19 @@ ind("female_lfpr", "Female labour force participation", "prosperity", "%", True,
     "MoSPI — PLFS Annual Report 2025, Table 16.0", "2025 (Jan–Dec)",
     OFF["plfs2025_flfpr"])
 ind("mpce_rural", "Monthly spending per person (rural)", "prosperity", "₹/month", True,
-    "Average monthly per-capita consumption expenditure, rural households (without imputed free items). India ₹3,773.",
-    "MoSPI — Household Consumption Expenditure Survey (HCES) 2022-23 Factsheet", "2022-23",
-    """AP 4870 AR 5276 AS 3432 BR 3384 CT 2466 GA 7367 GJ 3798 HR 4859 HP 5561 JH 2763 KA 4397
-       KL 5924 MP 3113 MH 4010 MN 4360 ML 3514 MZ 5224 NL 4393 OR 2950 PB 5315 RJ 4263 SK 7731
-       TN 5310 TG 4802 TR 5206 UP 3191 UT 4641 WB 3239 AN 7332 CH 7467 DH 4184 DL 6576 JK 4296
-       LA 4035 LD 5895 PY 6590""")
+    f"Average monthly per-capita consumption expenditure, rural households (without imputed values of free items). India ₹{OFB_IN['hces2324_mpce_rural']:,}.",
+    "MoSPI — Household Consumption Expenditure Survey (HCES) 2023-24 Fact Sheet, Statement 7", "2023-24",
+    OFB["hces2324_mpce_rural"])
 ind("mpce_urban", "Monthly spending per person (urban)", "prosperity", "₹/month", True,
-    "Average monthly per-capita consumption expenditure, urban households (without imputed free items). India ₹6,459.",
-    "MoSPI — Household Consumption Expenditure Survey (HCES) 2022-23 Factsheet", "2022-23",
-    """AP 6782 AR 8636 AS 6136 BR 4768 CT 4483 GA 8734 GJ 6621 HR 7911 HP 8075 JH 4931 KA 7666
-       KL 7078 MP 4987 MH 6657 MN 4880 ML 6433 MZ 7655 NL 7098 OR 5187 PB 6544 RJ 5913 SK 12105
-       TN 7630 TG 8158 TR 7405 UP 5040 UT 7004 WB 5267 AN 10268 CH 12575 DH 6298 DL 8217 JK 6179
-       LA 6215 LD 5475 PY 7706""")
+    f"Average monthly per-capita consumption expenditure, urban households (without imputed values of free items). India ₹{OFB_IN['hces2324_mpce_urban']:,}.",
+    "MoSPI — Household Consumption Expenditure Survey (HCES) 2023-24 Fact Sheet, Statement 7", "2023-24",
+    OFB["hces2324_mpce_urban"])
 ind("women_bank_account_pct", "Women with own bank account", "prosperity", "%", True,
     "Women aged 15-49 with a bank or savings account they themselves use. India {IN}%. Manipur was not surveyed in NFHS-6.".format(IN=OFFICIAL["nfhs6_women_bank_account_pct"]["values"]["IN"]),
     "MoHFW/IIPS — National Family Health Survey (NFHS-6) India and State/UT fact sheets (May 2026)", "2023-24",
     OFF["nfhs6_women_bank_account_pct"])
 ind("clean_cooking_fuel_pct", "Clean cooking fuel", "prosperity", "% of households", True,
-    "Households using clean fuel (LPG, electricity, biogas, natural gas) for cooking (approx. for smaller UTs). India 58.6%.",
+    "Households using clean fuel (LPG, electricity, biogas, natural gas) for cooking (approx. for smaller UTs). India 58.6%. The NFHS-6 India and State/UT fact sheets (May 2026) do not report this indicator, so NFHS-5 is the latest state-level release.",
     "MoHFW/IIPS — NFHS-5 state fact sheets", "2019-21",
     """AP 83.6 AR 59.0 AS 42.1 BR 37.8 CT 33.6 GA 96.6 GJ 70.0 HR 74.3 HP 61.3 JH 31.9 KA 79.7
        KL 72.1 MP 40.2 MH 79.7 MN 59.9 ML 33.7 MZ 83.8 NL 43.7 OR 34.9 PB 78.6 RJ 41.0 SK 73.5
@@ -174,50 +179,38 @@ ind("rail_route_km", "Railway route length", "commerce", "km", True,
        TR 270 NL 13 AR 12 MZ 2 ML 9 MN 13 SK 0 CH 16 PY 21 LA 0 LD 0 AN 0 DH 15""")
 
 # ------------------------------------------------------------------ ENERGY
-CAT = ["Coal & lignite", "Gas", "Nuclear", "Large hydro", "Solar", "Wind", "Other RE (bio, small hydro)"]
+# CEA location-wise state totals by mode (31 Oct 2026) + MNRE state-wise RE by source (31 Oct 2026); same date, and
+# CEA's RES column equals MNRE's total RE minus large hydro for every state except Tamil Nadu, where CEA also counts the
+# capacity MNRE lists under "Others" (not assigned to a state); checked below. The chart uses MNRE's split for RE and CEA
+# for the rest.
+_mn_others = OFFICIAL_B["mnre_re_oct2026"]["values"]["IN"][5] - sum(v[5] for v in OFB["mnre_re_oct2026"].values())
+CAT = ["Coal & lignite", "Gas & diesel", "Nuclear", "Large hydro", "Solar", "Wind", "Other RE (bio, small hydro)"]
+_cea, _mn = OFB["cea_oct2026_modes"], OFB["mnre_re_oct2026"]
+_rows = {}
+for k, c in _cea.items():  # c: coal, lignite, gas, diesel, thermal total, hydro, RES, nuclear, grand total (MW)
+    m = _mn.get(k, [0, 0, 0, 0, 0, 0])  # m: solar, wind, bio, small hydro, large hydro, total RE (MW)
+    gap = _mn_others if k == "TN" else 0  # within 0.1 MW: the printed state totals are rounded
+    assert abs(c[6] - (m[5] - m[4]) - gap) < 0.1 and abs(m[4] - c[5]) < 0.1, ("CEA/MNRE mismatch", k, c, m)
+    assert abs(sum(m[:5]) - m[5]) < 0.1, ("MNRE row does not add up", k, m)
+    _rows[k] = [c[0] + c[1], c[2] + c[3], c[7], c[5], m[0], m[1], m[2] + m[3]]
+_rows = {k: v for k, v in _rows.items() if sum(v) >= 100}  # tiny UTs (< 0.1 GW) are left out of the chart
+_rows["IN"] = [sum(_cea[k][0] + _cea[k][1] for k in _cea), sum(_cea[k][2] + _cea[k][3] for k in _cea), sum(_cea[k][7] for k in _cea),
+               sum(_cea[k][5] for k in _cea)] + [OFB_IN["mnre_re_oct2026"][0], OFB_IN["mnre_re_oct2026"][1], OFB_IN["mnre_re_oct2026"][2] + OFB_IN["mnre_re_oct2026"][3]]
 brk("installed_capacity_by_source", "Installed power capacity by source", "energy", "GW",
-    "CEA Installed Capacity Report (location-based, all sectors) + MNRE state-wise RE capacity", "31 Mar 2024 (approx., rounded to 0.1 GW)",
-    CAT, """
-IN 218.0 25.0 8.2 46.9 81.8 45.9 15.4
-RJ 11.0 1.0 1.2 0.4 20.5 5.2 0.2
-GJ 15.0 6.0 1.8 2.0 14.2 11.8 0.2
-TN 13.0 1.0 2.4 2.2 8.1 10.6 1.1
-KA 9.5 0.4 0.9 3.7 9.5 6.0 3.2
-MH 24.0 3.0 1.4 3.0 6.3 5.2 3.0
-AP 15.0 4.8 0.0 1.8 4.6 4.1 0.6
-TG 10.0 0.0 0.0 2.4 4.7 0.1 0.2
-MP 22.0 0.0 0.0 2.4 3.5 2.8 0.2
-UP 25.0 1.5 0.4 0.5 2.8 0.0 2.3
-CT 23.0 0.0 0.0 0.1 1.3 0.0 0.3
-OR 9.0 0.0 0.0 2.2 0.5 0.0 0.1
-WB 13.0 0.1 0.0 1.3 0.2 0.0 0.4
-JH 5.0 0.0 0.0 0.2 0.1 0.0 0.0
-BR 9.0 0.0 0.0 0.0 0.2 0.0 0.2
-PB 5.7 0.0 0.0 1.1 1.3 0.0 0.7
-HR 5.3 0.4 0.0 0.0 1.6 0.0 0.3
-DL 0.0 2.2 0.0 0.0 0.3 0.0 0.1
-HP 0.0 0.0 0.0 11.1 0.1 0.0 1.0
-UT 0.0 0.0 0.0 4.0 0.6 0.0 0.2
-JK 0.0 0.2 0.0 3.4 0.1 0.0 0.2
-SK 0.0 0.0 0.0 2.3 0.0 0.0 0.1
-KL 0.0 0.4 0.0 2.0 1.1 0.1 0.3
-AS 0.8 0.6 0.0 0.4 0.2 0.0 0.0
-AR 0.0 0.0 0.0 1.2 0.0 0.0 0.1
-TR 0.0 1.1 0.0 0.0 0.0 0.0 0.0
-""")
-cap = BRK[-1]["values"]
+    "CEA installed capacity, location-wise state-wise (coal, gas, diesel, nuclear, large hydro) + MNRE state-wise installed RE capacity (solar, wind, bio-power, small hydro)", "31 Oct 2026",
+    CAT, "\n".join(f"{k} " + " ".join(str(round(x / 1000, 1)) for x in v) for k, v in sorted(_rows.items(), key=lambda kv: -sum(kv[1]))))
 ind("installed_capacity_mw", "Installed power capacity", "energy", "MW", True,
-    "Total installed generating capacity located in the state, all sectors (state, private, central) and sources including renewables, as on 31 Aug 2026 (CEA location-wise table). The capacity-by-source breakdown is older (31 Mar 2024), so the two do not add up.",
-    "CEA — installed capacity, location-wise state-wise, as on 31/08/2026 (National Power Portal)", "31 Aug 2026",
-    OFF["cea_aug2026"])
+    "Total installed generating capacity located in the state, all sectors (state, private, central) and sources including renewables, as on 31 Oct 2026 (CEA location-wise table). The capacity-by-source breakdown is for the same date.",
+    "CEA — installed capacity, location-wise state-wise, as on 31/10/2026 (National Power Portal)", "31 Oct 2026",
+    {k: round(c[8]) for k, c in _cea.items()})
 ind("solar_capacity_mw", "Solar capacity", "energy", "MW", True,
-    "Cumulative installed solar capacity (ground-mounted + rooftop + off-grid share), approx., rounded. India ≈ 81.8 GW.",
-    "MNRE — state-wise installed RE capacity", "31 Mar 2024",
-    {k: int(round(v[4] * 1000)) for k, v in cap.items() if k != "IN" and v[4] > 0})
+    f"Cumulative installed solar capacity located in the state (ground-mounted, rooftop incl. PM-Surya Ghar, hybrid solar component and off-grid incl. PM-KUSUM), as on 31 Oct 2026. India {OFB_IN['mnre_re_oct2026'][0]:,.0f} MW, of which {OFFICIAL_B['mnre_re_oct2026']['values']['IN'][0] - sum(v[0] for v in _mn.values()):,.0f} MW is listed under 'Others' and not assigned to a state.",
+    "MNRE — State-wise (location based) installed capacity of renewable power as on 31.10.2026", "31 Oct 2026",
+    {k: round(v[0]) for k, v in _mn.items() if v[0] > 0})
 ind("wind_capacity_mw", "Wind capacity", "energy", "MW", True,
-    "Cumulative installed wind capacity. India ≈ 45.9 GW.",
-    "MNRE — state-wise installed RE capacity", "31 Mar 2024",
-    "GJ 11823 TN 10603 KA 6019 MH 5207 RJ 5195 AP 4097 MP 2844 TG 128 KL 63")
+    f"Cumulative installed wind capacity located in the state, as on 31 Oct 2026. India {OFB_IN['mnre_re_oct2026'][1]:,.0f} MW.",
+    "MNRE — State-wise (location based) installed capacity of renewable power as on 31.10.2026", "31 Oct 2026",
+    {k: round(v[1]) for k, v in _mn.items() if v[1] > 0})
 ind("per_capita_electricity_kwh", "Per-capita electricity consumption", "energy", "kWh/yr", True,
     "Per-capita electricity consumption (gross generation + imports basis, CEA definition), approx., rounded. India 1,331 kWh.",
     "CEA — General Review / per-capita consumption by state", "2022-23",
@@ -270,7 +263,7 @@ ind("child_sex_ratio_2011", "Child sex ratio (0–6)", "people", "girls per 1000
        MP 918 MN 936 BR 935 NL 943 TN 943 OR 941 GA 942 KA 948 JH 948 WB 956 SK 957 TR 957
        AS 962 KL 964 PY 967 AN 968 CT 969 ML 970 MZ 970 AR 972""")
 ind("sex_ratio_at_birth", "Sex ratio at birth", "people", "girls per 1000 boys", True,
-    "Sex ratio at birth for children born in the 5 years before the survey (approx.; small-UT values are noisy). India 929.",
+    "Sex ratio at birth for children born in the 5 years before the survey (approx.; small-UT values are noisy). India 929. The NFHS-6 India and State/UT fact sheets (May 2026) do not report this indicator, so NFHS-5 is the latest state-level release.",
     "MoHFW/IIPS — NFHS-5 state fact sheets", "2019-21",
     """AP 934 AR 979 AS 964 BR 908 CT 960 GA 838 GJ 955 HR 893 HP 875 JH 899 KA 978 KL 951
        MP 956 MH 913 MN 967 ML 989 MZ 969 NL 945 OR 894 PB 904 RJ 891 SK 809 TN 878 TG 894
@@ -281,18 +274,13 @@ ind("literacy_2011", "Literacy rate", "knowledge", "%", True,
     "Literacy rate, population aged 7+, Census 2011. India 74.0%. JK, LA and DH are re-tabulated from 2011 district figures (approx., ±0.3 pt).", "Census of India 2011", "2011",
     {k: s["literacy"] for k, s in STATES.items()})
 ind("ger_higher_ed", "Higher-education enrolment (GER)", "knowledge", "%", True,
-    "Gross Enrolment Ratio in higher education, ages 18-23 (approx. for smaller states/UTs). India 28.4%.",
-    "Ministry of Education — All India Survey on Higher Education (AISHE) 2021-22", "2021-22",
-    """CH 64.8 PY 61.5 DL 49.0 TN 47.0 SK 44.0 HP 43.1 UT 41.8 KL 41.3 TG 40.0 AP 36.5 KA 36.2
-       AR 35.0 MH 34.7 MN 34.0 HR 32.0 GA 30.0 MP 28.9 RJ 28.6 PB 27.0 WB 26.3 MZ 26.0 JK 25.0
-       ML 25.0 UP 24.1 GJ 23.2 AN 23.0 OR 22.1 CT 20.0 TR 20.0 NL 19.6 JH 18.6 AS 17.3 BR 17.1
-       LA 14.0 DH 9.0 LD 7.0""")
+    f"Gross Enrolment Ratio in higher education, ages 18-23, all categories (based on 2011 population projections). India {OFB_IN['aishe2324_ger']}%.",
+    "Ministry of Education — All India Survey on Higher Education (AISHE) 2023-24, Table 19", "2023-24",
+    OFB["aishe2324_ger"])
 ind("colleges_per_lakh", "College density", "knowledge", "colleges per lakh (18-23)", True,
-    "Colleges per lakh population aged 18-23 (approx., rounded). India 30.",
-    "Ministry of Education — AISHE 2021-22", "2021-22",
-    """KA 66 TG 52 PY 53 AP 49 HP 47 CH 47 KL 46 UT 40 RJ 40 TN 40 MH 34 GJ 33 HR 32 MZ 32
-       MP 30 PB 30 UP 30 GA 30 SK 30 CT 30 MN 28 JK 27 AN 25 NL 25 ML 23 OR 21 AS 21 AR 19
-       TR 16 DH 16 WB 12 DL 9 JH 8 LA 8 BR 7""")
+    f"Colleges per lakh population aged 18-23. India {OFB_IN['aishe2324_colleges']}.",
+    "Ministry of Education — AISHE 2023-24, Table 4", "2023-24",
+    OFB["aishe2324_colleges"])
 ind("women_internet_use_pct", "Women who have used the internet", "knowledge", "%", True,
     "Women aged 15-49 who have ever used the internet. India {IN}%. Manipur was not surveyed in NFHS-6. TRAI subscriber data is by telecom circle, not state, so this survey measure is used instead.".format(IN=OFFICIAL["nfhs6_women_internet_use_pct"]["values"]["IN"]),
     "MoHFW/IIPS — National Family Health Survey (NFHS-6) India and State/UT fact sheets (May 2026)", "2023-24",
@@ -312,11 +300,9 @@ ind("aiims_count", "AIIMS", "health", "count", True,
 
 # ------------------------------------------------------------------ HEALTH
 ind("imr", "Infant mortality rate", "health", "per 1000 live births", False,
-    "Infant deaths per 1,000 live births (approx. for small states/UTs, which SRS reports with high variance). India 28.",
-    "Registrar General — Sample Registration System (SRS) Statistical Report 2020", "2020",
-    """MP 43 UP 38 CT 38 OR 36 AS 36 RJ 32 ML 29 HR 28 BR 27 JH 25 AP 24 UT 24 GJ 23 TG 21
-       AR 21 KA 19 WB 19 HP 19 PB 18 TR 18 JK 17 MH 16 DH 16 TN 13 DL 12 LD 9 CH 8 AN 7 KL 6
-       MN 6 PY 6 GA 5 SK 5 MZ 3 NL 3""")
+    f"Infant deaths per 1,000 live births, 2024. For Himachal Pradesh, the smaller states and the UTs SRS gives a three-year average (2022-24) because single-year samples are too small. India {OFB_IN['srs2024_imr']}.",
+    "Registrar General — Sample Registration System (SRS) Statistical Report 2024, Statement 46", "2024",
+    OFB["srs2024_imr"])
 ind("life_expectancy", "Life expectancy at birth", "health", "years", True,
     "Life expectancy at birth, both sexes, 2016-20 (approx., rounded; published for the larger states only). India 70.0.",
     "Registrar General — SRS Abridged Life Tables 2016-20", "2016-20",
@@ -327,7 +313,7 @@ ind("stunting_pct", "Child stunting", "health", "% of under-5s", False,
     "MoHFW/IIPS — National Family Health Survey (NFHS-6) India and State/UT fact sheets (May 2026)", "2023-24",
     OFF["nfhs6_stunting_pct"])
 ind("anaemia_women_pct", "Anaemia among women", "health", "% of women 15-49", False,
-    "All women aged 15-49 who are anaemic. India 57.0%.",
+    "All women aged 15-49 who are anaemic. India 57.0%. The NFHS-6 India and State/UT fact sheets (May 2026) do not report this indicator, so NFHS-5 is the latest state-level release.",
     "MoHFW/IIPS — NFHS-5 state fact sheets", "2019-21",
     """LA 92.8 WB 71.4 TR 67.2 AS 65.9 JK 65.9 JH 65.3 GJ 65.0 OR 64.3 BR 63.5 DH 62.5 CT 60.8
        HR 60.4 CH 60.3 AP 58.8 PB 58.7 TG 57.6 AN 57.5 PY 55.1 MP 54.7 RJ 54.4 MH 54.2 ML 53.8
@@ -366,12 +352,9 @@ ind("area_km2", "Geographic area", "land", "km²", None,
     "Geographic area (JK/LA: area under Indian administration).", "Survey of India / Census 2011", "2011",
     {k: s["areaKm2"] for k, s in STATES.items()})
 ind("forest_cover_pct", "Forest cover", "land", "% of geographic area", True,
-    "Forest cover (canopy density >10%, area >1 ha) as share of geographic area (approx. for smaller UTs). India 21.71%.",
-    "Forest Survey of India — India State of Forest Report (ISFR) 2021", "2021",
-    """LD 90.3 MZ 84.53 AN 81.74 AR 79.33 ML 76.00 MN 74.34 NL 73.90 TR 73.64 GA 60.62 KL 54.70
-       SK 47.08 UT 45.44 CT 41.21 JK 39.15 AS 36.09 OR 33.50 JH 29.76 HP 27.73 MP 25.14 CH 22.88
-       DH 20.5 TN 20.31 KA 20.19 WB 18.96 TG 18.93 AP 18.28 MH 16.51 DL 13.15 PY 10.88 BR 7.84
-       GJ 7.61 UP 6.15 RJ 4.87 PB 3.67 HR 3.63 LA 1.35""")
+    f"Forest cover (canopy density above 10%, area above 1 ha) as a share of geographical area, 2023 assessment. J&K and Ladakh: share of the Survey of India digitized boundary area. India {OFB_IN['isfr2023_forest_pct']}%.",
+    "Forest Survey of India — India State of Forest Report (ISFR) 2023, Vol. 2 state tables 10.x.2", "2023",
+    OFB["isfr2023_forest_pct"])
 ind("net_sown_area_pct", "Net sown area", "land", "% of reporting area", None,
     "Net sown area as share of reporting area (approx., rounded; larger states).",
     "Ministry of Agriculture — Land Use Statistics at a Glance", "2019-20",
@@ -414,16 +397,16 @@ ind("flood_prone_mha", "Flood-prone area", "hazards", "million ha", False,
     """UP 7.34 BR 4.26 PB 3.70 RJ 3.26 AS 3.15 WB 2.65 HR 2.35 OR 1.40 AP 1.39 GJ 1.39 KL 0.87
        TN 0.45 TR 0.33 MP 0.26 MH 0.23 HP 0.23 MN 0.08 JK 0.08 DL 0.05 KA 0.02 ML 0.02 PY 0.01""")
 
-com_path = os.path.join(os.path.dirname(mil_path), "commerce.json")
-if os.path.exists(com_path):
-    com = json.load(open(com_path, encoding="utf-8"))
-    pc = {}
-    for t in com["traffic"]:
-        if t["kind"] == "port":
-            s = nearest_state(t["lat"], t["lon"], cl); pc[s] = round(pc.get(s, 0) + t["value"], 1)
-    ind("port_cargo_mt", "Port cargo handled", "commerce", "million tonnes", True,
-        "Cargo handled at the major and principal non-major ports listed in commerce.json, summed by state (derived; minor ports omitted, so state totals are lower bounds).",
-        "Derived: IPA major-port traffic + state maritime boards (commerce.json)", "2023-24", pc)
+# Port cargo by state: MoPSW monthly cargo reports for March 2026 (April-March 2025-26 advance estimates), major ports by
+# port authority + non-major ports by State Maritime Board / Directorate of Ports (data/provenance/official_2026b.json).
+_pt = OFFICIAL_B["mopsw_port_cargo_fy26"]
+pc = {}
+for st, _y24, y25 in list(_pt["major"].values()) + list(_pt["nonMajor"].values()):
+    pc[st] = pc.get(st, 0) + y25
+ind("port_cargo_mt", "Port cargo handled", "commerce", "million tonnes", True,
+    f"Cargo handled at all major ports (port authorities) and non-major ports (State Maritime Boards and Directorates of Ports) in the state, April-March 2025-26 (advance estimates). India {sum(pc.values()) / 1e6:,.1f} MT: major ports {sum(v[2] for v in _pt['major'].values()) / 1e6:,.1f} MT, non-major {sum(v[2] for v in _pt['nonMajor'].values()) / 1e6:,.1f} MT.",
+    "Ministry of Ports, Shipping and Waterways — cargo handled at major and non-major ports, March 2026 reports (Table 1)", "2025-26",
+    {k: round(v / 1e6, 1) for k, v in sorted(pc.items())})
 
 apply_provenance(IND, BRK)
 dump("indicators.json", {"indicators": IND, "breakdowns": BRK})

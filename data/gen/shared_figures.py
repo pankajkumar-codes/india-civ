@@ -1,22 +1,30 @@
 """Figures that more than one generator writes (states.json via gen_states.py, indicators.json via adv_indicators.py).
 Keep each quantity here once so the two files cannot drift apart again (Nov 2026 audit, item 6).
 
-Provenance: values are transcriptions, not parsed files, unless noted. See docs/FACTCHECK.md (Round 3).
+Provenance: values are transcriptions, not parsed files, unless noted (GSDP and the exchange rate are read from
+data/provenance/official_2026b.json). See docs/FACTCHECK.md (Round 3).
 """
 from adv_common import V
 
-# One exchange rate for every INR -> USD conversion of 2023-24 money values: the FY2023-24 average RBI reference
-# rate as labelled in the repo since Round 1. Not re-fetched (RBI HSIS links redirected to the RBI home page during
-# the audit); see FACTCHECK Round 3, "unverified".
-INR_PER_USD = 82.8
+import json as _json, os as _os
+# Newer official state tables read on the owner's PC (Dec 2026, issue #27): data/provenance/official_2026b.json.
+OFFICIAL_B = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "provenance", "official_2026b.json"),
+                             encoding="utf-8"))
 
-# GSDP at current prices, 2023-24, Rs lakh crore. UP 24.39 and Odisha 8.65 per PRS state budget figures as quoted by
-# the Nov 2026 audit (Wikipedia list citing PRS). Other values are the Round 2 transcriptions (approx.).
-GSDP_LAKH_CR = V("""MH 40.4 TN 27.2 KA 25.0 GJ 24.6 UP 24.39 WB 17.0 RJ 15.3 TG 14.6 AP 14.4 MP 13.6
- KL 11.5 DL 11.1 HR 10.9 BR 8.5 OR 8.65 PB 7.4 AS 5.7 CT 5.1 JH 4.6 UT 3.5 JK 2.4 HP 2.1
- GA 1.0 TR 0.81 CH 0.55 PY 0.49 ML 0.47 MN 0.46 SK 0.45 AR 0.38 NL 0.37 MZ 0.33 AN 0.12""")
+# One exchange rate for every INR -> USD conversion of 2024-25 money values: the FY2024-25 average of the RBI reference
+# rate, Handbook of Statistics on the Indian Economy 2025-26, Table 133 (the FY2023-24 average there is 82.79, which
+# confirms the 82.8 used before).
+INR_PER_USD = round(OFFICIAL_B["rbi_hsie_usd_inr"]["values"]["IN"][1], 2)
+GSDP_YEAR = "2024-25"
+
+# GSDP at current prices, Rs lakh crore: RBI Handbook of Statistics on Indian States 2025-26, Table 21 (Rs lakh,
+# source NSO). 2024-25 for every state that has it; Nagaland and Ladakh have no 2024-25 estimate yet, so their
+# 2023-24 value is used and GSDP_OLDER_YEAR says so.
+_G = OFFICIAL_B["hsis_gsdp"]["values"]
+GSDP_LAKH_CR = {k: round((v[1] if v[1] is not None else v[0]) / 1e7, 2) for k, v in _G.items()}
+GSDP_OLDER_YEAR = {k: "2023-24" for k, v in _G.items() if v[1] is None}
 # No published GSDP series: rough game estimates used only in states.json (gsdpYear "2023-24 (est.)")
-GSDP_EST_LAKH_CR = V("DH 0.45 LA 0.07 LD 0.02")
+GSDP_EST_LAKH_CR = V("DH 0.45 LD 0.02")
 
 # Projected population on 1 March 2025, millions (approx., rounded; NCP Technical Group on Population Projections
 # 2011-2036, report of 2020). One label everywhere: "2025 projection".
