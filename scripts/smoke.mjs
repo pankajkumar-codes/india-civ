@@ -278,6 +278,33 @@ try {
     check((await layerState()) === defaults, "Reset to default restores the opening layers");
     await ctx.close();
   }
+  // Hand-edited links: a far-off centre, a tiny zoom or an out-of-range year must still land on India. The home
+  // view fits India's bounding box on screen, so every clamped centre must lie inside the home view's area.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[links] ${e.message}`));
+    const view = async (hash, home = false) => {
+      await page.goto("about:blank"); await page.goto(url + hash, { waitUntil: "load" });
+      await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+      if (home) { await page.click("#zhome"); await page.waitForTimeout(2500); } // the home view fits all of India
+      await page.mouse.move(720, 450); await page.mouse.wheel(0, -1); await page.waitForTimeout(600); // nudge so the address bar is rewritten
+      const h = new URLSearchParams((await page.evaluate(() => location.hash)).slice(1));
+      return { x: +h.get("x"), y: +h.get("y"), z: +h.get("z"), year: h.get("year") };
+    };
+    const home = await view("#x=0&y=0&z=1", true);
+    check(home.z > 0, `home view has a zoom (${home.z})`);
+    const hw = 720 / home.z, hh = 450 / home.z;
+    for (const link of ["#x=99999999&y=-99999999&z=0.3", "#x=-99999999&y=99999999", "#x=99999999&y=-99999999&z=99999"]) {
+      const v = await view(link);
+      check(Math.abs(v.x - home.x) <= hw && Math.abs(v.y - home.y) <= hh, `link ${link} lands over India (centre ${v.x}, ${v.y}; home ${home.x}, ${home.y})`);
+    }
+    const tiny = await view("#z=0.000001");
+    check(tiny.z >= home.z * 0.5, `link #z=0.000001 is clamped to a usable zoom (${tiny.z})`);
+    check((await view("#mode=history&year=99999")).year === "2024", "link year=99999 is clamped to 2024");
+    check((await view("#mode=history&year=-99999")).year === "-2600", "link year=-99999 is clamped to 2600 BCE");
+    await ctx.close();
+  }
 } catch (e) {
   check(false, `smoke run crashed: ${e.message}`);
 } finally {

@@ -32,7 +32,7 @@ const YI = (bg: string, sym: string, fg = "#fff") => `<i class="yico" style="bac
 export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () => void }) {
   const t = nationalTotals();
   const NAME: Record<string, [string, string]> = {
-    turn: ["Year", "The year the map shows. Outside History mode it is 2024, the latest year with full data for every place; in History mode it is the year on the timeline."],
+    turn: ["Year", "The year the map shows. Outside History mode the map shows today's India (boundaries Nov 2026), and each figure has its own vintage, listed under Data as of; in History mode it is the year on the timeline."],
     pop: ["Population of India", "How many people live in India."],
     food: ["Food: farm output", "What India's farms, livestock, forests and fisheries produce in a year, in US dollars."],
     prod: ["Production: industry output", "What India's mines, factories, power plants and construction produce in a year, in US dollars."],

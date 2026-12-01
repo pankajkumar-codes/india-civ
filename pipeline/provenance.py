@@ -35,9 +35,10 @@ REG = [
 USED_BY = {"data/elhist.json": "Election history", "migration": "Migration", "groundwater": "Groundwater"}
 # datasets built from a file too large to archive: a row naming it, with the extract date from the data file
 OSM_URL = "https://download.geofabrik.de/asia/india.html"
-# sources.json datasets that were split or renamed: old name -> new names (their cache rows move with them)
+# sources.json datasets that were split or renamed: old name -> the new name that keeps its cache rows
+# (the old NFHS entry's raw files would be NFHS-5 2019-21 files, so they stay with the NFHS-5 entry)
 RENAMED = {"indicators.json: NFHS-5 indicators (TFR, SRB, bank account, clean fuel, internet, stunting, anaemia, births, immunisation)":
-           ["indicators.json: NFHS-6 indicators (TFR, bank account, internet, stunting, institutional births, immunisation)"]}
+           "indicators.json: NFHS-5 indicators (SRB, clean fuel, anaemia)"}
 DEM_GLOB = "dem/*/*.png"
 DEM_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
@@ -68,13 +69,14 @@ def main():
     out = {n: [] for n in names}
     seen = set()
     prov_path = os.path.join(ROOT, "data", "provenance.json")
-    if not os.path.isdir(CACHE) and os.path.exists(prov_path):
+    old_prov = json.load(open(prov_path)) if os.path.exists(prov_path) else None
+    if not os.path.isdir(CACHE) and old_prov:
         # no cache here: keep the existing rows (cache rows cannot be recomputed); the record files are re-added below
         print("pipeline/cache/ not found: keeping the cache rows from data/provenance.json")
-        for d in json.load(open(prov_path))["datasets"]:
-            for n in RENAMED.get(d["dataset"], [d["dataset"]]):
-                if n in out:
-                    out[n] += d["files"]
+        for d in old_prov["datasets"]:
+            n = RENAMED.get(d["dataset"], d["dataset"])
+            if n in out:
+                out[n] += d["files"]
     for pat, url, ds in REG:
         n = match(ds)
         if not n:
@@ -154,19 +156,20 @@ def main():
             v = json.load(open(f)).get(key)
             out[n].append({"file": "india-latest.osm.pbf", "url": OSM_URL, "retrieved": v.get("date") if isinstance(v, dict) else v,
                            "note": "Geofabrik India extract, about 1.7 GB: not archived; read by pipeline/extract_osm.py"})
-    # one row per file: the same record can arrive from the old file and from data/provenance/*.json
+    # one row per file: a row kept from the old provenance.json is replaced by the same file's row rebuilt above
+    # (from data/provenance/*.json, the LGD snapshot or the OSM date), so a new hash or date replaces the old one
     for n, rows in out.items():
-        uniq, keys = [], set()
+        uniq = {}
         for r in rows:
-            k = (r.get("file"), r.get("url"), r.get("sha256"))
-            if k not in keys:
-                keys.add(k)
-                uniq.append(r)
-        out[n] = uniq
-    res = {"generated": datetime.date.today().isoformat(),
+            uniq[(r.get("file"), r.get("url"))] = r
+        out[n] = list(uniq.values())
+    datasets = [{"dataset": k, "files": v} for k, v in out.items()]
+    # keep the old date when nothing changed, so a re-run leaves the file as it is
+    same = old_prov is not None and old_prov.get("datasets") == datasets
+    res = {"generated": old_prov["generated"] if same else datetime.date.today().isoformat(),
            "note": "Raw files each dataset was built from. Re-download the URL and compare its SHA-256 to check it is unchanged. "
                    "Datasets with no file were typed from the named publication and have no archived raw file.",
-           "datasets": [{"dataset": k, "files": v} for k, v in out.items()]}
+           "datasets": datasets}
     json.dump(res, open(os.path.join(ROOT, "data", "provenance.json"), "w"), separators=(",", ":"), ensure_ascii=False)
     with_files = sum(1 for v in out.values() if v)
     print(f"{with_files}/{len(out)} datasets with archived raw files, {sum(len(v) for v in out.values())} files")

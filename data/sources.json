@@ -293,7 +293,7 @@
  },
  {
   "dataset": "indicators.json: unemployment, female LFPR",
-  "source": "MoSPI Periodic Labour Force Survey, annual bulletin 2025",
+  "source": "MoSPI Periodic Labour Force Survey Annual Report 2025",
   "vintage": "2025 (Jan-Dec)",
   "url": "https://mospi.gov.in/",
   "license": "GODL-India (Government Open Data License, as republished on data.gov.in)"

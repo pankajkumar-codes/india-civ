@@ -10,7 +10,7 @@ NEW = [
  ("indicators.json: GST collections", "GSTN / Ministry of Finance state-wise GST collections", "2023-24", "https://gstcouncil.gov.in/gst-revenue-collection"),
  ("indicators.json: DPIIT-recognised startups", "DPIIT Startup India", "mid-2024", "https://www.startupindia.gov.in/"),
  ("indicators.json: Multidimensional poverty", "NITI Aayog National MPI: A Progress Review 2023", "2019-21", "https://www.niti.gov.in/whats-new/national-multidimentional-poverty-index-2023"),
- ("indicators.json: unemployment, female LFPR", "MoSPI Periodic Labour Force Survey, annual bulletin 2025", "2025 (Jan-Dec)", "https://mospi.gov.in/"),
+ ("indicators.json: unemployment, female LFPR", "MoSPI Periodic Labour Force Survey Annual Report 2025", "2025 (Jan-Dec)", "https://mospi.gov.in/"),
  ("indicators.json: monthly per-capita consumption", "MoSPI Household Consumption Expenditure Survey 2022-23", "2022-23", "https://mospi.gov.in/"),
  ("indicators.json: NFHS-6 indicators (TFR, bank account, internet, stunting, institutional births, immunisation)", "MoHFW / IIPS National Family Health Survey 2023-24 (NFHS-6) state fact sheets", "2023-24", "https://rchiips.org/nfhs/"),
  ("indicators.json: NFHS-5 indicators (SRB, clean fuel, anaemia)", "MoHFW / IIPS National Family Health Survey 2019-21 (NFHS-5)", "2019-21", "https://rchiips.org/nfhs/"),

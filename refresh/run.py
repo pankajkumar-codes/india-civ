@@ -46,11 +46,20 @@ def main(only=None):
                 raise ValueError("; ".join(errs))
             if new != old_data:
                 target.parent.mkdir(parents=True, exist_ok=True)
+                old_text = target.read_text() if target.exists() else None
                 target.write_text(json.dumps({"feed": fid, "fetchedAt": now(), "data": new}, indent=1, ensure_ascii=False))
+                try:
+                    if hasattr(mod, "after_write"):  # e.g. update the dataset's sources.json vintage
+                        mod.after_write(new)
+                except Exception:
+                    # put the last good file back, so the data, its caption and the status below all agree
+                    if old_text is None:
+                        target.unlink()
+                    else:
+                        target.write_text(old_text)
+                    raise
                 st["lastUpdated"] = now()
                 changed.append(fid)
-                if hasattr(mod, "after_write"):  # e.g. update the dataset's sources.json vintage
-                    mod.after_write(new)
                 st.update({"status": "updated", "message": f"{len(new)} items"})
             else:
                 st.update({"status": "unchanged", "message": "source has no new data"})
@@ -71,7 +80,8 @@ def mark_reverted():
     except Exception:
         before = {}
     for fid, st in status.items():
-        if st.get("status") != "updated":
+        # only feeds this run wrote: their lastUpdated is new (a feed left out of the run keeps the committed one)
+        if st.get("status") != "updated" or st.get("lastUpdated") == before.get(fid, {}).get("lastUpdated"):
             continue
         st.update({"status": "failed", "message": "fetched, but the full data validation failed (kept last good data)"})
         if before.get(fid, {}).get("lastUpdated"):

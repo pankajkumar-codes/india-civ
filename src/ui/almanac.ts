@@ -10,7 +10,7 @@ const kb = (b?: number) => (b === undefined ? "" : b >= 1e6 ? `${(b / 1e6).toFix
 function proofCell(dataset: string) {
   const fs = PROV.datasets.find((d) => d.dataset === dataset)?.files ?? [];
   if (!fs.length) return `<span class="noproof" title="No raw file was archived: the values were typed from the named publication">typed from publication</span>`;
-  return `<details class="proof"><summary>${fs.length} file${fs.length > 1 ? "s" : ""}</summary>${fs.map((f) => `<div class="pf"><b>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.file)}</a>` : esc(f.file)}</b><span>${esc(f.retrieved ?? "")} · ${kb(f.bytes)}</span>${f.sha256 ? `<code title="SHA-256">${esc(f.sha256)}</code>` : ""}${f.note ? `<i>${esc(f.note)}</i>` : ""}</div>`).join("")}</details>`;
+  return `<details class="proof"><summary>${fs.length} file${fs.length > 1 ? "s" : ""}</summary>${fs.map((f) => `<div class="pf"><b>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.file)}</a>` : esc(f.file)}</b><span>${esc(f.retrieved ?? "")}${f.bytes === undefined ? "" : ` · ${kb(f.bytes)}`}</span>${f.sha256 ? `<code title="SHA-256">${esc(f.sha256)}</code>` : ""}${f.note ? `<i>${esc(f.note)}</i>` : ""}</div>`).join("")}</details>`;
 }
 import { Terrain } from "../core/types";
 import { YKEYS, YIELD_RULE, YIELD_YEAR, AREA_RULE, SCALE_RULE, DISTRICT_RULE, PEER_RULE, SRC_WORKERS, SRC_GSDP, SRC_WORSHIP } from "../core/yieldcalc";
