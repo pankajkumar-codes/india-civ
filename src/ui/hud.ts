@@ -54,7 +54,7 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
     stat("prod", YI("#b5653a", "P"), "Prod", "$" + fmtBig(t.ind), `Production: industry GVA (mining, manufacturing, power, construction) — GSDP × industry share (approx.)`) +
     stat("gold", YI("#d4a017", "G"), "Gold", "$" + fmtBig(t.gdp), t.liveGdp ? `Gold: national GDP ${t.liveGdp.year ?? ""}, current USD: World Bank (${t.liveGdp.code ?? "NY.GDP.MKTP.CD"}), refreshed automatically ${fmtDate(liveNational?.fetchedAt)}` : `Gold: national GDP as the sum of state GSDPs, nominal USD (${gsdpSrc})`) +
     stat("sci", YI(CNT, "🎓"), "IITs & IIMs", `${t.iit + t.iim}`, `${t.iit} Indian Institutes of Technology + ${t.iim} Indian Institutes of Management`, true, true) +
-    stat("cult", YI(CNT, "🏛\uFE0F"), "Heritage sites", String(t.whs), `UNESCO World Heritage Sites, counted by state`, true, true) +
+    stat("cult", YI(CNT, "🏰"), "Heritage sites", String(t.whs), `UNESCO World Heritage Sites, counted by state`, true, true) +
     stat("faith", YI(CNT, "🛕"), "Sacred sites", String(t.holy), "Holy cities' sacred districts, temple wonders and historic temple & Buddhist sites on the map", true, true);
   // Responsive top bar: hide the lowest-priority chips (right-most first) until the rest fit without clipping.
   const statsEl = $("stats");

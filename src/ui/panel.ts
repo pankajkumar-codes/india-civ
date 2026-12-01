@@ -232,7 +232,7 @@ function cityPanel(id: string) {
   const star = c.capital === "national" ? "★ National capital · " : c.capital === "state" ? "☆ State capital · " : "";
   let h = header(c.name, c.title, `${star}<a data-sel="state:${esc(c.state)}" style="color:#e8c36a;cursor:pointer">${esc(st?.name ?? c.state)}</a> · Tier ${c.tier}`);
   const oy = openYield && openYield.city === id ? openYield.k : null;
-  h += `<div class="pb"><div class="yields">${YIELD.map(([k, col, sym, short]) => `<button type="button" class="yield${oy === k ? " on" : ""}" data-yield="${k}" aria-expanded="${oy === k}" title="${cap(k)} score out of 30: tap for the count and rule" aria-label="${cap(k)}: ${yv(c.yields[k])} out of 30. Show the count and rule"><div class="yi" style="background:${col};${k === "faith" ? "color:#6a4a22" : ""}">${sym}</div><b>${yv(c.yields[k])}</b><span>${short}</span></button>`).join("")}</div>`;
+  h += `<div class="pb"><div class="yields">${YIELD.map(([k, col, sym, short]) => `<button type="button" class="yield${oy === k ? " on" : ""}" data-yield="${k}" aria-expanded="${oy === k}" title="${cap(k)} score out of 30: tap for the count and rule" aria-label="${cap(k)}: ${c.yields[k] ? `${c.yields[k]} out of 30` : "no count"}. Show the count and rule"><div class="yi" style="background:${col};${k === "faith" ? "color:#6a4a22" : ""}">${sym}</div><b>${yv(c.yields[k])}</b><span>${short}</span></button>`).join("")}</div>`;
   h += oy ? yieldDetail(c, oy) : `<div class="yhint">Scores out of 30. Tap one to see the count and the rule behind it.</div>`;
   h += `<h3>Vital statistics</h3>` + kv([
     ["Population (2011 urban agglomeration)", n0(c.population)],
