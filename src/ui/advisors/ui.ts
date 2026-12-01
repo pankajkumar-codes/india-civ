@@ -41,6 +41,7 @@ export function card(spec: CardSpec): HTMLElement {
       lab.className = "selc";
       lab.innerHTML = c.label ? `<span>${esc(c.label)}</span>` : "";
       const sel = document.createElement("select");
+      if (!c.label) sel.setAttribute("aria-label", `${spec.title}: measure`);
       for (const [val, t] of c.options) { const o = document.createElement("option"); o.value = val; o.textContent = t; sel.appendChild(o); }
       sel.value = ctx.v[c.id];
       sel.onchange = () => { ctx.v[c.id] = sel.value; draw(); };

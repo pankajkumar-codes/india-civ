@@ -278,6 +278,104 @@ try {
     check((await layerState()) === defaults, "Reset to default restores the opening layers");
     await ctx.close();
   }
+  // Keyboard and screen readers (#56): panel rows, dialogs, search results and the timeline work without a mouse
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[keyboard] ${e.message}`));
+    await page.goto(url + "#x=-330&y=-690&z=0.6&sel=state:MH", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await page.waitForSelector("#panel .list .link[data-sel]", { timeout: 15_000 }).catch(() => {});
+    const rows = await page.$$eval("#panel [data-sel]", (els) => ({ n: els.length, ok: els.filter((e) => e.tabIndex >= 0 && (e.tagName === "BUTTON" || e.getAttribute("role") === "button")).length, inLi: els.filter((e) => e.matches(".list .link")).every((e) => e.tagName === "BUTTON" && e.parentElement.tagName === "LI") }));
+    check(rows.n > 0 && rows.ok === rows.n && rows.inLi, `keyboard: every info-panel row and link can take focus, rows are buttons inside list items (${rows.ok} of ${rows.n}, #56)`);
+    const row = page.locator("#panel .list .link[data-sel^='city:']").first();
+    const rowName = await row.evaluate((e) => e.firstChild?.textContent?.replace("★", "").trim() ?? "").catch(() => "");
+    await row.focus().catch(() => {});
+    await page.keyboard.press("Enter");
+    await page.waitForFunction((n) => !!n && (document.querySelector("#panel h2")?.textContent ?? "").includes(n), rowName, { timeout: 10_000 }).catch(() => {});
+    const h2 = await page.$eval("#panel h2", (e) => e.textContent).catch(() => "");
+    check(!!rowName && h2.includes(rowName), `keyboard: Enter on a focused panel row opens it ("${rowName}" → "${h2}", #56)`);
+    check(await page.evaluate(() => document.getElementById("panel").contains(document.activeElement)), "keyboard: focus stays in the panel after opening a row (#56)");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(50);
+    const afterClose = await page.evaluate(() => ({ hidden: document.getElementById("panel").hidden, focus: document.activeElement?.id ?? document.activeElement?.tagName }));
+    check(afterClose.hidden && afterClose.focus === "search", `keyboard: closing the panel from inside moves focus to search (${JSON.stringify(afterClose)}, #56)`);
+    for (const [btn, dlg] of [["btnAlmanac", "almanac"], ["btnRank", "rankings"], ["btnCompare", "compare"], ["btnShare", "share"]]) {
+      await page.focus(`#${btn}`);
+      await page.keyboard.press("Enter");
+      await page.waitForFunction((d) => !document.getElementById(d).hidden, dlg, { timeout: 5_000 }).catch(() => {});
+      await page.waitForTimeout(50);
+      const inside = () => page.evaluate((d) => document.getElementById(d).contains(document.activeElement), dlg);
+      const got = { focus: await inside(), dialog: await page.evaluate((d) => !!document.getElementById(d).querySelector("[role=dialog]"), dlg) };
+      await page.keyboard.press("Shift+Tab"); got.shiftTab = await inside();
+      await page.keyboard.press("Tab"); got.tab = await inside();
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(50);
+      const back = await page.evaluate(() => document.activeElement?.id ?? "");
+      check(got.focus && got.dialog && got.shiftTab && got.tab && back === btn, `keyboard: ${dlg} is a dialog that takes focus on open, keeps Tab inside and gives focus back to #${btn} on close (${JSON.stringify({ ...got, back })}, #56)`);
+    }
+    // Rankings with Enter only: each press acts once (#56 review)
+    const rk = () => page.evaluate(() => ({ hidden: document.getElementById("rankings").hidden, focus: document.activeElement?.id || document.activeElement?.className || "" }));
+    await page.focus("#btnRank"); await page.keyboard.press("Enter"); await page.waitForTimeout(50);
+    await page.keyboard.press("Enter"); await page.waitForTimeout(100); // focus starts on Close
+    const rClose = await rk();
+    check(rClose.hidden && rClose.focus === "btnRank", `keyboard: Enter on Rankings' Close closes it and returns focus to #btnRank (${JSON.stringify(rClose)}, #56)`);
+    await page.keyboard.press("Enter"); await page.waitForTimeout(50);
+    await page.focus("#rankings [data-tab=cities]"); await page.keyboard.press("Enter"); await page.waitForTimeout(50);
+    const ord = page.locator("#rankings [data-order]");
+    const o1 = (await ord.textContent().catch(() => "")).trim();
+    await ord.focus().catch(() => {}); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
+    const o2 = (await ord.textContent().catch(() => "")).trim();
+    check(/Highest first/.test(o1) && /Lowest first/.test(o2) && await page.evaluate(() => document.activeElement?.dataset.order === "1"), `keyboard: Enter on Rankings' order button flips it once and keeps focus ("${o1}" → "${o2}", #56)`);
+    const brow = page.locator("#rankings .brow[data-id]").first();
+    const bName = (await brow.locator(".nm").evaluate((e) => e.firstChild?.textContent ?? "").catch(() => "")).trim();
+    await brow.focus().catch(() => {}); await page.keyboard.press("Enter"); await page.waitForTimeout(400);
+    const rRow = { ...(await rk()), panel: await page.$eval("#panel h2", (e) => e.textContent).catch(() => "") };
+    check(rRow.hidden && !!bName && rRow.panel.includes(bName), `keyboard: Enter on a Rankings row closes Rankings and opens the panel ("${bName}" → ${JSON.stringify(rRow)}, #56)`);
+    await page.keyboard.press("Escape");
+    const unnamed = await page.evaluate(() => { document.getElementById("btnCompare").click(); const n = [...document.querySelectorAll("#compare select")].filter((e) => !e.getAttribute("aria-label")).length; document.getElementById("compare").hidden = true; return n; });
+    check(unnamed === 0, `keyboard: Compare's selects have names (${unnamed} unnamed, #56)`);
+    await page.fill("#search", "Pune");
+    await page.waitForSelector("#results .res[data-i]", { timeout: 10_000 }).catch(() => {});
+    await page.press("#search", "ArrowDown");
+    const sr = await page.evaluate(() => {
+      const inp = document.getElementById("search"), opts = [...document.querySelectorAll("#results .res[data-i]")];
+      const act = inp.getAttribute("aria-activedescendant"), el = act ? document.getElementById(act) : null;
+      return { options: opts.length, allOptions: opts.every((o) => o.getAttribute("role") === "option"), expanded: inp.getAttribute("aria-expanded"), act, selected: el?.getAttribute("aria-selected") ?? null };
+    });
+    check(sr.options > 1 && sr.allOptions && sr.expanded === "true" && sr.act === "res-1" && sr.selected === "true", `keyboard: search results are options and the arrow keys move the announced one (${JSON.stringify(sr)}, #56)`);
+    await page.press("#search", "Escape");
+    check(await page.$eval("#search", (e) => e.getAttribute("aria-expanded")) === "false", "keyboard: closing search marks the list collapsed (#56)");
+    // history: the timeline speaks the year, and Chronicle events open from the keyboard
+    await page.goto("about:blank"); await page.goto(url + "#mode=history&year=1600", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await page.waitForSelector("#timeline:not([hidden])", { timeout: 10_000 }).catch(() => {});
+    const tl = await page.evaluate(() => ({ valuetext: document.getElementById("tlSlider")?.getAttribute("aria-valuetext"), label: document.getElementById("tlYear")?.textContent }));
+    check(!!tl.valuetext && tl.valuetext === tl.label, `keyboard: the timeline slider announces the year (${JSON.stringify(tl)}, #56)`);
+    const ev = page.locator("#evList .ev[data-i]").nth(3);
+    const evYear = await ev.locator(".y").textContent().catch(() => "");
+    await ev.focus().catch(() => {});
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(200);
+    const nowYear = await page.$eval("#tlYear", (e) => e.textContent).catch(() => "");
+    check(!!evYear && nowYear === evYear, `keyboard: Enter on a Chronicle event jumps to its year (${evYear} → ${nowYear}, #56)`);
+    // a narrow window (phone layout without touch, e.g. a zoomed-in desktop): search is folded behind its button,
+    // so closing the panel from the keyboard hands focus to that button
+    const narrow = await browser.newPage({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
+    await narrow.route("**/log", (r) => r.fulfill({ status: 204 }));
+    narrow.on("pageerror", (e) => errors.push(`[keyboard narrow] ${e.message}`));
+    await narrow.goto(url + "#x=-330&y=-690&z=0.6&sel=state:MH", { waitUntil: "load" });
+    await narrow.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await narrow.waitForSelector("#panel .list .link[data-sel]", { timeout: 15_000 }).catch(() => {});
+    await narrow.locator("#panel .list .link[data-sel^='city:']").first().focus().catch(() => {});
+    await narrow.keyboard.press("Enter"); await narrow.waitForTimeout(300); // opens the city; focus moves to its Close button
+    await narrow.keyboard.press("Enter"); await narrow.waitForTimeout(100);
+    const nc = await narrow.evaluate(() => ({ phone: document.documentElement.classList.contains("phone"), hidden: document.getElementById("panel").hidden, focus: document.activeElement?.id || document.activeElement?.tagName }));
+    check(nc.phone && nc.hidden && nc.focus === "btnSearch", `keyboard: in a narrow window, closing the panel moves focus to the search button (${JSON.stringify(nc)}, #56)`);
+    await narrow.close();
+    await ctx.close();
+  }
   // Hand-edited links: a centre outside India's bounding box opens the home view (which fits all of India), a tiny
   // zoom or an out-of-range year is clamped, and an ordinary link keeps its view.
   {

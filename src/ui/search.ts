@@ -106,16 +106,22 @@ export function initSearch() {
   };
   ph(); window.addEventListener("resize", ph); void document.fonts?.ready.then(ph);
   let res: Item[] = [], active = 0;
+  // combobox (see index.html): the list is announced as open or closed, and arrow keys announce the highlighted row
+  const setOpen = (o: boolean) => { box.classList.toggle("open", o); inp.setAttribute("aria-expanded", String(o)); if (!o) inp.removeAttribute("aria-activedescendant"); };
+  const mark = () => {
+    box.querySelectorAll(".res[data-i]").forEach((el, i) => { el.classList.toggle("active", i === active); el.setAttribute("aria-selected", String(i === active)); });
+    if (res.length) inp.setAttribute("aria-activedescendant", `res-${active}`); else inp.removeAttribute("aria-activedescendant");
+  };
   const show = () => {
     const q = norm(inp.value).trim();
-    if (!q) { box.classList.remove("open"); res = []; return; }
+    if (!q) { setOpen(false); res = []; return; }
     res = items.map((it) => ({ it, s: score(it, q) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 9).map((x) => x.it);
     active = 0;
-    box.innerHTML = res.length ? res.map((r, i) => `<div class="res ${i === active ? "active" : ""}" data-i="${i}"><img src="${typeof r.icon === "function" ? r.icon() : r.icon}" alt=""><span class="nm">${esc(r.name)}</span><span class="sub">${esc(r.sub)}</span></div>`).join("") : `<div class="res"><span class="sub" style="margin:0">No matches</span></div>`;
-    box.classList.add("open");
+    box.innerHTML = res.length ? res.map((r, i) => `<div class="res" data-i="${i}" id="res-${i}" role="option"><img src="${typeof r.icon === "function" ? r.icon() : r.icon}" alt=""><span class="nm">${esc(r.name)}</span><span class="sub">${esc(r.sub)}</span></div>`).join("") : `<div class="res" role="option" aria-disabled="true"><span class="sub" style="margin:0">No matches</span></div>`;
+    setOpen(true); mark();
   };
   const go = (r?: Item) => {
-    if (!r) return; inp.value = ""; box.classList.remove("open"); inp.blur();
+    if (!r) return; inp.value = ""; setOpen(false); inp.blur();
     if (r.act) { r.act(); return; }
     if (r.year !== undefined) { app.yearTouched = true; app.year = r.year; if (app.mode !== "history") { app.mode = "history"; emit("mode"); } emit("year"); }
     else if (r.sel && r.sel.kind !== "site" && r.sel.kind !== "empire" && app.mode === "history") { app.mode = "map"; emit("mode"); }
@@ -125,14 +131,14 @@ export function initSearch() {
   inp.addEventListener("input", show);
   inp.addEventListener("focus", show);
   inp.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!res.length) return; active = (active + (e.key === "ArrowDown" ? 1 : res.length - 1)) % res.length; box.querySelectorAll(".res").forEach((el, i) => el.classList.toggle("active", i === active)); }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!res.length) return; active = (active + (e.key === "ArrowDown" ? 1 : res.length - 1)) % res.length; mark(); }
     else if (e.key === "Enter") { e.preventDefault(); go(res[active]); }
-    else if (e.key === "Escape") { inp.value = ""; box.classList.remove("open"); inp.blur(); }
+    else if (e.key === "Escape") { inp.value = ""; setOpen(false); inp.blur(); }
   });
   // pick on click, not pointerdown: closing the list on pointerdown let the tap's click land on whatever was under it
   // (on phones in 3D that was "Back to 2D", so the sheet showed the new place while the map dropped to 2D where it was)
   const resAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>(".res[data-i]");
   box.addEventListener("pointerdown", (e) => { if (resAt(e)) e.preventDefault(); }); // keep focus so blur doesn't close the list first
   box.addEventListener("click", (e) => { const el = resAt(e); if (el) { e.preventDefault(); e.stopPropagation(); go(res[+el.dataset.i!]); } });
-  inp.addEventListener("blur", () => setTimeout(() => box.classList.remove("open"), 150));
+  inp.addEventListener("blur", () => setTimeout(() => setOpen(false), 150));
 }

@@ -25,6 +25,7 @@ import { $, esc, fmtBig, fmtDate } from "./hud";
 import { setLens } from "./hud";
 import { select } from "./panel";
 import { refreshStatus, liveNational } from "../core/live";
+import { makeOperable, activateOnKey, dialogFocus } from "./a11y";
 const ST_LABEL: Record<string, [string, string]> = { updated: ["Updated", "#3f8f6a"], unchanged: ["Unchanged", "#5b7fb0"], pending: ["Pending", "#c9a13a"], failed: ["Failed — last good data kept", "#b8492e"], disabled: ["Disabled", "#8a8170"] };
 function refreshTable() {
   const rows = Object.entries(refreshStatus);
@@ -162,6 +163,7 @@ function render() {
   const s = SECTIONS.find((x) => x.id === cur) ?? SECTIONS[0];
   $("almNav").innerHTML = SECTIONS.map((x) => `<button class="anav ${x.id === s.id ? "on" : ""}" data-sec="${x.id}" aria-current="${x.id === s.id}">${esc(x.label)}</button>`).join("");
   $("almBody").innerHTML = s.html(); $("almBody").scrollTop = 0;
+  makeOperable($("almBody"), "[data-lens]");
 }
 export function openAlmanac(section = "about") { cur = section; $("almanac").hidden = false; render(); }
 export function initAlmanac() {
@@ -174,6 +176,8 @@ export function initAlmanac() {
     const l = t.closest<HTMLElement>("[data-lens]"); if (l) { m.hidden = true; setLens(l.dataset.lens!); return; }
     const sl = t.closest<HTMLElement>("[data-sel]"); if (sl) { m.hidden = true; const [k, id] = sl.dataset.sel!.split(":"); select({ kind: k, id } as never); }
   });
+  activateOnKey(m);
+  dialogFocus(m);
   $("btnAlmanac").onclick = () => openAlmanac("about");
   $("btnHelp").onclick = () => openAlmanac("help");
   $("asof").addEventListener("click", () => openAlmanac("sources"));
