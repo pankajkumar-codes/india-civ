@@ -183,7 +183,7 @@ Source of every change: the Nov 2026 data-source audit, which cites a URL for ea
 - Taj Mahal year: "1653" → "1631–1648 (complex 1653)" (UNESCO WHC 252). The 1653 history event now reads "Taj Mahal complex completed".
 
 ### indicators.json (newer releases, national figures only)
-The state values below still come from the older edition. Each indicator now has a `latestRelease` record, and its description names the newer release and quotes its national figure. No state value was invented. `validate_advisors.py` lists all 29 stale indicators as warnings.
+The state values below still come from the older edition. Each indicator now has a `latestRelease` record, and its description names the newer release and quotes its national figure. No state value was invented. `validate_advisors.py` listed all 29 stale indicators as warnings (9 were updated in Round 4 and 18 more in Round 5; 2 remain).
 - CEA, 31 Aug 2026 (read from the CEA PDF): 554,544 MW total and 168,040 MW solar. Rajasthan 67.8 GW is from the audit.
 - NFHS-6: women's internet use 64.3%, institutional births 90.6%.
 - SRS 2023: IMR 25.
@@ -226,13 +226,28 @@ Files were downloaded on the owner's PC, so sources whose download had been refu
 - **Stale state indicators (#27).** Nine now use the newest official state tables, read from the files and recorded with their hashes in `data/provenance/official_2026.json` (`data/gen/fetch_official.py`): installed capacity (CEA, 31 Aug 2026), unemployment rate and women's labour force participation (PLFS Annual Report 2025), and TFR, institutional births, full immunisation, child stunting, women's bank accounts and women's internet use (NFHS-6 state fact sheets, May 2026; Manipur was not surveyed). Twenty remain on older vintages and say so on the page (see below).
 - **Derived fix.** `wonders_count` for Uttar Pradesh was 3 in indicators.json although wonders.json has 4; regenerating indicators.json corrects it.
 
+## Round 5: the remaining stale state indicators (1 Dec 2026; issue #27)
+The Indian government hosts are not reachable from the build machine, so each file was opened from its official URL in a desktop browser on the owner's PC, hashed there (SHA-256 of the exact bytes) and parsed in the page. Only the parsed values were kept: `data/provenance/official_2026b.json` records each table with its URL, size, hash and read date, and the generators read the values from it (see the header of `data/gen/fetch_official.py`; `--verify-b` re-downloads and re-hashes the files). `pipeline/provenance.py` now lists these files, and those of `official_2026.json`, in `data/provenance.json`.
+
+Newer state releases than the issue expected were found and used: SRS 2024 (not 2023), the RBI state handbook of 30 Nov 2026 (GSDP 2024-25), CEA and MNRE capacity as on 31 Oct 2026, and MoPSW port cargo for 2025-26.
+
+- **GSDP, GSDP in USD, share of GDP, per-capita NSDP.** RBI Handbook of Statistics on Indian States 2025-26, Tables 21 and 19 (current prices, 2011-12 base, source NSO): 2024-25 for every state that has it. Nagaland and Ladakh have no 2024-25 figure, so they keep 2023-24 and say so. Against the handbook's own 2023-24 column, most old typed values were within a few percent; the largest gaps were Chandigarh (+13% GSDP, +22% per-capita NSDP in the handbook), Meghalaya (+13% GSDP), Mizoram (+12% per-capita NSDP), Uttarakhand (-10% both) and UP (+9% GSDP against the PRS figure). This replaces the PRS figures for UP and Odisha. states.json uses the same values.
+- **Exchange rate.** RBI Handbook of Statistics on the Indian Economy 2025-26, Table 133: FY2023-24 average ₹82.79/$ (confirming the ₹82.8 used before) and FY2024-25 ₹84.58/$, now used for every 2024-25 conversion.
+- **India GDP.** Same handbook, Table 1: ₹318.07 lakh crore in 2024-25 on the new 2022-23 base. State GSDP is still on the 2011-12 base, so the state shares add up to about 107% and are labelled approximate.
+- **FDI.** DPIIT quarterly fact sheet to March 2026: 2025-26 inflows for the ten states it lists. Karnataka 12.94 (was 12.93 from Outlook Money), Maharashtra 18.42, Gujarat 5.71. Uttar Pradesh, Rajasthan and Jharkhand are now on the list; other states are not published.
+- **MPCE.** HCES 2023-24 Fact Sheet, Statement 7 (without imputed free items): India rural ₹4,122, urban ₹6,996.
+- **Installed capacity, solar, wind, capacity by source.** CEA location-wise state tables by mode, 31 Oct 2026 (India 563,113 MW; the state totals replace the 31 Aug figures), and MNRE state-wise RE capacity, 31.10.2026 (India solar 174,547 MW, wind 59,530 MW). CEA's renewables column equals MNRE's total minus large hydro for every state except Tamil Nadu (CEA 49.31 MW higher). The breakdown now has seven categories from these two files; gas and diesel together are 19.4 GW, which settles the earlier 25 GW gas question.
+- **GER and colleges per lakh.** AISHE Final Report 2023-24, Tables 19 and 4: India GER 30, 32 colleges per lakh. A&N GER is 13.5 (was 23.0), J&K 21.5 (was 25.0).
+- **IMR.** SRS Statistical Report 2024, Statement 46: India 24. Smaller states and UTs are three-year averages (2022-24), as the report gives them.
+- **Forest cover.** ISFR 2023, Volume 2 state tables (India 21.76% from Volume 1). DNH&DD is 37.48% (the old 20.5 was a rough figure). J&K and Ladakh use FSI's own percentages.
+- **Port cargo.** Now the official state totals of MoPSW's March 2026 cargo reports (major ports by port authority, non-major ports by maritime board), 2025-26, instead of a sum over commerce.json: India 1,667.8 MT (major 914.7, non-major 753.1). The parsed rows add up to the printed totals.
+- **Clean cooking fuel, sex ratio at birth, women's anaemia.** Re-checked: the NFHS-6 India and State/UT fact sheets (the same file as Round 4, same hash) do not report these three, so NFHS-5 (2019-21) is the latest state-level release. They no longer say "not yet updated"; the description says why NFHS-5 is used.
+- **Not updated.** Merchandise exports: the DGCI&S Q4 2025-26 report lists only the top 10 states for the quarter, and the NIRYAT state page failed with a certificate error twice. Rail route-km: the Indian Railways site returned 403 and then an empty page twice, and no state-wise table was found. Both keep their old values and labels; `validate_advisors.py` now lists only these two as stale.
+
 ## Still unverified (left as is)
 - Rawatbhata's current station capacity. No station-level figure could be fetched.
-- The ₹82.8/$ FY2023-24 rate. RBI pages were unreachable.
-- The GSDP values for states other than UP and Odisha, and the small differences between the old states.json and indicators.json values for AN, AR, PY, SK and TR. The indicators.json values were kept.
 - The 2025 population projections, which are hand-rounded. Table 8 of the NCP report was not reachable.
-- The state values of 20 indicators still on older vintages (validate_advisors.py lists them): GSDP and its derived shares, per-capita NSDP, exports, FDI, MPCE (HCES 2023-24), clean cooking fuel, sex ratio at birth and women's anaemia (not in the NFHS-6 state fact sheets), rail route-km, solar and wind capacity (CEA's state file has renewables only as one total), AISHE GER and colleges, IMR (SRS 2023), forest cover (ISFR 2023), port cargo, and the capacity-by-source breakdown. Each is labelled "state values here not yet updated".
+- The state values of 2 indicators still on older vintages (validate_advisors.py lists them): merchandise exports and rail route-km. Each is labelled "state values here not yet updated". The GDP sector shares (2022-23, approx.) and other indicators without a `latestRelease` record were not part of this check.
 - NFHS-6 district values. The compendiums need a login, so districts.json keeps NFHS-5.
 - The 150 curated air routes, which are hand-compiled and not checked against a schedule. Airport traffic (for example Hyderabad at 30.5 M in FY26) was not updated.
-- Gas capacity (25 GW vs CEA's 19,144 MW all-India in Aug 2026) in the Mar 2024 breakdown. It was left at its vintage.
 - City figures (city GDP, Delhi's population estimate, Kolkata UA). These are outside this round and are owned by a separate change.

@@ -149,7 +149,7 @@ const SECTIONS: Sec[] = [
     ${LENS_GROUPS.map((g) => { const ls = LENSES.filter((l) => l.group === g); return ls.length ? `<h3>${esc(g)}</h3><table class="atable"><tbody>${ls.map((l) => `<tr><td><a class="link" data-lens="${esc(l.id)}">${esc(l.name)}</a>${l.approx ? ' <span class="approx">≈</span>' : ""}</td><td class="muted">${l.level}</td><td class="muted small">${esc(l.source ?? "")}</td></tr>`).join("")}</tbody></table>` : ""; }).join("")}` },
   { id: "resources", label: "Resources", html: () => `<h2>Resources</h2><table class="atable"><thead><tr><th>Resource</th><th>Class</th><th>About</th></tr></thead><tbody>${Object.entries(RESOURCE_INFO).map(([k, r]) => `<tr><td><img src="${badgeURL(k, RESOURCE_COLOR[k] ?? "#777", 22)}" width="22" height="22" alt="" style="vertical-align:middle"> ${esc(r.name)}</td><td>${r.cat}</td><td>${esc(r.desc)}</td></tr>`).join("")}</tbody></table>` },
   { id: "sources", label: "Sources", html: () => `<h2>Sources & credits</h2>
-    <p class="compiled"><b>Compiled November 2026 — each figure reflects its source's vintage.</b> Census figures are from 2011 (India's latest census), health indicators from NFHS-5 (2019-21), state GDP from 2023-24, boundaries from November 2026.</p>
+    <p class="compiled"><b>Compiled November 2026 — each figure reflects its source's vintage.</b> Census figures are from 2011 (India's latest census), health indicators from NFHS-5 (2019-21), state GDP from 2024-25, boundaries from November 2026.</p>
     <h3>Required credits</h3><ul>${CREDITS.required.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
     ${refreshTable()}
     <h3>Datasets (${sources.length})</h3>

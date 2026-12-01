@@ -18,7 +18,7 @@ export const economy: Dash = (root) => {
   const share = indById.get("gdp_share_pct");
   const m = share?.description.match(/₹\s*([\d.]+)\s*lakh cr/);
   const natLakhCr = m ? parseFloat(m[1]) : NaN;
-  const rate = parseFloat(indById.get("gsdp_usd_bn")?.description.match(/₹\s*([\d.]+)\s*\/\s*USD/)?.[1] ?? "82.8");
+  const rate = parseFloat(indById.get("gsdp_usd_bn")?.description.match(/₹\s*([\d.]+)\s*\/\s*USD/)?.[1] ?? "84.58");
   const natUsdTn = (natLakhCr * 1e12) / rate / 1e12;
   const gs = rankInd("gsdp_usd_bn");
   const top5 = rankInd("gdp_share_pct").slice(0, 5).reduce((a, b) => a + b.v, 0);
@@ -28,7 +28,7 @@ export const economy: Dash = (root) => {
     title: "The Treasury at a glance", wide: true,
     cap: [indCap(share, "national GDP from the share-of-GDP note"), { source: "City economy estimates: RBI state GSDP × Census 2011 population share of the city's district(s)", vintage: "2023-24", approx: true }],
     render: () => kpis([
-      { label: "India's GDP, 2023-24", value: isFinite(natLakhCr) ? `₹${num(natLakhCr, 1)} lakh cr` : "—", sub: isFinite(natUsdTn) ? `≈ $${num(natUsdTn, 2)} trillion` : undefined },
+      { label: `India's GDP, ${share?.vintage ?? ""}`, value: isFinite(natLakhCr) ? `₹${num(natLakhCr, 1)} lakh cr` : "—", sub: isFinite(natUsdTn) ? `≈ $${num(natUsdTn, 2)} trillion` : undefined },
       { label: "Largest state economy", value: top ? stateShort(top.id) : "—", sub: top ? fmt(top.v, "USD bn") : undefined, link: top ? stateLink(top.id) : undefined },
       { label: "Top-5 states' share", value: `${num(top5, 0)}%`, sub: "of national GDP" },
       { label: "Million-plus cities, economy est.", value: String(metros.length), sub: `₹${num(metros.reduce((a, c) => a + (c.counts?.gold ?? 0), 0) / 1e5, 1)} lakh cr combined (est.)` },
