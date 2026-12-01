@@ -30,8 +30,9 @@ class FakeGitHub:
         return {}
 
 
-def run(i, created, job_conclusion):
-    return {"id": i, "created_at": created, "html_url": f"https://x/{i}"}, {str(i): [{"name": "refresh", "conclusion": job_conclusion}]}
+def run(i, created, job_conclusion, title="Refresh data"):
+    return ({"id": i, "created_at": created, "html_url": f"https://x/{i}", "display_title": title},
+            {str(i): [{"name": "refresh", "conclusion": job_conclusion}]})
 
 
 class Due(unittest.TestCase):
@@ -51,6 +52,10 @@ class Due(unittest.TestCase):
 
     def test_skipped_refresh_job_does_not_count(self):
         r, j = run(1, "2026-12-01T03:20:00Z", "skipped")
+        self.assertIn("due=true", self.due(FakeGitHub([r], j)))
+
+    def test_run_limited_to_some_feeds_does_not_count(self):
+        r, j = run(1, "2026-12-01T05:00:00Z", "success", "Refresh data (worldbank-national)")
         self.assertIn("due=true", self.due(FakeGitHub([r], j)))
 
     def test_current_run_is_ignored(self):

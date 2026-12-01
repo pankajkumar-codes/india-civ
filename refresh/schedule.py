@@ -10,7 +10,8 @@ start after the month's first successful refresh a no-op:
   python3 refresh/schedule.py overdue   from the 3rd of a month with no successful refresh, opens (or keeps
                                         open) one issue for that month; once the month has one, closes it
 
-"Successful refresh" = a run of refresh-data.yml created this month (UTC) whose `refresh` job ran and
+"Successful refresh" = a run of refresh-data.yml created this month (UTC), titled exactly "Refresh data" (a run
+limited to some feeds is titled "Refresh data (<feeds>)" and does not count), whose `refresh` job ran and
 succeeded. A skipped run (refresh job skipped) and a run where any enabled feed failed (the job fails on
 purpose, see the workflow) do not count, so the next day's start tries again.
 
@@ -21,6 +22,7 @@ import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
 API = "https://api.github.com"
 WORKFLOW = "refresh-data.yml"
 JOB = "refresh"
+FULL_RUN_TITLE = "Refresh data"  # run-name in refresh-data.yml when no feeds are picked
 LABEL = "data-refresh-overdue"
 OVERDUE_FROM_DAY = 3
 
@@ -47,6 +49,8 @@ def succeeded_this_month(repo, now, exclude_run=None):
     runs = gh("GET", f"/repos/{repo}/actions/workflows/{WORKFLOW}/runs?{q}").get("workflow_runs", [])
     for run in sorted(runs, key=lambda r: r["created_at"]):
         if exclude_run and str(run["id"]) == str(exclude_run):
+            continue
+        if run.get("display_title") != FULL_RUN_TITLE:  # partial run (some feeds only)
             continue
         jobs = gh("GET", f"/repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100").get("jobs", [])
         if any(j["name"] == JOB and j.get("conclusion") == "success" for j in jobs):

@@ -1,4 +1,6 @@
 name: Refresh data
+# A run limited to some feeds gets its own title, so refresh/schedule.py does not count it as the month's refresh.
+run-name: ${{ inputs.feeds && format('Refresh data ({0})', inputs.feeds) || 'Refresh data' }}
 
 # The repository is public, so anyone can see this workflow and its runs; only people with write
 # access can press "Run workflow". Secrets never reach the website.
@@ -37,6 +39,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       actions: read
+      contents: read
     outputs:
       due: ${{ steps.check.outputs.due }}
     steps:
