@@ -181,6 +181,11 @@ def main():
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
         fh.write("\n")
     log(f"wrote data/monsoon.json: {os.path.getsize(path):,} B")
+    write_source(data)
+
+
+def write_source(data):
+    """The sources.json entry for monsoon.json; also called by the monthly refresh after it writes new data."""
     from layer_common import upsert_source
     upsert_source([{"dataset": "Monsoon rainfall departure (monsoon.json)", "source": SOURCE,
                     "vintage": f"Southwest monsoon {data['season']}, {data['periodStart']} to {data['periodEnd']} (cumulative; normal = IMD long-period average); refreshed monthly",

@@ -319,7 +319,7 @@ function buildLenses(): LensDef[] {
       id: "d:religion", name: "Largest religion by district", short: "Religion", group: "Faith & culture", level: "district", source: SRC.dRel, desc: "The religion with the largest share in each district (Census 2011); shade = size of that share.",
       stops: ["#e67e22", "#27ae60", "#2980b9", "#d4a017", "#c0392b"],
       cellColor: (i) => { if (!stateIdx[i]) return undefined; const r = districtInfoAt[districtIdx[i]]?.census2011?.religion; if (!r) return null; const [top, v] = Object.entries(r).sort((a, b) => b[1] - a[1])[0] ?? []; if (!top) return null; return mix([245, 240, 228], hexToRgb(RELIGION_COLOR[top] ?? "#888"), 0.35 + 0.65 * Math.min(1, (v - 30) / 60)); },
-      cellValue: (i) => { const r = districtInfoAt[districtIdx[i]]?.census2011?.religion; if (!r) return "no data"; const [top, v] = Object.entries(r).sort((a, b) => b[1] - a[1])[0]; return `${top} ${fmtN(v, 1)}%`; },
+      cellValue: (i) => { const r = districtInfoAt[districtIdx[i]]?.census2011?.religion; if (!r) return "no data"; const [top, v] = Object.entries(r).sort((a, b) => b[1] - a[1])[0] ?? []; if (!top) return "no data"; return `${top} ${fmtN(v, 1)}%`; },
       legend: () => ({ title: "Largest religion (district)", kind: "cats", cats: ["Hindu", "Muslim", "Christian", "Sikh", "Buddhist"].map((l) => ({ label: l, color: RELIGION_COLOR[l] })), note: "Deeper shade = larger majority", source: SRC.dRel, hatch: true }),
     },
   ];
