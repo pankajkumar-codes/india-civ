@@ -169,10 +169,10 @@ def cover_layer(land, elev):
     # outline survives, then merged where the hex class is OutsideLand
     out = (t == OUTSIDE) | ((land > 127) & (cell < 0))
     och = np.zeros((4, H, W), np.float32)
-    def put(mask, w, kw=1.0):
+    def put(mask, w):
         for k in range(4):
             och[k][mask] = w[k]
-    put(np.ones_like(out), (0.45, 0.25, 0.35, 0), 0.25)                  # generic fallback (weak)
+    put(np.ones_like(out), (0.45, 0.25, 0.35, 0))                        # generic fallback
     put(inr(PAK_ARID), (0.02, 0.85, 0.05, 0))
     put(inr(INDUS), (0.06, 0.25, 0.75, 0))
     put(inr(THAR_PK), (0.0, 1.0, 0.0, 0))
