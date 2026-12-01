@@ -30,6 +30,10 @@ def run(err, warn):
                "Highways and main roads (roadnet.json)", "Rail: Dedicated Freight Corridors and track not in the timetable (railnet.json, OpenStreetMap)"]:
         if ds not in srcs:
             err(f"sources.json: no entry '{ds}'")
+    # the Almanac's "source proof" column reads provenance.json by dataset name: a missing name shows as "typed from publication"
+    prov = {d["dataset"] for d in load("provenance.json")["datasets"]}
+    for ds in sorted(srcs - prov):
+        err(f"provenance.json: no entry for '{ds}' (run python3 pipeline/provenance.py)")
 
     e = load("elections.json")
     if e:

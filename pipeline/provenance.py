@@ -7,6 +7,8 @@ Inputs:
 Datasets with no archived raw file are listed as "typed from the publication" so the page says so plainly.
 
 Run after the build scripts: python3 pipeline/provenance.py
+Without pipeline/cache/ (a fresh clone), the rows that came from the cache are kept from the current
+data/provenance.json, so the script can still be re-run to pick up new data/provenance/*.json records.
 """
 import glob, hashlib, json, os, datetime
 
@@ -29,6 +31,13 @@ REG = [
     ("routes/dm_*.json", "https://raw.githubusercontent.com/datameet/railways/master/{name2}", "Rail network"),
     ("routes/of_*.dat", "https://raw.githubusercontent.com/jpatokal/openflights/master/data/{name2}", "Domestic air routes"),
 ]
+# data/provenance/*.json records whose usedBy names a layer: the sources.json dataset prefix they belong to
+USED_BY = {"data/elhist.json": "Election history", "migration": "Migration", "groundwater": "Groundwater"}
+# datasets built from a file too large to archive: a row naming it, with the extract date from the data file
+OSM_URL = "https://download.geofabrik.de/asia/india.html"
+# sources.json datasets that were split or renamed: old name -> new names (their cache rows move with them)
+RENAMED = {"indicators.json: NFHS-5 indicators (TFR, SRB, bank account, clean fuel, internet, stunting, anaemia, births, immunisation)":
+           ["indicators.json: NFHS-6 indicators (TFR, bank account, internet, stunting, institutional births, immunisation)"]}
 DEM_GLOB = "dem/*/*.png"
 DEM_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
@@ -58,6 +67,14 @@ def main():
 
     out = {n: [] for n in names}
     seen = set()
+    prov_path = os.path.join(ROOT, "data", "provenance.json")
+    if not os.path.isdir(CACHE) and os.path.exists(prov_path):
+        # no cache here: keep the existing rows (cache rows cannot be recomputed); the record files are re-added below
+        print("pipeline/cache/ not found: keeping the cache rows from data/provenance.json")
+        for d in json.load(open(prov_path))["datasets"]:
+            for n in RENAMED.get(d["dataset"], [d["dataset"]]):
+                if n in out:
+                    out[n] += d["files"]
     for pat, url, ds in REG:
         n = match(ds)
         if not n:
@@ -98,6 +115,12 @@ def main():
         sc = sorted(((len(et & t), n) for n, t in dtok.items()), reverse=True)
         return sc[0][1] if sc and sc[0][0] >= 3 else None
 
+    def used_by(e):
+        for u in e.get("usedBy") or []:
+            if u in USED_BY:
+                return match(USED_BY[u])
+        return None
+
     for pf in sorted(glob.glob(os.path.join(ROOT, "data", "provenance", "*.json"))):
         raw = json.load(open(pf))
         if isinstance(raw, dict):
@@ -108,7 +131,7 @@ def main():
         for e in raw:
             if not isinstance(e, dict) or not (e.get("sha256") or e.get("url")):
                 continue
-            n = best(e)
+            n = used_by(e) or best(e)
             if not n:
                 n = HEAD.get(stem, stem)
             rec = {k: e[k] for k in ("url", "retrieved", "bytes", "sha256") if k in e}
@@ -117,6 +140,29 @@ def main():
                 rec["note"] = e["note"]
             rec["file"] = os.path.basename(rec["file"])
             out.setdefault(n, []).append(rec)
+    # the LGD district list is archived in the repo itself
+    lgd = os.path.join(ROOT, "data", "provenance", "lgd_districts.json")
+    n = match("Official district count")
+    if n and os.path.exists(lgd):
+        out[n].append({"file": "data/provenance/lgd_districts.json", "url": "https://lgdirectory.gov.in/",
+                       "retrieved": json.load(open(lgd)).get("read"), "bytes": os.path.getsize(lgd), "sha256": sha(lgd),
+                       "note": "the LGD web service's district list, saved in this repository"})
+    # OpenStreetMap: the 1.7 GB extract is not archived; name it and its date
+    for prefix, fn, key in (("Highways and main roads", "roadnet.json", "date"), ("Rail: Dedicated Freight Corridors", "railnet.json", "osm")):
+        n, f = match(prefix), os.path.join(ROOT, "data", fn)
+        if n and os.path.exists(f):
+            v = json.load(open(f)).get(key)
+            out[n].append({"file": "india-latest.osm.pbf", "url": OSM_URL, "retrieved": v.get("date") if isinstance(v, dict) else v,
+                           "note": "Geofabrik India extract, about 1.7 GB: not archived; read by pipeline/extract_osm.py"})
+    # one row per file: the same record can arrive from the old file and from data/provenance/*.json
+    for n, rows in out.items():
+        uniq, keys = [], set()
+        for r in rows:
+            k = (r.get("file"), r.get("url"), r.get("sha256"))
+            if k not in keys:
+                keys.add(k)
+                uniq.append(r)
+        out[n] = uniq
     res = {"generated": datetime.date.today().isoformat(),
            "note": "Raw files each dataset was built from. Re-download the URL and compare its SHA-256 to check it is unchanged. "
                    "Datasets with no file were typed from the named publication and have no archived raw file.",

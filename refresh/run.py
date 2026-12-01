@@ -49,6 +49,8 @@ def main(only=None):
                 target.write_text(json.dumps({"feed": fid, "fetchedAt": now(), "data": new}, indent=1, ensure_ascii=False))
                 st["lastUpdated"] = now()
                 changed.append(fid)
+                if hasattr(mod, "after_write"):  # e.g. update the dataset's sources.json vintage
+                    mod.after_write(new)
                 st.update({"status": "updated", "message": f"{len(new)} items"})
             else:
                 st.update({"status": "unchanged", "message": "source has no new data"})
@@ -59,5 +61,28 @@ def main(only=None):
     STATUS.write_text(json.dumps(status, indent=1, ensure_ascii=False))
     print("changed:", changed or "none")
 
+def mark_reverted():
+    """After the whole-data validation failed and data/ was restored: feeds this run wrote are no longer in data/."""
+    import subprocess
+    status = load(STATUS, {})
+    try:
+        before = json.loads(subprocess.run(["git", "show", "HEAD:data/refresh-status.json"], cwd=ROOT,
+                                           capture_output=True, text=True, check=True).stdout)
+    except Exception:
+        before = {}
+    for fid, st in status.items():
+        if st.get("status") != "updated":
+            continue
+        st.update({"status": "failed", "message": "fetched, but the full data validation failed (kept last good data)"})
+        if before.get(fid, {}).get("lastUpdated"):
+            st["lastUpdated"] = before[fid]["lastUpdated"]
+        else:
+            st.pop("lastUpdated", None)
+        print(f"[   failed] {fid}: reverted after validation")
+    STATUS.write_text(json.dumps(status, indent=1, ensure_ascii=False))
+
 if __name__ == "__main__":
-    main(set(sys.argv[1:]) or None)
+    if sys.argv[1:] == ["--mark-reverted"]:
+        mark_reverted()
+    else:
+        main(set(sys.argv[1:]) or None)

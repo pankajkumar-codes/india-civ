@@ -107,7 +107,8 @@ const SECTIONS: Sec[] = [
       <tr><td>Select</td><td>Click a city, wonder or marker; click any hex to open its district (or its state on state-level lenses)</td></tr>
       <tr><td>Search</td><td><kbd>/</kbd> then type a city, district, state, wonder, language…</td></tr>
       <tr><td>Lenses</td><td>Quick bar at the bottom, or <b>Lenses ▾</b> for all ${LENSES.length} lenses grouped by theme</td></tr>
-      <tr><td>Filter</td><td>Drag across a legend's colour scale to keep only places in that range; tap the selection again or “Show all” to clear. <kbd>L</kbd> cycles the quick-bar lenses, <kbd>R</kbd> toggles resources</td></tr>
+      <tr><td>Filter</td><td>Drag across a legend's colour scale to keep only places in that range; tap the selection again or “Show all” to clear</td></tr>
+      <tr><td>Keys</td><td><kbd>L</kbd> cycles the quick-bar lenses, <kbd>R</kbd> toggles resources, <kbd>A</kbd> opens the Advisors</td></tr>
       <tr><td>History</td><td>⏳ History: drag the timeline, press play, click events</td></tr>
       <tr><td>3D</td><td>The 3D button flies into a three-dimensional diorama; “Back to 2D” returns to the same view</td></tr>
       <tr><td>Share</td><td>⤴ copies a link to exactly this view, or saves a picture</td></tr>

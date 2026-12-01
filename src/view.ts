@@ -18,6 +18,8 @@ function clampPos() {
   app.cx = Math.max(MAP_X0 - m, Math.min(MAP_X0 + MAP_W + m, app.cx));
   app.cy = Math.max(MAP_Y0 - m, Math.min(MAP_Y0 + MAP_H + m, app.cy));
 }
+/** keep the camera inside the zoom limits and near the map (for views read from a shared link) */
+export function clampView() { app.s = clampS(app.s); clampPos(); }
 export function homeView() { app.s = fitScale(); app.cx = (ix0 + ix1) / 2; app.cy = (iy0 + iy1) / 2 + 20 / app.s; }
 
 let vx = 0, vy = 0; // inertia px/ms

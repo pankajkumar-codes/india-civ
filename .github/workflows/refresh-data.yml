@@ -48,7 +48,11 @@ jobs:
       - name: Validate all data (revert data on failure)
         run: |
           if ! (python3 data/validate.py && python3 data/validate_history.py && python3 data/validate_advisors.py && python3 data/validate_layers.py); then
-            echo "Validation failed: restoring last good data"; git checkout -- data/ ':!data/refresh-status.json'
+            echo "Validation failed: restoring last good data"
+            git checkout -- data/ ':!data/refresh-status.json'
+            git clean -fd -- data/
+            # feeds this run marked "updated" were just reverted: record them as failed, with their old lastUpdated
+            python3 refresh/run.py --mark-reverted
           fi
       - name: Check the site still builds
         run: npm ci && npm run build:web
