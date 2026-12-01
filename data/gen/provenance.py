@@ -15,8 +15,6 @@ Every URL below is from the audit (docs) or from data/gen/adv_sources.py. Nothin
 """
 
 # newer releases named in the audit table ("Newer official releases exist for most indicators")
-CEA_AUG26 = {"name": "CEA installed capacity report, 31 Aug 2026", "released": "2026-09",
-             "url": "https://cea.nic.in/wp-content/uploads/installed/2026/08/IC_Aug_2026.pdf"}
 NFHS6 = {"name": "NFHS-6 (2023-24): national May 2026, districts Aug 2026", "released": "2026-05",
          "url": "https://newsonair.gov.in/nfhs-6-records-gains-in-maternal-and-child-health-institutional-deliveries-reach-90-6/"}
 PLFS25 = {"name": "PLFS calendar year 2025 (new design)", "released": "2026-03-27",
@@ -25,8 +23,6 @@ HCES24 = {"name": "HCES 2023-24", "released": "2025-01",
           "url": "https://mospi.gov.in/sites/default/files/press_release/HCES_Report202324_Press_Note_30012025.pdf"}
 AISHE24 = {"name": "AISHE 2022-23 and 2023-24", "released": "2026-07-08",
            "url": "https://news.careers360.com/union-ministry-of-education-aishe-2022-23-24-report-higher-education-ger-heis-enrolment-female-ger-stem-students-enrolments"}
-GSDP25 = {"name": "State GSDP 2024-25 / 2025-26 (MoSPI eSankhyiki)", "released": "2026",
-          "url": "https://www.statisticstimes.com/economy/india/indian-states-gdp.php"}
 
 # newer tables fetched by fetch_official.py (data/provenance/official_2026.json)
 PLFS25_REPORT = ("https://www.mospi.gov.in/uploads/publications_reports/publications_reports1780040415321_"
@@ -55,9 +51,9 @@ PROV = {
                          provenance="fetched", retrieved=READ_B, latestRelease=dict(HSIS26, adopted=True)),
     "gsdp_usd_bn": dict(provenance="derived", tableRef="gsdp_lakh_cr ÷ FY2024-25 average Rs/USD (RBI HSIE 2025-26, Table 133)",
                         latestRelease=dict(HSIS26, note="derived from gsdp_lakh_cr", adopted=True)),
-    "gdp_share_pct": dict(provenance="derived", tableRef="gsdp_lakh_cr ÷ GDP 2024-25 (RBI HSIE 2025-26, Table 1, 2022-23 base)", latestRelease={
-        "name": "National accounts, new 2022-23 base (MoSPI, 27 Feb 2026)", "released": "2026-02-27", "url": HSIE26_T1,
-        "note": "adopted as the denominator; state GSDP is still on the 2011-12 base", "adopted": True}),
+    "gdp_share_pct": dict(provenance="derived", sourceUrl=HSIS26["url"],
+                          tableRef="gsdp_lakh_cr ÷ sum of gsdp_lakh_cr over all states/UTs (HSIS 2025-26, Table 21); India GDP for reference from HSIE 2025-26, Table 1",
+                          latestRelease=dict(HSIS26, adopted=True)),
     "nsdp_per_capita": dict(sourceUrl=HSIS26["url"], tableRef="Table 19: per capita NSDP at current prices (Rs), 2024-25 column (Nagaland, Ladakh: 2023-24)",
                             provenance="fetched", retrieved=READ_B, latestRelease=dict(HSIS26, adopted=True)),
     "merch_exports_usd_bn": dict(sourceUrl="https://niryat.gov.in/", provenance="memory", latestRelease={

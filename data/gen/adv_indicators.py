@@ -2,8 +2,9 @@
 """Build data/indicators.json (state-level advisor indicators + breakdowns).
 
 Values are transcribed from the named public publications from memory of the published
-tables; where the exact figure is uncertain the description says "approx." and values are
-rounded. Missing states are omitted, never filled. Run: python3 data/gen/adv_indicators.py
+tables, except those read from data/provenance/official_2026.json and official_2026b.json
+(provenance "fetched", and the indicators derived from them); where a transcribed figure is
+uncertain the description says "approx." and values are rounded. Missing states are omitted, never filled. Run: python3 data/gen/adv_indicators.py
 (run adv_military.py first: one derived indicator reads its output).
 """
 import os, json
@@ -48,10 +49,14 @@ ind("gsdp_usd_bn", "GSDP (USD)", "economy", "USD bn", True,
     "Derived: RBI Handbook GSDP ÷ RBI FY2024-25 average exchange rate", GSDP_YEAR,
     {k: round(v * 1e12 / INR_PER_USD / 1e9, 1) for k, v in GSDP.items()})
 NATIONAL_GDP = round(OFB_IN["rbi_hsie_gdp"][1] / 1e5, 2)  # ₹ crore -> lakh crore, 2024-25 (first revised estimate, 2022-23 base)
-ind("gdp_share_pct", "Share of national GDP", "economy", "%", True,
-    f"State GSDP {GSDP_YEAR} as a share of India's nominal GDP 2024-25 (₹{NATIONAL_GDP} lakh cr, RBI Handbook of Statistics on the Indian Economy, Table 1). The national figure is on the new 2022-23 base while state GSDP is still on the 2011-12 base, so the shares are approximate and add up to more than 100%.",
-    "Derived: RBI Handbook GSDP ÷ national GDP 2024-25 (NSO, 2022-23 base)", GSDP_YEAR,
-    {k: round(v / NATIONAL_GDP * 100, 2) for k, v in GSDP.items()})
+# Shares are taken of the sum of all states' GSDP from the same HSIS table (same 2011-12 base, adds up to 100%); the
+# national GDP is on the new 2022-23 base, so dividing by it would push every share up by about 3%. The national figure
+# is still stated (the Economy dashboard's "India's GDP" card reads it from this description).
+ALL_STATE_GDP = round(sum(GSDP.values()), 2)
+ind("gdp_share_pct", "Share of all-state GSDP", "economy", "%", True,
+    f"State GSDP {GSDP_YEAR} as a share of the sum of GSDP over all states and UTs with a published series (about {ALL_STATE_GDP:,.1f} lakh crore, same RBI table and 2011-12 base), so the shares add up to 100%. {_older}: 2023-24 GSDP, included in the sum. No series for DNH&DD or Lakshadweep. For reference, India's nominal GDP 2024-25 is ₹{NATIONAL_GDP} lakh cr (RBI Handbook of Statistics on the Indian Economy, Table 1, new 2022-23 base, so not directly comparable).",
+    "Derived: RBI Handbook of Statistics on Indian States 2025-26, Table 21 (state GSDP ÷ sum over states)", GSDP_YEAR,
+    {k: round(v / ALL_STATE_GDP * 100, 2) for k, v in GSDP.items()})
 _pc = OFB["hsis_pc_nsdp"]
 ind("nsdp_per_capita", "Per-capita income (NSDP)", "economy", "₹ thousand", True,
     f"Per-capita Net State Domestic Product at current prices, 2024-25 (2011-12 base; rounded to ₹ thousand). {', '.join(sorted(STATES[k]['name'] for k, v in _pc.items() if v[1] is None))}: 2023-24, the latest year published. No series for DNH&DD or Lakshadweep.",
@@ -174,14 +179,16 @@ ind("rail_route_km", "Railway route length", "commerce", "km", True,
 
 # ------------------------------------------------------------------ ENERGY
 # CEA location-wise state totals by mode (31 Oct 2026) + MNRE state-wise RE by source (31 Oct 2026); same date, and
-# CEA's RES column equals MNRE's total RE minus large hydro for every state except Tamil Nadu, where CEA lists 49.31 MW
-# more (the MNRE row adds up on its own; checked below). The chart uses MNRE's split for RE and CEA for the rest.
+# CEA's RES column equals MNRE's total RE minus large hydro for every state except Tamil Nadu, where CEA also counts the
+# capacity MNRE lists under "Others" (not assigned to a state); checked below. The chart uses MNRE's split for RE and CEA
+# for the rest.
+_mn_others = OFFICIAL_B["mnre_re_oct2026"]["values"]["IN"][5] - sum(v[5] for v in OFB["mnre_re_oct2026"].values())
 CAT = ["Coal & lignite", "Gas & diesel", "Nuclear", "Large hydro", "Solar", "Wind", "Other RE (bio, small hydro)"]
 _cea, _mn = OFB["cea_oct2026_modes"], OFB["mnre_re_oct2026"]
 _rows = {}
 for k, c in _cea.items():  # c: coal, lignite, gas, diesel, thermal total, hydro, RES, nuclear, grand total (MW)
     m = _mn.get(k, [0, 0, 0, 0, 0, 0])  # m: solar, wind, bio, small hydro, large hydro, total RE (MW)
-    gap = {"TN": 49.31}.get(k, 0)
+    gap = _mn_others if k == "TN" else 0  # within 0.1 MW: the printed state totals are rounded
     assert abs(c[6] - (m[5] - m[4]) - gap) < 0.1 and abs(m[4] - c[5]) < 0.1, ("CEA/MNRE mismatch", k, c, m)
     assert abs(sum(m[:5]) - m[5]) < 0.1, ("MNRE row does not add up", k, m)
     _rows[k] = [c[0] + c[1], c[2] + c[3], c[7], c[5], m[0], m[1], m[2] + m[3]]

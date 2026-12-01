@@ -41,12 +41,17 @@ RENAMED = {"indicators.json: NFHS-5 indicators (TFR, SRB, bank account, clean fu
            "indicators.json: NFHS-5 indicators (SRB, clean fuel, anaemia)"}
 # data/provenance/official_2026*.json hold one record per table ({table, files[{url, retrieved, sha256, bytes}], values});
 # the sources.json dataset each table feeds (tables not listed, e.g. the superseded CEA Aug 2026 totals, are skipped)
-TABLE_DS = {"plfs2025_": "indicators.json: unemployment, female LFPR", "nfhs6_": "indicators.json: NFHS-6 indicators",
-            "srs2024_": "indicators.json: IMR", "isfr2023_": "indicators.json: forest cover", "aishe2324_": "indicators.json: GER",
-            "hces2324_": "indicators.json: monthly per-capita consumption", "hsis_": "indicators.json: GSDP",
-            "rbi_hsie_": "indicators.json: GSDP", "mnre_re_oct2026": "indicators.json: installed capacity by source",
-            "cea_oct2026_": "indicators.json: installed capacity by source", "dpiit_fdi_": "indicators.json: FDI equity inflows",
-            "mopsw_port_cargo_": "indicators.json: port cargo by state"}
+TABLE_DS = {"plfs2025_": ["indicators.json: unemployment, female LFPR"], "nfhs6_": ["indicators.json: NFHS-6 indicators"],
+            "srs2024_": ["indicators.json: IMR"], "isfr2023_": ["indicators.json: forest cover"], "aishe2324_": ["indicators.json: GER"],
+            "hces2324_": ["indicators.json: monthly per-capita consumption"],
+            "hsis_gsdp": ["indicators.json: GSDP", "State GSDP (gsdpUsdBn)"], "hsis_": ["indicators.json: GSDP"],
+            "rbi_hsie_usd_inr": ["indicators.json: GSDP", "State GSDP (gsdpUsdBn)"], "rbi_hsie_": ["indicators.json: GSDP"],
+            "mnre_re_oct2026": ["indicators.json: installed capacity by source"],
+            "cea_oct2026_": ["indicators.json: installed capacity by source"], "dpiit_fdi_": ["indicators.json: FDI equity inflows"],
+            "mopsw_port_cargo_": ["indicators.json: port cargo by state"]}
+# audit records of files whose values were later replaced by a newer table: listed under the audit heading,
+# not as a file the dataset is built from
+SUPERSEDED = {"https://cea.nic.in/wp-content/uploads/installed/2026/08/IC_Aug_2026.pdf"}
 DEM_GLOB = "dem/*/*.png"
 DEM_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
@@ -143,20 +148,18 @@ def main():
         if stem.startswith("official_2026"):
             tables = json.load(open(pf))
             for key, t in tables.items():
-                pre = next((p for p in TABLE_DS if key.startswith(p)), None)
-                n = match(TABLE_DS[pre]) if pre else None
-                if not n:
-                    continue
-                for f in t.get("files", []):
-                    rec = {k: f[k] for k in ("url", "retrieved", "bytes", "sha256") if k in f}
-                    rec["file"] = urllib.parse.unquote(os.path.basename(f["url"].split("?")[0]))
-                    rec["note"] = f"values in {os.path.relpath(pf, ROOT)} ({key})"
-                    out.setdefault(n, []).append(rec)
+                pre = next((p for p in TABLE_DS if key.startswith(p)), None)  # first (most specific) prefix wins
+                for n in filter(None, (match(x) for x in (TABLE_DS[pre] if pre else []))):
+                    for f in t.get("files", []):
+                        rec = {k: f[k] for k in ("url", "retrieved", "bytes", "sha256") if k in f}
+                        rec["file"] = urllib.parse.unquote(os.path.basename(f["url"].split("?")[0]))
+                        rec["note"] = f"values in {os.path.relpath(pf, ROOT)} ({key})"
+                        out.setdefault(n, []).append(rec)
             continue
         for e in raw:
             if not isinstance(e, dict) or not (e.get("sha256") or e.get("url")):
                 continue
-            n = used_by(e) or best(e)
+            n = None if e.get("url") in SUPERSEDED else (used_by(e) or best(e))
             if not n:
                 n = HEAD.get(stem, stem)
             rec = {k: e[k] for k in ("url", "retrieved", "bytes", "sha256") if k in e}

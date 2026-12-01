@@ -64,7 +64,8 @@
     "url": "https://fsi.nic.in/uploads/isfr2023/isfr_book_eng-vol-2_2023.pdf",
     "retrieved": "2026-12-01",
     "sha256": "86029d090ae3687a20f9353e86841959434e76b15f28a7bbc0511f853dbae344",
-    "bytes": 15294980
+    "bytes": 15294980,
+    "page": "one page per state, tables 10.x.2 (e.g. Kerala 179, A&N 369, DNH&DD 387, J&K 395, Ladakh 405, Puducherry 419)"
    }
   ],
   "values": {
@@ -115,7 +116,8 @@
     "landing": "https://aishe.gov.in/aishe-final-report/",
     "retrieved": "2026-12-01",
     "sha256": "2f99b6cfd00c1131620be85f41ed3f57a433b81cb0ce0906dbf5ac11874b7fa9",
-    "bytes": 3924015
+    "bytes": 3924015,
+    "page": 160
    }
   ],
   "values": {
@@ -166,7 +168,8 @@
     "landing": "https://aishe.gov.in/aishe-final-report/",
     "retrieved": "2026-12-01",
     "sha256": "2f99b6cfd00c1131620be85f41ed3f57a433b81cb0ce0906dbf5ac11874b7fa9",
-    "bytes": 3924015
+    "bytes": 3924015,
+    "page": 88
    }
   ],
   "values": {
@@ -319,7 +322,8 @@
     "landing": "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+States",
     "retrieved": "2026-12-01",
     "sha256": "eba69b90de5974a53697197031e5992e1319549839836fbf3397d016e57037e6",
-    "bytes": 2796832
+    "bytes": 2796832,
+    "page": "81-82"
    }
   ],
   "values": {
@@ -469,7 +473,8 @@
     "landing": "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+States",
     "retrieved": "2026-12-01",
     "sha256": "eba69b90de5974a53697197031e5992e1319549839836fbf3397d016e57037e6",
-    "bytes": 2796832
+    "bytes": 2796832,
+    "page": "77-78"
    }
   ],
   "values": {
