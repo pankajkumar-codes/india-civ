@@ -43,6 +43,7 @@ export function readHash(): boolean {
     if (lensOk || yearChanged) emit("lens");
     const mode = p.get("mode"); if (mode === "history") { app.mode = "history"; const yr = parseInt(p.get("year") ?? "", 10); if (isFinite(yr)) { app.year = Math.max(YEAR_MIN, Math.min(YEAR_MAX, yr)); app.yearTouched = true; } emit("mode"); emit("year"); }
     const sel = p.get("sel"); if (sel && sel.includes(":")) { const i = sel.indexOf(":"); const sl = { kind: sel.slice(0, i), id: sel.slice(i + 1) } as Selection; showLayerFor(sl); select(sl, !(isFinite(x) && isFinite(y))); } // keep an explicit camera from the link
+    else if (app.selection) select(null); // a new link without a place closes the previous place's panel (#67)
     emit("camera");
   } finally { applying = false; }
   return true;

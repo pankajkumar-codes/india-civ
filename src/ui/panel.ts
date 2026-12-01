@@ -264,6 +264,7 @@ function cityPanel(id: string) {
 
 function statePanel(id: string) {
   const s = stateById.get(id); const sg = stateGeo.find((g) => g.id === id);
+  if (!s && !sg) return ""; // unknown code (hand-edited link): no panel, like other unknown ids (#68)
   const name = s?.name ?? sg?.name ?? id;
   const cu = cultureByState.get(id);
   let h = header(name, s?.motto, s ? `${s.type === "ut" ? "Union territory" : "State"} · Capital: ${esc(s.capital)}` : "");

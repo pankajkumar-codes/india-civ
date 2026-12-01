@@ -215,6 +215,12 @@ initMobile();
 init3D({ colors: () => terrainLayer.colors, select: (sel) => select(sel as Selection), focus: () => selFocus(app.selection) });
 const hadHash = readHash();
 { const adv = hashAdvisor(); if (adv !== null) void openAdvisorsPanel(adv); }
+// another indiaciv link pasted into this tab, or followed from a page, changes only the part after "#": the browser does
+// not reload, so apply it here (#67). The app itself rewrites the address with replaceState, which fires no hashchange.
+window.addEventListener("hashchange", () => {
+  if (!readHash()) return;
+  const adv = hashAdvisor(); if (adv !== null) void openAdvisorsPanel(adv);
+});
 setTimeout(measureUi, 0);
 initIntro(!hadHash);
 let prevLens = "terrain";

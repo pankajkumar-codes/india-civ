@@ -73,7 +73,9 @@ export async function enter3D() {
   } catch (e) {
     console.error("3D view failed", e);
     report("3d", e);
-    toast("The 3D view could not start on this device (WebGL unavailable?).");
+    // a failed download of the 3D code (no connection, or a page left open across a new deploy) is not a missing WebGL (#70)
+    const notLoaded = !navigator.onLine || /dynamically imported module|Failed to fetch|Importing a module script failed|error loading/i.test(String((e as Error)?.message ?? e));
+    toast(notLoaded ? "The 3D view could not be downloaded. Check your connection, or reload the page." : "The 3D view could not start on this device (WebGL unavailable?).");
     $("view3d").hidden = true;
   } finally { loading = false; btn.classList.remove("busy"); btn.textContent = app.view3d ? "2D" : "3D"; }
 }

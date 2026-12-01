@@ -98,12 +98,13 @@ try {
     const text = (await panel.isVisible()) ? await panel.innerText() : "";
     check(/Mumbai/i.test(text), `${vp.name}: search "Mumbai" opens the city panel`);
     // landmarks drawn in 3D are also wonders that search finds and opens (#46)
-    for (const [q, name] of [["India Gate", "India Gate"], ["Bandra Worli", "Bandra-Worli Sea Link"]]) {
+    // ... and extra spaces, easy to type on a phone keyboard, are ignored ("new  delhi", #70)
+    for (const [q, name] of [["India Gate", "India Gate"], ["Bandra Worli", "Bandra-Worli Sea Link"], ["new  delhi", "New Delhi"]]) {
       if (vp.isMobile) await page.tap("#btnSearch").catch(() => {});
       await page.fill("#search", q);
       await page.waitForSelector("#results .res[data-i]", { timeout: 10_000 }).catch(() => {});
       const first = await page.$eval("#results .res[data-i] .nm", (e) => e.textContent).catch(() => "");
-      check(first === name, `${vp.name}: search "${q}" lists "${name}" first (${first || "no matches"}, #46)`);
+      check(first === name, `${vp.name}: search "${q}" lists "${name}" first (${first || "no matches"}, ${q.includes("  ") ? "#70" : "#46"})`);
       await page.press("#search", "Escape");
     }
     if (vp.isMobile) {
@@ -405,6 +406,19 @@ try {
     check(tiny.z >= home.z * 0.5, `link #z=0.000001 is clamped to a usable zoom (${tiny.z})`);
     check((await view("#mode=history&year=99999")).year === "2024", "link year=99999 is clamped to 2024");
     check((await view("#mode=history&year=-99999")).year === "-2600", "link year=-99999 is clamped to 2600 BCE");
+    // an unknown place in a link opens no panel, for states too (#68)
+    const panelShown = () => page.evaluate(() => { const p = document.getElementById("panel"); return !p.hidden ? p.querySelector("h2")?.textContent ?? "?" : ""; });
+    await view("#x=0.0&y=0.0&z=0.3000&sel=state:ZZ");
+    check((await panelShown()) === "", `link sel=state:ZZ opens no panel ("${await panelShown()}", #68)`);
+    // another link pasted into the open tab changes only the hash: the map follows it, and a link with no place closes the panel (#67)
+    await page.evaluate(() => { location.hash = "#x=0.0&y=0.0&z=0.3000&lens=population&sel=city:mumbai"; });
+    await page.waitForTimeout(800);
+    const pasted = await panelShown();
+    const pastedLens = await page.evaluate(() => new URLSearchParams(location.hash.slice(1)).get("lens"));
+    check(/Mumbai/.test(pasted) && pastedLens === "population", `a link pasted into the open tab opens its place and lens ("${pasted}", ${pastedLens}, #67)`);
+    await page.evaluate(() => { location.hash = "#x=0.0&y=0.0&z=0.3000"; });
+    await page.waitForTimeout(800);
+    check((await panelShown()) === "", "a pasted link without a place closes the panel (#67)");
     await ctx.close();
   }
 } catch (e) {
