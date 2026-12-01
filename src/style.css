@@ -786,3 +786,15 @@ html.touch #layers .linfo { width: 30px; height: 30px; font-size: 14px; }
 .eht td:first-child { white-space: nowrap; }
 .eht td:last-child { white-space: normal; font-weight: 500; }
 .eht td:first-child .muted { font-size: 11px; }
+/* GDP growth dialog (Gold chip, #80) */
+.gcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
+.gcards .ncard { min-height: 0; }
+.gchart { width: 100%; height: auto; display: block; margin: 4px 0 10px; }
+.gchart .pos { fill: #c9971a; } .gchart .neg { fill: #b8492e; }
+.gchart rect:hover { filter: brightness(1.2); }
+.gchart .gl { stroke: rgba(106,74,34,.18); stroke-width: 1; } .gchart .zero { stroke: #6a4a22; stroke-width: 1.2; }
+.gchart .brk { stroke: #1e3152; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.gchart .ax { font: 10px var(--sans); fill: var(--ink2); } .gchart .vl { font: bold 10px var(--sans); fill: #5a3a12; }
+.gtable { margin: 6px 0 10px; } .gtable summary { cursor: pointer; font-weight: bold; }
+.gtable .ptable { margin-top: 8px; } .gtable .ptable th { position: static; cursor: default; } .gtable td.n { text-align: right; font-variant-numeric: tabular-nums; } .gtable td.neg { color: #b8492e; }
+@media (max-width: 560px) { .gcards { gap: 6px; } .gcards .ncard { padding: 6px 7px; } .gcards .ncard b { font-size: 19px; } .gcards .ncard span { font-size: 10.5px; letter-spacing: .03em; } .gcards .ncard i { font-size: 10.5px; } }

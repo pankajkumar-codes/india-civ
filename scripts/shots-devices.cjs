@@ -61,7 +61,7 @@ const per = {
   land: ["map", "tap-city", "history", "menu"],
   pixel7: ["map", "district", "3d", "lens-picker"],
   se: ["map", "city", "3d", "history", "menu"],
-  iphone14: ["map", "city", "district", "3d", "3d-lenses", "history", "history-open", "advisors", "advisor-econ", "almanac", "compare", "rankings", "pedia", "share", "search", "menu", "layers-panel", "legend", "lens-picker"],
+  iphone14: ["map", "city", "district", "3d", "3d-lenses", "history", "history-open", "advisors", "advisor-econ", "almanac", "compare", "rankings", "pedia", "share", "search", "menu", "layers-panel", "legend", "lens-picker", "gdp"],
 };
 const STATE = {
   map: { hash: "" },
@@ -85,6 +85,7 @@ const STATE = {
   "layers-panel": { hash: INDIA, act: (p) => p.click("#btnLayers") },
   legend: { hash: "#x=0&y=-300&z=0.6&lens=language", act: (p) => p.click("#legend h5") },
   "lens-picker": { hash: INDIA, act: lenses },
+  gdp: { hash: INDIA, act: async (p) => { await p.click("[data-stat=gold]"); await p.waitForSelector("#gdp .gcards"); } }, // #80
 };
 // advisor dashboards, opened in the app from the URL hash
 const ADV = { viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1 };

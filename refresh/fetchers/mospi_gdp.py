@@ -74,9 +74,11 @@ def build(raw):
     old = {**back, **s11}  # one 2011-12-price series: back series to 2010-11, the 2011-12 series from 2011-12
     years = sorted(set(old) | set(s22), key=fy_start)
 
+    # MoSPI labels years "1998-99" but "1999-2000", so the previous year is found by its start year, not by its label
+    label = {fy_start(y): y for y in list(old) + list(s22)}
     annual = []
     for y in years:
-        prev = f"{fy_start(y) - 1}-{str(fy_start(y))[2:]}"
+        prev = label.get(fy_start(y) - 1)
         # growth from the 2022-23 series once both years are in it, else from the 2011-12 series
         if y in s22 and prev in s22:
             base, cur, before = "2022-23", s22[y], s22[prev][0]
@@ -94,8 +96,8 @@ def build(raw):
         q[(d["year"], d["quarter"])] = float(d["constant_price"])
     quarterly = []
     for (y, qq) in sorted(q, key=lambda k: (fy_start(k[0]), k[1])):
-        prev = (f"{fy_start(y) - 1}-{str(fy_start(y))[2:]}", qq)
-        g = round((q[(y, qq)] / q[prev] - 1) * 100, 1) if prev in q else None
+        prev = next((k for k in q if k[1] == qq and fy_start(k[0]) == fy_start(y) - 1), None)
+        g = round((q[(y, qq)] / q[prev] - 1) * 100, 1) if prev else None
         quarterly.append({"fy": y, "q": qq, "months": QUARTER_MONTHS.get(qq, ""), "gdpCr": round(q[(y, qq)]), "growth": g})
 
     lq = next(r for r in reversed(quarterly) if r["growth"] is not None)
@@ -131,6 +133,11 @@ def validate(new, old):
         errs.append(f"only {len(a)} years")
     if len(q) < 16:
         errs.append(f"only {len(q)} quarters")
+    for r in a[1:]:  # every year after the first has a growth rate (a gap here means a year label did not match)
+        if r["growth"] is None:
+            errs.append(f"{r['fy']}: no growth rate")
+    if q and any(r["growth"] is None for r in q[4:]):
+        errs.append("a quarter after the first year has no growth rate")
     for r in a + q:
         if not (r["gdpCr"] > 0):
             errs.append(f"{r['fy']} {r.get('q', '')}: GDP not positive")

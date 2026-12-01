@@ -4,6 +4,7 @@ import { states, cities, wonders, history, indicatorById, breakdowns, sourceFor,
 import { LENSES, LENS_GROUPS, QUICK_LENSES, lensById, hasLens, resolveLensId, type LensDef } from "../render/lens";
 import { liveValue, liveNational } from "../core/live";
 import { isPhone } from "./device";
+import { report } from "../core/report";
 export const fmtDate = (iso?: string) => { if (!iso) return ""; const d = new Date(iso); return isNaN(+d) ? iso : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); };
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -36,7 +37,7 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
     pop: ["Population of India", "How many people live in India."],
     food: ["Food: farm output", "What India's farms, livestock, forests and fisheries produce in a year, in US dollars."],
     prod: ["Production: industry output", "What India's mines, factories, power plants and construction produce in a year, in US dollars."],
-    gold: ["Gold: the whole economy (GDP)", "The value of everything India produces in a year, in US dollars."],
+    gold: ["Gold: the whole economy (GDP)", "The value of everything India produces in a year, in US dollars. Click for India's real GDP growth every year since 1950-51 and every quarter (MoSPI)."],
     // India-wide counts, named apart from the cities' Science / Culture / Faith scores (1-30), which measure something else (#81)
     sci: ["IITs & IIMs", "How many IITs and IIMs India has, its leading technology and management institutes. A count for all India, not a city's Science score (out of 30)."],
     cult: ["Heritage sites", "How many UNESCO World Heritage Sites India has. A count for all India, not a city's Culture score (out of 30)."],
@@ -94,7 +95,10 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
   statsEl.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideTip(); });
   statsEl.addEventListener("focusin", (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>(".stat"); if (c) showTip(c); });
   statsEl.addEventListener("focusout", hideTip);
-  statsEl.addEventListener("click", (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>(".stat"); if (!c) return; e.stopPropagation(); if (tipFor === c && !tip.hidden && performance.now() - tipT > 400) hideTip(); else showTip(c); });
+  // the Gold chip opens India's GDP growth history (#80); the dialog and its data load on first open
+  const openGdp = () => { hideTip(); import("./gdp").then((m) => m.openGdp()).catch((err) => { console.error("gdp failed", err); report("data", err, { file: "gdp" }); }); };
+  statsEl.addEventListener("keydown", (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>(".stat"); if (c?.dataset.stat === "gold" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openGdp(); } });
+  statsEl.addEventListener("click", (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>(".stat"); if (!c) return; e.stopPropagation(); if (c.dataset.stat === "gold") { openGdp(); return; } if (tipFor === c && !tip.hidden && performance.now() - tipT > 400) hideTip(); else showTip(c); });
   statsEl.addEventListener("scroll", hideTip, { passive: true });
   document.addEventListener("pointerdown", (e) => { if (!tip.hidden && !(e.target as HTMLElement).closest("#stats")) hideTip(); });
   window.addEventListener("resize", hideTip);

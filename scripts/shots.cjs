@@ -77,6 +77,7 @@ const views = [
   { name: "80-district-panel-puducherry", hash: "#x=-230&y=1110&z=3&sel=district:py-puducherry" },
   { name: "81-search-india-gate", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#search"); await p.keyboard.type("india gate"); } },
   { name: "82-3d-roads-rail-north", hash: "#x=-330&y=-690&z=0.6", act: async (p) => { await tickRoutes(p); await open3D(p); await p.waitForTimeout(4000); } }, // national + state highways, rail, expressways (#47), ticked in Layers (#72)
+  { name: "83-gdp-growth", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("[data-stat=gold]"); await p.waitForSelector("#gdp .gcards"); } }, // Gold chip: GDP growth since 1950-51 (#80)
 ];
 // phone search: open the field, type, and (pick) take the first result with Enter
 async function phoneSearch(p, q, pick = true) {
