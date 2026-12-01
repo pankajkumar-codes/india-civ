@@ -23,13 +23,21 @@ function repo() {
   return { dir, git, commit };
 }
 
+// A stand-in for the gh CLI: prints GitHub's 404 body (as gh does) or another failure, and exits 1.
+function stubGh(dir, status) {
+  const bin = join(dir, ".bin");
+  mkdirSync(bin);
+  writeFileSync(join(bin, "gh"), `#!/bin/sh\necho '{"message":"Not Found","status":"${status}"}'\necho "gh: Not Found (HTTP ${status})" >&2\nexit 1\n`, { mode: 0o755 });
+  return `${bin}:${process.env.PATH}`;
+}
+
 function plan(dir, env) {
   const out = join(dir, ".out");
   writeFileSync(out, "");
   let error = null;
   let log = "";
   try {
-    log = execFileSync("bash", [script], { cwd: dir, stdio: "pipe", env: { PATH: process.env.PATH, GITHUB_OUTPUT: out, DRY_RUN: "1", ...env } }).toString();
+    log = execFileSync("bash", [script], { cwd: dir, stdio: "pipe", env: { PATH: env.PATH ?? process.env.PATH, GITHUB_OUTPUT: out, DRY_RUN: "1", ...env } }).toString();
   } catch (e) {
     error = e.stdout.toString() + e.stderr.toString();
   }
@@ -136,4 +144,20 @@ test("a latest release not named vX.Y.Z stops the run", () => {
   const { dir, commit } = repo();
   commit("data/x.json", "1");
   assert.match(plan(dir, { EVENT: "push", LATEST_TAG: "launch" }).error, /not named vX\.Y\.Z/);
+});
+
+test("with no published release yet (GitHub answers 404) a data push deploys nothing", () => {
+  const { dir, commit } = repo();
+  commit("data/x.json", "1");
+  const r = plan(dir, { EVENT: "push", REPO: "o/r", PATH: stubGh(dir, "404") });
+  assert.equal(r.error, null);
+  assert.equal(r.tag, "");
+});
+
+test("any other GitHub error stops the run with that error", () => {
+  const { dir, commit } = repo();
+  commit("data/x.json", "1");
+  const r = plan(dir, { EVENT: "push", REPO: "o/r", PATH: stubGh(dir, "503") });
+  assert.match(r.error, /HTTP 503/);
+  assert.match(r.error, /Could not read the latest release/);
 });

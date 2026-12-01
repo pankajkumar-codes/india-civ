@@ -28,7 +28,14 @@ case "$EVENT" in
     if [ -n "${LATEST_TAG+x}" ]; then
       latest="$LATEST_TAG"
     else
-      latest="$(gh api "repos/$REPO/releases/latest" --jq .tag_name 2>/dev/null || true)"
+      err="$(mktemp)"
+      if latest="$(gh api "repos/$REPO/releases/latest" --jq .tag_name 2>"$err")"; then :
+      elif grep -q 'HTTP 404' "$err"; then latest=""   # no published release yet
+      else
+        cat "$err" >&2
+        echo "::error::Could not read the latest release from GitHub."
+        exit 1
+      fi
     fi
     if [ -n "$latest" ] && ! echo "$latest" | grep -Eq "$semver"; then
       echo "::error::The latest release '$latest' is not named vX.Y.Z, so the next patch number is unknown."
