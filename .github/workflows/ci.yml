@@ -30,7 +30,7 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - name: Failure monitor unit tests (grouping, noise filter, threshold, issue text)
+      - name: Failure monitor and Worker cron unit tests (grouping, noise filter, threshold, issue text, workflow starts)
         run: |
           node --test scripts/monitor/*.test.mjs
           FIXTURE=scripts/monitor/fixture.json FIXTURE_DEPLOYS='["2026-11-30T14:55:00Z"]' DRY_RUN=1 node scripts/monitor/run.mjs
@@ -60,6 +60,8 @@ jobs:
       - run: python3 data/validate_history.py
       - run: python3 data/validate_advisors.py
       - run: python3 data/validate_layers.py
+      - name: Monthly refresh schedule tests (due once a month, overdue issue)
+        run: python3 -m unittest refresh/test_schedule.py
 
   ui-smoke:
     name: ui-smoke
