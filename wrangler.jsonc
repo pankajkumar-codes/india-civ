@@ -5,12 +5,16 @@
 // keeps logs and traces on.
 //
 // Static files are served before the Worker runs. worker/index.js only handles POST /log (failure reports
-// from visitors' browsers) and paths that match no file. See docs/MONITORING.md for where to read them.
+// from visitors' browsers), paths that match no file, and the cron triggers below. See docs/MONITORING.md for where to read them.
 {
   "name": "indiaciv",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./dist-web", "binding": "ASSETS" },
+  // Cron triggers (UTC) that start the scheduled GitHub workflows, since GitHub drops many of its own scheduled
+  // runs (#79): daily 08:47 IST data refresh, hourly failure monitor. worker/index.js maps each to its workflow.
+  // Needs the GH_DISPATCH_TOKEN Worker secret (see refresh/README.md).
+  "triggers": { "crons": ["17 3 * * *", "23 * * * *"] },
   // Failure counts for the hourly "Monitor failures" GitHub Action (scripts/monitor/). Created on first write.
   "analytics_engine_datasets": [{ "binding": "FAILURES", "dataset": "indiaciv_failures" }],
   "observability": {

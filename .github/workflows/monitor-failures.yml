@@ -4,6 +4,9 @@ name: Monitor failures
 # and open, update or reopen GitHub issues labelled reported-by-monitoring. See docs/MONITORING.md.
 # Needs repository secrets CLOUDFLARE_API_TOKEN (Account Analytics: Read) and CLOUDFLARE_ACCOUNT_ID;
 # until they exist each run ends with a warning and changes nothing.
+# It also opens an issue when the monthly data refresh is overdue (refresh/schedule.py, #79).
+# GitHub drops many scheduled runs under load, so the site's Worker cron trigger also starts this workflow
+# every hour (worker/index.js); the schedule below is the backup.
 on:
   schedule:
     - cron: "23 * * * *"
@@ -17,6 +20,7 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read   # refresh/schedule.py reads the refresh workflow's runs
 
 concurrency:
   group: monitor-failures
@@ -41,3 +45,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+      - name: Flag an overdue monthly data refresh
+        if: ${{ always() && !inputs.dry_run }}
+        run: python3 refresh/schedule.py overdue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
