@@ -3,9 +3,9 @@ data/provenance/audit.json as {source, url, retrieved, sha256, bytes, usedBy, st
 
 Run: python3 pipeline/fetch_audit.py
 
-Files whose host refused a scripted download (several government hosts answer HTTP 403) are kept in the provenance
-file with status "blocked" and no hash, so the gap stays visible. Entries with method "read-online" were read in a
-browser rather than downloaded: there is no file and no hash, only the quoted figure.
+Files whose download was refused (HTTP 403 from the network used for the build, 2026-11-29) are kept in the provenance
+file with status "blocked" and no hash, so the gap stays visible. Entries with method "read-online" were read online
+(no file was saved): there is no file and no hash, only the quoted figure.
 Re-running this script refreshes the downloadable entries and keeps the others unchanged.
 """
 import datetime, hashlib, json, os, sys, urllib.request
@@ -39,8 +39,8 @@ FILES = [
 ]
 
 
-# Read in a browser (scripted downloads from these hosts are refused): no file, no hash.
-WEBFETCH = [
+# Read online (no file was saved), because their download was refused: no file, no hash.
+READ_ONLINE = [
     {"source": "CEA installed capacity report, 31 Aug 2026", "url": "https://cea.nic.in/wp-content/uploads/installed/2026/08/IC_Aug_2026.pdf",
      "retrieved": "2026-11-29", "method": "read-online", "status": "read (no file)",
      "figures": "All-India MW: coal 2,24,408; lignite 6,370; gas 19,144; diesel 288; nuclear 8,780; hydro incl. PSP 52,065; small hydro 5,182; "
@@ -53,7 +53,7 @@ WEBFETCH = [
                 "Kaziranga 1,173.58; Manas 2,837.10; 58 reserves listed.",
      "usedBy": ["data/gen/n_build.py", "data/nature.json"]},
 ]
-# Tried with curl on 2026-11-29; the host refused the download (HTTP 403).
+# Tried with curl on 2026-11-29; the download was refused (HTTP 403 from the network used for the build).
 BLOCKED = [
     "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/apr/doc2026415847301.pdf",
     "https://ntca.gov.in/assets/uploads/briefnote/nstr.pdf",
@@ -95,11 +95,11 @@ def main():
                                     "method": "download", "status": f"blocked: {ex}", "usedBy": used}
         by_url[url] = e
         print(e["status"], e.get("bytes"), name)
-    for e in WEBFETCH:
+    for e in READ_ONLINE:
         by_url.setdefault(e["url"], e)
     for u in BLOCKED:
         by_url.setdefault(u, {"source": "audit-cited source", "url": u, "retrieved": None, "sha256": None, "bytes": None,
-                              "method": "download", "status": "blocked: HTTP 403 (2026-11-29)", "usedBy": []})
+                              "method": "download", "status": "blocked: HTTP 403 from the build network (2026-11-29)", "usedBy": []})
     entries = [by_url[u] for u in by_url]
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump({"note": __doc__.strip().splitlines()[0], "entries": entries}, f, ensure_ascii=False, indent=1)
