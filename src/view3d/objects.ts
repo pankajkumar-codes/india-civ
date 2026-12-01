@@ -21,7 +21,7 @@ export const OBJ_FIX: Record<string, number> = { airport: 7, coal_mine: 4, iron:
 const fixOf = (key: string): readonly [number, number, number] | undefined => { const k = OBJ_FIX[key]; return k ? [k, 1, k] : undefined; };
 
 interface Proto { key: string; geos: Partial<Record<MK, THREE.BufferGeometry>> | null; lod: number; cast: boolean; r: number; meshes: THREE.InstancedMesh[]; inst: Inst[] }
-interface Inst { x: number; z: number; ry: number; h: number; lift: number; s: number }
+interface Inst { x: number; z: number; ry: number; h: number; lift: number }
 export interface ObjPoint { x: number; z: number; r: number; kind: string; name: string }
 export interface Objects { group: THREE.Group; points: ObjPoint[]; update(cam: THREE.Camera, enabled: boolean, t: number, ex: number, lodK?: number): void; buildAll(): void; stats(): { protos: number; instances: number } }
 
@@ -75,7 +75,7 @@ export function buildObjects(D: ObjData, mats: LmMats, landmarks: LmSite[], shad
     const land = landAt(x, z);
     const h = land ? Math.max(0, heightAt(x, z, 1) - LAND_BASE) : 0;
     const rot = ry ?? hash2(Math.round(x * 7), Math.round(z * 7)) * Math.PI * 2;
-    p.inst.push({ x, z, ry: rot, h, lift: land ? LAND_BASE + 0.0003 : 0.001, s: 1 });
+    p.inst.push({ x, z, ry: rot, h, lift: land ? LAND_BASE + 0.0003 : 0.001 });
     points.push({ x, z, r: p.r * 0.8, kind: key, name });
   }
 
@@ -86,7 +86,7 @@ export function buildObjects(D: ObjData, mats: LmMats, landmarks: LmSite[], shad
     const key = infraKind[f.kind]; if (!key) continue;
     const [x, z] = projectLonLat(f.lon, f.lat);
     let ry: number | undefined;
-    // ports and nuclear plants face the sea (a plant's cooling water is on its +z side)
+    // ports, nuclear plants and spaceports face the sea (a plant's cooling water is on its +z side; spaceports are turned a further -90°)
     if (key === "port" || key === "nuclear" || key === "spaceport") { const d = seaDir(x, z); if (d) ry = ryToward(d) + (key === "spaceport" ? -Math.PI / 2 : 0); }
     if (key === "hydro") { const d = riverDir(x, z); if (d) ry = ryToward(d); }
     place(key, f.lon, f.lat, f.name, ry);
@@ -153,7 +153,7 @@ export function buildObjects(D: ObjData, mats: LmMats, landmarks: LmSite[], shad
   rotors.count = 0; rotors.frustumCulled = false; rotors.castShadow = shadows; if (shadows) rotors.customDepthMaterial = mats.depth;
   group.add(rotors);
 
-  const cp = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), qs = new THREE.Quaternion(), pv = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), sv = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), ZA = new THREE.Vector3(0, 0, 1);
+  const cp = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), qs = new THREE.Quaternion(), pv = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0), ZA = new THREE.Vector3(0, 0, 1);
   return {
     group, points,
     update(cam, enabled, t, ex, lodK = 1) {
@@ -164,7 +164,7 @@ export function buildObjects(D: ObjData, mats: LmMats, landmarks: LmSite[], shad
           const y = s.lift + s.h * ex;
           if (Math.hypot(cp.x - s.x, cp.y - y, cp.z - s.z) > p.lod * lodK) continue;
           if (!p.geos) { if (!queue.includes(p)) queue.push(p); break; }
-          q.setFromAxisAngle(UP, s.ry); pv.set(s.x, y, s.z); sv.setScalar(s.s); mtx.compose(pv, q, sv);
+          q.setFromAxisAngle(UP, s.ry); pv.set(s.x, y, s.z); mtx.compose(pv, q, one);
           for (const m of p.meshes) m.setMatrixAt(n, mtx);
           n++;
         }

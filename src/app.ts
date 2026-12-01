@@ -228,7 +228,8 @@ window.addEventListener("keydown", (e) => {
   const typing = tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.tagName === "SELECT" || tgt.isContentEditable;
   if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "a" || e.key === "A")) {
     e.preventDefault();
-    void loadAdvisors().then((m) => { if (m.isAdvisorsOpen()) m.closeAdvisors(); else void openAdvisorsPanel(); });
+    loadAdvisors().then((m) => { if (m.isAdvisorsOpen()) m.closeAdvisors(); else void openAdvisorsPanel(); })
+      .catch((err) => { console.error("advisors failed", err); report("advisors", err); toast("Advisors could not be opened."); });
   }
   // usaciv-style shortcuts: L cycles the quick-bar lenses (Shift+L backwards), R toggles the resources map
   if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "l" || e.key === "L")) {

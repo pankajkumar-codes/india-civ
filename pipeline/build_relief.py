@@ -27,7 +27,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import fetch  # noqa: E402
 from geo import project, unproject  # noqa: E402
-import regions as RG  # noqa: E402
 
 CACHE = os.path.join(HERE, "cache")
 ROOT = os.path.join(HERE, "..")
