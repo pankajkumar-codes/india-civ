@@ -1,8 +1,8 @@
 // Cloudflare Workers config for the site (indiaciv.3yp.workers.dev).
-// Workers Builds runs `npm run build:web`, then deploys with
-// `npx wrangler deploy --assets=./dist-web --name=indiaciv --compatibility-date=2026-11-01`; those flags match the
-// values below, and everything else here (main, observability) is read from this file, so a deploy from main
-// keeps logs and traces on.
+// The live site is deployed by the Deploy GitHub workflow (.github/workflows/deploy.yml) when a release is
+// published (#88): it runs `npm run build:web`, then `wrangler deploy`, which reads everything from this file.
+// Workers Builds still builds pull requests and main with the same name, assets and compatibility date, but only
+// uploads versions there (`wrangler versions upload`), so a merge to main does not go live by itself.
 //
 // Static files are served before the Worker runs. worker/index.js only handles POST /log (failure reports
 // from visitors' browsers), paths that match no file, and the cron triggers below. See docs/MONITORING.md for where to read them.

@@ -1,7 +1,7 @@
 # Monitoring: finding and counting failures
 
 The live site on Cloudflare (https://indiaciv.3yp.workers.dev/) records failures in **Workers Logs**, with **Traces** on.
-Settings live in `wrangler.jsonc`, so every deploy from `main` keeps them on.
+Settings live in `wrangler.jsonc`, so every release deploy keeps them on.
 
 ## What is recorded
 
@@ -77,7 +77,8 @@ You do not need to read the logs to find real problems. Every hour (started by t
 2. The Action reads the last 30 days of `visitor` failures and drops test errors (messages containing
    "test failure", "indiaciv smoke" or "launch check") and stale-file failures (a missing file, or a script chunk
    that fails to load) in the hour after each deploy, because a page opened before a deploy asks for old files.
-   Deploy times are taken from the commits on `main` (Workers Builds deploys each one within minutes).
+   Deploy times are taken from published releases, manual Deploy runs (rollbacks) and, to be safe, the commits on
+   `main`; an extra time only makes that window more forgiving.
 3. It groups the same failure together, even across deploys (file hashes, line numbers and other numbers are
    ignored; different data files stay separate).
 4. **The rule for a real issue.** A failure gets a GitHub issue, labelled `reported-by-monitoring`, only when it hit
