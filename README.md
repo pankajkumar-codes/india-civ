@@ -185,7 +185,7 @@ src/
 data/                 curated datasets (*.json), generators (gen/), validators (validate*.py)
 pipeline/             geography pipeline -> data/world.json (see pipeline/README.md)
 refresh/              monthly data-refresh job (see refresh/README.md)
-scripts/              screenshot + perf helpers (Playwright), stub-data generators
+scripts/              screenshot, smoke-test and perf helpers (Playwright), failure monitor, 3D footprint generator
 worker/               Cloudflare Worker: failure reports (POST /log) and not-found logging
 docs/                 DATA_SOURCES.md, FACTCHECK.md, MONITORING.md, screens/
 ```

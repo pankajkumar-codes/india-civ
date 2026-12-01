@@ -139,7 +139,7 @@ Scope: every curated file in `data/` (states, cities, wonders, resources, infra,
 
 # Round 3 (Nov 2026): fixes from the data-source audit
 
-Source of every change: the Nov 2026 audit ("India Civ data fails its own fact-check"), which cites a URL for each figure, plus the files listed in `data/provenance/audit.json`. Unlike Rounds 1–2, nothing here was typed from memory. Where neither the audit nor a fetched file gave a figure, the value was left alone and is listed under "Still unverified". Government hosts (PIB, MoSPI, NTCA, PPAC, CEA by curl) refused downloads from the sandbox (egress proxy 403), so most figures come from the audit's citations. The CEA August 2026 PDF and the Wikipedia tiger-reserve table were read through a page fetcher, which produced no file and no hash. The GitHub- and npm-hosted files were downloaded and hashed by `pipeline/fetch_audit.py`.
+Source of every change: the Nov 2026 data-source audit, which cites a URL for each figure, plus the files listed in `data/provenance/audit.json`. Unlike Rounds 1–2, nothing here was typed from memory. Where neither the audit nor a fetched file gave a figure, the value was left alone and is listed under "Still unverified". Downloads of the PIB, MoSPI, NTCA, PPAC and CEA files by curl were refused (HTTP 403 from the network used for the build), so most figures come from the audit's citations. The CEA August 2026 PDF and the Wikipedia tiger-reserve table were read online (no file was saved), so they have no file and no hash. The GitHub- and npm-hosted files were downloaded and hashed by `pipeline/fetch_audit.py`.
 
 **The Round 2 Assam correction was wrong and is reversed.** Bajali, Biswanath, Hojai and Tamulpur were merged on 31 Dec 2022 (not 2023) and restored on 25 Aug 2023 (Business Standard; LatestLY/ANI). The FLAME 2024 timeseries, downloaded and hashed, lists all four.
 
@@ -217,7 +217,7 @@ The state values below still come from the older edition. Each indicator now has
 - Every generator touched here was re-run, and each reproduces its JSON exactly.
 
 ## Round 4: data audit follow-ups (30 Nov 2026; issues #24-#27)
-Files were downloaded on the owner's PC, so sources refused by the build sandbox could be read and hashed.
+Files were downloaded on the owner's PC, so sources whose download had been refused from the build network could be read and hashed.
 
 - **District count (#24).** The Local Government Directory's public web service (no CAPTCHA) gives 790 districts on 30 Nov 2026; the snapshot is `data/provenance/lgd_districts.json` (`pipeline/fetch_lgd.py`). The map had 792 because it listed Itanagar Capital Complex (inside Papum Pare in LGD), Mahe and Yanam (sub-districts of Puducherry district in LGD), and lacked Sankoo (Ladakh, LGD code 802). The map now has exactly LGD's list: Sankoo is a point, the other three are folded into their LGD districts (Census 2011, crop and mother-tongue counts are summed). `data/validate_districts.py` now fails if any state's count differs from the snapshot.
 - **Rail (#25).** From the Geofabrik India extract (OSM data of 29 Nov 2026, md5 checked): the Eastern and Western Dedicated Freight Corridors (about 2,280 km of the 2,843 km planned) drawn as their own line style, plus about 3,900 km of main and branch track that the 2015-16 timetable graph does not trace.

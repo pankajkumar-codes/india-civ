@@ -11,7 +11,7 @@ import type {
 import { inlineRaw } from "@databoot";
 import type { LateFile } from "./late";
 
-/** data/<name>.json files the app reads (world.stub.json and generated folders are excluded) */
+/** data/<name>.json files the app reads (generated folders are excluded) */
 export const DATA_FILES = ["world", "states", "cities", "wonders", "resources", "infra", "routes", "history", "culture", "nature",
   "districts", "sources", "indicators", "military", "hazards", "commerce", "railnet", "roadnet", "elections", "elhist", "monsoon", "layers"] as const;
 
@@ -51,7 +51,7 @@ export let indicatorById = new Map<string, Indicator>();
 export function initData(files: Record<string, unknown>) {
   const get = <T>(name: string): T | undefined => files[name] as T | undefined;
   const wf = get<WorldFile>("world");
-  if (!wf) throw new Error("data/world.json missing: run node scripts/make_stub_world.mjs");
+  if (!wf) throw new Error("data/world.json missing: run python3 pipeline/build_world.py");
   worldFile = wf;
   states = arr<StateInfo>(get("states")).map((s) => ({
     ...s, languages: arr<string>(s.languages), population: num(s.population), areaKm2: num(s.areaKm2),
