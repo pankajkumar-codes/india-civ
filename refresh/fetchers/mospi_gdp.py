@@ -51,18 +51,26 @@ def build(raw):
     """raw: {query key: API response} -> the data written to data/gdp.json"""
     def rows(key):
         r = raw[key]
-        if not isinstance(r, dict) or not isinstance(r.get("data"), list):
-            raise ValueError(f"{key}: no data list in the response")
-        total = (r.get("meta_data") or {}).get("totalRecords")
-        if isinstance(total, int) and total > len(r["data"]):
-            raise ValueError(f"{key}: {total} records but only {len(r['data'])} returned (more than one page)")
-        return [d for d in r["data"] if d.get("indicator") == "Gross Domestic Product" and d.get("constant_price") not in (None, "")]
+        if not isinstance(r, dict) or r.get("statusCode") is not True or not isinstance(r.get("data"), list) or not r["data"]:
+            raise ValueError(f"{key}: no data in the response ({(r or {}).get('msg') if isinstance(r, dict) else type(r).__name__})")
+        meta = r.get("meta_data") or {}
+        total, pages = meta.get("totalRecords"), meta.get("totalPages", 1)
+        if not isinstance(total, int):
+            raise ValueError(f"{key}: the response does not say how many records there are")
+        if total > len(r["data"]) or pages != 1:
+            raise ValueError(f"{key}: {total} records on {pages} pages but only {len(r['data'])} returned")
+        out = [d for d in r["data"] if d.get("indicator") == "Gross Domestic Product" and d.get("constant_price") not in (None, "")]
+        if not out:
+            raise ValueError(f"{key}: no GDP rows")
+        return out
 
     def latest(rs):
         """year -> (constant-price GDP, revision) keeping the most final revision of each year"""
         out = {}
         for d in rs:
             rev = d.get("revision")
+            if rev is not None and rev not in REVISIONS:  # a new label: fail and keep the last good file rather than guess its rank
+                raise ValueError(f"unknown revision {rev!r} for {d['year']}")
             rank = REVISIONS.index(rev) if rev in REVISIONS else -1
             if d["year"] not in out or rank > out[d["year"]][2]:
                 out[d["year"]] = (float(d["constant_price"]), rev, rank)
@@ -100,15 +108,19 @@ def build(raw):
         g = round((q[(y, qq)] / q[prev] - 1) * 100, 1) if prev else None
         quarterly.append({"fy": y, "q": qq, "months": QUARTER_MONTHS.get(qq, ""), "gdpCr": round(q[(y, qq)]), "growth": g})
 
-    lq = next(r for r in reversed(quarterly) if r["growth"] is not None)
-    la = next(r for r in reversed(annual) if r["growth"] is not None)
+    lq = next((r for r in reversed(quarterly) if r["growth"] is not None), None)
+    la = next((r for r in reversed(annual) if r["growth"] is not None), None)
+    sw = next((r for r in annual if r["base"] == "2022-23"), None)
+    if not lq or not la or not sw:
+        raise ValueError("no quarter with a growth rate" if not lq else "no year with a growth rate" if not la else "no year at 2022-23 prices")
+    before = f"{fy_start(sw['fy']) - 1}-{str(fy_start(sw['fy']))[2:]}"  # the year before the switch, for the captions
     return {
         "source": "MoSPI, National Statistics Office: National Accounts (eSankhyiki NAS API), GDP at constant prices",
         "url": "https://esankhyiki.mospi.gov.in/macroindicators?product=nas",
         "unit": "Rs crore at constant prices; growth in % over the previous year (quarters: over the same quarter a year earlier)",
         "bases": {
-            "2011-12": "1950-51 to 2022-23: 2011-12 prices (MoSPI back series to 2010-11, then the 2011-12 series)",
-            "2022-23": "2023-24 onwards: 2022-23 prices (new base released 27 Feb 2026)",
+            "2011-12": f"{annual[0]['fy']} to {before}: 2011-12 prices (MoSPI back series to 2010-11, then the 2011-12 series)",
+            "2022-23": f"{sw['fy']} onwards: 2022-23 prices (new base released 27 Feb 2026)",
         },
         "latestQuarter": {"fy": lq["fy"], "q": lq["q"], "months": lq["months"], "growth": lq["growth"]},
         "latestYear": {"fy": la["fy"], "growth": la["growth"], "est": la.get("est", "")},
@@ -138,6 +150,16 @@ def validate(new, old):
             errs.append(f"{r['fy']}: no growth rate")
     if q and any(r["growth"] is None for r in q[4:]):
         errs.append("a quarter after the first year has no growth rate")
+    qs = [fy_start(r["fy"]) * 4 + int(r["q"][1]) - 1 for r in q]
+    if qs and qs != list(range(qs[0], qs[0] + len(qs))):  # one quarter after another, Q4 rolling over to the next Q1
+        errs.append("quarterly series has gaps")
+    for r in a:  # the 2022-23 series must not silently drop out (the 2011-12 series would then fill in)
+        if fy_start(r["fy"]) >= 2023 and r["base"] != "2022-23":
+            errs.append(f"{r['fy']}: not at 2022-23 prices")
+    if old and old.get("annual"):
+        was = {r["fy"] for r in old["annual"] if r.get("base") == "2022-23"}
+        if any(r["fy"] in was and r["base"] != "2022-23" for r in a):
+            errs.append("years that were at 2022-23 prices went back to 2011-12 prices")
     for r in a + q:
         if not (r["gdpCr"] > 0):
             errs.append(f"{r['fy']} {r.get('q', '')}: GDP not positive")
@@ -171,5 +193,12 @@ def after_write(new):
 
 def vintage(new):
     lq, la = new["latestQuarter"], new["latestYear"]
-    return (f"Annual 1950-51 to {la['fy']} ({la['est'] or 'latest'}), quarterly to {lq['q']} {lq['fy']} ({lq['months']}); "
-            "2011-12 prices to 2022-23, 2022-23 prices after; refreshed monthly")
+    sw = next(r["fy"] for r in new["annual"] if r["base"] == "2022-23")
+    return (f"Annual {new['annual'][0]['fy']} to {la['fy']} ({la['est'] or 'latest'}), quarterly to {lq['q']} {lq['fy']} ({lq['months']}); "
+            f"2011-12 prices before {sw}, 2022-23 prices from {sw}; refreshed monthly")
+
+
+def summary(new):
+    """status message for the refresh (refresh/run.py)"""
+    lq = new["latestQuarter"]
+    return f"{len(new['annual'])} years, {len(new['quarterly'])} quarters; latest {lq['q']} {lq['fy']} {lq['growth']}%"

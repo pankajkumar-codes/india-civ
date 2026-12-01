@@ -60,7 +60,7 @@ def main(only=None):
                     raise
                 st["lastUpdated"] = now()
                 changed.append(fid)
-                st.update({"status": "updated", "message": f"{len(new)} items"})
+                st.update({"status": "updated", "message": mod.summary(new) if hasattr(mod, "summary") else f"{len(new)} items"})
             else:
                 st.update({"status": "unchanged", "message": "source has no new data"})
         except Exception as e:

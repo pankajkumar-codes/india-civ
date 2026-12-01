@@ -46,7 +46,7 @@ function bars(rows: { label: string; tick?: string; g: number; title: string; br
   return `<svg class="gchart" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="${esc(o.label)}">${grid}${body}</svg>`;
 }
 
-function html(d: Gdp, fetchedAt: string, narrow: boolean) {
+function html(d: Gdp, fetchedAt: string, narrow: boolean, goldNote: string) {
   const W = narrow ? 360 : 640;
   const lq = d.latestQuarter, ly = d.latestYear;
   const grown = d.annual.filter((r) => r.growth !== null) as (Year & { growth: number })[];
@@ -61,11 +61,11 @@ function html(d: Gdp, fetchedAt: string, narrow: boolean) {
   const rows = [...d.annual].reverse().map((r) => `<tr><td>${esc(r.fy)}</td><td class="n${(r.growth ?? 0) < 0 ? " neg" : ""}">${pct(r.growth)}</td><td class="n">${lakhCr(r.gdpCr)}</td><td>${esc(r.base)}</td><td>${esc(r.est ?? "")}</td></tr>`).join("");
   const qrows = [...d.quarterly].reverse().map((r) => `<tr><td>${esc(r.q)} ${esc(r.fy)}</td><td>${esc(r.months)} ${calYear(r.fy, r.q)}</td><td class="n${(r.growth ?? 0) < 0 ? " neg" : ""}">${pct(r.growth)}</td><td class="n">${lakhCr(r.gdpCr)}</td></tr>`).join("");
   return `<div class="gcards">
-      ${card("Latest quarter", pct(lq.growth), `${lq.q} ${lq.fy} (${lq.months} ${calYear(lq.fy, lq.q)}), over a year earlier`)}
-      ${card("Last full year", pct(ly.growth), `${ly.fy}${ly.est ? `, ${ly.est}` : ""}`)}
+      ${card("Latest quarter", pct(lq.growth), `${lq.q} ${lq.fy} (${lq.months} ${calYear(lq.fy, lq.q)}), over the same quarter a year earlier`)}
+      ${card("Latest year", pct(ly.growth), `${ly.fy}${ly.est ? `, ${ly.est}` : ""}`)}
       ${card("10-year average", pct(Math.round(avg10 * 10) / 10), `yearly growth, ${last10[0]?.fy} to ${ly.fy}`)}
     </div>
-    <h3>Every quarter</h3>
+    <h3>Every quarter since ${esc(q[0]?.months ?? "")} ${q[0] ? calYear(q[0].fy, q[0].q) : ""}</h3>
     <p class="muted">Real GDP growth over the same quarter a year earlier, as MoSPI reports it. Quarters run April to March (Q1 is Apr–Jun).</p>
     ${qChart}
     <h3>Every year since 1950-51</h3>
@@ -73,11 +73,11 @@ function html(d: Gdp, fetchedAt: string, narrow: boolean) {
     ${aChart}
     <details class="gtable"><summary>All figures as a table</summary>
       <table class="ptable"><thead><tr><th>Quarter</th><th>Months</th><th>Growth</th><th>GDP (₹ lakh crore)</th></tr></thead><tbody>${qrows}</tbody></table>
-      <table class="ptable"><thead><tr><th>Year</th><th>Growth</th><th>GDP (₹ lakh crore)</th><th>Prices of</th><th>Estimate</th></tr></thead><tbody>${rows}</tbody></table>
+      <table class="ptable">${newBase ? `<caption>GDP up to ${esc(grown[grown.indexOf(newBase) - 1]?.fy ?? "")} is at 2011-12 prices and from ${esc(newBase.fy)} at 2022-23 prices: the two levels cannot be compared, the growth rates can.</caption>` : ""}<thead><tr><th>Year</th><th>Growth</th><th>GDP (₹ lakh crore)</th><th>Prices of</th><th>Estimate</th></tr></thead><tbody>${rows}</tbody></table>
     </details>
     <div class="src">Source: <a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.source)}</a>. Fetched ${esc(fmtDate(fetchedAt))}, refreshed monthly.
       GDP at constant prices, so growth is real (after inflation). ${Object.values(d.bases).map((b) => esc(b)).join(". ")}. Each year uses MoSPI's latest estimate; recent years are still revised.
-      The Gold figure in the top bar is a different measure: GDP in current US dollars (World Bank).</div>`;
+      ${goldNote ? `The Gold figure in the top bar is a different measure: ${esc(goldNote.replace(/^Gold: /, ""))}.` : ""}</div>`;
 }
 
 let inited = false;
@@ -90,13 +90,13 @@ function init() {
 }
 
 /** open the GDP history dialog (Gold chip in the top bar) */
-export function openGdp() {
+export function openGdp(goldNote = "") {
   init();
   const m = $("gdp"), body = $("gdpBody");
   if (!file) body.innerHTML = `<p class="muted">Loading GDP history…</p>`;
   m.hidden = false;
   void load().then(() => {
     if (m.hidden) return;
-    body.innerHTML = file ? html(file.data, file.fetchedAt, body.clientWidth < 520) : `<p class="muted">The GDP history could not be loaded. Close this and try again.</p>`;
+    body.innerHTML = file ? html(file.data, file.fetchedAt, body.clientWidth < 520, goldNote) : `<p class="muted">The GDP history could not be loaded. Close this and try again.</p>`;
   });
 }

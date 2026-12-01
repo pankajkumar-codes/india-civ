@@ -18,14 +18,15 @@ def row(year, v, rev="Final Estimates", quarter=None):
 
 
 def resp(rows):
-    return {"data": rows, "meta_data": {"totalRecords": len(rows)}}
+    return {"data": rows, "meta_data": {"page": 1, "totalRecords": len(rows), "totalPages": 1}, "msg": "Data fetched successfully", "statusCode": True}
 
 
 def raw():
     """1950-51 to 2025-26, growing 5% a year, then a quarterly 2022-23 series growing 8% a year"""
     back = [row(fy(y), 100 * 1.05 ** (y - 1950)) for y in range(1950, 2012)]
     s11 = [row(fy(y), 100 * 1.05 ** (y - 1950), "First Revised Estimates") for y in range(2011, 2023)]
-    s11.append(row(fy(2015), 999, "First Advance Estimates"))  # an older revision of a year: ignored
+    s11.append(row(fy(2015), 999, "First Advance Estimates"))  # a less final revision listed after a more final one: ignored
+    s11.append(row(fy(2016), 100 * 1.05 ** 66 * 1.02, "Third Revised Estimates"))  # a more final one listed after: wins
     s22 = [row(fy(y), 200 * 1.07 ** (y - 2022)) for y in range(2022, 2026)]
     q = [row(fy(y), 50 * 1.08 ** (y - 2022), quarter=qq) for y in range(2022, 2027) for qq in ("Q1", "Q2", "Q3", "Q4")
          if not (y == 2026 and qq in ("Q3", "Q4"))]
@@ -46,7 +47,12 @@ class Build(unittest.TestCase):
         a = {r["fy"]: r for r in d["annual"]}
         self.assertEqual(a["2022-23"]["base"], "2011-12")
         self.assertEqual((a["2023-24"]["base"], a["2023-24"]["growth"]), ("2022-23", 7.0))
-        self.assertEqual(a["2015-16"]["growth"], 5.0)  # the most final revision wins
+        self.assertEqual(a["2015-16"]["growth"], 5.0)  # the most final revision wins, wherever it is listed
+        self.assertEqual((a["2016-17"]["growth"], a["2016-17"]["est"]), (7.1, "third revised estimate"))
+        self.assertEqual(d["bases"]["2022-23"][:16], "2023-24 onwards:")
+        self.assertIn("2011-12 prices before 2023-24", M.vintage(d))
+        self.assertEqual(M.summary(d), "76 years, 18 quarters; latest Q2 2026-27 8.0%")
+        self.assertIn(M.vintage(d), M.source_entry(d)["vintage"])
         self.assertEqual(d["latestYear"], {"fy": "2025-26", "growth": 7.0, "est": "final estimate"})
         self.assertEqual(d["latestQuarter"], {"fy": "2026-27", "q": "Q2", "months": "Jul–Sep", "growth": 8.0})
 
@@ -55,6 +61,31 @@ class Build(unittest.TestCase):
         r["q_2022_23"]["meta_data"]["totalRecords"] = 500
         with self.assertRaises(ValueError):
             M.build(r)
+        r = raw()
+        r["q_2022_23"]["meta_data"]["totalPages"] = 2
+        with self.assertRaises(ValueError):
+            M.build(r)
+        r = raw()
+        del r["a_2011_12"]["meta_data"]
+        with self.assertRaises(ValueError):
+            M.build(r)
+
+    def test_error_or_empty_responses_are_refused(self):
+        for key in M.QUERIES:
+            r = raw()
+            r[key] = {"data": [], "meta_data": {"totalRecords": 0}, "msg": "No data", "statusCode": True}
+            with self.assertRaises(ValueError, msg=key):
+                M.build(r)
+            r = raw()
+            r[key]["statusCode"] = False
+            with self.assertRaises(ValueError, msg=key):
+                M.build(r)
+
+    def test_unknown_revision_is_refused(self):
+        r = raw()
+        r["a_2011_12"]["data"].append(row(fy(2017), 1, "First Revised Estimate"))  # singular: a new spelling
+        with self.assertRaisesRegex(ValueError, "unknown revision"):
+            M.build(r)
 
 
 class Validate(unittest.TestCase):
@@ -62,6 +93,21 @@ class Validate(unittest.TestCase):
         d = M.build(raw())
         d["annual"][50]["growth"] = None
         self.assertTrue(any("no growth rate" in e for e in M.validate(d, None)))
+
+    def test_missing_quarter_is_an_error(self):
+        r = raw()
+        r["q_2022_23"]["data"] = [d for d in r["q_2022_23"]["data"] if not (d["year"] == "2025-26" and d["quarter"] == "Q2")]
+        r["q_2022_23"]["meta_data"]["totalRecords"] -= 1
+        self.assertIn("quarterly series has gaps", M.validate(M.build(r), None))
+
+    def test_2022_23_series_cannot_drop_out(self):
+        d = M.build(raw())
+        for row_ in d["annual"]:
+            if row_["base"] == "2022-23":
+                row_["base"] = "2011-12"
+        errs = M.validate(d, M.build(raw()))
+        self.assertTrue(any("not at 2022-23 prices" in e for e in errs))
+        self.assertTrue(any("went back to 2011-12 prices" in e for e in errs))
 
     def test_latest_quarter_cannot_go_back(self):
         d = M.build(raw())

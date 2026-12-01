@@ -18,7 +18,7 @@ Anyone can see the workflow and its runs, because the repository is public; only
 | id | source | key needed | default |
 |---|---|---|---|
 | worldbank-national | World Bank WDI API | no | on |
-| mospi-gdp | MoSPI eSankhyiki NAS API (GDP at constant prices: annual back series, 2011-12 and 2022-23 series, quarterly 2022-23 series; `fetchers/mospi_gdp.py`) → `data/gdp.json`, shown from the top bar's Gold chip. A new quarter's press note (end of Feb, May, Aug, Nov) adds a quarter; the build stops if a year or quarter has no growth rate or the latest quarter goes backwards. First built from saved API responses by `data/gen/build_gdp.py` | no | on |
+| mospi-gdp | MoSPI eSankhyiki NAS API (GDP at constant prices: annual back series, 2011-12 and 2022-23 series, quarterly 2022-23 series; `fetchers/mospi_gdp.py`) → `data/gdp.json`, shown from the top bar's Gold chip. A new quarter's press note (end of Feb, May, Aug, Nov) adds a quarter. The refresh keeps the last good file if a response is an error, empty or more than one page, has a revision label it does not know, or if the series does not start in 1950-51, has a gap in its years or quarters, has a year or quarter without a growth rate or outside -15 to 25%, has a year from 2023-24 not at 2022-23 prices, or its latest quarter or year goes backwards. First built from saved API responses by `data/gen/build_gdp.py` | no | on |
 | datagovin-resources | data.gov.in OGD API | `DATA_GOV_IN_API_KEY` | off until configured |
 | imd-monsoon-districts | IMD District Rainfall Distribution, via the open sayantan-aquacarta/rainfall-pipeline CSVs on GitHub (parser: `pipeline/build_monsoon.py`) → `data/monsoon.json` | no | on (Jun-Sep: latest report; Oct-May: keeps the season's final report) |
 
