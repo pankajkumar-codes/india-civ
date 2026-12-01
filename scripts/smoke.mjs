@@ -455,9 +455,11 @@ try {
     check(unnamed === 0, `keyboard: Compare's selects have names (${unnamed} unnamed, #56)`);
     // a new search typed straight after picking a result keeps its list open (the pick's blur used to close it 150 ms later)
     await page.fill("#search", "Nagpur"); await page.waitForSelector("#results .res[data-i]", { timeout: 10_000 }).catch(() => {});
-    await page.press("#search", "Enter"); await page.fill("#search", "Mumbai"); await page.waitForTimeout(400);
-    const again = await page.evaluate(() => ({ open: document.getElementById("results").classList.contains("open"), rows: document.querySelectorAll("#results .res[data-i]").length }));
-    check(again.open && again.rows > 0, `search: a new search right after a pick keeps its results open (${JSON.stringify(again)})`);
+    // pick with Enter, then focus the field and type again in the same task, well inside the 150 ms the blur's close waits
+    await page.evaluate(() => { const inp = document.getElementById("search"); inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); inp.focus(); inp.value = "Mumbai"; inp.dispatchEvent(new Event("input", { bubbles: true })); });
+    await page.waitForTimeout(400);
+    const again = await page.evaluate(() => ({ picked: (document.querySelector("#panel h2")?.textContent ?? "").includes("Nagpur"), open: document.getElementById("results").classList.contains("open"), rows: document.querySelectorAll("#results .res[data-i]").length }));
+    check(again.picked && again.open && again.rows > 0, `search: a new search right after a pick keeps its results open (${JSON.stringify(again)})`);
     await page.press("#search", "Escape");
     await page.fill("#search", "Pune");
     await page.waitForSelector("#results .res[data-i]", { timeout: 10_000 }).catch(() => {});
