@@ -1,14 +1,16 @@
 // Accessors for data/elhist.json: every Lok Sabha (1951-2024) and state assembly election since 1951 (ECI statistical reports).
 // Results are kept per state *as it was then* (Bombay, Madras, PEPSU, undivided Andhra Pradesh, ...); `units` says which of
 // today's states each one is drawn on, and for which years.
-import { elhist } from "./data";
+import { elhist, onDetailsLoaded } from "./data";
 import type { ElAe, ElLs, ElSeatRow } from "./types";
 
 export const ehParties = (elhist?.parties ?? []).map(([code, name, color, family]) => ({ code, name, color, family }));
 export const ehInfo = elhist ? { source: elhist.source, url: elhist.url, noData: elhist.noData } : null;
 export const lsElections: ElLs[] = elhist?.ls ?? [];
 export const lsYears = lsElections.map((e) => e.y);
-export const aeYears = [...new Set(Object.values(elhist?.ae ?? {}).flatMap((l) => l.map((e) => e[0])))].sort((a, b) => a - b);
+// assembly results (`ae`) and the per-constituency results (`pcs`) reach the web build after the map appears (#75):
+// buildAe runs again then
+export let aeYears: number[] = [];
 const units = elhist?.units ?? {};
 const seatsOf = (rows: ElSeatRow[]) => rows.reduce((a, r) => a + r[1], 0);
 
@@ -35,12 +37,16 @@ export function lsState(st: string, e: ElLs): LsHit | null {
 }
 
 export interface AeHit { unit: string; e: ElAe; also: string[] }
-/** every assembly election that covered today's state st, oldest first (built once; the data is static) */
+/** every assembly election that covered today's state st, oldest first (built once the data is in; it is static) */
 const aeByState = new Map<string, { unit: string; e: ElAe }[]>();
-for (const [u, list] of Object.entries(elhist?.ae ?? {})) for (const e of list) {
-  for (const [st] of units[u] ?? []) if (covers(u, st, e[0])) { const a = aeByState.get(st) ?? []; a.push({ unit: u, e }); aeByState.set(st, a); }
+function buildAe() {
+  aeYears = [...new Set(Object.values(elhist?.ae ?? {}).flatMap((l) => l.map((e) => e[0])))].sort((a, b) => a - b);
+  aeByState.clear(); aeHistCache.clear();
+  for (const [u, list] of Object.entries(elhist?.ae ?? {})) for (const e of list) {
+    for (const [st] of units[u] ?? []) if (covers(u, st, e[0])) { const a = aeByState.get(st) ?? []; a.push({ unit: u, e }); aeByState.set(st, a); }
+  }
+  for (const a of aeByState.values()) a.sort((x, y) => x.e[0] - y.e[0] || (y.e[1] ?? 0) - (x.e[1] ?? 0));
 }
-for (const a of aeByState.values()) a.sort((x, y) => x.e[0] - y.e[0] || (y.e[1] ?? 0) - (x.e[1] ?? 0));
 export function aeHistory(st: string): AeHit[] {
   // same-year elections in several states of the time (MP 1951: Madhya Pradesh, Bhopal, Madhya Bharat, Vindhya Pradesh)
   // collapse into one row led by the largest, newest first
@@ -50,6 +56,8 @@ export function aeHistory(st: string): AeHit[] {
 }
 const aeHistCache = new Map<string, AeHit[]>();
 const aeHist = (st: string) => aeHistCache.get(st) ?? aeHistCache.set(st, aeHistory(st)).get(st)!;
+buildAe();
+onDetailsLoaded(buildAe);
 /** the most recent assembly election held on or before year y that covered today's state st. A state of the time stops
  *  counting after its last year here (Ladakh after 2019) unless today's state has not had its own election yet
  *  (Jharkhand kept the members elected in Bihar in 2000 until its own election in 2005). */

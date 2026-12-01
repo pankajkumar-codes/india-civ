@@ -4,18 +4,28 @@ import districtsUrl from "../../data/districts.json?split=light&url";
 import districtsDetailUrl from "../../data/districts.json?split=detail&url";
 import citiesUrl from "../../data/cities.json?split=light&url";
 import citiesDetailUrl from "../../data/cities.json?split=detail&url";
+import electionsUrl from "../../data/elections.json?split=light&url";
+import electionsDetailUrl from "../../data/elections.json?split=detail&url";
+import elhistUrl from "../../data/elhist.json?split=light&url";
+import elhistDetailUrl from "../../data/elhist.json?split=detail&url";
+import monsoonUrl from "../../data/monsoon.json?split=light&url";
+import monsoonDetailUrl from "../../data/monsoon.json?split=detail&url";
+import layersUrl from "../../data/layers.json?split=light&url";
+import layersDetailUrl from "../../data/layers.json?split=detail&url";
 
 // Web (hosted) build: data JSON ships as separate content-hashed assets (long-cacheable), fetched in parallel at boot.
 const urls = import.meta.glob(
   ["../../data/world.json", "../../data/states.json", "../../data/wonders.json", "../../data/resources.json",
    "../../data/infra.json", "../../data/routes.json", "../../data/history.json", "../../data/culture.json", "../../data/nature.json",
-   "../../data/sources.json", "../../data/indicators.json", "../../data/military.json", "../../data/hazards.json", "../../data/commerce.json", "../../data/railnet.json",
-   "../../data/elections.json", "../../data/elhist.json", "../../data/monsoon.json", "../../data/layers.json"],
+   "../../data/sources.json", "../../data/indicators.json", "../../data/military.json", "../../data/hazards.json", "../../data/commerce.json", "../../data/railnet.json"],
   { eager: true, query: "?url", import: "default" },
 ) as Record<string, string>;
-// districts and cities start without their detail fields (DETAILS in core/late.ts, #74); loadDetail fetches those later
-urls["../../data/districts.json"] = districtsUrl; urls["../../data/cities.json"] = citiesUrl;
-const detailUrls: Record<DetailFile, string> = { districts: districtsDetailUrl, cities: citiesDetailUrl };
+// these start without their detail fields (DETAILS in core/late.ts, #74, #75); loadDetail fetches those later
+const lightUrls: Record<DetailFile, string> = { districts: districtsUrl, cities: citiesUrl, elections: electionsUrl, elhist: elhistUrl, monsoon: monsoonUrl, layers: layersUrl };
+for (const [n, u] of Object.entries(lightUrls)) urls[`../../data/${n}.json`] = u;
+const detailUrls: Record<DetailFile, string> = {
+  districts: districtsDetailUrl, cities: citiesDetailUrl, elections: electionsDetailUrl, elhist: elhistDetailUrl, monsoon: monsoonDetailUrl, layers: layersDetailUrl,
+};
 const detailP = new Map<DetailFile, Promise<unknown>>();
 /** the detail fields of one file, by record id (fetched once; a second call reuses the first fetch) */
 export function loadDetail(name: DetailFile): Promise<unknown> {

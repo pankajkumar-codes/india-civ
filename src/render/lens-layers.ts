@@ -2,7 +2,7 @@
 // Kept apart from lens.ts so the core registry stays readable; lens.ts appends layerLenses() to LENSES.
 import { sourceFor } from "../core/data";
 import { stateIdx, districtIdx, worldDistricts, worldStates } from "../core/world";
-import { pcIdx, pcs, parties, seatsBy, monsoonAt, monsoonInfo, monsoonState, pm25At, pm25Info, cropsAt, cropsInfo, motherTongueAt, mtLangs, digitalState, groundwaterAt, groundwaterState, groundwaterInfo, gwCategory, migrationAt, migrationState, migrationInfo } from "../core/layers";
+import { pcIdx, pcs, hasPcs, parties, seatsBy, monsoonAt, monsoonInfo, monsoonState, pm25At, pm25Info, cropsAt, cropsInfo, motherTongueAt, mtLangs, digitalState, groundwaterAt, groundwaterState, groundwaterInfo, gwCategory, migrationAt, migrationState, migrationInfo } from "../core/layers";
 import { ehParties, ehInfo, lsAt, lsYears, aeYears, snapYear, lsState, aeAsOf, pcResult } from "../core/elhist";
 import { app } from "../state";
 import { ramp, hexToRgb, mix, type RGB } from "./palette";
@@ -178,7 +178,7 @@ export function layerLenses(): LensDef[] {
     gw: srcOf("Groundwater: stage of extraction"), mig: srcOf("Migration (layers.json"),
     pm: srcOf("Air quality: PM2.5"), crops: srcOf("Crop production by district"), mt: srcOf("Mother tongue by district"), dig: srcOf("Digital inclusion by state"),
   };
-  if (pcs.length) {
+  if (hasPcs) {
     const lsSrc = [SRC.ls, SRC.pcb].filter(Boolean).join(" | ");
     L.push({
       id: "ls2024", name: "Lok Sabha 2024: winning party", short: "Lok Sabha 2024", group: "Elections", level: "district", source: lsSrc,

@@ -18,8 +18,8 @@ const frame = (page) => page.evaluate(() => {
 const changed = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return n; };
 // a route handler that holds requests until release() is called
 const held = () => { let release; const gate = new Promise((r) => (release = r)); return { release, handler: async (r) => { await gate; await r.continue(); } }; };
-// the detail halves of districts.json and cities.json, fetched after the map appears (#74)
-const DETAIL = /\.d-[\w-]+\.json$/;
+// the detail halves of districts, cities, elections, elhist, monsoon and layers, fetched after the map appears (#74, #75)
+const DETAIL = /\.d-[\w-]+\.json$/, DETAIL_COUNT = 6;
 
 try {
   for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
@@ -87,13 +87,13 @@ try {
     }, null, { timeout: 15_000, polling: 100 }).then((h) => h.jsonValue(), () => null);
     check(!!late && late.start >= late.gone - 50 && late.start >= late.startupEnd,
       `${vp.name}: road network loads after the map appears (${late ? `requested at ${late.start} ms, map up at ${late.gone} ms, startup files in at ${late.startupEnd} ms` : "never requested"}, #49)`);
-    // ... and so do the district and city details (#74)
-    const det = await page.waitForFunction(() => {
+    // ... and so do the panels' and lenses' details (#74, #75)
+    const det = await page.waitForFunction((n) => {
       const ds = performance.getEntriesByType("resource").filter((r) => /\.d-[\w-]+\.json$/.test(r.name));
-      return ds.length >= 2 && { n: ds.length, start: Math.round(Math.min(...ds.map((r) => r.startTime))), gone: Math.round(window.__goneAt) };
-    }, null, { timeout: 15_000, polling: 100 }).then((h) => h.jsonValue(), () => null);
-    check(!!det && det.n === 2 && det.start >= det.gone - 50,
-      `${vp.name}: district and city details load after the map appears (${det ? `${det.n} files, requested at ${det.start} ms, map up at ${det.gone} ms` : "never requested"}, #74)`);
+      return ds.length >= n && { n: ds.length, start: Math.round(Math.min(...ds.map((r) => r.startTime))), gone: Math.round(window.__goneAt) };
+    }, DETAIL_COUNT, { timeout: 15_000, polling: 100 }).then((h) => h.jsonValue(), () => null);
+    check(!!det && det.n === DETAIL_COUNT && det.start >= det.gone - 50,
+      `${vp.name}: panel and lens details load after the map appears (${det ? `${det.n} files, requested at ${det.start} ms, map up at ${det.gone} ms` : "never requested"}, #74, #75)`);
 
     // close the intro card if shown (the Explore button), then wait for it to fade out
     const explore = page.locator("#btnExplore");
@@ -310,6 +310,21 @@ try {
     check(!/Literacy by district/i.test(lBefore) && /Literacy by district/i.test(lAfter), `late details: a district lens picked before the details arrive switches on when they do (${lBefore.split("\n")[0]} -> ${lAfter.split("\n")[0]})`);
     await page.close();
 
+    // an election lens and the state panel's election history read values that arrive with the details (#75)
+    const h2 = held(); page = await open("#x=-955&y=405&z=3", h2.handler);
+    await search(page, "Lok Sabha 2024: winning party");
+    await page.waitForTimeout(800);
+    const eBefore = await legendText(page);
+    h2.release();
+    await page.waitForFunction(() => /Lok Sabha 2024/.test(document.getElementById("legend")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
+    const eAfter = await legendText(page);
+    check(!/Lok Sabha 2024/.test(eBefore) && /Lok Sabha 2024/.test(eAfter) && /BJP/.test(eAfter), `late details: the Lok Sabha 2024 lens picked before its results arrive switches on with them (${eBefore.split("\n")[0]} -> ${eAfter.split("\n")[0]})`);
+    await search(page, "Maharashtra");
+    await page.waitForFunction(() => /assembly ·/.test(document.getElementById("panel")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
+    const hist = /(\d+) assembly · (\d+) Lok Sabha/.exec(await panelText(page));
+    check(!!hist && +hist[1] > 0 && +hist[2] > 0, `late details: a state panel lists its assembly and Lok Sabha history (${hist ? hist[0] : "none"}, #75)`);
+    await page.close();
+
     // the A shortcut before the details arrive: the advisors open once they have, with their NFHS-5 measures
     const h3 = held(); page = await open("#x=-955&y=405&z=3", h3.handler);
     await page.mouse.click(700, 450); await page.keyboard.press("a");
@@ -334,7 +349,7 @@ try {
     page = await open("#sel=district:mh-pune", (r) => r.continue());
     const pLink = await panelText(page);
     const early = await page.evaluate(() => { const ds = performance.getEntriesByType("resource").filter((r) => /\.d-[\w-]+\.json$/.test(r.name)); return ds.length; });
-    check(early === 2 && /Census 2011[\s\S]*Literacy/i.test(pLink), `late details: a shared link to a district shows its census as the map appears (${early} detail files fetched at startup)`);
+    check(early === DETAIL_COUNT && /Census 2011[\s\S]*Literacy/i.test(pLink), `late details: a shared link to a district shows its census as the map appears (${early} detail files fetched at startup)`);
     await page.close();
 
     page = await open("#x=-955&y=405&z=3", (r) => r.fulfill({ status: 500 }));
