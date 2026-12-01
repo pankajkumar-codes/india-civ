@@ -20,7 +20,7 @@ const STATE_ROWS: Row[] = [
   { k: "Rainfall (mm)", get: (id) => stateById.get(id)?.rainfallMm, fmt: (v) => n(v) },
   { k: "Cities on map", get: (id) => cities.filter((c) => c.state === id).length, fmt: (v) => n(v) },
 ];
-const Y = (key: keyof (typeof cities)[number]["yields"]): Row => ({ k: key[0].toUpperCase() + key.slice(1) + " yield", get: (id) => cityById.get(id)?.yields[key], fmt: (v) => n(v) });
+const Y = (key: keyof (typeof cities)[number]["yields"]): Row => ({ k: key[0].toUpperCase() + key.slice(1) + " score (out of 30)", get: (id) => cityById.get(id)?.yields[key], fmt: (v) => n(v) });
 const CITY_ROWS: Row[] = [
   { k: "Population (2011)", get: (id) => cityById.get(id)?.population, fmt: fmtBig },
   { k: "Population of district(s), 2011", get: (id) => cityById.get(id)?.area?.pop2011, fmt: fmtBig },
