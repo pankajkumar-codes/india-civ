@@ -140,5 +140,7 @@ export function initSearch() {
   const resAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>(".res[data-i]");
   box.addEventListener("pointerdown", (e) => { if (resAt(e)) e.preventDefault(); }); // keep focus so blur doesn't close the list first
   box.addEventListener("click", (e) => { const el = resAt(e); if (el) { e.preventDefault(); e.stopPropagation(); go(res[+el.dataset.i!]); } });
-  inp.addEventListener("blur", () => setTimeout(() => setOpen(false), 150));
+  // close after the blur, unless the field has focus again by then (a new search typed straight after a pick: the
+  // pick's own blur used to close the new list 150 ms later, which also made the CI smoke test flaky)
+  inp.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== inp) setOpen(false); }, 150));
 }
