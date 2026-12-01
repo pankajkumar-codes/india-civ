@@ -20,6 +20,7 @@ const OTHERS = "#a89f91";
 const partyColor = (k: number) => hexToRgb(parties[k]?.color ?? OTHERS);
 const partyName = (k: number | null) => (k === null || k === undefined ? "—" : parties[k]?.short ?? "?");
 function pcLabel(i: number) {
+  if (!pcs.length) return stateIdx[i] ? "no data" : ""; // the results failed to load
   const k = pcIdx[i]; if (k < 0) return stateIdx[i] ? "no constituency outline (Assam 2023 delimitation)" : "";
   const p = pcs[k];
   if (p.unopposed) return `${p.name}: ${p.winner} (${partyName(p.party)}), elected unopposed`;
@@ -29,7 +30,7 @@ function partyLegend(title: string, src?: string): Legend {
   const top = parties.filter((p) => p.seats > 0).slice(0, 12);
   const rest = parties.filter((p) => p.seats > 0).slice(12).reduce((a, p) => a + p.seats, 0);
   return {
-    title, kind: "cats", source: src, hatch: true, hatchLabel: "no constituency outline (Assam, 2023 delimitation)",
+    title, kind: "cats", source: src, hatch: true, hatchLabel: pcs.length ? "no constituency outline (Assam, 2023 delimitation)" : "no data (the results could not be loaded)",
     cats: [...top.map((p) => ({ color: p.color, label: `${p.short} ${p.seats}` })), ...(rest ? [{ color: OTHERS, label: `Others ${rest}` }] : [])],
     note: "Winning party per constituency, ECI results declared 4 Jun 2024 (seats won shown). Assam and J&K use pre-2022/23 outlines where the name survives; hatched = no outline.",
   };
@@ -149,6 +150,7 @@ function electionHistoryLenses(src?: string): LensDef[] {
     stops: ehParties.slice(0, 5).map((p) => p.color),
     stateColor: (k) => { const a = aeOf(k); const top = a?.e[3][0]; return top && top[1] > 0 ? ehColor(top[0]) : NODATA; },
     value: (k) => {
+      if (!aeYears.length) return "no data"; // the results failed to load
       const a = aeOf(k); if (!a) return "no assembly by then";
       const [y, seats, to, rows, note] = a.e;
       if (!rows.length) return `${a.unit} ${y}: ${note || "no results"}${alsoText(a.also)}`;
@@ -160,7 +162,7 @@ function electionHistoryLenses(src?: string): LensDef[] {
       for (let k = 1; k <= worldStates.length; k++) { const top = aeOf(k)?.e[3][0]; if (top && top[1] > 0) n.set(top[0], (n.get(top[0]) ?? 0) + 1); }
       const cats = [...n].sort((a, b) => b[1] - a[1]);
       return {
-        title: `State assemblies as of ${y}: largest party`, kind: "cats", source: src,
+        title: aeYears.length ? `State assemblies as of ${y}: largest party` : "State assemblies: no data (the results could not be loaded)", kind: "cats", source: src,
         years: { list: aeYears, value: y, label: "As of year" },
         cats: cats.slice(0, 14).map(([p, c]) => ({ color: ehParties[p]?.color ?? OTHERS, label: `${ehCode(p)} ${c} state${c > 1 ? "s" : ""}` })),
         note: "Each state's latest assembly election held on or before this year. Largest party = most seats, not necessarily the party that formed the government. Grey = no elected assembly then, or ECI's report is a scanned document" + (ehInfo?.noData.length ? ` (${ehInfo.noData.join(", ")})` : "") + ".",
@@ -287,5 +289,6 @@ export function layerLenses(): LensDef[] {
     L.push(stateNum({ id: "dig:women-mobile", name: "Women with a mobile phone they use", short: "Women's phones", group: "Daily life", source: SRC.dig, stops: SEQ.digital,
       get: (s) => digitalState(s)?.womenMobile, fmt: (v) => `${fmtN(v, 1)}%`, desc: "Women aged 15–49 having a mobile phone that they themselves use (NFHS-5, 2019-21)." }));
   }
-  return L;
+  // every lens here colours by tables that arrive after the map appears (#75), except digital's (kept at startup)
+  return L.map((l) => (l.id.startsWith("dig:") ? l : { ...l, details: true }));
 }

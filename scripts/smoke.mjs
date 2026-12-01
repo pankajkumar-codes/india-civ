@@ -310,19 +310,25 @@ try {
     check(!/Literacy by district/i.test(lBefore) && /Literacy by district/i.test(lAfter), `late details: a district lens picked before the details arrive switches on when they do (${lBefore.split("\n")[0]} -> ${lAfter.split("\n")[0]})`);
     await page.close();
 
-    // an election lens and the state panel's election history read values that arrive with the details (#75)
+    // an election lens and a state's election history read values that arrive with the details (#75): both picked
+    // while the details are held open with them when they arrive, and hovering the map then names constituencies
     const h2 = held(); page = await open("#x=-955&y=405&z=3", h2.handler);
     await search(page, "Lok Sabha 2024: winning party");
-    await page.waitForTimeout(800);
-    const eBefore = await legendText(page);
-    h2.release();
-    await page.waitForFunction(() => /Lok Sabha 2024/.test(document.getElementById("legend")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
-    const eAfter = await legendText(page);
-    check(!/Lok Sabha 2024/.test(eBefore) && /Lok Sabha 2024/.test(eAfter) && /BJP/.test(eAfter), `late details: the Lok Sabha 2024 lens picked before its results arrive switches on with them (${eBefore.split("\n")[0]} -> ${eAfter.split("\n")[0]})`);
     await search(page, "Maharashtra");
-    await page.waitForFunction(() => /assembly ·/.test(document.getElementById("panel")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const eBefore = await legendText(page), sBefore = await panelText(page);
+    h2.release();
+    await page.waitForFunction(() => /Lok Sabha 2024/.test(document.getElementById("legend")?.innerText ?? "") && /assembly ·/.test(document.getElementById("panel")?.innerText ?? ""), null, { timeout: 10_000 }).catch(() => {});
+    const eAfter = await legendText(page);
+    check(!/Lok Sabha 2024/.test(eBefore) && /Lok Sabha 2024/.test(eAfter), `late details: the Lok Sabha 2024 lens picked before its results arrive switches on with them (${eBefore.split("\n")[0]} -> ${eAfter.split("\n")[0]})`);
     const hist = /(\d+) assembly · (\d+) Lok Sabha/.exec(await panelText(page));
-    check(!!hist && +hist[1] > 0 && +hist[2] > 0, `late details: a state panel lists its assembly and Lok Sabha history (${hist ? hist[0] : "none"}, #75)`);
+    check(!sBefore && !!hist && +hist[1] > 0 && +hist[2] > 0, `late details: a state panel picked before the details arrive opens with its election history (${sBefore ? "opened early" : "waited"}, ${hist ? hist[0] : "none"}, #75)`);
+    let tip = "";
+    for (let k = 0; k < 24 && !/margin [\d,]+ votes/.test(tip); k++) {
+      await page.mouse.move(250 + (k % 6) * 60, 300 + Math.floor(k / 6) * 60); await page.waitForTimeout(80);
+      tip = await page.evaluate(() => { const t = document.getElementById("hoverTag"); return t && !t.hidden ? t.innerText : ""; });
+    }
+    check(/margin [\d,]+ votes/.test(tip), `late details: hovering the Lok Sabha 2024 lens names the constituency and its result (${tip.replace(/\n/g, " ").slice(0, 90) || "no tag"})`);
     await page.close();
 
     // the A shortcut before the details arrive: the advisors open once they have, with their NFHS-5 measures

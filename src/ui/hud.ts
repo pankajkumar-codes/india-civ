@@ -149,10 +149,9 @@ export function setLens(id: string) {
   if (id === "mode:history") { if (app.mode !== "history") { app.mode = "history"; emit("mode"); } return; }
   id = resolveLensId(id);
   if (!hasLens(id)) { console.warn("unknown lens", id); return; }
-  // district and state lenses colour by detail fields (census, NFHS-5, election and layer values): one picked before
-  // they arrive switches once they have (#74, #75)
-  const lv = lensById(id).level;
-  if ((lv === "district" || lv === "state") && !detailsLoaded()) { void loadDetails().then(() => { if (req === lensReq) setLens(id); }); return; }
+  // a lens that colours by detail values (census, NFHS-5, election and layer tables) picked before they arrive switches
+  // once they have (#74, #75); every other lens switches at once
+  if (lensById(id).details && !detailsLoaded()) { void loadDetails().then(() => { if (req === lensReq) setLens(id); }); return; }
   if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
   app.legendRange = null; app.lens = id; emit("lens");
 }
