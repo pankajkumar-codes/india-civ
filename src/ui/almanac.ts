@@ -8,21 +8,28 @@ import { OFFICIAL_DISTRICTS as OD } from "../core/official";
 interface ProvFile { file: string; url?: string; retrieved?: string; bytes?: number; sha256?: string; note?: string }
 type Prov = { generated: string; note: string; datasets: { dataset: string; files: ProvFile[] }[] };
 let PROV: Prov | null = null;
-let provP: Promise<void> | null = null;
+let provP: Promise<void> | null = null, provFailed = false;
 function loadProv(): Promise<void> {
-  return (provP ??= import("../../data/provenance.json").then((m) => {
-    PROV = m.default as Prov;
-    if (!$("almanac").hidden && cur === "sources") render();
-  }, (e) => {
-    provP = null; // the next open tries again
+  if (!provP) provFailed = false;
+  return (provP ??= import("../../data/provenance.json").then((m) => { PROV = m.default as Prov; refreshSources(); }, (e) => {
+    provP = null; provFailed = true; // the next open tries again
     console.warn("data load failed", "provenance", e); report("data", e, { file: "provenance" });
+    refreshSources();
   }));
 }
+/** redraw an open Sources section in place when the proof list arrives (or fails): same scroll, focus kept in the dialog */
+function refreshSources() {
+  if ($("almanac").hidden || cur !== "sources") return;
+  const body = $("almBody"), st = body.scrollTop, had = body.contains(document.activeElement);
+  body.innerHTML = SECTIONS.find((x) => x.id === "sources")!.html(); body.scrollTop = st; makeOperable(body, "[data-lens]");
+  if (had) document.querySelector<HTMLElement>('#almNav [data-sec="sources"]')?.focus();
+}
+const PROV_FAILED = "The list of archived raw files could not be loaded; reopen the Almanac to try again.";
 /** fetch the source-proof list in the background (app.ts, once the map is up) */
 export function warmAlmanac() { void loadProv(); }
 const kb = (b?: number) => (b === undefined ? "" : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} kB`);
 function proofCell(dataset: string) {
-  if (!PROV) return `<span class="muted">loading…</span>`;
+  if (!PROV) return `<span class="muted">${provFailed ? "—" : "loading…"}</span>`;
   const fs = PROV.datasets.find((d) => d.dataset === dataset)?.files ?? [];
   if (!fs.length) return `<span class="noproof" title="No raw file was archived: the values were typed from the named publication">typed from publication</span>`;
   return `<details class="proof"><summary>${fs.length} file${fs.length > 1 ? "s" : ""}</summary>${fs.map((f) => `<div class="pf"><b>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.file)}</a>` : esc(f.file)}</b><span>${esc(f.retrieved ?? "")}${f.bytes === undefined ? "" : ` · ${kb(f.bytes)}`}</span>${f.sha256 ? `<code title="SHA-256">${esc(f.sha256)}</code>` : ""}${f.note ? `<i>${esc(f.note)}</i>` : ""}</div>`).join("")}</details>`;
@@ -169,7 +176,7 @@ const SECTIONS: Sec[] = [
     <h3>Required credits</h3><ul>${CREDITS.required.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
     ${refreshTable()}
     <h3>Datasets (${sources.length})</h3>
-    <p class="muted">${PROV ? `${esc(PROV.note)} Proof generated ${esc(PROV.generated)}: ${PROV.datasets.filter((d) => d.files.length).length} of ${sources.length} datasets have archived raw files.` : "Loading the list of archived raw files…"}</p>
+    <p class="muted">${PROV ? `${esc(PROV.note)} Proof generated ${esc(PROV.generated)}: ${PROV.datasets.filter((d) => d.files.length).length} of ${sources.length} datasets have archived raw files.` : provFailed ? PROV_FAILED : "Loading the list of archived raw files…"}</p>
     <table class="atable src-table"><thead><tr><th>Dataset</th><th>Source</th><th>Vintage</th><th>License</th><th>Proof</th></tr></thead><tbody>${sources.map((s) => `<tr><td>${esc(s.dataset)}</td><td>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.source)}</a>` : esc(s.source)}</td><td>${esc(s.vintage)}</td><td>${esc(s.license ?? "—")}</td><td>${proofCell(s.dataset)}</td></tr>`).join("")}</tbody></table>
     <p class="muted">Map grid: ${(worldFile.meta.sources || []).map(esc).join(" · ")}</p>` },
 ];
