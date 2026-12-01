@@ -20,6 +20,10 @@ python3 pipeline/build_roads.py               # data/roadnet.json: National High
 python3 pipeline/build_groundwater.py         # data/layers.json groundwater (CGWB 2025)
 python3 pipeline/build_migration.py           # data/layers.json migration (Census 2011 D-02)
 python3 data/gen/fetch_official.py            # data/provenance/official_2026.json: CEA Aug 2026, PLFS 2025, NFHS-6 state tables
+python3 pipeline/build_relief.py              # data/relief.b64: relief raster for the 3D view
+python3 pipeline/build_rivers3d.py            # data/rivers3d.json: true river courses for the 3D view
+python3 pipeline/fetch_audit.py               # data/provenance/audit.json: files behind the Nov 2026 audit fixes
+python3 pipeline/provenance.py                # data/provenance.json: URL, date, size and SHA-256 of every raw input
 python3 pipeline/preview.py [px_per_km] [lon0 lat0 lon1 lat1]   # QA render -> pipeline/cache/preview.png
 ```
 
@@ -51,7 +55,7 @@ python3 pipeline/preview.py [px_per_km] [lon0 lat0 lon1 lat1]   # QA render -> p
 - **Terrain.** Each cell is classified by rules that combine elevation, roughness, the hand-drawn regions and states, with domain-warped value noise so region edges look organic. The noise is deterministic, so reruns give identical output.
 - **Rivers.** River courses are Natural Earth centerlines (plus four hand-traced rivers) with display names and size classes 1–3. They are simplified with a 1.2 km tolerance. A cell's `river` value is the largest size class of any river that crosses it.
 - **Borders.** These are made from the DataMeet coverage after topology-preserving simplification. The India outline is classed as `international` where it is within about 5 km of a Natural Earth neighbour, and as `coast` everywhere else. Internal state boundaries are `state`. Coastlines of neighbouring countries are also emitted as `coast`. All coordinates are projected km, rounded to 0.1 km.
-- **Districts.** Newer district boundaries than DataMeet's Census 2011 set (640) are not available from DataMeet; the current set comes from OpenStreetMap (787 polygons; 5 more official districts without a polygon are listed as points: Mahe, Yanam, Changthang, Hansi, Itanagar Capital Complex). A cell gets the district (of its own state) whose polygon contains the cell centre; the `state` array is never changed. Cells left over at coasts and edges (OSM and DataMeet outlines differ slightly) take the nearest same-state district polygon. In J&K and Ladakh this is limited to ~10 km, so about 700 cells in the parts of Ladakh/J&K shown in India's official map but without OSM district polygons (Gilgit-Baltistan, Aksai Chin) keep district 0. A district too small to contain a cell centre takes the cell nearest its interior point if that cell's owner keeps at least one cell; otherwise it is point-only (currently Diu, Karaikal and 5 Delhi districts, since Delhi has 8 cells for 13 districts). District border polylines are the shared edges between districts of the same state: OSM polygons are not a perfect coverage, so each district (largest first) contributes only the parts of its outline more than ~400 m from its state's outline and from edges already emitted; they are simplified at 1 km and rounded to 0.1 km (about 1,440 polylines, +0.7 MB). `world.json` stays about 1.5 MB.
+- **Districts.** Newer district boundaries than DataMeet's Census 2011 set (640) are not available from DataMeet; the current set comes from OpenStreetMap (787 polygons; 3 more official districts without a polygon are listed as points: Changthang, Sankoo and Hansi. Mahe and Yanam are part of Puducherry district and Itanagar Capital Complex of Papum Pare, as in the Local Government Directory). A cell gets the district (of its own state) whose polygon contains the cell centre; the `state` array is never changed. Cells left over at coasts and edges (OSM and DataMeet outlines differ slightly) take the nearest same-state district polygon. In J&K and Ladakh this is limited to ~10 km, so about 700 cells in the parts of Ladakh/J&K shown in India's official map but without OSM district polygons (Gilgit-Baltistan, Aksai Chin) keep district 0. A district too small to contain a cell centre takes the cell nearest its interior point if that cell's owner keeps at least one cell; otherwise it is point-only (currently Diu, Karaikal and 5 Delhi districts, since Delhi has 8 cells for 13 districts). District border polylines are the shared edges between districts of the same state: OSM polygons are not a perfect coverage, so each district (largest first) contributes only the parts of its outline more than ~400 m from its state's outline and from edges already emitted; they are simplified at 1 km and rounded to 0.1 km (about 1,440 polylines, +0.7 MB). `world.json` stays about 1.5 MB.
 
 
 ## City yields (`data/cities.json`)
@@ -75,7 +79,7 @@ python3 pipeline/build_city_yields.py        # -> data/cities.json (deterministi
 
 Rules: Food = cultivators + agricultural labourers + livestock/forestry/fishing/plantation workers; Production = mining + manufacturing (household and other) + electricity/gas/water + construction workers; Science = information & communication + finance/real estate/professional workers (Census sections J, K–M); Culture = arts, entertainment, other services and household employers (R–U); Gold = state GSDP 2023-24 × the city district(s)' share of state population (Census 2011), an estimate; Faith = Overture places of worship with confidence ≥ 0.5 in the city's district(s). Display = 1 + 29 × (ln count − ln min) ÷ (ln max − ln min). A district badge appears when the city's share of workers in an industry is ≥ 1.25 × India's share (top 5); the title comes from the strongest one.
 
-Not available: censusindia.gov.in, data.gov.in, MoSPI, UN WUP, the World Bank API and the Overpass API were unreachable from the build machine, so the B-04 table comes via Mint's collation, there is no recent city population estimate (only Census 2011), no PLFS state totals, and places of worship come from Overture rather than OSM directly.
+Not available when the city yields were built (Nov 2026): censusindia.gov.in, data.gov.in, MoSPI, UN WUP, the World Bank API and the Overpass API could not be downloaded from by script, so the B-04 table comes via Mint's collation, there is no recent city population estimate (only Census 2011), no PLFS state totals, and places of worship come from Overture rather than OSM directly.
 ## Data layers (elections, monsoon, air, crops, languages, digital)
 
 Each layer is one reproducible script. Raw downloads go to `pipeline/cache/layers/<layer>/` (git-ignored) and every
@@ -115,6 +119,6 @@ Method notes
   successor by name, so 218 Assam hexes are left blank and Kaziranga, Sonitpur, Nagaon, Darrang-Udalguri and Diphu are
   listed in the state panel only. The DataMeet file names PC 30 of Maharashtra "Mumbai South"; it is matched to
   Mumbai South Central by number.
-- **Not built** (sources not reachable from the build environment, Nov 2026): Census 2011 D-series migration tables
-  (censusindia.gov.in only), CGWB Dynamic Ground Water Resources (cgwb.gov.in / INGRES PDFs only), TRAI
-  state/circle internet subscriptions (trai.gov.in PDFs only), NFHS-6 fact sheets (no reachable machine-readable copy).
+- **Not built**: TRAI state/circle internet subscriptions (published as PDFs only). Migration (Census 2011 D-02), groundwater
+  (CGWB 2025) and the NFHS-6 state tables are built: see `build_migration.py`, `build_groundwater.py` and
+  `data/gen/fetch_official.py`.

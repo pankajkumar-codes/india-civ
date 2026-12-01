@@ -1,5 +1,5 @@
-// CI smoke test: serve dist-web, open the site in headless Chromium, check it boots without
-// errors and that search opens a city panel. Usage: npm run build:web && node scripts/smoke.mjs
+// CI smoke test: serve dist-web, open the site in headless Chromium at desktop and phone sizes and check the main
+// flows boot and work without page errors (see README, "Continuous integration"). Usage: npm run build:web && node scripts/smoke.mjs
 import { chromium } from "playwright";
 import { preview } from "vite";
 

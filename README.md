@@ -2,7 +2,7 @@
 
 **India as a strategy map, from real data.** Every district of India on a hex map.
 
-An original strategy-game-style map of India that you explore rather than play. The whole country is drawn as a hex grid: terrain from the Himalaya to Kanyakumari, all of India's districts with Census and NFHS-5 figures, cities with yields, GDP shown as gold, wonders, resources, parks and peaks, over 100 lenses on people, prosperity, health, hazards and defence, a council of advisors with linked charts, a 3D diorama view, and a history mode where empires rise and fall across 4,600 years.
+An original strategy-game-style map of India that you explore rather than play. The whole country is drawn as a hex grid: terrain from the Himalaya to Kanyakumari, all of India's districts with Census and NFHS-5 figures, cities with yields, GDP shown as gold, wonders, resources, parks and peaks, over 120 lenses on people, prosperity, health, hazards and defence, a council of advisors with linked charts, a 3D diorama view, and a history mode where empires rise and fall across 4,600 years.
 
 It was inspired by Andrej Karpathy's "USA civ" map. Everything here is written from scratch. The code, the procedurally drawn art, the icons and the text are all original, and no game assets, fonts, icons or text from any commercial game are used.
 
@@ -40,7 +40,7 @@ The phone layout is in [`docs/screens/17-mobile-india.png`](docs/screens/17-mobi
 - **Share.** The URL hash stores the camera, lens, mode, year, selection and open advisor, for example `#x=-985&y=330&z=6&sel=city:mumbai`, `#lens=d:literacy&sel=district:mh-pune&adv=people` or `#mode=history&year=1650`. The Share dialog copies the link and makes a captioned picture of the map (2D or 3D) that you can copy to the clipboard or download. In the single-file build, which usually runs inside a sandboxed frame, it copies a view code instead of a link (paste it back into Share → **Go to view**) and offers copy and right-click save instead of a download.
 - **Keyboard.** <kbd>/</kbd> search · <kbd>A</kbd> advisors · <kbd>Esc</kbd> closes dialogs, then the panel · arrow keys pan · <kbd>+</kbd>/<kbd>−</kbd> zoom.
 - **Responsive HUD.** At narrow widths the lower-priority top-bar chips hide themselves instead of being clipped. The layout works on desktop, tablet and phone.
-- **Two builds.** `npm run build` makes one offline file, `dist/index.html` (about 3.5 MB, about 930 kB gzipped, all data inlined) that runs from `file://` or as a sandboxed artifact with no network. `npm run build:web` makes `dist-web/` for hosting: hashed JS chunks (three.js and the advisors load only when used) and every data JSON as a separate content-hashed, long-cacheable file.
+- **Two builds.** `npm run build` makes one offline file, `dist/index.html` (about 10 MB, about 4.5 MB gzipped, all data inlined) that runs from `file://` or inside a sandboxed frame with no network. `npm run build:web` makes `dist-web/` for hosting: hashed JS chunks (three.js and the advisors load only when used) and every data JSON as a separate content-hashed, long-cacheable file.
 
 ## Run it
 
@@ -60,7 +60,7 @@ You can also open `dist/index.html` directly in a browser. Add `?debug` to the U
 Dev helpers (they need Playwright):
 
 ```sh
-node scripts/shots.cjs [outdir] [name-filter…]           # docs/screens views 01-49 and 65-69, from dist/index.html
+node scripts/shots.cjs [outdir] [name-filter…]           # docs/screens views 01-49, 51 and 65-82, from dist/index.html
 node scripts/shots-devices.cjs [outdir] [name-filter…]   # views 50-64, city-yield-breakdown, 3d-mobile-iphone, m-* devices, adv-* dashboards
 node scripts/perf.cjs                                    # pan frame-time benchmark at three zoom levels
 ```
@@ -81,6 +81,9 @@ python3 pipeline/preview.py                       # optional QA render -> pipeli
 python3 data/gen/gen_states.py
 python3 data/gen/gen_misc.py
 (cd data/gen && python3 build_history.py && python3 c2_build.py && python3 n_build.py)
+python3 data/gen/build_districts_data.py         # districts.json, after pipeline/build_districts.py (see its header)
+python3 data/gen/build_sources.py                # data/sources.json, the Sources page
+for f in indicators military hazards commerce sources; do python3 data/gen/adv_$f.py; done   # advisor datasets
 
 # 3. City yields: real counts from fetched tables -> data/cities.json (see pipeline/README.md, "City yields")
 pip install pyarrow                               # for the Overture extract only
@@ -91,6 +94,8 @@ python3 pipeline/build_city_yields.py
 # 4. Validate against the TypeScript data contract (src/core/types.ts)
 python3 data/validate.py
 python3 data/validate_history.py
+python3 data/validate_advisors.py
+python3 data/validate_layers.py
 ```
 
 For the projection, grid and terrain rules, see [`pipeline/README.md`](pipeline/README.md). For per-field sourcing, see [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md), and for the fact-check log, see [`docs/FACTCHECK.md`](docs/FACTCHECK.md).
@@ -110,7 +115,7 @@ Every pull request to `main` runs `.github/workflows/ci.yml`, three jobs that br
 
 - **build**: `npm ci`, the failure-monitor unit tests (`node --test scripts/monitor/*.test.mjs`), `npm run build:web` (TypeScript check + web build) and `npm run build` (offline single file)
 - **data-validation**: `data/validate.py`, `validate_history.py`, `validate_advisors.py`, `validate_layers.py`
-- **ui-smoke**: `npm run smoke` serves the built site and checks, at desktop and phone sizes, that the map is painted, search opens a city panel, an uncaught error is reported to `/log` once and no other page errors occur
+- **ui-smoke**: `npm run smoke` serves the built site and checks, at desktop and phone sizes, the main flows: the map paints, search finds places and opens their panels, 3D opens on the selected place and draws rail and roads, election links and the year picker work, animated units move under reduced motion, Reset restores the default layers, an uncaught error is reported to `/log` once, and no other page errors occur
 
 Ruleset for `main` (Settings → Rules): require a pull request; require status checks `build`, `data-validation`, `ui-smoke` with source **GitHub Actions** (so no other app's check of the same name counts); require branches to be up to date; block force pushes; no bypass list.
 
@@ -136,6 +141,14 @@ A monthly GitHub Action re-fetches open feeds (World Bank national figures, opti
 | Infrastructure and routes | Ministry of Ports, AAI, CEA, CWC, ISRO, Ministry of Education, PPAC, Indian Railways, NHAI / MoRTH | Facts only; Government of India publications |
 | Rail freight corridors and extra track; highways and main roads | OpenStreetMap, Geofabrik India extract (data of 29 Nov 2026) | **ODbL 1.0**. "© OpenStreetMap contributors (ODbL)". See the ODbL note below |
 | Groundwater use; migration | CGWB National Compilation on Dynamic Ground Water Resources of India 2025; Census of India 2011 table D-02 | Government of India publications |
+| State health and household indicators | NFHS-6 2023-24 and NFHS-5 2019-21 (IIPS / MoHFW) | Government of India publications |
+| Mother tongue by district | Census of India 2011 table C-16, via the saketlab/censusindia package | Government of India open data; package MIT |
+| Crop production by district | Directorate of Economics & Statistics (MoA&FW) Crops APY 2022-23, via Bharatnomy-in/BN-DATA | Government of India open data (GODL-India) |
+| Air quality (PM2.5) | ACAG / Washington University in St. Louis, SatPM V6.GL.03, annual mean 2024 | **CC BY 4.0**. Cite Shen et al. (satpm.org) |
+| Election results | Election Commission of India results and statistical reports, via the arjunswaj/elections and sameerumralkar/india-lok-sabha-results compilations | ECI public results; compilations MIT or no licence stated |
+| Places of worship (city Faith yield) | Overture Maps Foundation Places, release 2026-11-18.0 | **CDLA-Permissive-2.0** |
+| Official district count | Local Government Directory (LGD), read 30 Nov 2026 | Government of India open data |
+| National population and GDP (monthly refresh) | World Bank World Development Indicators | **CC BY 4.0** |
 | Air routes | OpenFlights route database (frozen June 2014) plus hand-curated additions (marked `src: "curated"`) | ODbL 1.0 / DbCL (OpenFlights); not DGCA data |
 | District HQ points | datta07/INDIAN-SHAPEFILES | MIT |
 | District formation years | FLAME University "India State Stories" tables via yashveeeeeeer/india-geodata | CC BY 4.0 repository; source terms unverified |
@@ -145,7 +158,7 @@ A monthly GitHub Action re-fetches open feeds (World Bank national figures, opti
 
 **Not Survey of India data.** State lines come from DataMeet and district lines from OpenStreetMap, adjusted to India's official depiction. They are not Survey of India boundaries and not an official or survey-grade map.
 
-**Credit lines:** District boundaries © OpenStreetMap contributors (ODbL). India state boundaries by DataMeet India community (CC BY 4.0). Natural Earth (public domain). Terrain: AWS Terrain Tiles; SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Air routes: OpenFlights (ODbL). Statistics: Census of India 2011, NFHS-5, MoSPI, RBI and IMD. Heritage and nature: UNESCO, ASI, NTCA, MoEFCC and Ramsar.
+**Credit lines:** District boundaries © OpenStreetMap contributors (ODbL). India state boundaries by DataMeet India community (CC BY 4.0). Natural Earth (public domain). Terrain: AWS Terrain Tiles; SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Air routes: OpenFlights (ODbL). Statistics: Census of India 2011, NFHS-5 and NFHS-6, MoSPI, RBI, IMD, ECI, LGD and DES. Air quality: ACAG SatPM (CC BY 4.0, Shen et al.). Places of worship: Overture Maps Foundation (CDLA-Permissive-2.0). National figures: World Bank (CC BY 4.0). Heritage and nature: UNESCO, ASI, NTCA, MoEFCC and Ramsar.
 
 ## Disclaimer
 
