@@ -1389,5 +1389,210 @@
     16050.06
    ]
   }
+ },
+ "dpiit_fdi_fy26": {
+  "table": "DPIIT Quarterly FDI Fact Sheet, April 2000 to March 2026 (3 Jun 2026), section F 'States/UTs attracting highest FDI equity inflow' (top 10 by cumulative inflow), USD million; [2023-24, 2024-25, 2025-26]",
+  "files": [
+   {
+    "url": "https://www.dpiit.gov.in/static/uploads/2026/06/41192ca92c1de34eb064800fbffa0379.pdf",
+    "landing": "https://www.dpiit.gov.in/documents/publications",
+    "retrieved": "2026-12-01",
+    "sha256": "c2c3773b67ac1aa01d9d84ea673b607140be6606156fd40284b2dcb06cfa7c4c",
+    "bytes": 508637,
+    "page": 3
+   }
+  ],
+  "values": {
+   "DL": [
+    6523,
+    6091,
+    6182
+   ],
+   "GJ": [
+    7300,
+    5711,
+    5713
+   ],
+   "HR": [
+    1908,
+    3147,
+    4526
+   ],
+   "JH": [
+    11,
+    7,
+    4
+   ],
+   "KA": [
+    6571,
+    6619,
+    12939
+   ],
+   "MH": [
+    15116,
+    19589,
+    18418
+   ],
+   "RJ": [
+    265,
+    374,
+    1009
+   ],
+   "TG": [
+    3029,
+    2994,
+    2253
+   ],
+   "TN": [
+    2436,
+    3681,
+    4724
+   ],
+   "UP": [
+    334,
+    436,
+    950
+   ]
+  }
+ },
+ "mopsw_port_cargo_fy26": {
+  "table": "MoPSW Transport Research Wing, 'Cargo handling status' reports for March 2026, Table 1 of each (major ports by port authority; non-major ports by State Maritime Board / Directorate of Ports): total cargo handled, tonnes. Each entry is [state id, April-March 2024-25 (P), April-March 2025-26 (A)]. The 2025-26 entries add up to the printed totals (914,727,195 t major, 753,069,232 t non-major).",
+  "files": [
+   {
+    "url": "https://shipmin.gov.in/sites/default/files/Cargo%20handled%20at%20Major%20Ports%20March%202026.pdf",
+    "landing": "https://shipmin.gov.in/en/division/transport-research",
+    "retrieved": "2026-12-01",
+    "sha256": "c069102893a29ed6913e8c89461d8c21a8f22e134807969791122f4f31a17b6f",
+    "bytes": 1053038,
+    "page": 6
+   },
+   {
+    "url": "https://shipmin.gov.in/sites/default/files/Cargo%20handled%20at%20Non-Major%20Ports%20March%202026.pdf",
+    "landing": "https://shipmin.gov.in/en/division/transport-research",
+    "retrieved": "2026-12-01",
+    "sha256": "1b139d81c49c1d73e39039f131964c8f75c9eccf9bb984453d69e9497c103437",
+    "bytes": 989979,
+    "page": 6
+   }
+  ],
+  "major": {
+   "SMP Kolkata (KDS + HDC)": [
+    "WB",
+    63950884,
+    70697660
+   ],
+   "Paradip": [
+    "OR",
+    150408490,
+    156450830
+   ],
+   "Visakhapatnam": [
+    "AP",
+    82623000,
+    91166346
+   ],
+   "Kamarajar": [
+    "TN",
+    48407000,
+    49080525
+   ],
+   "Chennai": [
+    "TN",
+    54961512,
+    57902975
+   ],
+   "V.O. Chidambaranar": [
+    "TN",
+    41724349,
+    43210136
+   ],
+   "Cochin": [
+    "KL",
+    37745444,
+    38062547
+   ],
+   "New Mangalore": [
+    "KA",
+    46014422,
+    50049129
+   ],
+   "Mormugao": [
+    "GA",
+    18126000,
+    20837353
+   ],
+   "Mumbai": [
+    "MH",
+    68625000,
+    75147516
+   ],
+   "JNPA": [
+    "MH",
+    92115130,
+    102007881
+   ],
+   "Deendayal": [
+    "GJ",
+    150157000,
+    160114297
+   ]
+  },
+  "nonMajor": {
+   "Gujarat Maritime Board": [
+    "GJ",
+    487727000,
+    485247822
+   ],
+   "Maharashtra Maritime Board": [
+    "MH",
+    70516403,
+    70556110
+   ],
+   "Tamil Nadu Maritime Board": [
+    "TN",
+    11899395,
+    11307641
+   ],
+   "Captain of Ports, Goa": [
+    "GA",
+    30700,
+    253970
+   ],
+   "Kerala Maritime Board": [
+    "KL",
+    101435,
+    97381
+   ],
+   "Directorate of Ports, Puducherry": [
+    "PY",
+    12945285,
+    13405999
+   ],
+   "Andhra Pradesh Maritime Board": [
+    "AP",
+    104316985,
+    116765871
+   ],
+   "A & N Islands Ports Management Board": [
+    "AN",
+    2034796,
+    1566400
+   ],
+   "Directorate of Ports, Karnataka": [
+    "KA",
+    606766,
+    749966
+   ],
+   "Directorate of Ports, Odisha": [
+    "OR",
+    52075925,
+    52952277
+   ],
+   "Directorate of Ports, Lakshadweep": [
+    "LD",
+    156591,
+    165795
+   ]
+  }
  }
 }
