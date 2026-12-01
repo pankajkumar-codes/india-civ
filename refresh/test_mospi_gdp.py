@@ -60,7 +60,7 @@ class Build(unittest.TestCase):
         r = raw()  # a 2022-23-price series from 1999-2000, so growth at 2022-23 prices starts in 2000-01
         r["a_2022_23"] = resp([row(fy(y), 200 * 1.07 ** (y - 2022)) for y in range(1999, 2026)])
         d = M.build(r)
-        self.assertTrue(d["bases"]["2011-12"].endswith("to 1999-2000: 2011-12 prices (MoSPI back series to 2010-11, then the 2011-12 series)"))
+        self.assertTrue(d["bases"]["2011-12"].endswith("to 1999-2000: 2011-12 prices (MoSPI back series)"))
         self.assertTrue(d["bases"]["2022-23"].startswith("2000-01 onwards"))
 
     def test_more_than_one_page_is_refused(self):

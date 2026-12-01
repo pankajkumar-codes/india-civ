@@ -115,12 +115,13 @@ def build(raw):
         raise ValueError("no quarter with a growth rate" if not lq else "no year with a growth rate" if not la else "no year at 2022-23 prices")
     i = annual.index(sw)
     before = annual[i - 1]["fy"] if i else annual[0]["fy"]  # MoSPI's own label for the year before the switch, for the captions
+    note = "MoSPI back series to 2010-11, then the 2011-12 series" if fy_start(sw["fy"]) > 2012 else "MoSPI back series"
     return {
         "source": "MoSPI, National Statistics Office: National Accounts (eSankhyiki NAS API), GDP at constant prices",
         "url": "https://esankhyiki.mospi.gov.in/macroindicators?product=nas",
         "unit": "Rs crore at constant prices; growth in % over the previous year (quarters: over the same quarter a year earlier)",
         "bases": {
-            "2011-12": f"{annual[0]['fy']} to {before}: 2011-12 prices (MoSPI back series to 2010-11, then the 2011-12 series)",
+            "2011-12": f"{annual[0]['fy']} to {before}: 2011-12 prices ({note})",
             "2022-23": f"{sw['fy']} onwards: 2022-23 prices (new base released 27 Feb 2026)",
         },
         "latestQuarter": {"fy": lq["fy"], "q": lq["q"], "months": lq["months"], "growth": lq["growth"]},
