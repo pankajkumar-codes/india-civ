@@ -1,6 +1,6 @@
 import json, sys
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
-from shared_figures import GSDP_LAKH_CR, GSDP_EST_LAKH_CR, POP_PROJ_2025_MN, INR_PER_USD
+from shared_figures import GSDP_LAKH_CR, GSDP_EST_LAKH_CR, GSDP_YEAR, GSDP_OLDER_YEAR, POP_PROJ_2025_MN, INR_PER_USD
 import os
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "states.json")
 # id, name, capital, type, pop2011, area, literacy, sexRatio, rain mm, languages, urban%, motto
@@ -44,7 +44,7 @@ S = [
  ("LD","Lakshadweep","Kavaratti","ut",64473,32,91.8,946,1600,["Malayalam","Jeseri","Mahl"],78.1,"Thirty-six coral jewels in a turquoise sea."),
  ("PY","Puducherry","Puducherry","ut",1247953,479,85.8,1037,1200,["Tamil","Malayalam","Telugu","French"],68.3,"Boulevards of a French past by the Bay of Bengal."),
 ]
-EST = {"DH","LD","LA","AN"}
+EST = set(GSDP_EST_LAKH_CR)  # no published GSDP series (DNH&DD, Lakshadweep)
 out = []
 for (i,n,c,t,p,a,lit,sr,rain,langs,u,m) in S:
     g = GSDP_LAKH_CR.get(i, GSDP_EST_LAKH_CR.get(i))
@@ -52,7 +52,7 @@ for (i,n,c,t,p,a,lit,sr,rain,langs,u,m) in S:
     usd = round(g*1e12/INR_PER_USD/1e9, 1)
     if usd < 1: usd = round(g*1e12/INR_PER_USD/1e9, 2)
     out.append({"id":i,"name":n,"capital":c,"type":t,"population":p,"populationProj2025":pe,"areaKm2":a,
-        "gsdpUsdBn":usd,"gsdpYear":"2023-24 (est.)" if i in EST else "2023-24",
+        "gsdpUsdBn":usd,"gsdpYear":"2023-24 (est.)" if i in EST else GSDP_OLDER_YEAR.get(i, GSDP_YEAR),
         "perCapitaUsd":int(round(usd*1e9/pe,-1)),"literacy":lit,"sexRatio":sr,"rainfallMm":rain,
         "languages":langs,"urbanPct":u,"motto":m})
 json.dump(out, open(OUT,"w"), ensure_ascii=False, indent=1)

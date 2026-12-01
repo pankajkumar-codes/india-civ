@@ -10,7 +10,7 @@ Run after the build scripts: python3 pipeline/provenance.py
 Without pipeline/cache/ (a fresh clone), the rows that came from the cache are kept from the current
 data/provenance.json, so the script can still be re-run to pick up new data/provenance/*.json records.
 """
-import glob, hashlib, json, os, datetime
+import glob, hashlib, json, os, datetime, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -39,6 +39,14 @@ OSM_URL = "https://download.geofabrik.de/asia/india.html"
 # (the old NFHS entry's raw files would be NFHS-5 2019-21 files, so they stay with the NFHS-5 entry)
 RENAMED = {"indicators.json: NFHS-5 indicators (TFR, SRB, bank account, clean fuel, internet, stunting, anaemia, births, immunisation)":
            "indicators.json: NFHS-5 indicators (SRB, clean fuel, anaemia)"}
+# data/provenance/official_2026*.json hold one record per table ({table, files[{url, retrieved, sha256, bytes}], values});
+# the sources.json dataset each table feeds (tables not listed, e.g. the superseded CEA Aug 2026 totals, are skipped)
+TABLE_DS = {"plfs2025_": "indicators.json: unemployment, female LFPR", "nfhs6_": "indicators.json: NFHS-6 indicators",
+            "srs2024_": "indicators.json: IMR", "isfr2023_": "indicators.json: forest cover", "aishe2324_": "indicators.json: GER",
+            "hces2324_": "indicators.json: monthly per-capita consumption", "hsis_": "indicators.json: GSDP",
+            "rbi_hsie_": "indicators.json: GSDP", "mnre_re_oct2026": "indicators.json: installed capacity by source",
+            "cea_oct2026_": "indicators.json: installed capacity by source", "dpiit_fdi_": "indicators.json: FDI equity inflows",
+            "mopsw_port_cargo_": "indicators.json: port cargo by state"}
 DEM_GLOB = "dem/*/*.png"
 DEM_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
@@ -132,6 +140,19 @@ def main():
             if isinstance(raw, dict):
                 raw = [dict(v, file=v.get("file") or k) for k, v in raw.items()]
         stem = os.path.splitext(os.path.basename(pf))[0]
+        if stem.startswith("official_2026"):
+            tables = json.load(open(pf))
+            for key, t in tables.items():
+                pre = next((p for p in TABLE_DS if key.startswith(p)), None)
+                n = match(TABLE_DS[pre]) if pre else None
+                if not n:
+                    continue
+                for f in t.get("files", []):
+                    rec = {k: f[k] for k in ("url", "retrieved", "bytes", "sha256") if k in f}
+                    rec["file"] = urllib.parse.unquote(os.path.basename(f["url"].split("?")[0]))
+                    rec["note"] = f"values in {os.path.relpath(pf, ROOT)} ({key})"
+                    out.setdefault(n, []).append(rec)
+            continue
         for e in raw:
             if not isinstance(e, dict) or not (e.get("sha256") or e.get("url")):
                 continue

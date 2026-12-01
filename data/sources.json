@@ -103,9 +103,9 @@
  },
  {
   "dataset": "State GSDP (gsdpUsdBn)",
-  "source": "MoSPI state-wise GSDP at current prices; RBI Handbook of Statistics on Indian States; PRS state budgets (UP, Odisha); same values as indicators.json gsdp_lakh_cr",
-  "vintage": "2023-24 (converted at Rs 82.8 per US$, the FY2023-24 average used everywhere)",
-  "url": "https://mospi.gov.in/",
+  "source": "NSO (MoSPI) / State DES GSDP at current prices via RBI Handbook of Statistics on Indian States 2025-26 (Table 21); exchange rate from RBI Handbook of Statistics on the Indian Economy 2025-26 (Table 133); same values as indicators.json gsdp_lakh_cr",
+  "vintage": "2024-25 (Nagaland, Ladakh 2023-24; DNH&DD, Lakshadweep 2023-24 estimates); converted at Rs 84.58 per US$, the FY2024-25 average used everywhere",
+  "url": "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+States",
   "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
@@ -251,8 +251,8 @@
  },
  {
   "dataset": "indicators.json: GSDP, per-capita NSDP, sector shares",
-  "source": "MoSPI / State DES via RBI Handbook of Statistics on Indian States",
-  "vintage": "2022-23 / 2023-24",
+  "source": "NSO (MoSPI) / State DES via RBI Handbook of Statistics on Indian States 2025-26 (Tables 19 and 21, 30 Nov 2026); USD conversion and India GDP from RBI Handbook of Statistics on the Indian Economy 2025-26 (Tables 1 and 133); sector shares approx.",
+  "vintage": "2024-25 (Nagaland, Ladakh 2023-24; sector shares 2022-23)",
   "url": "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook+of+Statistics+on+Indian+States",
   "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
@@ -265,9 +265,9 @@
  },
  {
   "dataset": "indicators.json: FDI equity inflows",
-  "source": "DPIIT FDI Factsheet; Karnataka FY26 via Outlook Money",
-  "vintage": "2023-24 (Karnataka 2025-26)",
-  "url": "https://dpiit.gov.in/publications/fdi-factsheet",
+  "source": "DPIIT Quarterly FDI Fact Sheet, April 2000 to March 2026 (top 10 states)",
+  "vintage": "2025-26",
+  "url": "https://www.dpiit.gov.in/documents/publications",
   "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
@@ -300,9 +300,9 @@
  },
  {
   "dataset": "indicators.json: monthly per-capita consumption",
-  "source": "MoSPI Household Consumption Expenditure Survey 2022-23",
-  "vintage": "2022-23",
-  "url": "https://mospi.gov.in/",
+  "source": "MoSPI Household Consumption Expenditure Survey 2023-24, Fact Sheet Statement 7",
+  "vintage": "2023-24",
+  "url": "https://www.mospi.gov.in/",
   "license": "GODL-India (Government Open Data License, as republished on data.gov.in)"
  },
  {
@@ -314,8 +314,8 @@
  },
  {
   "dataset": "indicators.json: NFHS-5 indicators (SRB, clean fuel, anaemia)",
-  "source": "MoHFW / IIPS National Family Health Survey 2019-21 (NFHS-5)",
-  "vintage": "2019-21",
+  "source": "MoHFW / IIPS National Family Health Survey 2019-21 (NFHS-5); the NFHS-6 India and State/UT fact sheets (May 2026) do not report these three",
+  "vintage": "2019-21 (latest state-level release)",
   "url": "https://rchiips.org/nfhs/",
   "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
@@ -342,9 +342,9 @@
  },
  {
   "dataset": "indicators.json: installed capacity by source",
-  "source": "CEA Installed Capacity Report (state totals); MNRE state-wise RE capacity (by-source split)",
-  "vintage": "31 Aug 2026 (by-source split Mar 2024)",
-  "url": "https://cea.nic.in/installed-capacity-report/",
+  "source": "CEA installed capacity, location-wise state-wise (National Power Portal); MNRE state-wise (location based) installed RE capacity",
+  "vintage": "31 Oct 2026",
+  "url": "https://npp.gov.in/publishedReports",
   "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
@@ -384,15 +384,15 @@
  },
  {
   "dataset": "indicators.json: GER, college density",
-  "source": "Ministry of Education AISHE 2021-22",
-  "vintage": "2021-22",
-  "url": "https://aishe.gov.in/",
+  "source": "Ministry of Education AISHE Final Report 2023-24 (Tables 4 and 19)",
+  "vintage": "2023-24",
+  "url": "https://aishe.gov.in/aishe-final-report/",
   "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "indicators.json: IMR, life expectancy",
-  "source": "Registrar General SRS Statistical Report 2020; SRS Abridged Life Tables 2016-20",
-  "vintage": "2020 / 2016-20",
+  "source": "Registrar General SRS Statistical Report 2024 (Statement 46); SRS Abridged Life Tables 2016-20",
+  "vintage": "2024 / 2016-20",
   "url": "https://censusindia.gov.in/",
   "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
@@ -412,8 +412,8 @@
  },
  {
   "dataset": "indicators.json: forest cover",
-  "source": "Forest Survey of India, ISFR 2021",
-  "vintage": "2021",
+  "source": "Forest Survey of India, India State of Forest Report 2023 (Vol. 1 Table 2.4, Vol. 2 state tables)",
+  "vintage": "2023",
   "url": "https://fsi.nic.in/",
   "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
@@ -498,10 +498,17 @@
   "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
-  "dataset": "indicators.json: derived counts (wonders, defence establishments, port cargo by state)",
-  "source": "Derived from indiaciv wonders.json, military.json and commerce.json",
+  "dataset": "indicators.json: derived counts (wonders, defence establishments)",
+  "source": "Derived from indiaciv wonders.json and military.json",
   "vintage": "2025",
   "license": "Project license (derived)"
+ },
+ {
+  "dataset": "indicators.json: port cargo by state",
+  "source": "MoPSW Transport Research Wing, cargo handled at major and non-major ports, March 2026 reports",
+  "vintage": "2025-26",
+  "url": "https://shipmin.gov.in/en/division/transport-research",
+  "license": "Government of India publication (no licence stated; attribute the publisher)"
  },
  {
   "dataset": "Lok Sabha 2024 results (elections.json)",
