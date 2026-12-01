@@ -50,7 +50,8 @@ ind("gsdp_usd_bn", "GSDP (USD)", "economy", "USD bn", True,
     {k: round(v * 1e12 / INR_PER_USD / 1e9, 1) for k, v in GSDP.items()})
 NATIONAL_GDP = round(OFB_IN["rbi_hsie_gdp"][1] / 1e5, 2)  # ₹ crore -> lakh crore, 2024-25 (first revised estimate, 2022-23 base)
 # Shares are taken of the sum of all states' GSDP from the same HSIS table (same 2011-12 base, adds up to 100%); the
-# national GDP is on the new 2022-23 base, so dividing by it would push every share up by about 3%. The national figure
+# national GDP is on the new 2022-23 base, and dividing by it pushed the shares to about 107% in total (about 3% from
+# the base change, the rest because state and national estimates are compiled separately). The national figure
 # is still stated (the Economy dashboard's "India's GDP" card reads it from this description).
 ALL_STATE_GDP = round(sum(GSDP.values()), 2)
 ind("gdp_share_pct", "Share of all-state GSDP", "economy", "%", True,

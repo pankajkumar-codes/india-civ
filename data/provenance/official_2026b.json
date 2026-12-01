@@ -635,7 +635,8 @@
   }
  },
  "rbi_hsie_gdp": {
-  "table": "RBI Handbook of Statistics on the Indian Economy 2025-26 (31 Jul 2026), Table 1: macro-economic aggregates at current prices, Gross Domestic Product, Rs crore, base year 2022-23; [2023-24, 2024-25 (first revised estimate)]",
+  "table": "RBI Handbook of Statistics on the Indian Economy 2025-26 (31 Jul 2026), Table 1: macro-economic aggregates at current prices, Gross Domestic Product, Rs crore, base year 2022-23; [2023-24, 2024-25 (first revised estimate)]. The same table prints 2022-23 on both bases: 2,68,90,473 crore on the 2011-12 base and 2,61,17,627 crore on the 2022-23 base (overlap2022_23)",
+  "overlap2022_23": {"base2011_12": 26890473, "base2022_23": 26117627},
   "files": [
    {
     "url": "https://rbidocs.rbi.org.in/rdocs/Publications/DOCs/1T_HBIE310720260FBAA53A59A94B94A78CB8313C150B62.XLSX",
