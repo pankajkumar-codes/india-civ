@@ -99,15 +99,22 @@ jobs:
       # There is at most one open refresh PR: a later run updates it instead of opening another, so
       # PRs never pile up or conflict. If the push is rejected (for example the built-in token may
       # not push a branch whose diff touches .github/workflows), the old branch is deleted, which
-      # closes its PR, and a fresh branch and PR are created. PRs opened with the built-in token do
-      # not start pull_request workflows, so CI is started explicitly on the branch.
+      # closes its PR, and a fresh branch and PR are created.
+      # The push and the PR use the DATA_PR_TOKEN secret (a fine-grained token of the repo owner) when it
+      # is set. Then the PR's own pull_request CI starts by itself, its checks satisfy the main ruleset,
+      # and nobody has to press "Approve and run workflows" (#92). Without the secret the built-in token
+      # is used: GitHub then holds the PR's CI for approval, so CI is also started on the branch and the
+      # run warns that the PR needs approving.
       - name: Open or update the data refresh pull request
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.DATA_PR_TOKEN || github.token }}
+          OWN_TOKEN: ${{ secrets.DATA_PR_TOKEN != '' }}
           REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -e
+          # Earlier steps ran install scripts, so no git hook may run while the token is in use.
+          export GIT_CONFIG_PARAMETERS="'core.hooksPath=/dev/null'"
           git config user.name "india-civ-refresh"
           git config user.email "actions@users.noreply.github.com"
           git add data/
@@ -129,7 +136,10 @@ jobs:
           else
             gh pr create --repo "$REPO" --base main --head "$branch" --title "Data refresh $day" --body "$body"
           fi
-          gh workflow run ci.yml --repo "$REPO" --ref "$branch"
+          if [ "$OWN_TOKEN" != "true" ]; then
+            echo "::warning::DATA_PR_TOKEN is not set, so the refresh PR's CI waits for Approve and run workflows. See refresh/README.md."
+            gh workflow run ci.yml --repo "$REPO" --ref "$branch"
+          fi
       # A run only counts as this month's refresh if every enabled feed worked. Otherwise the job fails here
       # (after the PR step, so the status and any good feeds still reach the refresh PR) and tomorrow's start
       # tries again.

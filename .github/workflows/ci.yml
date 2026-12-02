@@ -1,8 +1,8 @@
 name: CI
 
 # Required checks for pull requests to main: build, data-validation, ui-smoke.
-# workflow_dispatch lets the monthly data refresh start these checks on its own PR branch
-# (PRs opened with the built-in token do not trigger pull_request runs).
+# workflow_dispatch lets the data refresh start these checks on its branch when DATA_PR_TOKEN is not
+# set (its PR's own pull_request runs then wait for "Approve and run workflows", #92).
 on:
   pull_request:
     branches: [main]
