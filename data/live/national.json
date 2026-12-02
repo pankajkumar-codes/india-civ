@@ -1,0 +1,66 @@
+{
+ "feed": "worldbank-national",
+ "fetchedAt": "2026-12-02T03:17:36+00:00",
+ "data": {
+  "population": {
+   "value": 1463865525,
+   "year": "2025",
+   "code": "SP.POP.TOTL",
+   "source": "World Bank, World Development Indicators"
+  },
+  "gdp_usd": {
+   "value": 3956067115771.63,
+   "year": "2025",
+   "code": "NY.GDP.MKTP.CD",
+   "source": "World Bank, World Development Indicators"
+  },
+  "gdp_per_capita_usd": {
+   "value": 2702.47987141553,
+   "year": "2025",
+   "code": "NY.GDP.PCAP.CD",
+   "source": "World Bank, World Development Indicators"
+  },
+  "gdp_growth_pct": {
+   "value": 7.56666179284244,
+   "year": "2025",
+   "code": "NY.GDP.MKTP.KD.ZG",
+   "source": "World Bank, World Development Indicators"
+  },
+  "life_expectancy": {
+   "value": 72.235,
+   "year": "2024",
+   "code": "SP.DYN.LE00.IN",
+   "source": "World Bank, World Development Indicators"
+  },
+  "literacy_adult_pct": {
+   "value": 78.1625330351403,
+   "year": "2024",
+   "code": "SE.ADT.LITR.ZS",
+   "source": "World Bank, World Development Indicators"
+  },
+  "electricity_access_pct": {
+   "value": 99.9,
+   "year": "2024",
+   "code": "EG.ELC.ACCS.ZS",
+   "source": "World Bank, World Development Indicators"
+  },
+  "internet_users_pct": {
+   "value": 70,
+   "year": "2025",
+   "code": "IT.NET.USER.ZS",
+   "source": "World Bank, World Development Indicators"
+  },
+  "forest_area_pct": {
+   "value": 24.436043441556,
+   "year": "2024",
+   "code": "AG.LND.FRST.ZS",
+   "source": "World Bank, World Development Indicators"
+  },
+  "urban_pct": {
+   "value": 35.689155772396,
+   "year": "2025",
+   "code": "SP.URB.TOTL.IN.ZS",
+   "source": "World Bank, World Development Indicators"
+  }
+ }
+}
