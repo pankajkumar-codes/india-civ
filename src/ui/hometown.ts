@@ -1,8 +1,12 @@
 // "Where are you from?" (#96): a small prompt that finds a visitor's city, district or state and flies there with its
 // panel open. Shown once the intro card is closed with Explore, and from the intro's "Find your district" tile. It is
-// not a dialog: tapping the map, picking anything else or ✕ puts it away for the rest of the visit (nothing is stored).
+// not a dialog: ✕, Escape, or touching, clicking or focusing anything outside it puts it away for the rest of the visit
+// (nothing is stored).
 import { app, emit, on, showLayerFor } from "../state";
 import { $, esc } from "./hud";
+
+/** a map pin, drawn rather than an emoji (which some fonts render as a thin stroke) */
+export const PIN_SVG = `<svg class="pin" width="13" height="17" viewBox="0 0 14 18" aria-hidden="true"><path d="M7 1a6 6 0 0 0-6 6c0 4.6 6 10.2 6 10.2S13 11.6 13 7a6 6 0 0 0-6-6z" fill="currentColor"/><circle cx="7" cy="7" r="2.4" fill="#0d1626"/></svg>`;
 import { select } from "./panel";
 import { findPlaces } from "./search";
 
@@ -13,7 +17,7 @@ let res: ReturnType<typeof findPlaces> = [];
 export function initHometown() {
   box = document.createElement("div");
   box.id = "hometown"; box.hidden = true; box.setAttribute("role", "search"); box.setAttribute("aria-label", "Find your hometown");
-  box.innerHTML = `<label for="htInput"><span aria-hidden="true">📍&#xFE0E;</span> Where are you from?</label>
+  box.innerHTML = `<label for="htInput">${PIN_SVG} Where are you from?</label>
     <div class="ht-row"><input id="htInput" type="text" role="combobox" aria-controls="htList" aria-autocomplete="list" aria-expanded="false" placeholder="Your city or district" autocomplete="off" spellcheck="false" enterkeyhint="go" />
     <button type="button" class="btn round x" id="htClose" aria-label="Close" title="Close">✕</button></div>
     <div id="htList" role="listbox" aria-label="Places"></div>`;
@@ -47,10 +51,13 @@ export function initHometown() {
   list.addEventListener("pointerdown", (e) => { if ((e.target as HTMLElement).closest(".res[data-i]")) e.preventDefault(); });
   list.addEventListener("click", (e) => { const el = (e.target as HTMLElement).closest<HTMLElement>(".res[data-i]"); if (el) go(+el.dataset.i!); });
   $("htClose").addEventListener("click", dismiss);
-  // the visitor went elsewhere: the prompt goes for the rest of the visit
-  $("map").addEventListener("pointerdown", () => closeHometown());
+  // the visitor went elsewhere: anything touched, clicked or focused outside the prompt (the map, a drag on it, search, a
+  // chip, a lens, a menu), or Escape wherever focus is, puts it away for the rest of the visit
+  document.addEventListener("pointerdown", (e) => { if (!box.contains(e.target as Node)) closeHometown(); }, true);
+  document.addEventListener("focusin", (e) => { if (e.target !== document.body && !box.contains(e.target as Node)) closeHometown(); });
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHometown(); });
   on("select", () => { if (!picking && app.selection) closeHometown(); });
-  on("mode", () => closeHometown()); on("view3d", () => closeHometown());
+  on("mode", () => closeHometown()); on("lens", () => closeHometown()); on("view3d", () => closeHometown());
 }
 
 /** show the prompt (once per visit unless asked for by the "Find your district" tile); focus moves into it if asked */

@@ -126,7 +126,9 @@ async function open3D(p) {
     try {
       if (!v.hash && !v.noclick) {
         await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 });
-        if (!v.hometown) await page.click("#htClose", { timeout: 3000 }).catch(() => {}); // "Where are you from?" (#96) has its own shot
+        // "Where are you from?" (#96) shows after Explore and has its own shot; every other view closes it
+        await page.waitForSelector("#hometown:not([hidden])", { timeout: 5000 }).catch(() => { throw new Error("the Where are you from? prompt did not show after Explore"); });
+        if (!v.hometown) await page.click("#htClose");
       }
       await page.waitForTimeout(2500);
       await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => { throw new Error("loading screen still up"); });

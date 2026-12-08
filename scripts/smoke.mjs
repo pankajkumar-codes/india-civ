@@ -765,12 +765,22 @@ try {
     if (!vp.hasTouch) {
       // keyboard: Enter on the card is Explore; arrows and Enter pick a place; Escape puts the prompt away and moves to search
       await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
-      await page.focus("#htInput"); await page.keyboard.type("jaipur"); await page.keyboard.press("Enter");
+      const k0 = await page.evaluate(() => document.activeElement?.id);
+      await page.keyboard.type("jaipur"); await page.keyboard.press("Enter");
       const k1 = await page.waitForFunction(() => /Jaipur/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? ""), null, { timeout: 10_000 }).then(() => true, () => false);
       await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
-      await page.focus("#htInput"); await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
       const k2 = await page.evaluate(() => ({ gone: document.getElementById("hometown").hidden, focus: document.activeElement?.id, panel: !document.getElementById("panel").hidden }));
-      check(k1 && k2.gone && k2.focus === "search" && !k2.panel, `keyboard: Enter on the intro card leads to the prompt, Enter picks a place, Escape puts it away and focuses search (${JSON.stringify({ k1, ...k2 })}, #96)`);
+      check(k0 === "htInput" && k1 && k2.gone && k2.focus === "search" && !k2.panel, `keyboard: Enter on the intro card puts focus in the prompt, Enter picks a place, Escape puts it away and focuses search (${JSON.stringify({ k0, k1, ...k2 })}, #96)`);
+      // anything else the visitor turns to puts it away: Escape with focus on the page, search, the History lens, a chip
+      const after = async (act) => { await fresh(); await page.click("#btnExplore"); const s0 = await shown(); await act(); await page.waitForTimeout(150); return s0 && !(await shown()); };
+      const o = {
+        escape: await after(() => page.keyboard.press("Escape")),
+        search: await after(() => page.click("#search")),
+        history: await after(() => page.click('#quickbar [data-lens="mode:history"]')),
+        chip: await after(async () => { await page.click("[data-stat=gold]"); await page.keyboard.press("Escape"); }),
+      };
+      check(Object.values(o).every(Boolean), `desktop: Escape on the page, search, History and a top-bar chip each put the prompt away (${JSON.stringify(o)}, #96)`);
     }
     await ctx.close();
   }
