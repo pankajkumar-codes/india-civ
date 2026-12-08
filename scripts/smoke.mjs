@@ -795,8 +795,17 @@ try {
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(`[${vp.name} hometown] ${e.message}`));
     await page.route("**/log", (r) => r.fulfill({ status: 204 }));
+    // visit counts (#94): what this page load sent, once the tab is hidden
+    const sends = [];
+    await page.route("**/e", (r) => { try { sends.push(JSON.parse(r.request().postData() || "null")); } catch { sends.push(null); } return r.fulfill({ status: 204 }); });
+    const sent = async () => {
+      const evs = () => sends.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
+      await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+      for (let k = 0; k < 60 && !evs().some((e) => e.startsWith("time")); k++) await page.waitForTimeout(50);
+      return evs();
+    };
     const tap = (s) => (vp.hasTouch ? page.tap(s) : page.click(s));
-    const fresh = async () => { await page.goto("about:blank"); await page.goto(url, { waitUntil: "load" }); await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {}); await page.waitForSelector("#btnExplore", { state: "visible", timeout: 10_000 }); };
+    const fresh = async () => { sends.length = 0; await page.goto("about:blank"); await page.goto(url, { waitUntil: "load" }); await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {}); await page.waitForSelector("#btnExplore", { state: "visible", timeout: 10_000 }); };
     const shown = () => page.evaluate(() => !document.getElementById("hometown").hidden);
     await fresh(); await tap("#btnExplore");
     const s1 = await shown() && await page.evaluate(() => document.activeElement?.id !== "htInput"); // a click or tap leaves it unfocused
@@ -806,8 +815,12 @@ try {
     await tap("#htList .res[data-i]");
     const pick = await page.waitForFunction(() => /Pune/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "") && location.hash.includes("sel=district"), null, { timeout: 10_000 }).then(() => true, () => false);
     check(s1 && first === "Pune district" && pick && !(await shown()), `${vp.name}: "Where are you from?" shows after Explore, finds Pune district and opens it on the map (${JSON.stringify({ s1, first, pick })}, #96)`);
+    const ev1 = await sent();
+    check(ev1.includes("click:hometown-pick") && !ev1.includes("search"), `${vp.name}: a pick from the prompt counts as hometown-pick, not as a search (${ev1.join(", ")}, #94, #96)`);
     await fresh(); await tap("#btnExplore"); await tap("#htClose");
     const c1 = !(await shown()) && await page.evaluate(() => !["search", "btnSearch"].includes(document.activeElement?.id)); // ✕ by pointer moves no focus
+    const ev2 = await sent();
+    check(ev2.includes("click:hometown-close"), `${vp.name}: ✕ on the prompt counts as hometown-close (${ev2.join(", ")}, #94, #96)`);
     await fresh(); await tap("#btnExplore");
     const box = await page.locator("#map").boundingBox();
     await (vp.hasTouch ? page.touchscreen.tap(box.x + box.width - 60, box.y + box.height / 2) : page.mouse.click(box.x + box.width - 120, box.y + box.height / 2));
@@ -821,6 +834,8 @@ try {
       const k0 = await page.evaluate(() => document.activeElement?.id);
       await page.keyboard.type("jaipur"); await page.keyboard.press("Enter");
       const k1 = await page.waitForFunction(() => /Jaipur/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? ""), null, { timeout: 10_000 }).then(() => true, () => false);
+      const kev = await sent();
+      check(kev.includes("click:hometown-pick") && !kev.includes("search"), `keyboard: a pick with Enter counts as hometown-pick too (${kev.join(", ")}, #94, #96)`);
       await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
       await page.keyboard.press("Escape");
       const k2 = await page.evaluate(() => ({ gone: document.getElementById("hometown").hidden, focus: document.activeElement?.id, panel: !document.getElementById("panel").hidden }));

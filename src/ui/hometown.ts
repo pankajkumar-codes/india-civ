@@ -45,7 +45,8 @@ export function initHometown() {
   inp.addEventListener("input", render);
   inp.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (res.length) { active = (active + (e.key === "ArrowDown" ? 1 : res.length - 1)) % res.length; mark(); } }
-    else if (e.key === "Enter") { e.preventDefault(); go(active); }
+    // Enter clicks the highlighted row, so a keyboard pick runs (and is counted, data-track) the same way as a click
+    else if (e.key === "Enter") { e.preventDefault(); list.querySelector<HTMLElement>(`#ht-${active}`)?.click(); }
     else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); dismiss(); }
   });
   list.addEventListener("pointerdown", (e) => { if ((e.target as HTMLElement).closest(".res[data-i]")) e.preventDefault(); });
