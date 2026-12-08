@@ -118,7 +118,7 @@ const COL = { win: "#2e8b3e", near: "#d8b02a", mid: "#d9772b", far: "#b8332b", p
 // ---------- the dialog ----------
 let inited = false, mini: Mini | null = null, picked = "", today = 0, answer: DistrictInfo | null = null, rec: Day = { g: [] };
 let saved: Saved = { days: {} }, timer = 0, ro: ResizeObserver | null = null;
-const byName = () => guessable().map((d) => ({ d, label: `${d.name}, ${stName(d.state)}`, key: `${d.name} ${stName(d.state)}`.toLowerCase() }));
+const byName = () => guessable().map((d) => ({ d, label: `${d.name}, ${stName(d.state)}`, key: `${d.name} ${stName(d.state)}`.toLowerCase().replace(/,/g, " ").replace(/\s+/g, " ") }));
 let names: ReturnType<typeof byName> = [];
 
 function init() {
@@ -127,8 +127,10 @@ function init() {
   m.innerHTML = `<div class="mbox quiz-box" role="dialog" aria-modal="true" aria-labelledby="quizTitle"><div class="mh"><span id="quizTitle">Guess the district</span><button class="btn round x" aria-label="Close">✕</button></div><div class="mb" id="quizBody"></div><div id="quizLive" class="sr" role="status" aria-live="polite"></div></div>`;
   m.addEventListener("click", (e) => { const t = e.target as HTMLElement; if (t === m || t.closest(".x")) close(); });
   dialogFocus(m);
+  // however it closes (✕, backdrop, the app's Escape), stop the countdown and the resize watch
+  new MutationObserver(() => { if (m.hidden) { clearInterval(timer); ro?.disconnect(); } }).observe(m, { attributes: true, attributeFilter: ["hidden"] });
 }
-function close() { $("quiz").hidden = true; clearInterval(timer); ro?.disconnect(); }
+function close() { $("quiz").hidden = true; }
 
 export async function openQuiz() {
   init();
@@ -164,7 +166,7 @@ function render(n: number) {
     </div>
     ${rec.done ? endCard(n) : `
     <div class="qform">
-      <div class="qin"><input id="quizIn" type="text" autocomplete="off" spellcheck="false" placeholder="Type a district, or tap the map" aria-label="Your guess: a district name" role="combobox" aria-controls="quizSug" aria-autocomplete="list" aria-expanded="false" /><div id="quizSug" role="listbox" aria-label="Matching districts"></div></div>
+      <div class="qin"><input id="quizIn" type="text" autocomplete="off" spellcheck="false" placeholder="Type a district, or tap the map" aria-label="Your guess: a district name" role="combobox" aria-controls="quizSug" aria-autocomplete="list" aria-expanded="false" /><div id="quizSug" role="listbox" aria-label="Matching districts" hidden></div></div>
       <button class="btn go" id="quizGo" disabled>Guess</button>
     </div>
     <p class="muted" id="quizLeft">${left} guess${left === 1 ? "" : "es"} left. Each guess shows how far it is from the answer and which way to go.</p>`}
@@ -175,7 +177,7 @@ function render(n: number) {
   mini = new Mini($("quizMap") as HTMLCanvasElement);
   paintMini();
   // repaint at the new size when the window (and so the dialog) is resized
-  ro?.disconnect(); ro = new ResizeObserver(() => { if (mini?.cv.isConnected && mini.layout()) paintMini(); }); ro.observe(mini.cv);
+  ro?.disconnect(); ro = new ResizeObserver(() => { if (!$("quiz").hidden && mini?.cv.isConnected && mini.cv.clientWidth && mini.layout()) paintMini(); }); ro.observe(mini.cv);
   if (!rec.done) wireForm(n); else wireEnd(n);
 }
 
@@ -194,10 +196,10 @@ function wireForm(n: number) {
   const setPick = (id: string) => { picked = id; const d = districtById.get(id); inp.value = d ? `${d.name}, ${stName(d.state)}` : ""; go.disabled = !id; hide(); paintMini(); };
   const hide = () => { sug.innerHTML = ""; sug.hidden = true; inp.setAttribute("aria-expanded", "false"); active = -1; };
   const show = () => {
-    const q = inp.value.trim().toLowerCase(); picked = ""; go.disabled = true;
+    const q = inp.value.toLowerCase().replace(/,/g, " ").replace(/\s+/g, " ").trim(); picked = ""; go.disabled = true; // "Pune, Maharashtra" reads as "pune maharashtra"
     if (!q) { hide(); paintMini(); return; }
     hits = names.filter((x) => x.key.startsWith(q) || x.d.name.toLowerCase().startsWith(q)).concat(names.filter((x) => !x.key.startsWith(q) && !x.d.name.toLowerCase().startsWith(q) && x.key.includes(q))).slice(0, 7);
-    const exact = hits.filter((x) => (x.d.name.toLowerCase() === q || x.label.toLowerCase() === q) && !rec.g.includes(x.d.id));
+    const exact = hits.filter((x) => (x.d.name.toLowerCase() === q || x.key === q) && !rec.g.includes(x.d.id));
     if (exact.length === 1) { picked = exact[0].d.id; go.disabled = false; }
     sug.innerHTML = hits.map((x, k) => `<div role="option" aria-selected="false" id="quizOpt${k}" data-id="${esc(x.d.id)}"${rec.g.includes(x.d.id) ? ' aria-disabled="true"' : ""}>${esc(x.label)}${rec.g.includes(x.d.id) ? " <i>(guessed)</i>" : ""}</div>`).join("") || `<div class="none">No district by that name</div>`;
     sug.hidden = false; inp.setAttribute("aria-expanded", "true"); active = -1; inp.removeAttribute("aria-activedescendant");
@@ -215,7 +217,7 @@ function wireForm(n: number) {
       if (active >= 0 && opts[active]) { if (ok(opts[active])) setPick(opts[active].dataset.id!); else say("Already guessed."); }
       else if (picked) guess(n);
       else if (opts.length === 1 && ok(opts[0])) setPick(opts[0].dataset.id!);
-    } else if (e.key === "Escape" && !sug.hidden) { e.preventDefault(); e.stopPropagation(); hide(); }
+    } else if (e.key === "Escape" && !sug.hidden && sug.childElementCount > 0) { e.preventDefault(); e.stopPropagation(); hide(); }
   });
   sug.addEventListener("click", (e) => { const o = (e.target as HTMLElement).closest<HTMLElement>("[role=option]"); if (o && o.getAttribute("aria-disabled") !== "true") { setPick(o.dataset.id!); inp.focus(); } });
   go.addEventListener("click", () => guess(n));

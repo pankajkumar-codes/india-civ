@@ -718,6 +718,11 @@ try {
       await page.waitForSelector("#quiz:not([hidden]) .quiz-box", { timeout: 30_000 }).catch(() => {});
       const link = await page.evaluate(() => ({ open: !document.getElementById("quiz").hidden, intro: !!document.querySelector("#intro .card") && !document.getElementById("intro").classList.contains("gone") }));
       check(link.open && !link.intro, `quiz: a /#quiz link opens the quiz without the intro (${JSON.stringify(link)}, #100)`);
+      // one Escape closes it, like every other dialog, even with the focus in the guess field
+      await page.evaluate(() => localStorage.removeItem("indiaciv.quiz.v1")); await page.reload({ waitUntil: "load" });
+      await page.waitForSelector("#quizIn", { timeout: 30_000 }).catch(() => {});
+      await page.focus("#quizIn").catch(() => {}); await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+      check(await page.evaluate(() => document.getElementById("quiz").hidden), "quiz: one Escape closes it with the focus in the guess field (#100)");
     }
     await ctx.close();
   }

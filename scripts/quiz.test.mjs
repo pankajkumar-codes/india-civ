@@ -64,6 +64,13 @@ test("no clue but the last names the district or its headquarters", () => {
     const words = nameWords(d);
     for (const c of clues(d, stName).slice(0, -1)) assert.ok(!names(c.text, words), `${d.id}: ${c.label} clue "${c.text}" names ${words.join("/")}`);
   }
+  // the cases earlier versions let through: short names, old names, word forms and other spellings
+  const byId = (id) => districts.find((d) => d.id === id);
+  const leaks = { "la-leh": /Leh Palace/, "up-mau": /Mau saris/, "br-bhojpur": /\bAra\b/, "ut-dehradun": /Dehradun/, "ar-dibang-valley": /Dibang/,
+    "ka-mysuru": /Mysore/, "ka-kalaburagi": /Gulbarga/, "br-bhagalpur": /Bhagalpuri/, "or-sambalpur": /Sambalpuri/, "mh-solapur": /Solapuri/,
+    "mp-ratlam": /Ratlami/, "hp-kinnaur": /Kinnauri/, "tn-the-nilgiris": /Nilgiri/, "ut-nainital": /Naini/, "up-gorakhpur": /Gorakhnath/,
+    "br-rohtas": /Rohtasgarh/, "pb-faridkot": /Farid/, "ct-dantewada": /Danteshwari/, "hp-kangra": /Dharamshala/, "tr-dhalai": /Ambassa/ };
+  for (const [id, re] of Object.entries(leaks)) { const d = byId(id); assert.ok(d, id); for (const c of clues(d, stName).slice(0, -1)) assert.doesNotMatch(c.text, re, `${id}: ${c.label}`); }
   // the cases a first version let through
   const leh = districts.find((d) => d.id === "la-leh");
   assert.ok(!clues(leh, stName).some((c) => /Leh Palace/.test(c.text)));

@@ -63,18 +63,50 @@ export function stats(s: Saved, today: number) {
 // ---------- clues ----------
 /** what a clue reads from a district (data/districts.json) */
 export interface ClueDistrict {
-  name: string; state: string; hq?: string; areaKm2?: number; notes?: string[];
+  name: string; state: string; hq?: string; areaKm2?: number; notes?: string[]; dataNote?: string;
   census2011?: { population: number; literacy?: number; urbanPct?: number; sexRatio?: number; density?: number; stPct?: number; scPct?: number; religion?: Record<string, number> };
   economy?: { mainCrops?: string[]; industries?: string[] };
 }
 const n0 = (v: number) => Math.round(v).toLocaleString("en-IN");
-const GENERIC = /^(the|and|north|south|east|west|central|upper|lower|district|nagar|rural|urban|city)$/;
-/** words of a district's own name and headquarters (3 letters or more), which a clue must not give away */
+const GENERIC = /^(the|and|new|old|north|south|east|west|central|upper|lower|district|nagar|rural|urban|city|purba|paschim|pashchim|dakshin|uttar|purbi|pashchimi)$/;
+/** older or other names that people still use, by a word of the current name: a clue that says "Mysore Palace" gives
+ *  Mysuru away. (A district's Census 2011 name, when it differs, is read from its dataNote as well.) */
+export const ALIASES: Record<string, string[]> = {
+  mysuru: ["mysore"], kalaburagi: ["gulbarga"], belagavi: ["belgaum"], vijayapura: ["bijapur"], ballari: ["bellary"], shivamogga: ["shimoga"],
+  tumakuru: ["tumkur"], bengaluru: ["bangalore"], mangaluru: ["mangalore"], hubballi: ["hubli"], chikkamagaluru: ["chikmagalur"], kodagu: ["coorg"],
+  gurugram: ["gurgaon"], nuh: ["mewat"], prayagraj: ["allahabad"], ayodhya: ["faizabad"], puducherry: ["pondicherry"], thiruvananthapuram: ["trivandrum"],
+  kozhikode: ["calicut"], ernakulam: ["cochin", "kochi"], chennai: ["madras"], mumbai: ["bombay"], kolkata: ["calcutta"], vadodara: ["baroda"],
+  bharuch: ["broach"], kachchh: ["kutch"], tiruchirappalli: ["trichy", "trichinopoly"], thoothukudi: ["tuticorin"], baleshwar: ["balasore"],
+  kendujhar: ["keonjhar"], anugul: ["angul"], sambhajinagar: ["aurangabad"], dharashiv: ["osmanabad"], ahilyanagar: ["ahmednagar", "ahmadnagar"],
+  narmadapuram: ["hoshangabad"], kanniyakumari: ["kanyakumari"], kancheepuram: ["kanchipuram"], varanasi: ["banaras", "benares", "kashi"],
+  thanjavur: ["tanjore"], tirunelveli: ["tinnevelly"], kadapa: ["cuddapah"], nellore: ["nellur"], visakhapatnam: ["vizag", "waltair"],
+};
+/** a word without a plural "s" or a common place-name ending, so that "Bhagalpur" also finds "Bhagalpuri" and "Nainital" finds "Naini" */
+const stem = (w: string) => { const t = w.replace(/s$/, "").replace(/(puram|pur|garh|kot|tal|wada|nagar|abad|bad|ganj)$/, ""); return t.length >= 4 ? t : w; };
+/** the words of a district's own name, headquarters and older names, which a clue must not give away */
 export function nameWords(d: ClueDistrict) {
-  return [...new Set(`${d.name} ${d.hq ?? ""}`.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 3 && !GENERIC.test(w)))];
+  const census = /Census 2011 names?:? ([^.;]+)/.exec(d.dataNote ?? "")?.[1] ?? "";
+  const base = `${d.name} ${d.hq ?? ""} ${census}`.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 3 && !GENERIC.test(w));
+  return [...new Set([...base, ...base.flatMap((w) => ALIASES[w] ?? [])])];
 }
-/** true when a text names one of those words as a whole word ("Leh Palace" names Leh; "Lehenga" does not) */
-export const names = (text: string, words: string[]) => words.some((w) => new RegExp(`(^|[^a-z])${w}([^a-z]|$)`, "i").test(text));
+/** true when a text names one of those words: a word of 4 letters or more matches the start of any word in the text
+ *  ("Ratlam" in "Ratlami sev", "Gorakhpur" in "Gorakhnath") or another spelling of it, a shorter one only a whole word
+ *  ("Leh" but not "Lehenga") */
+export function names(text: string, words: string[]) {
+  const tokens = text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  return words.some((w) => { const s = stem(w); return s.length >= 4 ? tokens.some((t) => t.startsWith(s) || (w.length >= 5 && near(t, w))) : tokens.includes(w); });
+}
+/** another spelling of the same word: at most one letter added, dropped or changed ("Dharamshala" for Dharmshala) */
+function near(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
 /** false for a district whose name is in its state's name (New Delhi, North Goa): the State clue would give it away */
 export const canAnswer = (d: ClueDistrict, stateName: (id: string) => string) => !names(stateName(d.state), nameWords(d));
 /** the clues for a district, in the order they are shown: one at the start, one more after each wrong guess. Only the
