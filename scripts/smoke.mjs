@@ -863,6 +863,12 @@ try {
         const v = await page.evaluate((sel) => ({ view: !!document.querySelector(`${sel}:not([hidden])`), prompt: !document.getElementById("hometown").hidden, focusIn: !!document.activeElement?.closest(sel) }), sel);
         check(v.view && !v.prompt && v.focusIn, `desktop: Explore over a view a pasted ${hash} link opened leaves the prompt hidden and focuses that view (${JSON.stringify(v)}, #96)`);
       }
+      // the "Find your district" tile over a pasted /#quiz: the quiz keeps the focus, the prompt stays hidden
+      await fresh(); await page.evaluate(() => { location.hash = "#quiz"; });
+      await page.waitForSelector("#quiz:not([hidden])", { timeout: 15_000 }).catch(() => {});
+      await page.click('[data-start="find"]'); await page.waitForTimeout(200);
+      const fq = await page.evaluate(() => ({ quiz: !document.getElementById("quiz").hidden, prompt: !document.getElementById("hometown").hidden, focusIn: !!document.activeElement?.closest("#quiz") }));
+      check(fq.quiz && !fq.prompt && fq.focusIn, `desktop: the Find tile over an open dialog leaves the prompt hidden and focuses the dialog (${JSON.stringify(fq)}, #96)`);
       // Tab order follows the screen: the prompt sits between the top bar and the lens bar
       await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
       await page.keyboard.press("Shift+Tab");
