@@ -665,6 +665,47 @@ try {
     check(ct.h1 === "Mumbai" && ct.rows >= 3 && ct.state === "/india/maharashtra/" && ct.cta === "/#sel=city:mumbai", `pages: the Mumbai page has its sectors and links to its state and the map (${JSON.stringify(ct)}, #101)`);
     await ctx.close();
   }
+  // the top bar's buttons show their labels at laptop widths without overlapping (#98)
+  for (const width of [1024, 1280, 1366]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[labels ${width}] ${e.message}`));
+    await page.goto(url + "#x=0&y=-50&z=0.32", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    const lb = await page.evaluate(() => {
+      const bs = [...document.querySelectorAll("#topbar button, #topbar .search")].filter((b) => b.getClientRects().length).map((b) => ({ id: b.id || b.className, r: b.getBoundingClientRect(), tl: b.querySelector(".tl") }));
+      const acts = bs.filter((b) => b.r.left > 0 && b.tl);
+      const unlabelled = acts.filter((b) => !b.tl.getClientRects().length || b.tl.getBoundingClientRect().width < 10 || b.tl.getBoundingClientRect().right > b.r.right + 1).map((b) => b.id);
+      const sorted = bs.sort((a, b) => a.r.left - b.r.left), overlaps = [];
+      for (let i = 1; i < sorted.length; i++) if (sorted[i].r.left < sorted[i - 1].r.right - 0.5) overlaps.push(`${sorted[i - 1].id}/${sorted[i].id}`);
+      return { labelled: acts.length, unlabelled, overlaps, offscreen: bs.filter((b) => b.r.right > innerWidth).map((b) => b.id) };
+    });
+    check(lb.labelled >= 7 && !lb.unlabelled.length && !lb.overlaps.length && !lb.offscreen.length, `${width} px: every top-bar button shows its label, with no overlap (${JSON.stringify(lb)}, #98)`);
+    await ctx.close();
+  }
+  // on a 375 px phone, History and Advisors are one tap away in the header (#98)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[phone header] ${e.message}`));
+    await page.goto(url, { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await page.tap("#btnExplore");
+    await page.waitForFunction(() => getComputedStyle(document.getElementById("intro")).display === "none", null, { timeout: 5_000 }).catch(() => {});
+    const glow = await page.evaluate(() => getComputedStyle(document.getElementById("btnHistM")).animationName);
+    const vis = await page.evaluate(() => ["btnHistM", "btnAdvM"].map((id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.right <= innerWidth; }));
+    await page.tap("#btnHistM");
+    const h1 = await page.waitForFunction(() => !document.getElementById("timeline").hidden && document.getElementById("btnHistM").getAttribute("aria-pressed") === "true", null, { timeout: 5_000 }).then(() => true, () => false);
+    const glowOff = await page.evaluate(() => !document.documentElement.classList.contains("hist-hint"));
+    await page.tap("#btnHistM");
+    const h2 = await page.waitForFunction(() => document.getElementById("timeline").hidden && document.getElementById("btnHistM").getAttribute("aria-pressed") === "false", null, { timeout: 5_000 }).then(() => true, () => false);
+    check(vis.every(Boolean) && h1 && h2, `phone: History and Advisors are header buttons, and History opens and closes history mode in one tap (${JSON.stringify({ vis, h1, h2 })}, #98)`);
+    check(glow === "histglow" && glowOff, `phone: History glows on a first visit until it is opened (${glow}, ${glowOff}, #98)`);
+    await page.tap("#btnAdvM");
+    const adv = await page.waitForFunction(() => { const a = document.querySelector(".adv"); return !!a && !a.hidden && a.getClientRects().length > 0; }, null, { timeout: 10_000 }).then(() => true, () => false);
+    check(adv, `phone: the Advisors header button opens the advisors in one tap (#98)`);
+    await ctx.close();
+  }
 } catch (e) {
   check(false, `smoke run crashed: ${e.message}`);
 } finally {

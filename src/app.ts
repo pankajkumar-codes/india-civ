@@ -231,6 +231,11 @@ window.addEventListener("hashchange", () => {
 });
 setTimeout(measureUi, 0);
 initIntro(!hadHash);
+// a visit that starts without a link: the History buttons glow gently until history is opened, for up to 45 s (#98)
+if (!hadHash) {
+  const root = document.documentElement, off = () => root.classList.remove("hist-hint");
+  root.classList.add("hist-hint"); on("mode", off); setTimeout(off, 45_000);
+}
 let prevLens = "terrain";
 window.addEventListener("keydown", (e) => {
   const tgt = e.target as HTMLElement;
