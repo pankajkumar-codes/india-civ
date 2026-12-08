@@ -35,7 +35,7 @@ button { font: inherit; color: inherit; }
 .stat b { font-family: var(--serif); color: var(--gold2); font-size: 14px; }
 .stat .lbl { color: #b9b09a; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
 .stat.cnt .lbl { display: none; } /* the India-wide counts show icon + number only: there is no room for their names, which the tooltip and screen-reader label give (#81) */
-.search { position: relative; width: clamp(190px, 21vw, 300px); flex: none; }
+.search { position: relative; width: clamp(190px, 18vw, 300px); flex: none; }
 #search { width: 100%; padding: 8px 12px 8px 30px; border-radius: 18px; border: 1px solid var(--bronze); background: rgba(5,10,20,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Ccircle cx='6' cy='6' r='4.5' fill='none' stroke='%23e8c36a' stroke-width='1.6'/%3E%3Cpath d='M9.5 9.5L13 13' stroke='%23e8c36a' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat 10px center; color: var(--parch); font-size: 14px; outline: none; }
 #search:focus { border-color: var(--gold2); box-shadow: 0 0 0 2px rgba(232,195,106,.25); }
 #results { position: absolute; top: 40px; left: 0; right: 0; background: var(--parch); color: var(--ink); border: 1px solid var(--bronze); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); overflow: hidden; display: none; max-height: 60vh; overflow-y: auto; }

@@ -891,6 +891,69 @@ try {
     check(ct.h1 === "Mumbai" && ct.rows >= 3 && ct.state === "/india/maharashtra/" && ct.cta === "/#sel=city:mumbai", `pages: the Mumbai page has its sectors and links to its state and the map (${JSON.stringify(ct)}, #101)`);
     await ctx.close();
   }
+  // daily "Guess the district" quiz (#100): nothing of it loads before it is opened; a wrong guess shows its distance and
+  // direction and adds a clue; the right one ends the game with a spoiler-free result to share; the result stays after a
+  // reload; "Show on the map" opens the district; a /#quiz link opens it straight away. ?debug exposes today's answer.
+  for (const vp of [{ name: "desktop", width: 1280, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+    await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: url.replace(/\/$/, "") }).catch(() => {});
+    await ctx.route("**/e", (r) => r.fulfill({ status: 204 })); // visit counts (#94) have no endpoint on the local server
+    await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[quiz ${vp.name}] ${e.message}`));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(`[quiz ${vp.name}] console: ${m.text()}`); });
+    const quizFiles = () => page.evaluate(() => performance.getEntriesByType("resource").filter((r) => /\/quiz-[\w-]+\.(js|css)$/.test(r.name)).length);
+    const start = async () => {
+      await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+      await page.evaluate(() => document.querySelector("#intro .go")?.click()); await page.waitForTimeout(400);
+      if (vp.isMobile) { await page.tap("#btnMenu"); await page.waitForTimeout(200); }
+      await page.evaluate(() => document.getElementById("btnQuiz").scrollIntoView());
+      await (vp.hasTouch ? page.tap("#btnQuiz") : page.click("#btnQuiz"));
+    };
+    await page.goto(url + "?debug", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    check((await quizFiles()) === 0, `quiz ${vp.name}: no quiz code is loaded before it is opened (#100)`);
+    await start();
+    await page.waitForSelector("#quizIn", { timeout: 15_000 }).catch(() => {});
+    const q = await page.evaluate(() => window.__quiz ?? null);
+    const first = await page.evaluate(() => ({ clues: document.querySelectorAll(".qclues li:not(.lock)").length, shape: document.getElementById("quizShape")?.width ?? 0, map: document.getElementById("quizMap")?.height ?? 0 }));
+    check(!!q && (await quizFiles()) >= 1 && first.clues === 1 && first.shape > 0 && first.map > 0, `quiz ${vp.name}: the button opens today's puzzle with its shape, one clue and the map (${JSON.stringify({ q, ...first })}, #100)`);
+    const wrong = q?.answer === "ar-tawang" ? "Kutch" : "Tawang";
+    await page.fill("#quizIn", wrong); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelectorAll(".qguesses li").length === 1, null, { timeout: 5_000 }).catch(() => {});
+    const g1 = await page.evaluate(() => ({ row: document.querySelector(".qguesses li")?.textContent ?? "", clues: document.querySelectorAll(".qclues li:not(.lock)").length }));
+    check(new RegExp(wrong).test(g1.row) && /[\d,]+ km/.test(g1.row) && /to the (north|south|east|west)/.test(g1.row) && g1.clues === 2, `quiz ${vp.name}: a wrong guess shows its distance and direction and adds a clue (${JSON.stringify(g1)}, #100)`);
+    // the right guess: type its name and pick it from the suggestions (several districts can share a name)
+    const realName = q?.name ?? "";
+    await page.fill("#quizIn", realName);
+    await page.waitForSelector(`#quizSug [data-id="${q?.answer}"]`, { timeout: 5_000 }).catch(() => {});
+    await page.click(`#quizSug [data-id="${q?.answer}"]`).catch(() => {});
+    await page.click("#quizGo").catch(() => {});
+    await page.waitForSelector("#quizShare", { timeout: 5_000 }).catch(() => {});
+    const end = await page.evaluate(() => ({ share: document.querySelector(".qshare")?.textContent ?? "", res: document.querySelector(".qres")?.textContent ?? "", stats: document.querySelector(".qstats")?.textContent ?? "", next: /Next district in \d+ h \d+ min/.test(document.querySelector(".qend")?.textContent ?? "") }));
+    check(/^indiaciv daily district #\d+: 2\/6\n[🟥🟧🟨]🟩\n/u.test(end.share) && end.share.endsWith("/#quiz") && !end.share.includes(realName) && /Got it in 2/.test(end.res) && end.next,
+      `quiz ${vp.name}: the right guess ends the game with a result to share that does not name the district, and the time to the next one (${JSON.stringify(end)}, #100)`);
+    await page.reload({ waitUntil: "load" }); await start();
+    await page.waitForSelector("#quizShare", { timeout: 15_000 }).catch(() => {});
+    const kept = await page.evaluate(() => ({ done: !!document.getElementById("quizShare"), rows: document.querySelectorAll(".qguesses li").length, stats: document.querySelector(".qstats")?.textContent ?? "" }));
+    check(kept.done && kept.rows === 2 && /1\s*played/i.test(kept.stats) && /1\s*streak/i.test(kept.stats), `quiz ${vp.name}: the finished game and the streak stay after a reload (${JSON.stringify(kept)}, #100)`);
+    await (vp.hasTouch ? page.tap("#quizShow") : page.click("#quizShow"));
+    await page.waitForFunction((n) => (document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "").includes(n), realName, { timeout: 10_000 }).catch(() => {});
+    const panel = await page.evaluate(() => ({ quiz: !document.getElementById("quiz").hidden, h2: document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "" }));
+    check(!panel.quiz && panel.h2.includes(realName), `quiz ${vp.name}: "Show on the map" closes the quiz and opens the district (${JSON.stringify(panel)}, #100)`);
+    if (!vp.isMobile) {
+      await page.goto("about:blank"); await page.goto(url + "#quiz", { waitUntil: "load" });
+      await page.waitForSelector("#quiz:not([hidden]) .quiz-box", { timeout: 30_000 }).catch(() => {});
+      const link = await page.evaluate(() => ({ open: !document.getElementById("quiz").hidden, intro: !!document.querySelector("#intro .card") && !document.getElementById("intro").classList.contains("gone") }));
+      check(link.open && !link.intro, `quiz: a /#quiz link opens the quiz without the intro (${JSON.stringify(link)}, #100)`);
+      // one Escape closes it, like every other dialog, even with the focus in the guess field
+      await page.evaluate(() => localStorage.removeItem("indiaciv.quiz.v1")); await page.reload({ waitUntil: "load" });
+      await page.waitForSelector("#quizIn", { timeout: 30_000 }).catch(() => {});
+      await page.focus("#quizIn").catch(() => {}); await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+      check(await page.evaluate(() => document.getElementById("quiz").hidden), "quiz: one Escape closes it with the focus in the guess field (#100)");
+    }
+    await ctx.close();
+  }
 } catch (e) {
   check(false, `smoke run crashed: ${e.message}`);
 } finally {
