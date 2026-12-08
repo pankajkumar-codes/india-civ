@@ -5,7 +5,9 @@ import "./ui/device";
 import { initData, setLateLoader, setDetailLoader, loadDetails } from "./core/data";
 import { DETAIL_FILES } from "./core/late";
 import { trackView, initTracking } from "./core/track";
+import { adoptViewQuery } from "./core/viewquery";
 
+adoptViewQuery(); // a shared link's place, lens and mode: from the query into the hash (#99)
 trackView(); // the page view, before any data loads (#94)
 
 const bar = () => document.querySelector<HTMLElement>("#loading .lbar i");

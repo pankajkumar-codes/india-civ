@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "build:web": "tsc && vite build --mode web && node scripts/pages/build.mjs",
+    "build:web": "tsc && vite build --mode web && node scripts/pages/build.mjs && node scripts/og/views.mjs",
     "validate:pages": "html-validate \"dist-web/india/**/*.html\"",
     "preview": "vite preview",
     "preview:web": "vite preview --outDir dist-web",
