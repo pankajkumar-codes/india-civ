@@ -913,7 +913,8 @@ try {
   }
 
   // search-friendly pages (#101): built with the site, listed in sitemap.xml, plain text facts with sources, and a link
-  // that opens the same place on the map; robots.txt points to the sitemap
+  // that opens the same place on the map; robots.txt allows crawling and points to the sitemap, and the home page keeps
+  // Google Search Console's verification tag (#115)
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     // the map link opens the map, which sends a page view (#94) and could send a failure report: the preview server has neither endpoint
@@ -926,7 +927,9 @@ try {
     const get = async (p) => { const r = await page.request.get(url + p); return { status: r.status(), text: await r.text() }; };
     const robots = await get("robots.txt"), sm = await get("sitemap.xml");
     const locs = [...sm.text.matchAll(/<loc>https:\/\/indiaciv\.3yp\.workers\.dev(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
-    check(robots.status === 200 && /Sitemap: https:\/\/indiaciv\.3yp\.workers\.dev\/sitemap\.xml/.test(robots.text), `pages: robots.txt points to the sitemap (#101)`);
+    const home = await get("");
+    check(home.status === 200 && /<meta name="google-site-verification" content="[^"]+"/.test(home.text), `pages: the built home page has Google Search Console's verification tag (#115)`);
+    check(robots.status === 200 && /Allow: \/\n/.test(robots.text) && /Sitemap: https:\/\/indiaciv\.3yp\.workers\.dev\/sitemap\.xml/.test(robots.text), `pages: robots.txt allows crawling and points to the sitemap (#101, #115)`);
     check(sm.status === 200 && locs.includes("/india/maharashtra/") && locs.includes("/india/city/mumbai/") && locs.length >= 80, `pages: sitemap.xml lists the state and city pages (${locs.length} addresses, #101)`);
     // every address in the sitemap is a page that exists
     const missing = [];
