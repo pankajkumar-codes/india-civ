@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { buildViews, loadInputs, people } from "./views.mjs";
+import { buildViews, loadInputs, people, lensesNow } from "./views.mjs";
 import { previewKeys, previewFor } from "../../worker/preview.js";
 
 const input = loadInputs();
@@ -62,4 +62,10 @@ test("the Worker picks the most specific card a link names", () => {
 test("the build writes the manifest the Worker reads", () => {
   const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
   assert.match(pkg.scripts["build:web"], /node scripts\/og\/views\.mjs/);
+});
+test("indicator and monsoon lens cards follow the data files, not the snapshot", () => {
+  const snap = [{ id: "ind:a", name: "Old label", desc: "old" }, { id: "ind:gone", name: "Gone" }, { id: "monsoon", name: "Monsoon 2026: rainfall vs normal" }, { id: "literacy", name: "Literacy (2011)" }];
+  const now = lensesNow(snap, [{ id: "a", label: "New label", description: "new" }, { id: "b", label: "Added", description: "added" }], { season: "2027" });
+  assert.deepEqual(now.map((l) => [l.id, l.name]), [["ind:a", "New label"], ["monsoon", "Monsoon 2027: rainfall vs normal"], ["literacy", "Literacy (2011)"], ["ind:b", "Added"]]);
+  assert.equal(views["lens:monsoon"].t, `India: Monsoon ${input.monsoon.season}: rainfall vs normal`);
 });

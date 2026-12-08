@@ -855,15 +855,22 @@ try {
     const hl = await page.evaluate(() => document.getElementById("shareUrl")?.value ?? "");
     const hq = (() => { try { return new URL(hl).search; } catch { return ""; } })();
     check(hq === "?mode=history", `a history view's link names history, not the lens behind it (${hl}, #99)`);
-    // every lens on the map has a preview card: scripts/og/lenses.json must list the lens picker's lenses
+    // every lens on the map has a preview card with its name and description: scripts/og/lenses.json must match the lens
+    // picker. Indicator and monsoon lenses change with the monthly data refresh, and scripts/og/views.mjs names them from
+    // the data files at build time, so only their ids are compared (a data refresh never fails here).
     await page.keyboard.press("Escape");
     await page.click("#btnLenses").catch(() => {});
     await page.waitForSelector("#lensPicker .lcard[data-lens]", { timeout: 5_000 }).catch(() => {});
-    const onMap = (await page.$$eval("#lensPicker .lcard[data-lens]", (cs) => cs.map((c) => c.dataset.lens).filter((id) => !id.startsWith("mode:")))).sort();
-    const listed = JSON.parse(readFileSync("scripts/og/lenses.json", "utf8")).map((l) => l.id).sort();
-    const missing = onMap.filter((id) => !listed.includes(id)), gone = listed.filter((id) => !onMap.includes(id));
-    check(onMap.length > 100 && !missing.length && !gone.length,
-      `every lens has a preview card (new: ${missing.join(", ") || "none"}; gone: ${gone.join(", ") || "none"}; after a change run npm run build && node scripts/og/make.mjs --lenses, #99)`);
+    const onMap = await page.$$eval("#lensPicker .lcard[data-lens]", (cs) => cs.filter((c) => !c.dataset.lens.startsWith("mode:")).map((c) => {
+      const name = c.querySelector(".lname")?.textContent?.trim() ?? "", t = c.getAttribute("title") ?? "";
+      return { id: c.dataset.lens, name, desc: t && t !== name ? t : undefined };
+    }));
+    const listed = new Map(JSON.parse(readFileSync("scripts/og/lenses.json", "utf8")).map((l) => [l.id, l]));
+    const fromData = (id) => id.startsWith("ind:") || id.startsWith("monsoon");
+    const stale = onMap.filter((l) => { const x = listed.get(l.id); return !x || (!fromData(l.id) && (x.name !== l.name || x.desc !== l.desc)); }).map((l) => l.id);
+    const gone = [...listed.keys()].filter((id) => !fromData(id) && !onMap.some((l) => l.id === id));
+    check(onMap.length > 100 && !stale.length && !gone.length,
+      `every lens has a preview card with its current name and description (new or changed: ${stale.join(", ") || "none"}; gone: ${gone.join(", ") || "none"}; to fix run npm run build && node scripts/og/make.mjs --lenses, #99)`);
     await ctx.close();
   }
 

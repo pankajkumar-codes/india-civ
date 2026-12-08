@@ -1,10 +1,11 @@
 // Makes the preview pictures for shared links (#99): a 1200 x 630 JPEG for every state and union territory (the state
-// outlined and filling the picture) and for the key views (the main lenses, the history map, the quiz), each with a
-// caption band. Also writes scripts/og/lenses.json (every lens's id and name, read from the map's own lens picker) for
-// scripts/og/views.mjs. Pictures go to public/og/ and are committed: re-run this after a change to the map's look or
-// to the states. It drives the single-file build, so build that first.
+// outlined and filling the picture) and for the key views (the main lenses, the history map, the quiz, a district
+// outlined). Each has a caption: a band along the bottom, or a panel on the left for all-India views and states much
+// taller than wide. Also writes scripts/og/lenses.json (every lens's id, name and description, read from the map's own
+// lens picker) for scripts/og/views.mjs. Pictures go to public/og/ and are committed: re-run this after a change to the
+// map's look or to the states. It drives the single-file build, so build that first.
 // Usage: npm run build && node scripts/og/make.mjs [names...]   (names filter, e.g. state-KL lens-literacy;
-//        --lenses rewrites only scripts/og/lenses.json, after a lens is added or renamed)
+//        --lenses rewrites only scripts/og/lenses.json, after a lens is added or renamed; ui-smoke fails until it is)
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -58,7 +59,7 @@ async function shoot(page, name, hash, title, sub, side = false) {
       .ogband .s { font: 20px/1.3 system-ui, sans-serif; color: #c9d3e6; margin-top: 6px } .ogband .b { margin-left: auto; text-align: right; font: 600 26px/1 Georgia, serif; color: #e8c36a }
       .ogband .b small { display: block; font: 16px/1.4 system-ui, sans-serif; color: #9fb0cc; margin-top: 6px }
       .ogband.side { right: auto; top: 0; height: auto; width: ${SIDE}px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px;
-        padding: 40px 38px; border-top: 0; border-right: 3px solid #c9a24a; background: linear-gradient(90deg, #0e1b34, rgba(14,27,52,.95)) }
+        padding: 40px 38px; border-top: 0; border-right: 3px solid #c9a24a; background: #0e1b34 }
       .ogband.side .t { white-space: normal; font-size: 44px } .ogband.side .s { font-size: 22px; margin-top: 14px }
       .ogband.side .b { margin: 18px 0 0; text-align: left }`;
     document.head.appendChild(st);
@@ -106,13 +107,18 @@ for (const s of states) {
   // tall states and island chains (the grid ends just east of the Andamans) take the side layout, so they fill the height
   const side = SIDE_STATES.has(s.id);
   const f = frame(kOf.get(s.id), side ? { fill: 0.94, left: SIDE } : { fill: s.id === "LD" ? 0.97 : 0.8, bottom: BAND });
+  // the grid ends just east of the Andamans: put them a third of the way across the free part, so the sea, not the
+  // grid's blank edge, fills the rest
+  if (s.id === "AN") f.x += (W - SIDE) / 6 / f.z;
   const nd = districtsOf.get(s.id) ?? 0;
   const sub = [s.type === "state" ? "State" : "Union territory", nd && `${nd} district${nd > 1 ? "s" : ""}`, s.population && `${people(s.population)} people (2011)`, s.literacy && `literacy ${s.literacy}%`].filter(Boolean).join(" · ");
   await shoot(page, `state-${s.id}`, `${cam(f)}&lens=political&sel=state:${s.id}`, s.name, sub, side);
 }
 for (const id of KEY_LENSES) {
   const l = lenses.find((x) => x.id === id); if (!l) { console.error(`no lens ${id}`); continue; }
-  await shoot(page, `lens-${id.replace(/[^a-z0-9-]/gi, "_")}`, `${INDIA}&lens=${encodeURIComponent(id)}`, `India: ${l.name}`, "Every state and district on one map, from official data", true);
+  // the monsoon lens is named for the season, which the data refresh moves on; the picture's caption leaves the year out
+  const title = id === "monsoon" ? "India: Monsoon rainfall vs normal" : `India: ${l.name}`;
+  await shoot(page, `lens-${id.replace(/[^a-z0-9-]/gi, "_")}`, `${INDIA}&lens=${encodeURIComponent(id)}`, title, "Every state and district on one map, from official data", true);
 }
 await shoot(page, "history", `${INDIA}&mode=history&year=1650`, "4,600 years of India on one map", "Empires year by year, from 2600 BCE to today", true);
 // the quiz: one district outlined on the whole map, as the puzzle shows a district's shape

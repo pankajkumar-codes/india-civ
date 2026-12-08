@@ -23,7 +23,22 @@ const join2 = (...p) => p.filter(Boolean).join(" · ");
 /** a description, kept short enough that previews show it whole */
 const clip = (s, n = 190) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…");
 
-export function buildViews({ states, cities, districts, wonders, lenses, hasImage }) {
+/** The lens list as of this build: lenses.json is a snapshot from the map, but the indicator lenses (one per
+ *  data/indicators.json entry) and the monsoon lenses (named for the season in data/monsoon.json) change with the
+ *  monthly data refresh, so their names and descriptions are taken from the data files here. */
+export function lensesNow(lenses, indicators = [], monsoon = null) {
+  const ind = new Map(indicators.map((i) => [i.id, i]));
+  const out = lenses.filter((l) => !l.id.startsWith("ind:") || ind.has(l.id.slice(4).replace(/:state$/, "")))
+    .map((l) => {
+      if (l.id.startsWith("ind:")) { const i = ind.get(l.id.slice(4)); return i ? { id: l.id, name: i.label, desc: i.description } : l; }
+      if (l.id.startsWith("monsoon") && monsoon?.season) return { ...l, name: l.name.replace(/Monsoon \d{4}/, `Monsoon ${monsoon.season}`) };
+      return l;
+    });
+  for (const i of indicators) if (!out.some((l) => l.id === "ind:" + i.id)) out.push({ id: "ind:" + i.id, name: i.label, desc: i.description });
+  return out;
+}
+
+export function buildViews({ states, cities, districts, wonders, lenses, indicators = [], monsoon = null, hasImage }) {
   const img = (name) => (hasImage(name) ? `/og/${name}.jpg` : "/og.jpg");
   const stateImg = (id) => img(`state-${id}`);
   const stateName = new Map(states.map((s) => [s.id, s.name]));
@@ -56,7 +71,7 @@ export function buildViews({ states, cities, districts, wonders, lenses, hasImag
     const s = stateAt(w.lon, w.lat);
     v[`wonder:${w.id}`] = { t: w.name, d: clip(`${w.blurb ?? ""} ${w.name} on indiaciv, ${TAG}.`.trim()), img: s ? stateImg(s) : "/og.jpg", alt: `${stateName.get(s) ?? "India"} on a hex map of India` };
   }
-  for (const l of lenses) {
+  for (const l of lensesNow(lenses, indicators, monsoon)) {
     v[`lens:${l.id}`] = { t: `India: ${l.name}`, d: clip(`${l.desc ? l.desc + " " : ""}Every state and district on a hex map. On indiaciv, ${TAG}.`), img: img(`lens-${l.id.replace(/[^a-z0-9-]/gi, "_")}`), alt: `${l.name} on a hex map of India` };
   }
   v["mode:history"] = { t: "4,600 years of India on one map", d: "Watch empires rise and fall from 2600 BCE to today, year by year, on a hex map of India. On indiaciv, " + TAG + ".", img: img("history"), alt: "Empires of India on a hex map" };
@@ -68,6 +83,7 @@ export function loadInputs(pub = join(root, "public", "og")) {
   return {
     states: json("data/states.json"), cities: json("data/cities.json"), districts: json("data/districts.json"), wonders: json("data/wonders.json"),
     lenses: JSON.parse(readFileSync(join(root, "scripts", "og", "lenses.json"), "utf8")),
+    indicators: json("data/indicators.json").indicators, monsoon: json("data/monsoon.json").data,
     hasImage: (name) => existsSync(join(pub, name + ".jpg")),
   };
 }
