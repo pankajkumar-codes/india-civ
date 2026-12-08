@@ -825,6 +825,25 @@ try {
     await ctx.close();
   }
 
+  // the single-file build inside a sandboxed srcdoc frame (as in a chat): its address can't be rewritten, yet Share opens
+  // and gives a view code built from the map's own state (#97)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+    const page = await ctx.newPage();
+    const frameErrors = [];
+    page.on("pageerror", (e) => frameErrors.push(e.message));
+    await page.setContent(`<iframe id="f" sandbox="allow-scripts" style="width:1260px;height:840px;border:0"></iframe>`);
+    await page.evaluate((html) => { document.getElementById("f").srcdoc = html; }, readFileSync("dist/index.html", "utf8"));
+    const fr = page.frameLocator("#f");
+    await fr.locator("#loading").waitFor({ state: "detached", timeout: 60_000 }).catch(() => {});
+    await fr.locator("#intro").evaluate((e) => e.remove()).catch(() => {});
+    await fr.locator("#btnShare").evaluate((b) => b.click(), null, { timeout: 10_000 }).catch((e) => frameErrors.push("click: " + e.message));
+    const st = await fr.locator("#share").evaluate((m) => ({ hidden: m.hidden, code: document.getElementById("shareUrl")?.value ?? "" }), null, { timeout: 5_000 }).catch(() => null);
+    check(!!st && !st.hidden && /^#x=-?\d/.test(st.code) && frameErrors.length === 0,
+      `single file in a sandboxed frame: Share opens with a view code and no errors (${JSON.stringify(st)} ${frameErrors.join(" | ").slice(0, 200)}, #97)`);
+    await ctx.close();
+  }
+
   // search-friendly pages (#101): built with the site, listed in sitemap.xml, plain text facts with sources, and a link
   // that opens the same place on the map; robots.txt points to the sitemap
   {

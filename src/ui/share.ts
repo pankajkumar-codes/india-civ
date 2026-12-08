@@ -4,7 +4,7 @@ import { app } from "../state";
 import { lensById } from "../render/lens";
 import { $, esc } from "./hud";
 import { toast } from "./view3dctl";
-import { readHash, applyHashAdvisor, writeHashNow } from "./hash";
+import { readHash, applyHashAdvisor, writeHashNow, viewHash } from "./hash";
 import { dialogFocus } from "./a11y";
 
 let shot = "";
@@ -47,7 +47,7 @@ function picture(): string {
 const ARTIFACT = import.meta.env.MODE !== "web";
 const framed = (() => { try { return window.top !== window.self; } catch { return true; } })();
 const codeOnly = ARTIFACT && framed;
-const viewCode = () => location.hash || "#x=" + app.cx.toFixed(1) + "&y=" + app.cy.toFixed(1) + "&z=" + app.s.toFixed(4);
+const viewCode = () => viewHash(); // from state: a srcdoc frame has no address to read (#97)
 /** This view's address without a visitor's own utm_source/src tag (that tag says where *they* came from). */
 const plainHref = () => { const u = new URL(location.href); u.searchParams.delete("utm_source"); u.searchParams.delete("src"); return u.toString(); };
 const shareText = () => (codeOnly ? viewCode() : plainHref());
