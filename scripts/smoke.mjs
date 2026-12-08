@@ -704,6 +704,37 @@ try {
     }
     await ctx.close();
   }
+
+  // search-friendly pages (#101): built with the site, listed in sitemap.xml, plain text facts with sources, and a link
+  // that opens the same place on the map; robots.txt points to the sitemap
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[pages] ${e.message}`));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(`[pages] console: ${m.text()}`); });
+    const get = async (p) => { const r = await page.request.get(url + p); return { status: r.status(), text: await r.text() }; };
+    const robots = await get("robots.txt"), sm = await get("sitemap.xml");
+    const locs = [...sm.text.matchAll(/<loc>https:\/\/indiaciv\.3yp\.workers\.dev(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+    check(robots.status === 200 && /Sitemap: https:\/\/indiaciv\.3yp\.workers\.dev\/sitemap\.xml/.test(robots.text), `pages: robots.txt points to the sitemap (#101)`);
+    check(sm.status === 200 && locs.includes("/india/maharashtra/") && locs.includes("/india/city/mumbai/") && locs.length >= 80, `pages: sitemap.xml lists the state and city pages (${locs.length} addresses, #101)`);
+    // every address in the sitemap is a page that exists
+    const missing = [];
+    for (const l of locs) { const r = await page.request.get(url + l.slice(1)); if (r.status() !== 200) missing.push(`${l} ${r.status()}`); }
+    check(missing.length === 0, `pages: every sitemap address answers 200 (${missing.slice(0, 5).join(", ") || "all"}, #101)`);
+    await page.goto(url + "india/maharashtra/", { waitUntil: "load" });
+    const st = await page.evaluate(() => ({ h1: document.querySelector("h1")?.textContent, canon: document.querySelector("link[rel=canonical]")?.href, svg: document.querySelectorAll("svg.shape rect").length,
+      rows: document.querySelectorAll("table tbody tr").length, src: [...document.querySelectorAll("td.s")].every((td) => /\d{4}/.test(td.textContent)), cta: document.querySelector("a.cta")?.getAttribute("href") }));
+    check(st.h1 === "Maharashtra" && st.canon === "https://indiaciv.3yp.workers.dev/india/maharashtra/" && st.svg > 20 && st.rows >= 20 && st.src && st.cta === "/#sel=state:MH",
+      `pages: the Maharashtra page has its facts with a source and year on every row, its shape and a map link (${JSON.stringify(st)}, #101)`);
+    await page.click("a.cta");
+    await page.waitForFunction(() => /Maharashtra/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? ""), null, { timeout: 30_000 }).catch(() => {});
+    const opened = await page.evaluate(() => ({ panel: document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "", intro: !!document.querySelector("#intro .card") && !document.getElementById("intro").classList.contains("gone") }));
+    check(/Maharashtra/.test(opened.panel) && !opened.intro, `pages: "Open on the map" opens Maharashtra's panel on the map (${JSON.stringify(opened)}, #101)`);
+    await page.goto(url + "india/city/mumbai/", { waitUntil: "load" });
+    const ct = await page.evaluate(() => ({ h1: document.querySelector("h1")?.textContent, rows: document.querySelectorAll("table tbody tr").length, state: document.querySelector(".key a")?.getAttribute("href"), cta: document.querySelector("a.cta")?.getAttribute("href") }));
+    check(ct.h1 === "Mumbai" && ct.rows >= 3 && ct.state === "/india/maharashtra/" && ct.cta === "/#sel=city:mumbai", `pages: the Mumbai page has its sectors and links to its state and the map (${JSON.stringify(ct)}, #101)`);
+    await ctx.close();
+  }
 } catch (e) {
   check(false, `smoke run crashed: ${e.message}`);
 } finally {

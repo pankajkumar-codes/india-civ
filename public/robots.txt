@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://indiaciv.3yp.workers.dev/sitemap.xml
