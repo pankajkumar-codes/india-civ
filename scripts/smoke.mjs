@@ -926,7 +926,9 @@ try {
     const get = async (p) => { const r = await page.request.get(url + p); return { status: r.status(), text: await r.text() }; };
     const robots = await get("robots.txt"), sm = await get("sitemap.xml");
     const locs = [...sm.text.matchAll(/<loc>https:\/\/indiaciv\.3yp\.workers\.dev(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
-    check(robots.status === 200 && /Sitemap: https:\/\/indiaciv\.3yp\.workers\.dev\/sitemap\.xml/.test(robots.text), `pages: robots.txt points to the sitemap (#101)`);
+    const home = await get("");
+    check(home.status === 200 && /<meta name="google-site-verification" content="O0Ei1MHet_o8S1Gl4rabXEzDc3lvMuCSwSaEw1W9JoA"/.test(home.text), `pages: the built home page has Google Search Console's verification tag (#115)`);
+    check(robots.status === 200 && /Allow: \/\n/.test(robots.text) && /Sitemap: https:\/\/indiaciv\.3yp\.workers\.dev\/sitemap\.xml/.test(robots.text), `pages: robots.txt allows crawling and points to the sitemap (#101, #115)`);
     check(sm.status === 200 && locs.includes("/india/maharashtra/") && locs.includes("/india/city/mumbai/") && locs.length >= 80, `pages: sitemap.xml lists the state and city pages (${locs.length} addresses, #101)`);
     // every address in the sitemap is a page that exists
     const missing = [];

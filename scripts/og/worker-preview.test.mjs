@@ -78,3 +78,11 @@ test("the manifest is read once per Worker instance", async () => {
 test("the page's head has every tag the Worker rewrites", () => {
   for (const k of ["og:title", "og:description", "og:url", "og:image", "og:image:alt", "twitter:title", "twitter:description", "twitter:image", "description"]) assert.ok(meta(PAGE, k) !== undefined, k);
 });
+test("Google Search Console's verification tag stays on the home page and on shared-link pages (#115)", async () => {
+  const TAG = '<meta name="google-site-verification" content="O0Ei1MHet_o8S1Gl4rabXEzDc3lvMuCSwSaEw1W9JoA" />';
+  assert.ok(PAGE.includes(TAG));
+  for (const q of ["", "?sel=state:KL"]) {
+    resetViewsCache();
+    assert.ok((await (await worker.fetch(get(q), env())).text()).includes(TAG), q || "/");
+  }
+});
