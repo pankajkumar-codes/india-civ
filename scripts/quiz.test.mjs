@@ -2,7 +2,8 @@
 // (Node 22.18+ runs the TypeScript file directly by stripping its types.)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { puzzleNo, msToNext, istDay, answerFor, km, bearing8, square, tone, stats, DIRS } from "../src/ui/quizcore.ts";
+import { readFileSync } from "node:fs";
+import { puzzleNo, msToNext, istDay, answerFor, km, bearing8, square, tone, stats, clues, nameWords, names, canAnswer, DIRS } from "../src/ui/quizcore.ts";
 
 const ist = (y, m, d, h = 0, min = 0) => Date.UTC(y, m - 1, d, h, min) - 19_800_000; // a time given in IST
 
@@ -46,4 +47,25 @@ test("streaks count days won in a row, up to today or yesterday", () => {
   assert.deepEqual(stats(s, 15), { played: 5, won: 4, cur: 2, best: 2 });
   assert.equal(stats(s, 16).cur, 0, "a missed day ends the streak");
   assert.deepEqual(stats({ days: {} }, 1), { played: 0, won: 0, cur: 0, best: 0 });
+});
+
+test("a puzzle played after its own day does not count", () => {
+  const s = { days: { 10: { g: ["a"], done: true, won: true }, 11: { g: ["a"], done: true, won: true, late: true }, 12: { g: ["a"], done: true, won: true } } };
+  assert.deepEqual(stats(s, 12), { played: 2, won: 2, cur: 1, best: 1 });
+});
+
+test("no clue but the last names the district or its headquarters", () => {
+  const districts = JSON.parse(readFileSync(new URL("../data/districts.json", import.meta.url), "utf8"));
+  const states = new Map(JSON.parse(readFileSync(new URL("../data/states.json", import.meta.url), "utf8")).map((s) => [s.id, s.name]));
+  const stName = (id) => states.get(id) ?? id;
+  const answers = districts.filter((d) => d.census2011?.population && typeof d.census2011.literacy === "number" && canAnswer(d, stName));
+  assert.ok(answers.length > 500, `${answers.length} possible answers`);
+  for (const d of answers) {
+    const words = nameWords(d);
+    for (const c of clues(d, stName).slice(0, -1)) assert.ok(!names(c.text, words), `${d.id}: ${c.label} clue "${c.text}" names ${words.join("/")}`);
+  }
+  // the cases a first version let through
+  const leh = districts.find((d) => d.id === "la-leh");
+  assert.ok(!clues(leh, stName).some((c) => /Leh Palace/.test(c.text)));
+  assert.equal(canAnswer(districts.find((d) => d.id === "dl-new-delhi") ?? { name: "New Delhi", state: "DL" }, stName), false);
 });

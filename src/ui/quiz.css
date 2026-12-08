@@ -26,7 +26,7 @@
 .qguesses li .qn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qguesses li .qd { white-space: nowrap; font-weight: 600; }
 .qguesses li.win { background: #2e8b3e; } .qguesses li.near { background: #a8861a; } .qguesses li.mid { background: #b8621f; } .qguesses li.far { background: #9a2b25; }
-.qmap { width: min(100%, 340px); align-self: center; display: block; border: 1px solid var(--bronze); border-radius: 8px; background: #1e3152; cursor: crosshair; touch-action: manipulation; }
+.qmap { width: min(100%, 340px); height: auto; align-self: center; display: block; border: 1px solid var(--bronze); border-radius: 8px; background: #1e3152; cursor: crosshair; touch-action: manipulation; }
 .qend { background: rgba(255,255,255,.4); border: 1px solid rgba(106,74,34,.3); border-radius: 10px; padding: 10px 12px; }
 .qend .qres { margin: 0 0 8px; font-size: 16px; }
 .qshare { margin: 0 0 8px; padding: 8px 10px; background: #fff8e8; border: 1px dashed var(--bronze); border-radius: 6px; font-family: ui-monospace, monospace; font-size: 13px; white-space: pre-wrap; user-select: all; }

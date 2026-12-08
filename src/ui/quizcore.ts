@@ -45,11 +45,13 @@ export const tone = (d: number) => (d === 0 ? "win" : d < 150 ? "near" : d < 400
 /** a coloured square for how close a guess was (the shareable result shows only these) */
 export const square = (d: number) => ({ win: "🟩", near: "🟨", mid: "🟧", far: "🟥" })[tone(d)];
 
-export interface Day { g: string[]; done?: boolean; won?: boolean }
+/** one day's game: guesses (district ids) in order; `late` when it was played after its own day (kept out of the counts) */
+export interface Day { g: string[]; done?: boolean; won?: boolean; late?: boolean }
 export interface Saved { days: Record<string, Day> }
-/** played, won, current streak and best streak (a streak counts days won in a row, up to today or yesterday) */
+/** played, won, current streak and best streak (a streak counts days won in a row, up to today or yesterday). Puzzles
+ *  played after their own day do not count, so a missed day cannot be filled in later. */
 export function stats(s: Saved, today: number) {
-  const done = Object.entries(s.days).filter(([, d]) => d.done).map(([k, d]) => [Number(k), !!d.won] as const).sort((a, b) => a[0] - b[0]);
+  const done = Object.entries(s.days).filter(([, d]) => d.done && !d.late).map(([k, d]) => [Number(k), !!d.won] as const).sort((a, b) => a[0] - b[0]);
   let best = 0, run = 0, prev = -1;
   for (const [n, won] of done) { run = won ? (n === prev + 1 ? run + 1 : 1) : 0; if (won) prev = n; else prev = -1; best = Math.max(best, run); }
   const won = new Map(done);
@@ -57,3 +59,40 @@ export function stats(s: Saved, today: number) {
   return { played: done.length, won: done.filter((d) => d[1]).length, cur, best };
 }
 
+
+// ---------- clues ----------
+/** what a clue reads from a district (data/districts.json) */
+export interface ClueDistrict {
+  name: string; state: string; hq?: string; areaKm2?: number; notes?: string[];
+  census2011?: { population: number; literacy?: number; urbanPct?: number; sexRatio?: number; density?: number; stPct?: number; scPct?: number; religion?: Record<string, number> };
+  economy?: { mainCrops?: string[]; industries?: string[] };
+}
+const n0 = (v: number) => Math.round(v).toLocaleString("en-IN");
+const GENERIC = /^(the|and|north|south|east|west|central|upper|lower|district|nagar|rural|urban|city)$/;
+/** words of a district's own name and headquarters (3 letters or more), which a clue must not give away */
+export function nameWords(d: ClueDistrict) {
+  return [...new Set(`${d.name} ${d.hq ?? ""}`.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 3 && !GENERIC.test(w)))];
+}
+/** true when a text names one of those words as a whole word ("Leh Palace" names Leh; "Lehenga" does not) */
+export const names = (text: string, words: string[]) => words.some((w) => new RegExp(`(^|[^a-z])${w}([^a-z]|$)`, "i").test(text));
+/** false for a district whose name is in its state's name (New Delhi, North Goa): the State clue would give it away */
+export const canAnswer = (d: ClueDistrict, stateName: (id: string) => string) => !names(stateName(d.state), nameWords(d));
+/** the clues for a district, in the order they are shown: one at the start, one more after each wrong guess. Only the
+ *  last ("Name") may hint at the name; the others leave out anything that contains it. */
+export function clues(d: ClueDistrict, stateName: (id: string) => string): { label: string; text: string }[] {
+  const c = d.census2011!, out: { label: string; text: string }[] = [], words = nameWords(d), clean = (l?: string[]) => (l ?? []).filter((x) => !names(x, words)).slice(0, 3);
+  out.push({ label: "People", text: `${n0(c.population)} people at the 2011 Census${d.areaKm2 ? `, on ${n0(d.areaKm2)} km²` : ""}${c.density ? ` (${n0(c.density)} per km²)` : ""}.` });
+  const lit = [`literacy ${c.literacy}%`];
+  if (typeof c.urbanPct === "number") lit.push(`${c.urbanPct}% live in towns`);
+  if (c.sexRatio) lit.push(`${c.sexRatio} women per 1,000 men`);
+  out.push({ label: "Census 2011", text: lit.join(", ") + "." });
+  const crops = clean(d.economy?.mainCrops), inds = clean(d.economy?.industries);
+  const rel = c.religion ? Object.entries(c.religion).filter(([k]) => !/other/i.test(k)).sort((a, b) => b[1] - a[1])[0] : undefined;
+  out.push({ label: "Economy", text: crops.length || inds.length ? [crops.length ? `Main crops: ${crops.join(", ")}` : "", inds.length ? `Industries: ${inds.join(", ")}` : ""].filter(Boolean).join(". ") + "."
+    : rel ? `Largest faith: ${rel[0]} (${rel[1]}%).` : `${c.stPct ?? 0}% Scheduled Tribes, ${c.scPct ?? 0}% Scheduled Castes.` });
+  out.push({ label: "State", text: `It is in ${stateName(d.state)}.` });
+  const note = (d.notes ?? []).find((n) => !names(n, words));
+  out.push({ label: "Known for", text: note ? note.charAt(0).toUpperCase() + note.slice(1) + "." : `Its headquarters town has ${(d.hq ?? d.name).replace(/[^A-Za-z]/g, "").length} letters.` });
+  out.push({ label: "Name", text: `It starts with “${d.name.charAt(0)}” and has ${d.name.replace(/[^A-Za-z]/g, "").length} letters.` });
+  return out;
+}

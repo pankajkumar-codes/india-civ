@@ -84,9 +84,10 @@ const views = [
   { name: "87-iits-iims-history", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.evaluate(() => document.querySelector("[data-stat=sci]").click()); await p.waitForSelector("#chipHist .gcards"); } }, // top-bar chip history (#87)
   { name: "88-heritage-sites-history", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.evaluate(() => document.querySelector("[data-stat=cult]").click()); await p.waitForSelector("#chipHist .gcards"); } }, // top-bar chip history (#87)
   { name: "89-sacred-sites-eras", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.evaluate(() => document.querySelector("[data-stat=faith]").click()); await p.waitForSelector("#chipHist .gcards"); } }, // top-bar chip history (#87)
-  // daily quiz (#100): puzzle #1 (?quiz=1) so the shots do not change from day to day; a fresh record each time
+  // daily quiz (#100): puzzle #1 (?quiz=1) so the shots do not change from day to day; a fresh record each time; ?debug names
+  // the answer so the result shot can finish the game
   { name: "90-quiz-start", hash: "#x=0&y=-50&z=0.32", query: "?quiz=1", act: async (p) => { await quizGuesses(p, ["Tawang"]); } },
-  { name: "91-quiz-result", hash: "#x=0&y=-50&z=0.32", query: "?quiz=1", act: async (p) => { await quizGuesses(p, ["Tawang", "Patna", "Supaul"]); } },
+  { name: "91-quiz-result", hash: "#x=0&y=-50&z=0.32", query: "?quiz=1&debug", act: async (p) => { await quizGuesses(p, ["Tawang", "Patna", null]); } },
   { name: "92-mobile-quiz", hash: "#x=0&y=-50&z=0.32", query: "?quiz=1", act: async (p) => { await quizGuesses(p, ["Tawang", "Patna"]); } },
 ];
 // phone search: open the field, type, and (pick) take the first result with Enter
@@ -100,7 +101,13 @@ async function quizGuesses(p, names) {
   await p.evaluate(() => localStorage.removeItem("indiaciv.quiz.v1"));
   if (await p.locator("#btnMenu").isVisible()) await p.click("#btnMenu");
   await p.click("#btnQuiz"); await p.waitForSelector("#quizIn");
-  for (const n of names) { await p.fill("#quizIn", n); await p.waitForSelector("#quizSug [role=option]"); await p.press("#quizIn", "ArrowDown"); await p.press("#quizIn", "Enter"); await p.press("#quizIn", "Enter"); await p.waitForTimeout(150); }
+  for (const g of names) {
+    const n = g ?? await p.evaluate(() => window.__quiz.name); // null: the answer
+    await p.fill("#quizIn", n); await p.waitForSelector("#quizSug [role=option]");
+    const id = g ? null : await p.evaluate(() => window.__quiz.answer);
+    if (id) await p.click(`#quizSug [data-id="${id}"]`); else await p.press("#quizIn", "ArrowDown");
+    await p.press("#quizIn", "Enter"); if (!id) await p.press("#quizIn", "Enter"); await p.waitForTimeout(150);
+  }
 }
 // 3D drapes only the routes ticked in Layers (#72)
 async function tickRoutes(p) {

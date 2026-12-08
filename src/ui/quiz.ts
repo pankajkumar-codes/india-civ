@@ -10,7 +10,7 @@ import { districtIdx, districtIdOf, districtGeoById, stateIdx, COLS, ROWS, cellX
 import type { DistrictInfo } from "../core/types";
 import { $, esc } from "./hud";
 import { dialogFocus } from "./a11y";
-import { puzzleNo, msToNext, answerFor, km, bearing8, square, stats, tone, ARROWS, DIRS, type Day, type Saved } from "./quizcore";
+import { puzzleNo, msToNext, answerFor, km, bearing8, square, stats, tone, clues, canAnswer, ARROWS, DIRS, type Day, type Saved } from "./quizcore";
 import { select } from "./panel";
 import { toast } from "./view3dctl";
 
@@ -21,40 +21,15 @@ const STORE = "indiaciv.quiz.v1";
 /** districts that can be the answer: drawn on the map with enough hexes to have a shape, and with their own Census 2011
  *  figures (a district carved out after 2011 shows its parent's figures, so it would give the wrong clues) */
 export function pool(): DistrictInfo[] {
-  return districts.filter((d) => (districtGeoById.get(d.id)?.cells ?? 0) >= 6 && d.census2011?.population && typeof d.census2011.literacy === "number" && isFinite(d.lat) && isFinite(d.lon))
+  return districts.filter((d) => (districtGeoById.get(d.id)?.cells ?? 0) >= 6 && d.census2011?.population && typeof d.census2011.literacy === "number" && isFinite(d.lat) && isFinite(d.lon) && canAnswer(d, stName))
     .sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 /** districts a player can guess: every district drawn on the map */
 const guessable = () => districts.filter((d) => districtGeoById.has(d.id) && isFinite(d.lat) && isFinite(d.lon));
 
-
-
-// ---------- clues ----------
 const n0 = (v: number) => Math.round(v).toLocaleString("en-IN");
 const stName = (id: string) => stateById.get(id)?.name ?? id;
-/** words of the answer's own name and headquarters, which a clue must not give away */
-function nameWords(d: DistrictInfo) {
-  return `${d.name} ${d.hq ?? ""}`.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 4 && !/^(north|south|east|west|central|upper|lower|district|nagar|rural|urban|city)$/.test(w));
-}
-/** the clues for a district, in the order they are shown: one at the start, one more after each wrong guess */
-export function clues(d: DistrictInfo): { label: string; text: string }[] {
-  const c = d.census2011!, out: { label: string; text: string }[] = [];
-  out.push({ label: "People", text: `${n0(c.population)} people at the 2011 Census${d.areaKm2 ? `, on ${n0(d.areaKm2)} km²` : ""}${c.density ? ` (${n0(c.density)} per km²)` : ""}.` });
-  const lit = [`literacy ${c.literacy}%`];
-  if (typeof c.urbanPct === "number") lit.push(`${c.urbanPct}% live in towns`);
-  if (c.sexRatio) lit.push(`${c.sexRatio} women per 1,000 men`);
-  out.push({ label: "Census 2011", text: lit.join(", ") + "." });
-  const ec = d.economy, crops = ec?.mainCrops?.slice(0, 3) ?? [], inds = ec?.industries?.slice(0, 3) ?? [];
-  const rel = c.religion ? Object.entries(c.religion).filter(([k]) => !/other/i.test(k)).sort((a, b) => b[1] - a[1])[0] : undefined;
-  out.push({ label: "Economy", text: crops.length || inds.length ? [crops.length ? `Main crops: ${crops.join(", ")}` : "", inds.length ? `Industries: ${inds.join(", ")}` : ""].filter(Boolean).join(". ") + "."
-    : rel ? `Largest faith: ${rel[0]} (${rel[1]}%).` : `${c.stPct ?? 0}% Scheduled Tribes, ${c.scPct ?? 0}% Scheduled Castes.` });
-  out.push({ label: "State", text: `It is in ${stName(d.state)}.` });
-  const words = nameWords(d), note = (d.notes ?? []).find((n) => !words.some((w) => n.toLowerCase().includes(w)));
-  out.push({ label: "Known for", text: note ? note.charAt(0).toUpperCase() + note.slice(1) + "." : `Its headquarters town has ${(d.hq ?? d.name).replace(/[^A-Za-z]/g, "").length} letters.` });
-  const letters = d.name.replace(/[^A-Za-z]/g, "").length;
-  out.push({ label: "Name", text: `It starts with “${d.name.charAt(0)}” and has ${letters} letters.` });
-  return out;
-}
+const cluesOf = (d: DistrictInfo) => clues(d, stName);
 
 // ---------- saved progress (this browser only) ----------
 function loadSaved(): Saved {
@@ -92,19 +67,25 @@ function drawShape(cv: HTMLCanvasElement, d: DistrictInfo) {
 }
 
 /** a small map of India: each pixel knows its hex, so a tap picks the district under it */
+/** pixel -> hex lookups by canvas size, kept across guesses (building one runs cellAt for every pixel) */
+const cellCache = new Map<string, Int32Array>();
 class Mini {
   cv: HTMLCanvasElement; cell = new Int32Array(0); w = 0; h = 0;
-  constructor(cv: HTMLCanvasElement) { this.cv = cv; }
+  constructor(cv: HTMLCanvasElement) { this.cv = cv; cv.style.aspectRatio = `${MAP_W} / ${MAP_H}`; }
   layout() {
     const dpr = Math.min(2, window.devicePixelRatio || 1), cssW = this.cv.clientWidth || 260;
     const w = Math.round(cssW * dpr), h = Math.round(w * MAP_H / MAP_W);
-    if (w === this.w && h === this.h) return; this.w = w; this.h = h;
-    this.cv.width = w; this.cv.height = h; this.cv.style.height = Math.round(h / dpr) + "px";
+    if (w === this.w && h === this.h) return false; this.w = w; this.h = h;
+    this.cv.width = w; this.cv.height = h; // its CSS height follows from its aspect-ratio, so a resize never stretches it
+    const key = `${w}x${h}`, hit = cellCache.get(key);
+    if (hit) { this.cell = hit; return true; }
     this.cell = new Int32Array(w * h).fill(-1);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const [c, r] = cellAt(MAP_X0 + ((x + 0.5) / w) * MAP_W, MAP_Y0 + ((y + 0.5) / h) * MAP_H);
       if (inGrid(c, r)) { const i = r * COLS + c; if (stateIdx[i]) this.cell[y * w + x] = i; }
     }
+    cellCache.clear(); cellCache.set(key, this.cell); // one size at a time is enough
+    return true;
   }
   /** district id under a point in CSS pixels, or "" */
   at(px: number, py: number) {
@@ -136,18 +117,18 @@ const COL = { win: "#2e8b3e", near: "#d8b02a", mid: "#d9772b", far: "#b8332b", p
 
 // ---------- the dialog ----------
 let inited = false, mini: Mini | null = null, picked = "", today = 0, answer: DistrictInfo | null = null, rec: Day = { g: [] };
-let saved: Saved = { days: {} }, timer = 0;
+let saved: Saved = { days: {} }, timer = 0, ro: ResizeObserver | null = null;
 const byName = () => guessable().map((d) => ({ d, label: `${d.name}, ${stName(d.state)}`, key: `${d.name} ${stName(d.state)}`.toLowerCase() }));
 let names: ReturnType<typeof byName> = [];
 
 function init() {
   if (inited) return; inited = true;
   const m = $("quiz");
-  m.innerHTML = `<div class="mbox quiz-box" role="dialog" aria-modal="true" aria-labelledby="quizTitle"><div class="mh"><span id="quizTitle">Guess the district</span><button class="btn round x" aria-label="Close">✕</button></div><div class="mb" id="quizBody"></div></div>`;
+  m.innerHTML = `<div class="mbox quiz-box" role="dialog" aria-modal="true" aria-labelledby="quizTitle"><div class="mh"><span id="quizTitle">Guess the district</span><button class="btn round x" aria-label="Close">✕</button></div><div class="mb" id="quizBody"></div><div id="quizLive" class="sr" role="status" aria-live="polite"></div></div>`;
   m.addEventListener("click", (e) => { const t = e.target as HTMLElement; if (t === m || t.closest(".x")) close(); });
   dialogFocus(m);
 }
-function close() { $("quiz").hidden = true; clearInterval(timer); }
+function close() { $("quiz").hidden = true; clearInterval(timer); ro?.disconnect(); }
 
 export async function openQuiz() {
   init();
@@ -162,12 +143,13 @@ export async function openQuiz() {
   const n = want >= 1 && want <= today ? want : today;
   answer = answerFor(n, pool()); names = byName(); saved = loadSaved();
   rec = saved.days[n] ?? { g: [] }; saved.days[n] = rec; picked = "";
+  if (n !== today && !rec.done) rec.late = true; // an earlier day's puzzle, played late: kept out of the streak
   if (app.debug) Object.assign(window as unknown as Record<string, unknown>, { __quiz: { n, answer: answer.id, name: answer.name } });
   render(n);
 }
 
 function render(n: number) {
-  const a = answer!, body = $("quizBody"), cl = clues(a), wrong = rec.g.filter((id) => id !== a.id).length;
+  const a = answer!, body = $("quizBody"), cl = cluesOf(a), wrong = rec.g.filter((id) => id !== a.id).length;
   const shown = rec.done ? cl.length : Math.min(cl.length, 1 + wrong);
   const rows = rec.g.map((id, k) => {
     const d = districtById.get(id); if (!d) return "";
@@ -192,6 +174,8 @@ function render(n: number) {
   drawShape($("quizShape") as HTMLCanvasElement, a);
   mini = new Mini($("quizMap") as HTMLCanvasElement);
   paintMini();
+  // repaint at the new size when the window (and so the dialog) is resized
+  ro?.disconnect(); ro = new ResizeObserver(() => { if (mini?.cv.isConnected && mini.layout()) paintMini(); }); ro.observe(mini.cv);
   if (!rec.done) wireForm(n); else wireEnd(n);
 }
 
@@ -213,9 +197,9 @@ function wireForm(n: number) {
     const q = inp.value.trim().toLowerCase(); picked = ""; go.disabled = true;
     if (!q) { hide(); paintMini(); return; }
     hits = names.filter((x) => x.key.startsWith(q) || x.d.name.toLowerCase().startsWith(q)).concat(names.filter((x) => !x.key.startsWith(q) && !x.d.name.toLowerCase().startsWith(q) && x.key.includes(q))).slice(0, 7);
-    const exact = hits.filter((x) => x.d.name.toLowerCase() === q || x.label.toLowerCase() === q);
+    const exact = hits.filter((x) => (x.d.name.toLowerCase() === q || x.label.toLowerCase() === q) && !rec.g.includes(x.d.id));
     if (exact.length === 1) { picked = exact[0].d.id; go.disabled = false; }
-    sug.innerHTML = hits.map((x, k) => `<div role="option" id="quizOpt${k}" data-id="${esc(x.d.id)}"${rec.g.includes(x.d.id) ? ' aria-disabled="true"' : ""}>${esc(x.label)}${rec.g.includes(x.d.id) ? " <i>(guessed)</i>" : ""}</div>`).join("") || `<div class="none">No district by that name</div>`;
+    sug.innerHTML = hits.map((x, k) => `<div role="option" aria-selected="false" id="quizOpt${k}" data-id="${esc(x.d.id)}"${rec.g.includes(x.d.id) ? ' aria-disabled="true"' : ""}>${esc(x.label)}${rec.g.includes(x.d.id) ? " <i>(guessed)</i>" : ""}</div>`).join("") || `<div class="none">No district by that name</div>`;
     sug.hidden = false; inp.setAttribute("aria-expanded", "true"); active = -1; inp.removeAttribute("aria-activedescendant");
     paintMini();
   };
@@ -224,12 +208,13 @@ function wireForm(n: number) {
     const opts = Array.from(sug.querySelectorAll<HTMLElement>("[role=option]"));
     if ((e.key === "ArrowDown" || e.key === "ArrowUp") && opts.length) {
       e.preventDefault(); active = (active + (e.key === "ArrowDown" ? 1 : opts.length - 1)) % opts.length;
-      opts.forEach((o, k) => o.classList.toggle("on", k === active)); inp.setAttribute("aria-activedescendant", opts[active].id);
+      opts.forEach((o, k) => { o.classList.toggle("on", k === active); o.setAttribute("aria-selected", String(k === active)); }); inp.setAttribute("aria-activedescendant", opts[active].id);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (active >= 0 && opts[active]) setPick(opts[active].dataset.id!);
+      const ok = (o?: HTMLElement) => !!o && o.getAttribute("aria-disabled") !== "true";
+      if (active >= 0 && opts[active]) { if (ok(opts[active])) setPick(opts[active].dataset.id!); else say("Already guessed."); }
       else if (picked) guess(n);
-      else if (opts.length === 1) setPick(opts[0].dataset.id!);
+      else if (opts.length === 1 && ok(opts[0])) setPick(opts[0].dataset.id!);
     } else if (e.key === "Escape" && !sug.hidden) { e.preventDefault(); e.stopPropagation(); hide(); }
   });
   sug.addEventListener("click", (e) => { const o = (e.target as HTMLElement).closest<HTMLElement>("[role=option]"); if (o && o.getAttribute("aria-disabled") !== "true") { setPick(o.dataset.id!); inp.focus(); } });
@@ -244,8 +229,14 @@ function guess(n: number) {
   if (id === answer!.id) { rec.done = true; rec.won = true; }
   else if (rec.g.length >= MAX_GUESSES) { rec.done = true; rec.won = false; }
   save(saved); render(n);
+  // the dialog is redrawn, so tell screen readers what the guess gave
+  const d = districtById.get(id)!, a = answer!, b = bearing8(d, a), cl = cluesOf(a), wrong = rec.g.filter((x) => x !== a.id).length;
+  say(rec.won ? `Correct! ${a.name} in ${rec.g.length}.` : `${d.name}: ${n0(Math.max(1, km(d, a)))} km, go ${DIRS[b]}${d.state === a.state ? ", same state" : ""}.${rec.done ? ` Out of guesses. It was ${a.name}, ${stName(a.state)}.` : ` New clue, ${cl[Math.min(cl.length - 1, wrong)].label}: ${cl[Math.min(cl.length - 1, wrong)].text}`}`);
   const focusEl = rec.done ? document.querySelector<HTMLElement>("#quizShare") : $("quizIn"); focusEl?.focus({ preventScroll: true });
 }
+
+/** a polite announcement for screen readers (cleared first so the same words are read again) */
+function say(t: string) { const el = document.getElementById("quizLive"); if (!el) return; el.textContent = ""; setTimeout(() => { el.textContent = t; }, 50); }
 
 function shareText(n: number) {
   const a = answer!, sq = rec.g.map((id) => { const d = districtById.get(id); return d ? square(id === a.id ? 0 : km(d, a)) : ""; }).join("");
@@ -257,7 +248,7 @@ const fmtLeft = (ms: number) => { const m = Math.max(0, Math.ceil(ms / 60000)); 
 function endCard(n: number) {
   const a = answer!, st = stats(saved, today);
   return `<div class="qend ${rec.won ? "won" : "lost"}">
-    <p class="qres">${rec.won ? `Got it in ${rec.g.length}!` : "Out of guesses."} Today's district is <b>${esc(a.name)}</b>, ${esc(stName(a.state))}.</p>
+    <p class="qres">${rec.won ? `Got it in ${rec.g.length}!` : "Out of guesses."} ${n === today ? "Today's district" : `Puzzle #${n}`} is <b>${esc(a.name)}</b>, ${esc(stName(a.state))}.</p>
     <pre class="qshare" aria-label="Your result to share">${esc(shareText(n))}</pre>
     <div class="qbtns"><button class="btn go" id="quizShare">Share result</button><button class="btn" id="quizShow">Show ${esc(a.name)} on the map</button></div>
     <div class="qstats"><span><b>${st.played}</b>played</span><span><b>${st.played ? Math.round((st.won / st.played) * 100) : 0}%</b>won</span><span><b>${st.cur}</b>streak</span><span><b>${st.best}</b>best streak</span></div>
@@ -278,6 +269,13 @@ function wireEnd(n: number) {
     const sel = { kind: "district", id: answer!.id } as const; showLayerFor(sel); select(sel);
   });
   clearInterval(timer);
-  timer = window.setInterval(() => { const el = document.getElementById("quizNext"); if (!el || $("quiz").hidden) { clearInterval(timer); return; } el.textContent = fmtLeft(msToNext(Date.now())); }, 30_000);
+  timer = window.setInterval(() => {
+    const el = document.getElementById("quizNext"); if (!el || $("quiz").hidden) { clearInterval(timer); return; }
+    if (puzzleNo(Date.now()) === n) { el.textContent = fmtLeft(msToNext(Date.now())); return; }
+    // midnight IST passed with the dialog open: the next puzzle is out
+    clearInterval(timer);
+    const p = el.parentElement!; p.innerHTML = `A new district is ready. <button class="btn go" id="quizNew">Play it</button>`;
+    $("quizNew").addEventListener("click", () => void openQuiz()); say("A new district is ready.");
+  }, 30_000);
 }
 
