@@ -14,6 +14,7 @@ import { initMinimap, drawMinimap } from "./ui/minimap";
 import { initHistory } from "./ui/history";
 import { initCompare } from "./ui/compare";
 import { initIntro } from "./ui/intro";
+import { initHometown } from "./ui/hometown";
 import { initPedia } from "./ui/pedia";
 import { initRankings } from "./ui/rankings";
 import { readHash, writeHashSoon, applyHashAdvisor } from "./ui/hash";
@@ -162,6 +163,9 @@ async function openAdvisorsPanel(advisorId?: string) {
   catch (e) { console.error("advisors failed", e); report("advisors", e); toast("Advisors could not be opened."); }
 }
 document.getElementById("btnAdvisors")?.addEventListener("click", () => void openAdvisorsPanel());
+// daily district quiz (#100): its code, CSS and the detail fields it needs load on the first open; a link to /#quiz opens it
+const openQuiz = () => import("./ui/quiz").then((m) => m.openQuiz()).catch((e) => { console.error("quiz failed", e); report("data", e, { file: "quiz" }); toast("The quiz could not be opened. Check your connection, or reload the page."); });
+document.getElementById("btnQuiz")?.addEventListener("click", () => void openQuiz());
 // the open advisor rides along in the URL hash (#…&adv=economy) so a shared link reopens it
 window.addEventListener("open-advisor", (e) => void openAdvisorsPanel((e as CustomEvent<string>).detail));
 // only sent while an advisor is open (app.advisor), so the advisors' code is never downloaded just to close nothing
@@ -210,6 +214,7 @@ document.addEventListener("visibilitychange", () => (app.dirty = true));
 initHud({ zoomIn: () => zoomBy(1.8), zoomOut: () => zoomBy(1 / 1.8), home: () => { const s0 = app.s; homeView(); const t = { x: app.cx, y: app.cy, s: app.s }; app.s = s0; flyTo(t.x, t.y, t.s); } });
 initPanel();
 initSearch();
+initHometown();
 initMinimap(terrainLayer);
 initHistory();
 initCompare();
@@ -240,6 +245,8 @@ if (!hadHash) {
   if (!intro || intro.classList.contains("gone")) timer();
   else { const mo = new MutationObserver(() => { if (intro.classList.contains("gone")) { mo.disconnect(); timer(); } }); mo.observe(intro, { attributes: true, attributeFilter: ["class"] }); }
 }
+if (/^#quiz\b/.test(location.hash)) void openQuiz();
+window.addEventListener("hashchange", () => { if (/^#quiz\b/.test(location.hash)) void openQuiz(); });
 let prevLens = "terrain";
 window.addEventListener("keydown", (e) => {
   const tgt = e.target as HTMLElement;

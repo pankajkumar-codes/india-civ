@@ -6,19 +6,30 @@ import { clampView } from "../view";
 import { YEAR_MIN, YEAR_MAX } from "./history";
 
 let timer = 0, applying = false;
+/** True while a link's state is being applied (at boot or pasted into the open tab): visit counts skip it (#94). */
+export const applyingLink = () => applying;
 export function writeHashSoon() {
   if (applying) return;
   clearTimeout(timer);
-  timer = window.setTimeout(() => {
-    const p = new URLSearchParams();
-    p.set("x", app.cx.toFixed(1)); p.set("y", app.cy.toFixed(1)); p.set("z", app.s.toFixed(4));
-    if (app.lens !== "terrain") p.set("lens", app.lens);
-    if (app.lens.startsWith("elhist") && app.elYear !== 9999) p.set("ey", String(app.elYear));
-    if (app.mode !== "map") { p.set("mode", app.mode); p.set("year", String(app.year)); }
-    if (app.selection) p.set("sel", `${app.selection.kind}:${app.selection.id}`);
-    if (app.advisor !== null) p.set("adv", app.advisor || "council");
-    history.replaceState(null, "", "#" + p.toString());
-  }, 250);
+  timer = window.setTimeout(writeHashNow, 250);
+}
+/** Write the hash at once (and drop a pending write), so a link copied right after picking a place names that place (#97). */
+export function writeHashNow() {
+  clearTimeout(timer);
+  if (applying) return;
+  // a sandboxed srcdoc frame (the single-file build inside a chat) refuses replaceState: never let that stop the caller
+  try { history.replaceState(null, "", viewHash()); } catch { /* the view code is built from state instead */ }
+}
+/** "#x=…" for the current camera, lens, mode, year, selection and advisor. */
+export function viewHash(): string {
+  const p = new URLSearchParams();
+  p.set("x", app.cx.toFixed(1)); p.set("y", app.cy.toFixed(1)); p.set("z", app.s.toFixed(4));
+  if (app.lens !== "terrain") p.set("lens", app.lens);
+  if (app.lens.startsWith("elhist") && app.elYear !== 9999) p.set("ey", String(app.elYear));
+  if (app.mode !== "map") { p.set("mode", app.mode); p.set("year", String(app.year)); }
+  if (app.selection) p.set("sel", `${app.selection.kind}:${app.selection.id}`);
+  if (app.advisor !== null) p.set("adv", app.advisor || "council");
+  return "#" + p.toString();
 }
 /** advisor named in the hash ("" = the council list), or null */
 export function hashAdvisor(): string | null {

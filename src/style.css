@@ -35,11 +35,23 @@ button { font: inherit; color: inherit; }
 .stat b { font-family: var(--serif); color: var(--gold2); font-size: 14px; }
 .stat .lbl { color: #b9b09a; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
 .stat.cnt .lbl { display: none; } /* the India-wide counts show icon + number only: there is no room for their names, which the tooltip and screen-reader label give (#81) */
-.search { position: relative; width: clamp(190px, 21vw, 300px); flex: none; }
+.search { position: relative; width: clamp(190px, 18vw, 300px); flex: none; }
 #search { width: 100%; padding: 8px 12px 8px 30px; border-radius: 18px; border: 1px solid var(--bronze); background: rgba(5,10,20,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Ccircle cx='6' cy='6' r='4.5' fill='none' stroke='%23e8c36a' stroke-width='1.6'/%3E%3Cpath d='M9.5 9.5L13 13' stroke='%23e8c36a' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat 10px center; color: var(--parch); font-size: 14px; outline: none; }
 #search:focus { border-color: var(--gold2); box-shadow: 0 0 0 2px rgba(232,195,106,.25); }
 #results { position: absolute; top: 40px; left: 0; right: 0; background: var(--parch); color: var(--ink); border: 1px solid var(--bronze); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); overflow: hidden; display: none; max-height: 60vh; overflow-y: auto; }
 #results.open { display: block; }
+/* "Where are you from?" (#96): a small floating prompt under the top bar, not a dialog */
+#hometown { position: absolute; z-index: 12; top: calc(var(--tb-h, 52px) + 16px); left: 50%; transform: translateX(-50%); width: min(400px, calc(100% - 24px)); padding: 10px 12px 12px; border: 1px solid var(--bronze); border-radius: 12px; background: linear-gradient(#1a2b48f2, #0d1626f5); box-shadow: 0 10px 30px rgba(0,0,0,.6); color: var(--parch); }
+#hometown[hidden] { display: none; }
+/* with a place's side panel open (wider than a phone), the prompt centres in the map area left of it, so it never covers it */
+@media (min-width: 641px) { #app:has(> #panel:not([hidden])) > #hometown { left: calc((100% - 394px) / 2); width: min(400px, calc(100% - 394px - 24px)); } }
+/* from 901 px the Layers button moves to the panel's left edge (#layersWrap below), so leave room for it too */
+@media (min-width: 901px) { #app:has(> #panel:not([hidden])) > #hometown { left: calc((100% - 484px) / 2); width: min(400px, calc(100% - 484px - 24px)); } }
+#hometown label { display: flex; align-items: center; gap: 7px; font-family: var(--serif); font-size: 16px; color: var(--gold); margin: 0 0 7px 2px; }
+#hometown .ht-row { display: flex; gap: 6px; align-items: center; }
+#htInput { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bronze); background: #fffaf0; color: var(--ink); font-size: 15px; }
+#htList { display: none; margin-top: 6px; background: var(--parch); color: var(--ink); border: 1px solid var(--bronze); border-radius: 8px; overflow: hidden; max-height: 50vh; overflow-y: auto; }
+#htList.open { display: block; }
 .res { display: flex; align-items: center; gap: 8px; padding: 7px 10px; cursor: pointer; border-bottom: 1px solid rgba(90,70,48,.15); }
 .res:last-child { border-bottom: 0; }
 .res.active, .res:hover { background: #e2cf9e; }
@@ -88,11 +100,13 @@ button { font: inherit; color: inherit; }
   animation: slidein .22s ease-out;
 }
 @keyframes slidein { from { transform: translateX(30px); opacity: 0; } }
-#panel .ph { background: linear-gradient(#1e3152, #111d33); color: var(--parch); padding: 12px 40px 10px 14px; border-bottom: 2px solid var(--bronze); position: relative; flex: none; }
+#panel .ph { background: linear-gradient(#1e3152, #111d33); color: var(--parch); padding: 12px 74px 10px 14px; border-bottom: 2px solid var(--bronze); position: relative; flex: none; }
 #panel .ph h2 { margin: 0; font-family: var(--serif); font-size: 23px; color: var(--gold2); letter-spacing: .03em; display: flex; align-items: center; gap: 8px; }
 #panel .ph .epi { font-family: var(--serif); font-style: italic; color: #d9c9a0; margin-top: 2px; font-size: 14px; }
 #panel .ph .meta { font-size: 12px; color: #b9b09a; margin-top: 4px; }
 #panel .close { position: absolute; right: 8px; top: 8px; background: none; border: 1px solid rgba(232,195,106,.5); color: var(--gold); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+#panel .pshare { position: absolute; right: 42px; top: 8px; background: none; border: 1px solid rgba(232,195,106,.5); color: var(--gold); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 15px; line-height: 1; }
+#panel .pshare:hover, #panel .close:hover { background: rgba(232,195,106,.15); }
 #panel .pb { padding: 12px 14px 18px; overflow-y: auto; flex: 1; }
 #panel h3 { font-family: var(--serif); font-size: 14px; text-transform: uppercase; letter-spacing: .1em; color: #6a4a22; margin: 14px 0 6px; border-bottom: 1px solid rgba(106,74,34,.3); padding-bottom: 3px; }
 #panel h3:first-child { margin-top: 0; }
@@ -202,6 +216,7 @@ button.yield.on { background: #fff8e4; border-color: #b8923f; box-shadow: 0 0 0 
 .card .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0 4px; }
 .card .tile { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 6px 10px; border-radius: 10px; border: 1px solid rgba(176,141,87,.55); background: rgba(20,34,56,.85); color: #eadfc2; font: inherit; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
 .card .tile:hover, .card .tile:focus-visible { background: rgba(48,62,86,.95); border-color: var(--gold); transform: translateY(-1px); }
+.card .tile .ti svg { width: 17px; height: 22px; vertical-align: middle; }
 .card .tile .ti { font-size: 22px; line-height: 28px; height: 28px; color: var(--gold); font-weight: bold; }
 .card .tile .tt { font-family: var(--serif); font-size: 14px; line-height: 1.2; color: var(--gold2); }
 .card .tile .ts { font-size: 11.5px; line-height: 1.25; color: #a99f88; }
@@ -450,6 +465,8 @@ kbd { background: #fff; border: 1px solid #b8a77a; border-bottom-width: 2px; bor
 .sh-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .sh-row input { flex: 1; min-width: 200px; padding: 6px 9px; border-radius: 6px; border: 1px solid var(--bronze); font-size: 12.5px; background: #fffaf0; }
 .sh-row .pbtn { margin: 0; text-decoration: none; }
+.sh-apps { margin-top: 6px; }
+.sh-apps .pbtn { display: inline-flex; align-items: center; gap: 5px; }
 .sh-img { display: block; max-width: 100%; margin-top: 10px; border: 2px solid var(--bronze); border-radius: 6px; }
 #toast { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); z-index: 40; background: rgba(13,22,38,.95); color: var(--gold2); border: 1px solid var(--gold); border-radius: 10px; padding: 8px 16px; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
 
@@ -472,9 +489,10 @@ kbd { background: #fff; border: 1px solid #b8a77a; border-bottom-width: 2px; bor
 /* laptops (#98): there is no room for labels beside the icons, so each top-bar button shows its icon over a
    short label; the search box gives up a little width for them. Up to 2099 px, so that wider screens, where the chips
    also show their names, still have room for all of them. From 1000 px: narrower screens keep icons only, so the
-   India-wide chips still fit. Not on touch screens (tablets): their buttons keep 44 px icon targets */
+   India-wide chips still fit. Not on touch screens (tablets): they keep icon-only buttons (Share and Help 44 px) */
 @media (min-width: 1000px) and (max-width: 2099px) {
-  html:not(.touch) .search { width: clamp(170px, 16vw, 260px); }
+  html:not(.touch) .search { width: clamp(160px, 12vw, 260px); }
+  html:not(.touch) #topbar { gap: 10px; }
   html:not(.touch) #topbar > .top-actions { gap: 3px; }
   html:not(.touch) #topbar > .top-actions .btn:not(#btnLayersM) { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 46px; height: 42px; padding: 2px 4px; line-height: 1; font-size: 15px; border-radius: 8px; }
   html:not(.touch) #topbar > .top-actions .btn .tl, html:not(.touch) #topbar > .top-actions .btn.round .tl { display: block; font-size: 10px; letter-spacing: .01em; white-space: nowrap; font-weight: normal; }
@@ -538,6 +556,8 @@ html.touch button, html.touch .qbtn, html.touch .res, html.touch [role="button"]
 html.touch .qbtn { min-height: 44px; }
 html.touch .btn.round { width: 44px; height: 44px; }
 html.touch #panel .close { width: 44px; height: 44px; top: 6px; right: 6px; font-size: 20px; }
+html.touch #panel .pshare { width: 44px; height: 44px; top: 6px; right: 56px; font-size: 19px; }
+html.touch #panel .ph { padding-right: 106px; }
 html.touch .adv-x, html.touch .adv-back { width: 44px; height: 44px; }
 html.touch .adv-x { margin-top: -22px; right: 6px; }
 html.touch .adv-h { padding-right: 56px; }
@@ -583,6 +603,9 @@ html.phone .mh::before, html.phone #panel .ph::before, html.phone .sh-h::before,
   html.phone.searching #search { flex: 1; min-width: 0; height: 44px; font-size: 16px; padding: 8px 12px 8px 32px; }
   html.phone.searching #btnSearchClose { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; }
   html.phone #results { position: fixed; top: var(--tb-h, 54px); left: 0; right: 0; max-height: calc(100vh - var(--tb-h, 54px) - 40px); max-height: calc(100dvh - var(--tb-h, 54px) - 40px); border-radius: 0 0 12px 12px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; z-index: 30; }
+  html.phone #hometown { top: calc(var(--tb-h, 54px) + 10px); }
+  html.phone #htInput { font-size: 16px; min-height: 44px; }
+  html.phone #hometown .x { width: 44px; height: 44px; }
   html.phone .res { min-height: 48px; font-size: 15px; padding: 8px 12px; }
   html.phone .res .sub { font-size: 12.5px; max-width: 48%; }
   html.phone #toast { top: calc(var(--tb-h, 54px) + 8px); max-width: calc(100% - 24px); text-align: center; }
@@ -645,7 +668,7 @@ html.phone .mh::before, html.phone #panel .ph::before, html.phone .sh-h::before,
   html.phone #panel.full { max-height: 85vh; max-height: 85dvh; }
   html.phone #panel .ph { padding-top: 18px; touch-action: none; }
   html.phone #panel .ph h2 { font-size: 20px; }
-  html.phone #panel .close { top: 12px; }
+  html.phone #panel .close, html.phone #panel .pshare { top: 12px; }
   html.phone #panel .pb { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
   html.phone #panel .tabs { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
   html.phone #panel .tab { flex: none; }

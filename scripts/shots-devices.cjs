@@ -8,6 +8,18 @@ const only = process.argv.slice(3);
 const GPU_NOISE = /GL Driver Message/;
 const url = process.env.SHOT_URL || "file://" + path.join(__dirname, "../dist/index.html");
 
+// SHOT_SERVE=http://localhost:4180/ with SHOT_URL=https://indiaciv.3yp.workers.dev/ serves a local web build under the
+// live address, so links and picture captions in screenshots show the real address. Counts and reports are answered here.
+async function serveLocal(target) {
+  await target.route("**/*", async (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname === "/e" || u.pathname === "/log") return r.fulfill({ status: 204 });
+    if (!process.env.SHOT_SERVE || !r.request().url().startsWith(url.replace(/#.*$/, ""))) return r.continue();
+    const res = await fetch(new URL(u.pathname + u.search, process.env.SHOT_SERVE));
+    return r.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) });
+  });
+}
+
 const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
 const DEVICE = {
   desktop: DESKTOP,
@@ -61,11 +73,12 @@ const per = {
   land: ["map", "tap-city", "history", "menu"],
   pixel7: ["map", "district", "3d", "lens-picker"],
   se: ["map", "city", "3d", "history", "menu"],
-  iphone14: ["intro", "map", "city", "district", "3d", "3d-lenses", "history", "history-open", "advisors", "advisor-econ", "almanac", "compare", "rankings", "pedia", "share", "search", "menu", "layers-panel", "legend", "lens-picker", "gdp", "pop-history"],
+  iphone14: ["intro", "hometown", "map", "city", "district", "3d", "3d-lenses", "history", "history-open", "advisors", "advisor-econ", "almanac", "compare", "rankings", "pedia", "share", "search", "menu", "layers-panel", "legend", "lens-picker", "gdp", "pop-history"],
 };
 const STATE = {
   map: { hash: "" },
   intro: { hash: "", intro: true }, // the opening card with its Start-here tiles (#95)
+  hometown: { hash: "", hometown: true, act: async (p) => { await p.click("#htInput"); await p.keyboard.type("pune"); await p.waitForTimeout(300); } }, // #96
   city: { hash: "#x=-440&y=900&z=2.5&sel=city:bengaluru" },
   // city labels are drawn on the canvas, so there is nothing to tap by selector: open the same panel through the URL
   "tap-city": { hash: "#x=-440&y=900&z=2.5&sel=city:bengaluru" },
@@ -80,7 +93,7 @@ const STATE = {
   compare: { hash: INDIA, act: (p) => tool(p, "btnCompare") },
   rankings: { hash: INDIA, act: (p) => tool(p, "btnRank") },
   pedia: { hash: INDIA, act: (p) => tool(p, "btnPedia") },
-  share: { hash: INDIA, act: (p) => tool(p, "btnShare") },
+  share: { hash: INDIA, act: async (p) => { await tool(p, "btnShare"); await p.click("#shSnap"); await p.waitForSelector("#share .sh-img"); await p.evaluate(async () => { const i = document.querySelector("#share .sh-img"); await i.decode(); i.scrollIntoView({ block: "end" }); }); } }, // scrolled to the picture's two-line phone caption (#97)
   search: { hash: INDIA, act: async (p) => { await tool(p, "btnSearch"); await p.keyboard.type("pun"); } },
   menu: { hash: INDIA, act: (p) => p.click("#btnMenu") },
   "layers-panel": { hash: INDIA, act: (p) => p.click("#btnLayers") },
@@ -106,12 +119,18 @@ for (const [dev, states] of Object.entries(per)) for (const s of states) views.p
   for (const v of views) {
     if (only.length && !only.some((o) => v.name.includes(o))) continue;
     const ctx = await browser.newContext(v.dev || DESKTOP);
+    if (url.startsWith("http")) await serveLocal(ctx);
     const page = await ctx.newPage();
     page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !GPU_NOISE.test(m.text())) errors.push(`${v.name}: ${m.text()}`); });
     page.on("pageerror", (e) => errors.push(`${v.name}: PAGEERROR ${e.message}`));
     await page.goto(url + (v.query || "") + v.hash); // ?debug exposes window.__hooks (3D fly-to)
     try {
-      if (!v.hash && !v.intro) { await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 }); }
+      if (!v.hash && !v.intro) {
+        await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 });
+        // "Where are you from?" (#96) shows after Explore and has its own shot; every other view closes it
+        await page.waitForSelector("#hometown:not([hidden])", { timeout: 5000 }).catch(() => { throw new Error("the Where are you from? prompt did not show after Explore"); });
+        if (!v.hometown) await page.click("#htClose");
+      }
       await page.waitForTimeout(2500);
       await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => { throw new Error("loading screen still up"); });
       await page.waitForTimeout(300);

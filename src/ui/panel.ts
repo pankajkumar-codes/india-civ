@@ -42,6 +42,7 @@ export function initPanel() {
   panel().addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
     if (t.closest(".close")) { select(null); return; }
+    if (t.closest(".pshare")) { document.getElementById("btnShare")?.click(); return; } // Share writes the address at once, so it names this place (#97)
     const yb = t.closest<HTMLElement>("[data-yield]"); if (yb && app.selection?.kind === "city") {
       const k = yb.dataset.yield as YKey, id = app.selection.id;
       openYield = openYield && openYield.city === id && openYield.k === k ? null : { city: id, k }; render();
@@ -139,7 +140,7 @@ function selPos(sel: NonNullable<Selection>): [number, number] | null {
 }
 
 function header(title: string, epi?: string, meta?: string, icon?: string) {
-  return `<div class="ph"><h2>${icon ? `<img src="${icon}" width="26" height="26" alt="">` : ""}${esc(title)}</h2>${epi ? `<div class="epi">${esc(epi)}</div>` : ""}${meta ? `<div class="meta">${meta}</div>` : ""}<button class="close" title="Close (Esc)" aria-label="Close">✕</button></div>`;
+  return `<div class="ph"><h2>${icon ? `<img src="${icon}" width="26" height="26" alt="">` : ""}${esc(title)}</h2>${epi ? `<div class="epi">${esc(epi)}</div>` : ""}${meta ? `<div class="meta">${meta}</div>` : ""}<button class="pshare" data-track="panel-share" title="Share this place" aria-label="Share ${esc(title)}">⤴&#xFE0E;</button><button class="close" title="Close (Esc)" aria-label="Close">✕</button></div>`;
 }
 const kv = (rows: [string, string][]) => `<dl class="kv">${rows.filter((r) => r[1] && r[1] !== "—").map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
 const bars = (rows: { label: string; v: number; color?: string }[], unit = "%", max?: number) => {

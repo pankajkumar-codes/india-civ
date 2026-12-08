@@ -71,6 +71,13 @@ function build() {
   for (const l of LENSES) add({ name: l.name, sub: `Lens · ${l.group} · ${l.level}`, icon: lensIcon(l.stops), sel: null, rank: 1.8, act: () => setLens(l.id) });
   for (const p of nature.passes) add({ name: p.name, sub: `Pass · ${p.elevationM.toLocaleString()} m`, icon: ic("pass", "#8a7258"), sel: { kind: "peak", id: p.name }, rank: 1.2 });
 }
+/** the best matches for q among places a visitor can be from: cities, districts, states and union territories (#96) */
+export function findPlaces(q: string, n = 6): { name: string; sub: string; icon: () => string; sel: Selection }[] {
+  const nq = norm(q).trim(); if (!nq) return [];
+  return items.filter((it) => it.sel && (it.sel.kind === "city" || it.sel.kind === "district" || it.sel.kind === "state"))
+    .map((it) => ({ it, s: score(it, nq) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, n)
+    .map(({ it }) => ({ name: it.name, sub: it.sub, icon: () => (typeof it.icon === "function" ? it.icon() : it.icon), sel: it.sel }));
+}
 function score(it: Item, q: string): number {
   const n = it.norm;
   // "pune dis…" still finds "Pune district": the shown name, typed past its own name

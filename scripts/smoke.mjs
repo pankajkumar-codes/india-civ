@@ -1,9 +1,11 @@
-// CI smoke test: serve dist-web, open the site in headless Chromium at desktop and phone sizes and check that the main
-// flows load and work without page errors (see README, "Continuous integration"). Usage: npm run build:web && node scripts/smoke.mjs
+// CI smoke test: serve dist-web (and load the single-file dist/index.html in a sandboxed frame), open the site in headless Chromium at desktop and phone sizes and check that the main
+// flows load and work without page errors (see README, "Continuous integration"). Usage: npm run build:web && npm run build && node scripts/smoke.mjs
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 
+// the single-file build is checked in a sandboxed frame (#97): stop now, not minutes in, if it hasn't been built
+if (!existsSync("dist/index.html")) { console.error("dist/index.html is missing: run npm run build before the smoke test"); process.exit(1); }
 const server = await preview({ build: { outDir: "dist-web" }, preview: { port: 4173, strictPort: true } });
 const url = "http://localhost:4173/";
 const errors = [];
@@ -32,6 +34,10 @@ try {
     // failure reports to /log (src/core/report.ts); the preview server has no /log, so answer them here
     const reports = [];
     await page.route("**/log", (r) => { try { reports.push(JSON.parse(r.request().postData() || "null")); } catch { reports.push(null); } return r.fulfill({ status: 204 }); });
+    // visit and feature counts to /e (src/core/track.ts, #94); answered here too
+    const counts = [];
+    await page.route("**/e", (r) => { try { counts.push(JSON.parse(r.request().postData() || "null")); } catch { counts.push(null); } return r.fulfill({ status: 204 }); });
+    const counted = () => counts.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
     // Any console error fails the run. The site loads nothing external at runtime today; if that
     // changes, list known-harmless messages here with a comment saying why.
     const IGNORE = [];
@@ -268,6 +274,29 @@ try {
         await page.tap("#panel .close").catch(() => {}); await page.waitForTimeout(400);
         check(selOn && !(await selShown()), `${vp.name}: a selected place is named in 3D, and the name goes with the selection`);
       }
+    }
+    // visit counts (#94): the page view is sent at once; features opened so far go when the tab is hidden, each once
+    await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+    for (let k = 0; k < 60 && !counted().some((e) => e === "time" || e === "time:loading"); k++) await page.waitForTimeout(50);
+    const evs = counted();
+    check(evs[0] === "view:home" && evs.includes("explore") && evs.includes("time") && counts[0]?.dev === (vp.isMobile ? "phone" : "desktop") && /^[a-z0-9]{8,32}$/.test(counts[0]?.visit ?? ""),
+      `${vp.name}: visit counted (view, Explore, time on page; ${evs.join(", ")}; dev ${counts[0]?.dev})`);
+    check(new Set(evs).size === evs.length, `${vp.name}: each event counted once per page load`);
+    check(["chip:gold", "open:gdp", "search"].every((k) => evs.includes(k)), `${vp.name}: Gold chip, GDP dialog and a search pick (Enter) are counted (${evs.filter((k) => /chip:gold|open:gdp|search/.test(k)).join(", ")})`);
+    const sentText = JSON.stringify(counts).toLowerCase();
+    check(!/mumbai|pune|shaniwar/.test(sentText), `${vp.name}: nothing typed into search is sent with the counts`);
+    if (!vp.isMobile) {
+      // #count=off: that browser sends no counts at all (the owner's own visits)
+      const quiet = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+      const qp = await quiet.newPage(); let sent = 0;
+      await quiet.route("**/e", (r) => { sent++; return r.fulfill({ status: 204 }); });
+      await quiet.route("**/log", (r) => r.fulfill({ status: 204 }));
+      await qp.goto(url + "#count=off", { waitUntil: "load" });
+      await qp.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+      await qp.evaluate(() => dispatchEvent(new Event("pagehide"))); await qp.waitForTimeout(300);
+      await qp.goto(url, { waitUntil: "load" }); await qp.waitForTimeout(500);
+      check(sent === 0, `${vp.name}: #count=off stops this browser sending counts, also on later visits (${sent} sent)`);
+      await quiet.close();
     }
     if (!vp.isMobile) {
       // failure reporting (#37): a normal visit sends nothing; an uncaught error is sent to /log once, with no query string
@@ -643,6 +672,8 @@ try {
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(`[${vp.name} intro tiles] ${e.message}`));
     await page.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const tileSends = [];
+    await page.route("**/e", (r) => { try { tileSends.push(JSON.parse(r.request().postData() || "null")); } catch { tileSends.push(null); } return r.fulfill({ status: 204 }); });
     const fresh = async () => {
       await page.goto("about:blank"); await page.goto(url, { waitUntil: "load" });
       const up = await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).then(() => true, () => false);
@@ -656,7 +687,7 @@ try {
       ls2024: () => location.hash.includes("lens=ls2024"),
       taj3d: () => document.body.classList.contains("v3d") && location.hash.includes("sel=wonder%3Ataj-mahal"),
       gdp: () => !document.getElementById("gdp").hidden,
-      find: () => document.activeElement?.id === "search",
+      find: () => document.activeElement?.id === "htInput" && !document.getElementById("hometown").hidden, // "Where are you from?" (#96)
     };
     for (const [tile, fn] of Object.entries(opened)) {
       if (tile === "taj3d" && !webgl) { console.log(`SKIP ${vp.name} Taj tile: this browser has no WebGL`); continue; }
@@ -667,6 +698,14 @@ try {
       const year = tile === "history" ? await page.waitForFunction(() => /BCE/.test(document.getElementById("tlYear").textContent) && document.getElementById("tlYear").textContent, null, { timeout: 5_000 }).then((h) => h.jsonValue(), () => "") : "";
       const ok = await page.waitForFunction(fn, null, { timeout: tile === "taj3d" ? 30_000 : 10_000, polling: 100 }).then(() => true, () => false);
       check(ok && await introGone() && (tile !== "history" || parseInt(year, 10) >= 2400), `${vp.name}: the "${tile}" Start-here tile opens its view and closes the intro (${ok}${year ? `, starts at ${year}` : ""}, #95)`);
+      if (tile === "gdp") {
+        // visit counts (#94): the tile is counted, the Gold chip it clicks for the visitor is not
+        tileSends.length = 0; await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+        const sentEvs = () => tileSends.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
+        for (let k = 0; k < 60 && !sentEvs().some((e) => e.startsWith("time")); k++) await page.waitForTimeout(50);
+        const tev = sentEvs();
+        check(tev.includes("click:start-gdp") && tev.includes("open:gdp") && !tev.includes("chip:gold"), `${vp.name}: the GDP tile counts as the tile and the GDP dialog, not a Gold chip click (${tev.join(", ")}, #94)`);
+      }
     }
     if (!vp.hasTouch) {
       // keyboard: the card has focus, the first Tab reaches a tile, and Escape closes it, leaving the map as it was
@@ -696,6 +735,15 @@ try {
       await page.keyboard.press("Escape"); await page.waitForTimeout(100);
       const g3 = await page.evaluate(() => document.activeElement?.dataset?.stat ?? "");
       check(g1 && g2 && await introGone() && g3 === "gold", `keyboard: Enter on the GDP tile opens GDP growth and nothing else, and Escape gives focus to the Gold chip (${JSON.stringify({ g1, g2, g3 })}, #95)`);
+      // visit counts (#94): a chip opened with Enter on a fresh page is counted (hud.ts opens it in keydown, no click)
+      await fresh();
+      await page.keyboard.press("Escape"); await page.waitForTimeout(100);
+      await page.focus("[data-stat=pop]"); await page.keyboard.press("Enter"); await page.waitForTimeout(200);
+      await page.keyboard.press("Escape");
+      tileSends.length = 0; await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+      const kev = () => tileSends.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
+      for (let k = 0; k < 60 && !kev().some((e) => e.startsWith("time")); k++) await page.waitForTimeout(50);
+      check(kev().includes("chip:pop"), `keyboard: a chip opened with Enter is counted (${kev().join(", ")}, #94)`);
       // "/" on the card opens search, as its hint says
       await fresh();
       await page.keyboard.press("/");
@@ -705,10 +753,115 @@ try {
     await ctx.close();
   }
 
+  // sharing (#97): a panel's Share button opens the dialog for that place; WhatsApp, X and LinkedIn links carry the view
+  // and their own utm_source; the copied link drops the visitor's own tag; a picture of a narrow window still fits its caption
+  for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+    await ctx.route("**/e", (r) => r.fulfill({ status: 204 })); await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
+    // a stand-in share sheet records what it was given; window.__shareError makes it fail with that error name
+    await ctx.addInitScript(() => {
+      window.__shared = null;
+      navigator.share = async (d) => {
+        window.__shared = { url: d.url, text: d.text, files: d.files?.length ?? 0, types: (d.files ?? []).map((f) => f.type) };
+        if (window.__shareError) { const e = new Error("stub"); e.name = window.__shareError; throw e; }
+      };
+      navigator.canShare = (d) => !d?.files || d.files.every((f) => f.type === "image/png");
+    });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[${vp.name} share] ${e.message}`));
+    await page.goto(url + "?utm_source=linkedin#sel=city:mumbai", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await page.waitForSelector("#panel:not([hidden]) .pshare", { timeout: 30_000 });
+    await (vp.hasTouch ? page.tap("#panel .pshare") : page.click("#panel .pshare"));
+    await page.waitForSelector("#share:not([hidden]) .sh-apps a", { timeout: 5_000 }).catch(() => {});
+    const sh = await page.evaluate(() => ({
+      apps: Object.fromEntries([...document.querySelectorAll("#share .sh-apps a")].map((a) => [a.id, decodeURIComponent(a.getAttribute("href"))])),
+      blank: [...document.querySelectorAll("#share .sh-apps a")].every((a) => a.target === "_blank" && /noopener/.test(a.rel)),
+      link: document.getElementById("shareUrl")?.value ?? "",
+    }));
+    const tagged = (id, src) => (sh.apps[id] ?? "").includes(`utm_source=${src}#`) && (sh.apps[id] ?? "").includes("sel=city%3Amumbai");
+    check(tagged("sh-whatsapp", "whatsapp") && /^https:\/\/wa\.me\/\?text=Mumbai on indiaciv/.test(sh.apps["sh-whatsapp"]) && tagged("sh-x", "x") && tagged("sh-linkedin", "linkedin") && sh.blank,
+      `${vp.name}: a panel's Share opens WhatsApp, X and LinkedIn links to that place, each with its own tag (${JSON.stringify(sh.apps).slice(0, 220)}, #97)`);
+    check(!sh.link.includes("utm_source") && sh.link.includes("sel=city%3Amumbai"), `${vp.name}: the copied link names the place and drops the visitor's own tag (${sh.link}, #97)`);
+    await page.click("#shSnap");
+    await page.waitForSelector("#share .sh-img", { timeout: 10_000 }).catch(() => {});
+    const pic = await page.evaluate(async () => {
+      const img = document.querySelector("#share .sh-img"); if (!img) return null;
+      await img.decode().catch(() => {});
+      const map = document.getElementById("map");
+      return { extra: img.naturalHeight - map.height, w: img.naturalWidth, mapW: map.width, dpr: devicePixelRatio };
+    });
+    // the caption bar is one line (34 px) when it fits and two (54 px) on a narrow phone picture, so the address never overlaps the credits
+    const want = vp.isMobile ? 54 : 34;
+    check(!!pic && pic.w === pic.mapW && Math.abs(pic.extra - want * pic.dpr) <= 1, `${vp.name}: the picture has a ${want} px caption bar with the address (${JSON.stringify(pic)}, #97)`);
+    if (!vp.isMobile) {
+      // the stubbed share sheet: Share… sends the tagged link, Share picture sends one PNG, cancelling shows no message
+      const shared = async (sel) => {
+        await page.evaluate(() => { window.__shared = null; const t = document.getElementById("toast"); t.hidden = true; t.textContent = ""; });
+        await page.click(sel);
+        await page.waitForFunction(() => window.__shared !== null, null, { timeout: 3_000 }).catch(() => {});
+        return page.evaluate(() => window.__shared);
+      };
+      const toastText = () => page.evaluate(() => { const t = document.getElementById("toast"); return t.hidden ? "" : t.textContent; });
+      const nat = await shared("#shNative");
+      check(!!nat && nat.url.includes("utm_source=share#") && nat.url.includes("sel=city%3Amumbai") && nat.files === 0,
+        `desktop: Share… hands the share sheet the place's link tagged utm_source=share (${JSON.stringify(nat)}, #97)`);
+      const pi = await shared("#shSharePic");
+      check(!!pi && pi.files === 1 && pi.types[0] === "image/png", `desktop: Share picture hands the share sheet one PNG (${JSON.stringify(pi)}, #97)`);
+      await page.evaluate(() => { window.__shareError = "AbortError"; });
+      await shared("#shNative"); await page.waitForTimeout(200);
+      const t1 = await toastText();
+      await page.evaluate(() => { window.__shareError = "NotAllowedError"; });
+      await shared("#shNative"); await page.waitForTimeout(200);
+      const t2 = await toastText();
+      check(!/Sharing didn't work/.test(t1) && /Sharing didn't work/.test(t2), `desktop: cancelling the share sheet says nothing, a failure says so ("${t1}" / "${t2}", #97)`);
+      // picking another place and sharing at once shares that place, not the one before (the address is written at once)
+      await page.click("#share .x");
+      await page.click('#panel .ph a[data-sel^="state:"]');
+      await page.waitForFunction(() => /Maharashtra/.test(document.querySelector("#panel .ph h2")?.textContent ?? ""), null, { timeout: 5_000 }).catch(() => {});
+      await page.click("#panel .pshare");
+      const now = await page.evaluate(() => ({ link: document.getElementById("shareUrl")?.value ?? "", wa: decodeURIComponent(document.getElementById("sh-whatsapp")?.getAttribute("href") ?? "") }));
+      check(now.link.includes("sel=state%3AMH") && now.wa.includes("sel=state%3AMH") && /Maharashtra on indiaciv/.test(now.wa),
+        `desktop: sharing right after picking another place shares that place (${now.link}, #97)`);
+    }
+    await ctx.close();
+  }
+
+  // the single-file build inside a sandboxed srcdoc frame (as in a chat): its address can't be rewritten, yet Share opens
+  // and gives a view code built from the map's own state (#97)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+    const page = await ctx.newPage();
+    const frameErrors = [];
+    page.on("pageerror", (e) => frameErrors.push(e.message));
+    await page.setContent(`<iframe id="f" sandbox="allow-scripts" style="width:1260px;height:840px;border:0"></iframe>`);
+    await page.evaluate((html) => { document.getElementById("f").srcdoc = html; }, readFileSync("dist/index.html", "utf8"));
+    const fr = page.frameLocator("#f");
+    await fr.locator("#btnExplore").click({ timeout: 60_000 }).catch((e) => frameErrors.push("explore: " + e.message));
+    await fr.locator("#btnShare").click({ timeout: 10_000 }).catch((e) => frameErrors.push("share: " + e.message));
+    const st = await fr.locator("#share").evaluate((m) => ({ hidden: m.hidden, code: document.getElementById("shareUrl")?.value ?? "" }), null, { timeout: 5_000 }).catch(() => null);
+    check(!!st && !st.hidden && /^#x=-?\d/.test(st.code) && frameErrors.length === 0,
+      `single file in a sandboxed frame: Share opens with a view code and no errors (${JSON.stringify(st)} ${frameErrors.join(" | ").slice(0, 200)}, #97)`);
+    // a place picked in the frame stays in the code (the frame has no address to read it from), and there are no app buttons
+    await fr.locator("#share .x").click({ timeout: 5_000 }).catch(() => {});
+    await fr.locator("#search").fill("Mumbai").catch(() => {});
+    await fr.locator("#results .res[data-i]").first().waitFor({ timeout: 10_000 }).catch(() => {});
+    await fr.locator("#search").press("Enter").catch(() => {});
+    await fr.locator("#panel:not([hidden]) .pshare").click({ timeout: 10_000 }).catch((e) => frameErrors.push("pshare: " + e.message));
+    const ps = await fr.locator("#share").evaluate((m) => ({ hidden: m.hidden, code: document.getElementById("shareUrl")?.value ?? "", apps: !!m.querySelector(".sh-apps") }), null, { timeout: 5_000 }).catch(() => null);
+    check(!!ps && !ps.hidden && ps.code.includes("sel=city%3Amumbai") && !ps.apps && frameErrors.length === 0,
+      `single file in a sandboxed frame: a panel's Share gives a code naming the place, with no app buttons (${JSON.stringify(ps)} ${frameErrors.join(" | ").slice(0, 200)}, #97)`);
+    await ctx.close();
+  }
+
   // search-friendly pages (#101): built with the site, listed in sitemap.xml, plain text facts with sources, and a link
   // that opens the same place on the map; robots.txt points to the sitemap
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    // the map link opens the map, which sends a page view (#94) and could send a failure report: the preview server has neither endpoint
+    const sends = [];
+    await ctx.route("**/e", (r) => { try { sends.push(JSON.parse(r.request().postData() || "null")); } catch { sends.push(null); } return r.fulfill({ status: 204 }); });
+    await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(`[pages] ${e.message}`));
     page.on("console", (m) => { if (m.type() === "error") errors.push(`[pages] console: ${m.text()}`); });
@@ -730,6 +883,9 @@ try {
     await page.waitForFunction(() => /Maharashtra/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? ""), null, { timeout: 30_000 }).catch(() => {});
     const opened = await page.evaluate(() => ({ panel: document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "", intro: !!document.querySelector("#intro .card") && !document.getElementById("intro").classList.contains("gone") }));
     check(/Maharashtra/.test(opened.panel) && !opened.intro, `pages: "Open on the map" opens Maharashtra's panel on the map (${JSON.stringify(opened)}, #101)`);
+    const fromPages = sends.find((b) => b?.ev?.some((e) => e[0] === "view"));
+    check(fromPages?.ref === "site-pages" && fromPages.ev.some((e) => e[0] === "view" && e[1] === "link"),
+      `pages: the map opened from a state page counts as a link view from site-pages (${JSON.stringify(fromPages ? { ref: fromPages.ref, ev: fromPages.ev } : null)}, #94)`);
     await page.goto(url + "india/city/mumbai/", { waitUntil: "load" });
     const ct = await page.evaluate(() => ({ h1: document.querySelector("h1")?.textContent, rows: document.querySelectorAll("table tbody tr").length, state: document.querySelector(".key a")?.getAttribute("href"), cta: document.querySelector("a.cta")?.getAttribute("href") }));
     check(ct.h1 === "Mumbai" && ct.rows >= 3 && ct.state === "/india/maharashtra/" && ct.cta === "/#sel=city:mumbai", `pages: the Mumbai page has its sectors and links to its state and the map (${JSON.stringify(ct)}, #101)`);
@@ -795,6 +951,180 @@ try {
       check(in3d && out, `phone: History in 3D leaves 3D and opens history mode (${in3d}, ${out}, #98)`);
     }
     await rctx.close();
+  }
+  // "Where are you from?" (#96): shown after Explore, finds a city or district and flies there with its panel open; put
+  // away by ✕ or a tap on the map, and not shown after Escape
+  for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[${vp.name} hometown] ${e.message}`));
+    await page.route("**/log", (r) => r.fulfill({ status: 204 }));
+    // visit counts (#94): what this page load sent, once the tab is hidden
+    const sends = [];
+    await page.route("**/e", (r) => { try { sends.push(JSON.parse(r.request().postData() || "null")); } catch { sends.push(null); } return r.fulfill({ status: 204 }); });
+    const sent = async () => {
+      const evs = () => sends.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
+      await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+      for (let k = 0; k < 60 && !evs().some((e) => e.startsWith("time")); k++) await page.waitForTimeout(50);
+      return evs();
+    };
+    const tap = (s) => (vp.hasTouch ? page.tap(s) : page.click(s));
+    const fresh = async () => { sends.length = 0; await page.goto("about:blank"); await page.goto(url, { waitUntil: "load" }); await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {}); await page.waitForSelector("#btnExplore", { state: "visible", timeout: 10_000 }); };
+    const shown = () => page.evaluate(() => !document.getElementById("hometown").hidden);
+    await fresh(); await tap("#btnExplore");
+    const s1 = await shown() && await page.evaluate(() => document.activeElement?.id !== "htInput"); // a click or tap leaves it unfocused
+    await tap("#htInput"); await page.keyboard.type("pune dis");
+    await page.waitForSelector("#htList .res[data-i]", { timeout: 5_000 }).catch(() => {});
+    const first = await page.evaluate(() => document.querySelector("#htList .res[data-i] .nm")?.textContent ?? "");
+    await tap("#htList .res[data-i]");
+    const pick = await page.waitForFunction(() => /Pune/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "") && location.hash.includes("sel=district"), null, { timeout: 10_000 }).then(() => true, () => false);
+    check(s1 && first === "Pune district" && pick && !(await shown()), `${vp.name}: "Where are you from?" shows after Explore, finds Pune district and opens it on the map (${JSON.stringify({ s1, first, pick })}, #96)`);
+    const ev1 = await sent();
+    check(ev1.includes("click:hometown-pick") && !ev1.includes("search"), `${vp.name}: a pick from the prompt counts as hometown-pick, not as a search (${ev1.join(", ")}, #94, #96)`);
+    await fresh(); await tap("#btnExplore"); await tap("#htClose");
+    const c1 = !(await shown()) && await page.evaluate(() => !["search", "btnSearch"].includes(document.activeElement?.id)); // ✕ by pointer moves no focus
+    const ev2 = await sent();
+    check(ev2.includes("click:hometown-close"), `${vp.name}: ✕ on the prompt counts as hometown-close (${ev2.join(", ")}, #94, #96)`);
+    await fresh(); await tap("#btnExplore");
+    const box = await page.locator("#map").boundingBox();
+    await (vp.hasTouch ? page.touchscreen.tap(box.x + box.width - 60, box.y + box.height / 2) : page.mouse.click(box.x + box.width - 120, box.y + box.height / 2));
+    const c2 = !(await shown());
+    await fresh(); await page.keyboard.press("Escape"); await page.waitForTimeout(100);
+    const c3 = !(await shown());
+    check(c1 && c2 && c3, `${vp.name}: the prompt goes with ✕ or a tap on the map, and is not shown after Escape (${JSON.stringify({ c1, c2, c3 })}, #96)`);
+    if (!vp.hasTouch) {
+      // keyboard: Enter on the card is Explore; arrows and Enter pick a place; Escape puts the prompt away and moves to search
+      await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
+      const k0 = await page.evaluate(() => document.activeElement?.id);
+      await page.keyboard.type("jaipur"); await page.keyboard.press("Enter");
+      const k1 = await page.waitForFunction(() => /Jaipur/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? ""), null, { timeout: 10_000 }).then(() => true, () => false);
+      const kev = await sent();
+      check(kev.includes("click:hometown-pick") && !kev.includes("search"), `keyboard: a pick with Enter counts as hometown-pick too (${kev.join(", ")}, #94, #96)`);
+      await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
+      await page.keyboard.press("Escape");
+      const k2 = await page.evaluate(() => ({ gone: document.getElementById("hometown").hidden, focus: document.activeElement?.id, panel: !document.getElementById("panel").hidden }));
+      check(k0 === "htInput" && k1 && k2.gone && k2.focus === "search" && !k2.panel, `keyboard: Enter on the intro card puts focus in the prompt, Enter picks a place, Escape puts it away and focuses search (${JSON.stringify({ k0, k1, ...k2 })}, #96)`);
+      // anything else the visitor turns to puts it away: Escape with focus on the page, search, the History lens, a chip
+      const after = async (act) => { await fresh(); await page.click("#btnExplore"); const s0 = await shown(); await act(); await page.waitForTimeout(150); return s0 && !(await shown()); };
+      const o = {
+        escape: await after(() => page.keyboard.press("Escape")),
+        search: await after(() => page.click("#search")),
+        history: await after(() => page.click('#quickbar [data-lens="mode:history"]')),
+        chip: await after(async () => { await page.click("[data-stat=gold]"); await page.keyboard.press("Escape"); }),
+      };
+      check(Object.values(o).every(Boolean), `desktop: Escape on the page, search, History and a top-bar chip each put the prompt away (${JSON.stringify(o)}, #96)`);
+      // a dialog opened while the intro card was up (a /#quiz link pasted into the tab): Explore does not put the prompt over it
+      await fresh(); await page.evaluate(() => { location.hash = "#quiz"; });
+      await page.waitForSelector("#quiz:not([hidden])", { timeout: 15_000 }).catch(() => {});
+      await page.keyboard.press("Enter"); await page.waitForTimeout(200);
+      const q = await page.evaluate(() => ({ quiz: !document.getElementById("quiz").hidden, prompt: !document.getElementById("hometown").hidden, focus: document.activeElement?.id }));
+      check(q.quiz && !q.prompt && q.focus === "quizIn", `desktop: Explore does not show the prompt over an open dialog, which gets the focus (${JSON.stringify(q)}, #96)`);
+      // the same for a place's panel or the Advisors drawer that a pasted link opened under the card
+      for (const [hash, sel] of [["#x=0&y=0&z=2&sel=city:mumbai", "#panel"], ["#adv=economy", "aside.adv"]]) {
+        await fresh(); await page.evaluate((h) => { location.hash = h; }, hash);
+        await page.waitForSelector(`${sel}:not([hidden])`, { timeout: 15_000 }).catch(() => {});
+        await page.keyboard.press("Enter"); await page.waitForTimeout(200);
+        const v = await page.evaluate((sel) => ({ view: !!document.querySelector(`${sel}:not([hidden])`), prompt: !document.getElementById("hometown").hidden, focusIn: !!document.activeElement?.closest(sel) }), sel);
+        check(v.view && !v.prompt && v.focusIn, `desktop: Explore over a view a pasted ${hash} link opened leaves the prompt hidden and focuses that view (${JSON.stringify(v)}, #96)`);
+      }
+      // the "Find your district" tile over a pasted /#quiz: the quiz keeps the focus, the prompt stays hidden
+      await fresh(); await page.evaluate(() => { location.hash = "#quiz"; });
+      await page.waitForSelector("#quiz:not([hidden])", { timeout: 15_000 }).catch(() => {});
+      await page.click('[data-start="find"]'); await page.waitForTimeout(200);
+      const fq = await page.evaluate(() => ({ quiz: !document.getElementById("quiz").hidden, prompt: !document.getElementById("hometown").hidden, focusIn: !!document.activeElement?.closest("#quiz") }));
+      check(fq.quiz && !fq.prompt && fq.focusIn, `desktop: the Find tile over an open dialog leaves the prompt hidden and focuses the dialog (${JSON.stringify(fq)}, #96)`);
+      // the Find tile with a place's panel open (a pasted sel= link): the prompt sits beside the side panel, never over it
+      const beside = {};
+      for (const w of [920, 1024, 1440]) {
+        await page.setViewportSize({ width: w, height: 800 });
+        await fresh(); await page.evaluate(() => { location.hash = "#x=0&y=0&z=2&sel=city:mumbai"; });
+        await page.waitForSelector("#panel:not([hidden])", { timeout: 15_000 }).catch(() => {});
+        await page.click('[data-start="find"]'); await page.waitForTimeout(200);
+        beside[w] = await page.evaluate(() => { const a = document.getElementById("hometown").getBoundingClientRect(), b = document.getElementById("panel").getBoundingClientRect();
+          return !document.getElementById("hometown").hidden && !document.getElementById("panel").hidden && a.right <= b.left && a.right <= document.getElementById("layersWrap").getBoundingClientRect().left && a.left >= 0 && document.activeElement?.id === "htInput"; });
+      }
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      check(beside[920] && beside[1024] && beside[1440], `desktop: the Find tile with a place's panel open puts the prompt beside the panel and the Layers button, not over them (${JSON.stringify(beside)}, #96)`);
+      // Tab order follows the screen: the prompt sits between the top bar and the lens bar
+      await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
+      await page.keyboard.press("Shift+Tab");
+      const back = await page.evaluate(() => !!document.activeElement?.closest("#topbar"));
+      await page.focus("#htClose"); await page.keyboard.press("Tab");
+      const fwd = await page.evaluate(() => !!document.activeElement?.closest("#quickbar"));
+      check(back && fwd, `keyboard: Shift+Tab from the prompt goes to the top bar, Tab from its ✕ to the lens bar (${JSON.stringify({ back, fwd })}, #96)`);
+    } else {
+      // a tap on Explore over a pasted /#quiz dialog does not focus its text field (no phone keyboard pops up)
+      await fresh(); await page.evaluate(() => { location.hash = "#quiz"; });
+      await page.waitForSelector("#quiz:not([hidden])", { timeout: 15_000 }).catch(() => {});
+      await tap("#btnExplore"); await page.waitForTimeout(200);
+      const q = await page.evaluate(() => ({ quiz: !document.getElementById("quiz").hidden, prompt: !document.getElementById("hometown").hidden, focus: document.activeElement?.tagName + "#" + document.activeElement?.id }));
+      check(q.quiz && !q.prompt && q.focus !== "INPUT#quizIn", `mobile: a tap on Explore over an open dialog keeps the prompt hidden and does not focus its text field (${JSON.stringify(q)}, #96)`);
+    }
+    await ctx.close();
+  }
+
+  // daily "Guess the district" quiz (#100): nothing of it loads before it is opened; a wrong guess shows its distance and
+  // direction and adds a clue; the right one ends the game with a spoiler-free result to share; the result stays after a
+  // reload; "Show on the map" opens the district; a /#quiz link opens it straight away. ?debug exposes today's answer.
+  for (const vp of [{ name: "desktop", width: 1280, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+    await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: url.replace(/\/$/, "") }).catch(() => {});
+    await ctx.route("**/e", (r) => r.fulfill({ status: 204 })); // visit counts (#94) have no endpoint on the local server
+    await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[quiz ${vp.name}] ${e.message}`));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(`[quiz ${vp.name}] console: ${m.text()}`); });
+    const quizFiles = () => page.evaluate(() => performance.getEntriesByType("resource").filter((r) => /\/quiz-[\w-]+\.(js|css)$/.test(r.name)).length);
+    const start = async () => {
+      await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+      await page.evaluate(() => document.querySelector("#intro .go")?.click()); await page.waitForTimeout(400);
+      if (vp.isMobile) { await page.tap("#btnMenu"); await page.waitForTimeout(200); }
+      await page.evaluate(() => document.getElementById("btnQuiz").scrollIntoView());
+      await (vp.hasTouch ? page.tap("#btnQuiz") : page.click("#btnQuiz"));
+    };
+    await page.goto(url + "?debug", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    check((await quizFiles()) === 0, `quiz ${vp.name}: no quiz code is loaded before it is opened (#100)`);
+    await start();
+    await page.waitForSelector("#quizIn", { timeout: 15_000 }).catch(() => {});
+    const q = await page.evaluate(() => window.__quiz ?? null);
+    const first = await page.evaluate(() => ({ clues: document.querySelectorAll(".qclues li:not(.lock)").length, shape: document.getElementById("quizShape")?.width ?? 0, map: document.getElementById("quizMap")?.height ?? 0 }));
+    check(!!q && (await quizFiles()) >= 1 && first.clues === 1 && first.shape > 0 && first.map > 0, `quiz ${vp.name}: the button opens today's puzzle with its shape, one clue and the map (${JSON.stringify({ q, ...first })}, #100)`);
+    const wrong = q?.answer === "ar-tawang" ? "Kutch" : "Tawang";
+    await page.fill("#quizIn", wrong); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelectorAll(".qguesses li").length === 1, null, { timeout: 5_000 }).catch(() => {});
+    const g1 = await page.evaluate(() => ({ row: document.querySelector(".qguesses li")?.textContent ?? "", clues: document.querySelectorAll(".qclues li:not(.lock)").length }));
+    check(new RegExp(wrong).test(g1.row) && /[\d,]+ km/.test(g1.row) && /to the (north|south|east|west)/.test(g1.row) && g1.clues === 2, `quiz ${vp.name}: a wrong guess shows its distance and direction and adds a clue (${JSON.stringify(g1)}, #100)`);
+    // the right guess: type its name and pick it from the suggestions (several districts can share a name)
+    const realName = q?.name ?? "";
+    await page.fill("#quizIn", realName);
+    await page.waitForSelector(`#quizSug [data-id="${q?.answer}"]`, { timeout: 5_000 }).catch(() => {});
+    await page.click(`#quizSug [data-id="${q?.answer}"]`).catch(() => {});
+    await page.click("#quizGo").catch(() => {});
+    await page.waitForSelector("#quizShare", { timeout: 5_000 }).catch(() => {});
+    const end = await page.evaluate(() => ({ share: document.querySelector(".qshare")?.textContent ?? "", res: document.querySelector(".qres")?.textContent ?? "", stats: document.querySelector(".qstats")?.textContent ?? "", next: /Next district in \d+ h \d+ min/.test(document.querySelector(".qend")?.textContent ?? "") }));
+    check(/^indiaciv daily district #\d+: 2\/6\n[🟥🟧🟨]🟩\n/u.test(end.share) && end.share.endsWith("/#quiz") && !end.share.includes(realName) && /Got it in 2/.test(end.res) && end.next,
+      `quiz ${vp.name}: the right guess ends the game with a result to share that does not name the district, and the time to the next one (${JSON.stringify(end)}, #100)`);
+    await page.reload({ waitUntil: "load" }); await start();
+    await page.waitForSelector("#quizShare", { timeout: 15_000 }).catch(() => {});
+    const kept = await page.evaluate(() => ({ done: !!document.getElementById("quizShare"), rows: document.querySelectorAll(".qguesses li").length, stats: document.querySelector(".qstats")?.textContent ?? "" }));
+    check(kept.done && kept.rows === 2 && /1\s*played/i.test(kept.stats) && /1\s*streak/i.test(kept.stats), `quiz ${vp.name}: the finished game and the streak stay after a reload (${JSON.stringify(kept)}, #100)`);
+    await (vp.hasTouch ? page.tap("#quizShow") : page.click("#quizShow"));
+    await page.waitForFunction((n) => (document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "").includes(n), realName, { timeout: 10_000 }).catch(() => {});
+    const panel = await page.evaluate(() => ({ quiz: !document.getElementById("quiz").hidden, h2: document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "" }));
+    check(!panel.quiz && panel.h2.includes(realName), `quiz ${vp.name}: "Show on the map" closes the quiz and opens the district (${JSON.stringify(panel)}, #100)`);
+    if (!vp.isMobile) {
+      await page.goto("about:blank"); await page.goto(url + "#quiz", { waitUntil: "load" });
+      await page.waitForSelector("#quiz:not([hidden]) .quiz-box", { timeout: 30_000 }).catch(() => {});
+      const link = await page.evaluate(() => ({ open: !document.getElementById("quiz").hidden, intro: !!document.querySelector("#intro .card") && !document.getElementById("intro").classList.contains("gone") }));
+      check(link.open && !link.intro, `quiz: a /#quiz link opens the quiz without the intro (${JSON.stringify(link)}, #100)`);
+      // one Escape closes it, like every other dialog, even with the focus in the guess field
+      await page.evaluate(() => localStorage.removeItem("indiaciv.quiz.v1")); await page.reload({ waitUntil: "load" });
+      await page.waitForSelector("#quizIn", { timeout: 30_000 }).catch(() => {});
+      await page.focus("#quizIn").catch(() => {}); await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+      check(await page.evaluate(() => document.getElementById("quiz").hidden), "quiz: one Escape closes it with the focus in the guess field (#100)");
+    }
+    await ctx.close();
   }
 } catch (e) {
   check(false, `smoke run crashed: ${e.message}`);

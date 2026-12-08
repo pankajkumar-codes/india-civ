@@ -6,6 +6,18 @@ const only = process.argv.slice(3);
 // software-GL performance notes from headless Chromium, not page problems
 const GPU_NOISE = /GL Driver Message/;
 const url = process.env.SHOT_URL || "file://" + path.join(__dirname, "../dist/index.html");
+
+// SHOT_SERVE=http://localhost:4180/ with SHOT_URL=https://indiaciv.3yp.workers.dev/ serves a local web build under the
+// live address, so links and picture captions in screenshots show the real address. Counts and reports are answered here.
+async function serveLocal(target) {
+  await target.route("**/*", async (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname === "/e" || u.pathname === "/log") return r.fulfill({ status: 204 });
+    if (!process.env.SHOT_SERVE || !r.request().url().startsWith(url.replace(/#.*$/, ""))) return r.continue();
+    const res = await fetch(new URL(u.pathname + u.search, process.env.SHOT_SERVE));
+    return r.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) });
+  });
+}
 const views = [
   { name: "01-india-terrain", hash: "" },
   { name: "02-mid-north", hash: "#x=-400&y=-650&z=1.2" },
@@ -19,6 +31,7 @@ const views = [
   { name: "10-close-delhi", hash: "#x=-542&y=-731&z=9" },
   { name: "11-mobile-city", hash: "#x=-440&y=900&z=2.5&sel=city:bengaluru" },
   { name: "12-intro", hash: "", noclick: true },
+  { name: "93-hometown", hash: "", hometown: true, act: async (p) => { await p.click("#htInput"); await p.keyboard.type("pune"); await p.waitForTimeout(300); } }, // #96
   { name: "13-compare", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnCompare"); } },
   { name: "14-language", hash: "#x=0&y=-50&z=0.32&lens=language" },
   { name: "15-search", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#search"); await p.keyboard.type("var"); } },
@@ -84,12 +97,30 @@ const views = [
   { name: "87-iits-iims-history", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.evaluate(() => document.querySelector("[data-stat=sci]").click()); await p.waitForSelector("#chipHist .gcards"); } }, // top-bar chip history (#87)
   { name: "88-heritage-sites-history", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.evaluate(() => document.querySelector("[data-stat=cult]").click()); await p.waitForSelector("#chipHist .gcards"); } }, // top-bar chip history (#87)
   { name: "89-sacred-sites-eras", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.evaluate(() => document.querySelector("[data-stat=faith]").click()); await p.waitForSelector("#chipHist .gcards"); } }, // top-bar chip history (#87)
+  // daily quiz (#100): puzzle #1 (?quiz=1) so the shots do not change from day to day; a fresh record each time; ?debug names
+  // the answer so the result shot can finish the game
+  { name: "90-quiz-start", hash: "#x=0&y=-50&z=0.32", query: "?quiz=1", act: async (p) => { await quizGuesses(p, ["Tawang"]); } },
+  { name: "91-quiz-result", hash: "#x=0&y=-50&z=0.32", query: "?quiz=1&debug", act: async (p) => { await quizGuesses(p, ["Tawang", "Patna", null]); } },
+  { name: "92-mobile-quiz", hash: "#x=0&y=-50&z=0.32", query: "?quiz=1", act: async (p) => { await quizGuesses(p, ["Tawang", "Patna"]); } },
 ];
 // phone search: open the field, type, and (pick) take the first result with Enter
 async function phoneSearch(p, q, pick = true) {
   if (await p.locator("#btnSearch").isVisible()) await p.click("#btnSearch");
   await p.fill("#search", q); await p.waitForSelector("#results .res[data-i]");
   if (pick) await p.press("#search", "Enter");
+}
+// daily quiz: clear any saved game, open it (from the ☰ menu on phones) and make these guesses
+async function quizGuesses(p, names) {
+  await p.evaluate(() => localStorage.removeItem("indiaciv.quiz.v1"));
+  if (await p.locator("#btnMenu").isVisible()) await p.click("#btnMenu");
+  await p.click("#btnQuiz"); await p.waitForSelector("#quizIn");
+  for (const g of names) {
+    const n = g ?? await p.evaluate(() => window.__quiz.name); // null: the answer
+    await p.fill("#quizIn", n); await p.waitForSelector("#quizSug [role=option]");
+    const id = g ? null : await p.evaluate(() => window.__quiz.answer);
+    if (id) await p.click(`#quizSug [data-id="${id}"]`); else await p.press("#quizIn", "ArrowDown");
+    await p.press("#quizIn", "Enter"); if (!id) await p.press("#quizIn", "Enter"); await p.waitForTimeout(150);
+  }
 }
 // 3D drapes only the routes ticked in Layers (#72)
 async function tickRoutes(p) {
@@ -106,6 +137,7 @@ async function open3D(p) {
     if (only.length && !only.some((o) => v.name.includes(o))) continue;
     const mobile = v.name.includes("mobile");
     const page = await browser.newPage({ viewport: mobile ? { width: 390, height: 800 } : { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+    if (url.startsWith("http")) await serveLocal(page);
     page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !GPU_NOISE.test(m.text())) errors.push(`${v.name}: ${m.text()}`); });
     page.on("pageerror", (e) => errors.push(`${v.name}: PAGEERROR ${e.message}`));
     if (v.clock) {
@@ -120,10 +152,15 @@ async function open3D(p) {
       const tb = await page.locator("#topbar").boundingBox(); await page.mouse.move(tb.x + 4, tb.y + tb.height / 2); await page.waitForTimeout(150);
       await page.screenshot({ path: path.join(out, v.name + ".png") }); await page.close(); continue;
     }
-    await page.goto(url + v.hash);
+    await page.goto(url + (v.query ?? "") + v.hash);
     if (v.early) { await page.waitForTimeout(60); await page.screenshot({ path: path.join(out, v.name + ".png") }); await page.close(); continue; }
     try {
-      if (!v.hash && !v.noclick) { await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 }); }
+      if (!v.hash && !v.noclick) {
+        await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 });
+        // "Where are you from?" (#96) shows after Explore and has its own shot; every other view closes it
+        await page.waitForSelector("#hometown:not([hidden])", { timeout: 5000 }).catch(() => { throw new Error("the Where are you from? prompt did not show after Explore"); });
+        if (!v.hometown) await page.click("#htClose");
+      }
       await page.waitForTimeout(2500);
       await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => { throw new Error("loading screen still up"); });
       await page.waitForTimeout(300);
