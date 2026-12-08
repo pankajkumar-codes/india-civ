@@ -32,7 +32,7 @@ jobs:
       - run: npm ci
       - name: Failure monitor, visitor numbers, Worker cron, release-plan, state/city page and daily quiz unit tests (grouping, noise filter, threshold, issue text, visit counts, workflow starts, which release deploys)
         run: |
-          node --test scripts/monitor/*.test.mjs scripts/analytics/*.test.mjs scripts/release/*.test.mjs scripts/pages/*.test.mjs scripts/quiz.test.mjs
+          node --test scripts/monitor/*.test.mjs scripts/analytics/*.test.mjs scripts/release/*.test.mjs scripts/pages/*.test.mjs scripts/quiz.test.mjs scripts/og/*.test.mjs
           FIXTURE=scripts/analytics/fixture.json DRY_RUN=1 node scripts/analytics/run.mjs > /dev/null
           FIXTURE=scripts/monitor/fixture.json FIXTURE_DEPLOYS='["2026-11-30T14:55:00Z"]' DRY_RUN=1 node scripts/monitor/run.mjs
       - name: Type check and build the website and its state and city pages (tsc + vite build --mode web + scripts/pages/build.mjs)

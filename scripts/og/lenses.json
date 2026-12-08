@@ -1,0 +1,506 @@
+[
+ {
+  "id": "political",
+  "name": "Political map"
+ },
+ {
+  "id": "terrain",
+  "name": "Terrain"
+ },
+ {
+  "id": "elevation",
+  "name": "Elevation"
+ },
+ {
+  "id": "resources",
+  "name": "Resources"
+ },
+ {
+  "id": "population",
+  "name": "Population density"
+ },
+ {
+  "id": "d:density",
+  "name": "Population density by district"
+ },
+ {
+  "id": "d:population",
+  "name": "Population by district"
+ },
+ {
+  "id": "d:sexratio",
+  "name": "Sex ratio by district"
+ },
+ {
+  "id": "d:childsex",
+  "name": "Child sex ratio (0–6) by district"
+ },
+ {
+  "id": "d:urban",
+  "name": "Urban population by district"
+ },
+ {
+  "id": "d:st",
+  "name": "Scheduled Tribes share by district"
+ },
+ {
+  "id": "d:sc",
+  "name": "Scheduled Castes share by district"
+ },
+ {
+  "id": "nf:sex_ratio_at_birth",
+  "name": "Sex ratio at birth (last 5 yrs) (district)"
+ },
+ {
+  "id": "nf:sex_ratio_total",
+  "name": "Sex ratio of population (district)"
+ },
+ {
+  "id": "nf:child_marriage_women_20_24_pct",
+  "name": "Women 20–24 married before 18 (district)"
+ },
+ {
+  "id": "migration",
+  "name": "Migrants, share of residents (2011)"
+ },
+ {
+  "id": "migration:state",
+  "name": "Migrants, share of residents (2011) by state"
+ },
+ {
+  "id": "migration:inter",
+  "name": "Migrants from other states (2011)"
+ },
+ {
+  "id": "migration:inter:state",
+  "name": "Migrants from other states (2011) by state"
+ },
+ {
+  "id": "ind:population_2011",
+  "name": "Population (2011)"
+ },
+ {
+  "id": "ind:population_2025_proj",
+  "name": "Population (2025, projected)"
+ },
+ {
+  "id": "ind:density_2011",
+  "name": "Population density (2011)"
+ },
+ {
+  "id": "ind:decadal_growth_2001_11",
+  "name": "Population growth 2001–11"
+ },
+ {
+  "id": "ind:urban_pct_2011",
+  "name": "Urban population share"
+ },
+ {
+  "id": "ind:elderly_pct_2021",
+  "name": "Population aged 60+"
+ },
+ {
+  "id": "ind:tfr",
+  "name": "Total fertility rate"
+ },
+ {
+  "id": "ind:sex_ratio_2011",
+  "name": "Sex ratio"
+ },
+ {
+  "id": "ind:child_sex_ratio_2011",
+  "name": "Child sex ratio (0–6)"
+ },
+ {
+  "id": "ind:sex_ratio_at_birth",
+  "name": "Sex ratio at birth"
+ },
+ {
+  "id": "ls2024",
+  "name": "Lok Sabha 2024: winning party"
+ },
+ {
+  "id": "ls2024:margin",
+  "name": "Lok Sabha 2024: winning margin"
+ },
+ {
+  "id": "ls2024:state",
+  "name": "Lok Sabha 2024: largest party by state"
+ },
+ {
+  "id": "elhist:ls",
+  "name": "Lok Sabha 1951–2024: winning party"
+ },
+ {
+  "id": "elhist:ae",
+  "name": "State assemblies 1951–2026: largest party"
+ },
+ {
+  "id": "gdp",
+  "name": "Income per person (GSDP per capita)"
+ },
+ {
+  "id": "d:workers",
+  "name": "Workers share by district"
+ },
+ {
+  "id": "ind:gsdp_lakh_cr",
+  "name": "GSDP"
+ },
+ {
+  "id": "ind:gsdp_usd_bn",
+  "name": "GSDP (USD)"
+ },
+ {
+  "id": "ind:gdp_share_pct",
+  "name": "Share of all-state GSDP"
+ },
+ {
+  "id": "ind:nsdp_per_capita",
+  "name": "Per-capita income (NSDP)"
+ },
+ {
+  "id": "ind:merch_exports_usd_bn",
+  "name": "Merchandise exports"
+ },
+ {
+  "id": "ind:fdi_equity_usd_bn",
+  "name": "FDI equity inflows"
+ },
+ {
+  "id": "ind:gst_collection_k_cr",
+  "name": "GST collections"
+ },
+ {
+  "id": "ind:startups_dpiit",
+  "name": "DPIIT-recognised startups"
+ },
+ {
+  "id": "ind:mpi_headcount_pct",
+  "name": "Multidimensional poverty"
+ },
+ {
+  "id": "ind:unemployment_rate",
+  "name": "Unemployment rate"
+ },
+ {
+  "id": "ind:female_lfpr",
+  "name": "Female labour force participation"
+ },
+ {
+  "id": "ind:national_highway_km",
+  "name": "National highway length"
+ },
+ {
+  "id": "ind:rail_route_km",
+  "name": "Railway route length"
+ },
+ {
+  "id": "ind:port_cargo_mt",
+  "name": "Port cargo handled"
+ },
+ {
+  "id": "literacy",
+  "name": "Literacy (2011)"
+ },
+ {
+  "id": "d:literacy",
+  "name": "Literacy by district"
+ },
+ {
+  "id": "nf:women_literate_pct",
+  "name": "Literate women (15–49) (district)"
+ },
+ {
+  "id": "nf:women_10yr_schooling_pct",
+  "name": "Women with 10+ years of schooling (district)"
+ },
+ {
+  "id": "ind:literacy_2011",
+  "name": "Literacy rate"
+ },
+ {
+  "id": "ind:ger_higher_ed",
+  "name": "Higher-education enrolment (GER)"
+ },
+ {
+  "id": "ind:colleges_per_lakh",
+  "name": "College density"
+ },
+ {
+  "id": "ind:iit_count",
+  "name": "IITs"
+ },
+ {
+  "id": "ind:iim_count",
+  "name": "IIMs"
+ },
+ {
+  "id": "nf:stunted_u5_pct",
+  "name": "Stunted children under 5 (district)"
+ },
+ {
+  "id": "nf:underweight_u5_pct",
+  "name": "Underweight children under 5 (district)"
+ },
+ {
+  "id": "nf:wasted_u5_pct",
+  "name": "Wasted children under 5 (district)"
+ },
+ {
+  "id": "nf:anaemia_children_6_59m_pct",
+  "name": "Anaemic children (6–59 months) (district)"
+ },
+ {
+  "id": "nf:anaemia_women_15_49_pct",
+  "name": "Anaemic women (15–49) (district)"
+ },
+ {
+  "id": "nf:institutional_births_pct",
+  "name": "Institutional births (district)"
+ },
+ {
+  "id": "nf:full_immunization_12_23m_pct",
+  "name": "Fully immunised children (12–23 months) (district)"
+ },
+ {
+  "id": "nf:health_insurance_pct",
+  "name": "Households with health insurance (district)"
+ },
+ {
+  "id": "pm25",
+  "name": "PM2.5, annual mean 2024"
+ },
+ {
+  "id": "ind:aiims_count",
+  "name": "AIIMS"
+ },
+ {
+  "id": "ind:imr",
+  "name": "Infant mortality rate"
+ },
+ {
+  "id": "ind:life_expectancy",
+  "name": "Life expectancy at birth"
+ },
+ {
+  "id": "ind:stunting_pct",
+  "name": "Child stunting"
+ },
+ {
+  "id": "ind:anaemia_women_pct",
+  "name": "Anaemia among women"
+ },
+ {
+  "id": "ind:institutional_births_pct",
+  "name": "Institutional births"
+ },
+ {
+  "id": "ind:full_immunization_pct",
+  "name": "Full immunisation"
+ },
+ {
+  "id": "d:households",
+  "name": "Households by district"
+ },
+ {
+  "id": "nf:clean_cooking_fuel_pct",
+  "name": "Households using clean cooking fuel (district)"
+ },
+ {
+  "id": "nf:electricity_pct",
+  "name": "Households with electricity (district)"
+ },
+ {
+  "id": "nf:improved_sanitation_pct",
+  "name": "Households with improved sanitation (district)"
+ },
+ {
+  "id": "nf:improved_water_pct",
+  "name": "Households with improved drinking water (district)"
+ },
+ {
+  "id": "dig:men-internet",
+  "name": "Men who have ever used the internet"
+ },
+ {
+  "id": "dig:gap",
+  "name": "Internet gender gap (men minus women)"
+ },
+ {
+  "id": "dig:women-mobile",
+  "name": "Women with a mobile phone they use"
+ },
+ {
+  "id": "ind:mpce_rural",
+  "name": "Monthly spending per person (rural)"
+ },
+ {
+  "id": "ind:mpce_urban",
+  "name": "Monthly spending per person (urban)"
+ },
+ {
+  "id": "ind:women_bank_account_pct",
+  "name": "Women with own bank account"
+ },
+ {
+  "id": "ind:clean_cooking_fuel_pct",
+  "name": "Clean cooking fuel"
+ },
+ {
+  "id": "ind:rural_tap_water_pct",
+  "name": "Rural tap-water connections"
+ },
+ {
+  "id": "ind:women_internet_use_pct",
+  "name": "Women who have used the internet"
+ },
+ {
+  "id": "language",
+  "name": "Primary language"
+ },
+ {
+  "id": "d:religion",
+  "name": "Largest religion by district"
+ },
+ {
+  "id": "mothertongue",
+  "name": "Largest mother tongue by district (2011)"
+ },
+ {
+  "id": "ind:wonders_count",
+  "name": "Wonders on the map"
+ },
+ {
+  "id": "ind:unesco_whs_count",
+  "name": "UNESCO World Heritage Sites"
+ },
+ {
+  "id": "ind:domestic_tourist_visits_mn",
+  "name": "Domestic tourist visits"
+ },
+ {
+  "id": "ind:seismic_zone_max",
+  "name": "Highest seismic zone"
+ },
+ {
+  "id": "ind:coastline_km",
+  "name": "Coastline length"
+ },
+ {
+  "id": "ind:flood_prone_mha",
+  "name": "Flood-prone area"
+ },
+ {
+  "id": "hz:all",
+  "name": "All natural hazards"
+ },
+ {
+  "id": "hz:earthquake",
+  "name": "Earthquake hazard"
+ },
+ {
+  "id": "hz:cyclone",
+  "name": "Cyclone hazard"
+ },
+ {
+  "id": "hz:flood",
+  "name": "Flood hazard"
+ },
+ {
+  "id": "hz:drought",
+  "name": "Drought hazard"
+ },
+ {
+  "id": "hz:landslide",
+  "name": "Landslide hazard"
+ },
+ {
+  "id": "hz:heatwave",
+  "name": "Heatwave hazard"
+ },
+ {
+  "id": "rainfall",
+  "name": "Normal annual rainfall"
+ },
+ {
+  "id": "d:area",
+  "name": "District area"
+ },
+ {
+  "id": "monsoon",
+  "name": "Monsoon 2026: rainfall vs normal"
+ },
+ {
+  "id": "monsoon:state",
+  "name": "Monsoon 2026: state rainfall vs normal"
+ },
+ {
+  "id": "crops:foodgrain",
+  "name": "Foodgrain production 2022-23"
+ },
+ {
+  "id": "crops:rice",
+  "name": "Rice production 2022-23"
+ },
+ {
+  "id": "crops:wheat",
+  "name": "Wheat production 2022-23"
+ },
+ {
+  "id": "groundwater",
+  "name": "Groundwater use 2025: stage of extraction"
+ },
+ {
+  "id": "groundwater:state",
+  "name": "Groundwater use 2025 by state"
+ },
+ {
+  "id": "ind:area_km2",
+  "name": "Geographic area"
+ },
+ {
+  "id": "ind:forest_cover_pct",
+  "name": "Forest cover"
+ },
+ {
+  "id": "ind:net_sown_area_pct",
+  "name": "Net sown area"
+ },
+ {
+  "id": "ind:net_irrigated_pct",
+  "name": "Irrigated cropland"
+ },
+ {
+  "id": "ind:installed_capacity_mw",
+  "name": "Installed power capacity"
+ },
+ {
+  "id": "ind:solar_capacity_mw",
+  "name": "Solar capacity"
+ },
+ {
+  "id": "ind:wind_capacity_mw",
+  "name": "Wind capacity"
+ },
+ {
+  "id": "ind:per_capita_electricity_kwh",
+  "name": "Per-capita electricity consumption"
+ },
+ {
+  "id": "ind:coal_production_mt",
+  "name": "Coal production"
+ },
+ {
+  "id": "ind:cantonments_count",
+  "name": "Cantonment boards"
+ },
+ {
+  "id": "ind:military_sites_count",
+  "name": "Major defence establishments"
+ },
+ {
+  "id": "military",
+  "name": "Defence establishments"
+ }
+]

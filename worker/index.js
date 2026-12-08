@@ -8,8 +8,11 @@
 // Engine (binding EVENTS, dataset indiaciv_events) and read by the weekly "Visitor numbers" Action (scripts/analytics/).
 // (3) Cron triggers (wrangler.jsonc "triggers"): start the repository's scheduled GitHub workflows, because
 // GitHub drops many of its own scheduled runs under load (#79). See scheduled() below.
+// (4) The home page "/" (wrangler.jsonc run_worker_first): a shared view's link (`/?sel=state:KL#…`) gets its own
+// title, description and picture in the page's preview tags; any other request for "/" gets the file as it is (#99).
 
 import { trafficSource } from "./source.js";
+import { servePage } from "./preview.js";
 
 const MAX_BODY = 8192; // bytes
 const KINDS = new Set(["error", "unhandledrejection", "resource", "data", "boot", "3d", "3d-context-lost", "advisors"]);
@@ -196,6 +199,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/log") return handleLog(request, url, env);
     if (url.pathname === "/e") return handleEvents(request, url, env);
+    if (url.pathname === "/") return servePage(request, url, env); // a shared view's own preview card (#99)
     // No file matched. A miss under /assets/ means a page is asking for a file this deploy does not
     // have (usually an old cached page after a deploy): log it as an error so it can be counted.
     let res = await env.ASSETS.fetch(request);

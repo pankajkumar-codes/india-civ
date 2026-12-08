@@ -783,6 +783,10 @@ try {
     check(tagged("sh-whatsapp", "whatsapp") && /^https:\/\/wa\.me\/\?text=Mumbai on indiaciv/.test(sh.apps["sh-whatsapp"]) && tagged("sh-x", "x") && tagged("sh-linkedin", "linkedin") && sh.blank,
       `${vp.name}: a panel's Share opens WhatsApp, X and LinkedIn links to that place, each with its own tag (${JSON.stringify(sh.apps).slice(0, 220)}, #97)`);
     check(!sh.link.includes("utm_source") && sh.link.includes("sel=city%3Amumbai"), `${vp.name}: the copied link names the place and drops the visitor's own tag (${sh.link}, #97)`);
+    const lq = (h) => { try { const u = new URL(h); return u.searchParams.get("sel") + "|" + u.hash.includes("sel=city%3Amumbai"); } catch { return ""; } };
+    const waUrl = (sh.apps["sh-whatsapp"] ?? "").split("\n")[1] ?? "";
+    check(lq(sh.link) === "city:mumbai|true" && lq(waUrl) === "city:mumbai|true",
+      `${vp.name}: shared links name the place in the query too, for its own preview card (${sh.link}, #99)`);
     await page.click("#shSnap");
     await page.waitForSelector("#share .sh-img", { timeout: 10_000 }).catch(() => {});
     const pic = await page.evaluate(async () => {
@@ -824,6 +828,25 @@ try {
       check(now.link.includes("sel=state%3AMH") && now.wa.includes("sel=state%3AMH") && /Maharashtra on indiaciv/.test(now.wa),
         `desktop: sharing right after picking another place shares that place (${now.link}, #97)`);
     }
+    await ctx.close();
+  }
+
+  // a shared link's query (#99): a link with only the query opens that place, and the address keeps no stale place
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+    await ctx.route("**/e", (r) => r.fulfill({ status: 204 })); await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[query link] ${e.message}`));
+    await page.goto(url + "?sel=state%3AKL&lens=literacy&utm_source=test", { waitUntil: "load" });
+    await page.waitForFunction(() => /Kerala/.test(document.querySelector("#panel:not([hidden]) .ph h2")?.textContent ?? ""), null, { timeout: 30_000 }).catch(() => {});
+    const a = await page.evaluate(() => ({ h2: document.querySelector("#panel:not([hidden]) .ph h2")?.textContent?.trim(), search: location.search, lens: document.querySelector("#quickbar .qbtn.on")?.dataset.lens ?? "", hash: location.hash }));
+    check(a.h2 === "Kerala" && a.search === "?utm_source=test" && a.hash.includes("sel=state%3AKL") && a.hash.includes("lens=literacy"),
+      `a link with the place in its query opens it, and the address keeps only the tag (${JSON.stringify(a)}, #99)`);
+    // the hash wins over the query when both are there (an old address with a newer view)
+    await page.goto(url + "?sel=state%3AKL#sel=city%3Amumbai", { waitUntil: "load" });
+    await page.waitForFunction(() => !!document.querySelector("#panel:not([hidden]) .ph h2"), null, { timeout: 30_000 }).catch(() => {});
+    const b = await page.evaluate(() => ({ h2: document.querySelector("#panel:not([hidden]) .ph h2")?.textContent?.trim(), search: location.search }));
+    check(b.h2 === "Mumbai" && b.search === "", `with both, the hash's place opens and the query is dropped (${JSON.stringify(b)}, #99)`);
     await ctx.close();
   }
 
@@ -931,7 +954,7 @@ try {
     await page.click("#quizGo").catch(() => {});
     await page.waitForSelector("#quizShare", { timeout: 5_000 }).catch(() => {});
     const end = await page.evaluate(() => ({ share: document.querySelector(".qshare")?.textContent ?? "", res: document.querySelector(".qres")?.textContent ?? "", stats: document.querySelector(".qstats")?.textContent ?? "", next: /Next district in \d+ h \d+ min/.test(document.querySelector(".qend")?.textContent ?? "") }));
-    check(/^indiaciv daily district #\d+: 2\/6\n[🟥🟧🟨]🟩\n/u.test(end.share) && end.share.endsWith("/#quiz") && !end.share.includes(realName) && /Got it in 2/.test(end.res) && end.next,
+    check(/^indiaciv daily district #\d+: 2\/6\n[🟥🟧🟨]🟩\n/u.test(end.share) && end.share.endsWith("/?quiz#quiz") && !end.share.includes(realName) && /Got it in 2/.test(end.res) && end.next,
       `quiz ${vp.name}: the right guess ends the game with a result to share that does not name the district, and the time to the next one (${JSON.stringify(end)}, #100)`);
     await page.reload({ waitUntil: "load" }); await start();
     await page.waitForSelector("#quizShare", { timeout: 15_000 }).catch(() => {});

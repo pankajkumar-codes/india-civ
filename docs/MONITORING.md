@@ -13,10 +13,12 @@ Settings live in `wrangler.jsonc`, so every release deploy keeps them on.
 | `not_found` under `/assets/` | A page asked for a file this deploy does not have (usually an old cached page right after a deploy) | error |
 | `not_found` elsewhere | Any other unknown path (often bots) | warn |
 | `asset_error` | A request for an existing path failed in another way (for example a 405 or a 5xx) | error for 5xx or under `/assets/`, otherwise warn |
-| Request logs and traces | Every request that runs the Worker (`/log`, `/e` visit counts and unknown paths) | info |
+| Request logs and traces | Every request that runs the Worker (the home page `/`, `/log`, `/e` visit counts and unknown paths) | info |
 
-Static files (the page, scripts, data, icons) are served by Cloudflare before the Worker runs, so ordinary page loads
-are not logged and do not count as Worker requests.
+Static files (scripts, data, icons, the state and city pages) are served by Cloudflare before the Worker runs, so they
+are not logged and do not count as Worker requests. The one exception is the home page `/` itself: the Worker runs
+first for it (`run_worker_first` in `wrangler.jsonc`) to give shared links their own preview cards (#99), so every load
+of the map is one Worker request with its own invocation log.
 
 `client_failure` kinds:
 
@@ -145,9 +147,12 @@ workflow by the Worker's cron trigger is logged as `refresh_dispatch` with its H
 Logs are kept for 3 days and capped at 200,000 events per day; on the Paid plan they are kept for 7 days.
 The failure data points in Analytics Engine (the same fields as the failure log line, including user-agent, country
 and visit ID) are kept for about 3 months.
-Every Worker run (a `/log` report, an `/e` visit-count send, about two per visit, or an unknown path, including bot probes like `/wp-admin`) writes an invocation log,
+Every Worker run (a home page load, a `/log` report, an `/e` visit-count send, about two per visit, or an unknown path, including bot probes like `/wp-admin`) writes an invocation log,
 a trace and usually one log line, and all of these count toward that daily cap. Worker runs also count toward the
-100,000 requests per day limit; if it is ever reached only `/log`, `/e` and unknown paths fail, the site itself keeps loading.
+100,000 requests per day limit, about three per visit, so roughly 30,000 visits a day. If it is ever reached, the home
+page `/` fails too (it runs the Worker) until the limit resets at midnight UTC, while scripts, data and the state and
+city pages keep loading. Before traffic gets near that, move to Workers Paid (10 million requests a month), or remove
+`run_worker_first` from `wrangler.jsonc` to serve `/` without the Worker (shared links then all show the site's own card).
 
 If bot traffic or a crash loop starts eating the cap: lower `traces.head_sampling_rate` in `wrangler.jsonc` (for
 example to `0.1`; failure logs stay at 100%), and add a rate-limiting rule for `/log` under the account's
