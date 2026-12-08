@@ -64,7 +64,7 @@ export function initHometown() {
 }
 
 /** a view already open on top of the map (a dialog, the Advisors drawer, or a place's panel), e.g. from a pasted link;
- * the panel only counts when asked, as the prompt does not overlap it */
+ * the panel only counts when asked, as the prompt moves beside it */
 export function openView(panel = true): HTMLElement | null {
   return document.querySelector<HTMLElement>(".modal:not([hidden])") ?? document.querySelector<HTMLElement>("aside.adv:not([hidden])")
     ?? (panel && app.selection && !$("panel").hidden ? $("panel") : null);
@@ -76,7 +76,8 @@ export function focusView(v: HTMLElement, kb: boolean) {
 
 /** show the prompt (once per visit unless asked for by the "Find your district" tile); focus moves into it if asked.
  * Never over a view a pasted link opened (/#quiz, an advisor, a place's panel): it would cover it and take focus. The
- * tile may open it over a place's panel, which it does not overlap. Returns whether it was shown. */
+ * tile may open it while a place's panel is open: the prompt then sits beside the panel (style.css), never over it.
+ * Returns whether it was shown. */
 export function openHometown(focus: boolean, again = false): boolean {
   if (!box || (done && !again) || app.view3d || openView(!again)) return false;
   done = false; shown = true; box.hidden = false; inp.value = ""; list.innerHTML = ""; list.classList.remove("open");

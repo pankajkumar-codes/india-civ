@@ -43,6 +43,8 @@ button { font: inherit; color: inherit; }
 /* "Where are you from?" (#96): a small floating prompt under the top bar, not a dialog */
 #hometown { position: absolute; z-index: 12; top: calc(var(--tb-h, 52px) + 16px); left: 50%; transform: translateX(-50%); width: min(400px, calc(100% - 24px)); padding: 10px 12px 12px; border: 1px solid var(--bronze); border-radius: 12px; background: linear-gradient(#1a2b48f2, #0d1626f5); box-shadow: 0 10px 30px rgba(0,0,0,.6); color: var(--parch); }
 #hometown[hidden] { display: none; }
+/* with a place's side panel open (wider than a phone), the prompt centres in the map area left of it, so it never covers it */
+@media (min-width: 641px) { #app:has(> #panel:not([hidden])) > #hometown { left: calc((100% - 394px) / 2); width: min(400px, calc(100% - 394px - 24px)); } }
 #hometown label { display: flex; align-items: center; gap: 7px; font-family: var(--serif); font-size: 16px; color: var(--gold); margin: 0 0 7px 2px; }
 #hometown .ht-row { display: flex; gap: 6px; align-items: center; }
 #htInput { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bronze); background: #fffaf0; color: var(--ink); font-size: 15px; }
