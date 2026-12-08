@@ -109,7 +109,7 @@ export async function handleEvents(request, url, env) {
       env.EVENTS?.writeDataPoint({
         indexes: [f.event],
         blobs: EVENT_BLOBS.map((k) => f[k] || ""),
-        doubles: [num(r.vw) || 0, num(r.vh) || 0, Number.isFinite(e[2]) ? Math.max(0, Math.min(86400, e[2])) : 0],
+        doubles: [num(r.vw) || 0, num(r.vh) || 0, Number.isFinite(e[2]) ? Math.max(0, Math.min(3600, e[2])) : 0 // time: capped at an hour, as the page does],
       });
       n++;
     } catch { /* counting must never break the response */ }

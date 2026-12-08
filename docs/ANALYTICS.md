@@ -81,5 +81,8 @@ Failure reports are not affected.
   reports (`FAILURES`)**. A visit writes about 5 to 15. To stop a script using them up, the Worker writes at most 20
   points a request (one `view` and one `time` at most, repeats dropped) and each address may send 30 requests a minute
   (Workers Rate Limiting binding `EVENTS_LIMIT` in `wrangler.jsonc`); requests over that get 429.
+- Each send also writes a Cloudflare invocation log and a trace, which count toward the shared Workers Logs cap of
+  200,000 events a day (see [MONITORING.md](MONITORING.md)). Heavy traffic could crowd out failure logs; lowering
+  `traces.head_sampling_rate` in `wrangler.jsonc` is the lever for that.
 - A visitor whose browser blocks `sendBeacon` and `fetch` to the site, or who closes the page within a split second,
   is not counted. `time` is measured only until the first time the tab is hidden.

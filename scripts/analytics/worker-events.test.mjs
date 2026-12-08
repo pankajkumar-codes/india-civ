@@ -87,3 +87,9 @@ test("bots are tagged, not dropped", async () => {
   await worker.fetch(post(good, { "user-agent": "curl/8.4" }), e);
   assert.equal(blob(e.points[0], "source"), "bot");
 });
+
+test("time is capped at an hour, as the page caps it", async () => {
+  const e = env();
+  await worker.fetch(post({ ...good, ev: [["time", "", 99999]] }), e);
+  assert.equal(e.points[0].doubles[2], 3600);
+});
