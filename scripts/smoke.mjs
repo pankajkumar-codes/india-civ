@@ -938,6 +938,78 @@ try {
     check(ct.h1 === "Mumbai" && ct.rows >= 3 && ct.state === "/india/maharashtra/" && ct.cta === "/#sel=city:mumbai", `pages: the Mumbai page has its sectors and links to its state and the map (${JSON.stringify(ct)}, #101)`);
     await ctx.close();
   }
+  // the top bar's buttons show their labels at laptop widths without overlapping (#98)
+  for (const width of [1024, 1280, 1366]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[labels ${width}] ${e.message}`));
+    await page.goto(url + "#x=0&y=-50&z=0.32", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    const lb = await page.evaluate(() => {
+      const bs = [...document.querySelectorAll("#topbar .brand, #stats .stat, #topbar button, #topbar .search")].filter((b) => b.getClientRects().length && !b.closest("#results")).map((b) => ({ id: b.id || b.dataset.stat || b.className, r: b.getBoundingClientRect(), tl: b.querySelector(".tl") }));
+      const tbBottom = document.getElementById("topbar").getBoundingClientRect().bottom;
+      const acts = bs.filter((b) => b.r.left > 0 && b.tl);
+      const unlabelled = acts.filter((b) => { const t = b.tl.getBoundingClientRect(); return !b.tl.getClientRects().length || t.width < 10 || t.right > b.r.right + 1 || t.bottom > Math.min(b.r.bottom, tbBottom) + 0.5; }).map((b) => b.id);
+      const sorted = bs.sort((a, b) => a.r.left - b.r.left), overlaps = [];
+      for (let i = 1; i < sorted.length; i++) if (sorted[i].r.left < sorted[i - 1].r.right - 0.5) overlaps.push(`${sorted[i - 1].id}/${sorted[i].id}`);
+      return { labelled: acts.map((b) => b.id).sort().join(","), unlabelled, overlaps, offscreen: bs.filter((b) => b.r.right > innerWidth).map((b) => b.id) };
+    });
+    check(lb.labelled === "btnAdvisors,btnAlmanac,btnCompare,btnHelp,btnPedia,btnQuiz,btnRank,btnShare" && !lb.unlabelled.length && !lb.overlaps.length && !lb.offscreen.length, `${width} px: every top-bar button shows its label inside the button and the bar, with no overlap between the brand, chips, search and buttons (${JSON.stringify(lb)}, #98)`);
+    // the narrower search box still gets a results list whose rows fit their text
+    const clipped = [];
+    for (const q of ["pune", "thiruvananthapuram", "varanasi airport"]) {
+      await page.fill("#search", q); await page.waitForSelector("#results.open .res", { timeout: 5_000 }).catch(() => {});
+      clipped.push(...await page.evaluate((q) => [...document.querySelectorAll("#results .res")].flatMap((r) => { const rr = r.getBoundingClientRect();
+        return [...r.children].filter((c) => { const cr = c.getBoundingClientRect(); return cr.right > rr.right + 0.5 || c.scrollWidth > c.clientWidth + 1; }).map((c) => `${q}: ${c.textContent}`); }), q));
+      const box = await page.evaluate(() => { const r = document.getElementById("results").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; });
+      if (!box) clipped.push(`${q}: list off screen`);
+    }
+    await page.fill("#search", "");
+    check(!clipped.length, `${width} px: search results fit their rows and the screen with the narrower search box (${clipped.slice(0, 4).join(" | ") || "none clipped"}, #98)`);
+    await ctx.close();
+  }
+  // on a 375 px phone, History and Advisors are one tap away in the header (#98)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[phone header] ${e.message}`));
+    await page.goto(url, { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await page.tap("#btnExplore");
+    await page.waitForFunction(() => getComputedStyle(document.getElementById("intro")).display === "none", null, { timeout: 5_000 }).catch(() => {});
+    const glow = await page.evaluate(() => [getComputedStyle(document.getElementById("btnHistM")).animationName, getComputedStyle(document.querySelector('#quickbar [data-lens="mode:history"]')).animationName].join(","));
+    await page.tap('#quickbar [data-lens="gdp"]'); await page.waitForTimeout(400); // a lens of the visitor's own, kept after history
+    const vis = await page.evaluate(() => ["btnHistM", "btnAdvM"].map((id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.right <= innerWidth; }));
+    await page.tap("#btnHistM");
+    const h1 = await page.waitForFunction(() => !document.getElementById("timeline").hidden && document.getElementById("btnHistM").getAttribute("aria-pressed") === "true", null, { timeout: 5_000 }).then(() => true, () => false);
+    const glowOff = await page.evaluate(() => !document.documentElement.classList.contains("hist-hint"));
+    await page.tap("#btnHistM");
+    const h2 = await page.waitForFunction(() => document.getElementById("timeline").hidden && document.getElementById("btnHistM").getAttribute("aria-pressed") === "false" && location.hash.includes("lens=gdp"), null, { timeout: 5_000 }).then(() => true, () => false);
+    check(vis.every(Boolean) && h1 && h2, `phone: History and Advisors are header buttons, and History opens history mode in one tap and closes it back to the visitor's lens (${JSON.stringify({ vis, h1, h2 })}, #98)`);
+    check(glow === "histglow,histglow" && glowOff, `phone: History (header and quick bar) glows on a first visit until it is opened (${glow}, ${glowOff}, #98)`);
+    await page.tap("#btnAdvM");
+    const adv = await page.waitForFunction(() => { const a = document.querySelector(".adv"); return !!a && !a.hidden && a.getClientRects().length > 0; }, null, { timeout: 10_000 }).then(() => true, () => false);
+    check(adv, `phone: the Advisors header button opens the advisors in one tap (#98)`);
+    await ctx.close();
+    // under reduced motion the glow is a still outline
+    const rctx = await browser.newContext({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+    const rp = await rctx.newPage();
+    await rp.goto(url, { waitUntil: "load" }); await rp.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await rp.tap("#btnExplore"); await rp.waitForTimeout(700);
+    const still = await rp.evaluate(() => { const c = getComputedStyle(document.getElementById("btnHistM")); return { anim: c.animationName, shadow: c.boxShadow }; });
+    check(still.anim === "none" && still.shadow !== "none", `phone, reduced motion: History has a still outline instead of the glow (${JSON.stringify(still)}, #98)`);
+    // History from 3D leaves 3D first, so the timeline never covers the 3D controls
+    const webgl = await rp.evaluate(() => { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); });
+    if (!webgl) console.log("SKIP phone History from 3D: this browser has no WebGL");
+    else {
+      await rp.evaluate(() => document.getElementById("z3d").click());
+      const in3d = await rp.waitForFunction(() => document.body.classList.contains("v3d"), null, { timeout: 30_000 }).then(() => true, () => false);
+      await rp.tap("#btnHistM");
+      const out = await rp.waitForFunction(() => !document.body.classList.contains("v3d") && !document.getElementById("timeline").hidden, null, { timeout: 10_000 }).then(() => true, () => false);
+      check(in3d && out, `phone: History in 3D leaves 3D and opens history mode (${in3d}, ${out}, #98)`);
+    }
+    await rctx.close();
+  }
   // "Where are you from?" (#96): shown after Explore, finds a city or district and flies there with its panel open; put
   // away by ✕ or a tap on the map, and not shown after Escape
   for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {

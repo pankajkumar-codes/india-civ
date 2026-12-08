@@ -236,6 +236,15 @@ window.addEventListener("hashchange", () => {
 });
 setTimeout(measureUi, 0);
 initIntro(!hadHash);
+// a visit that starts without a link: once the intro card is gone, the History buttons glow gently until history is
+// opened, for up to 45 s (#98)
+if (!hadHash) {
+  const root = document.documentElement, intro = document.getElementById("intro"), off = () => root.classList.remove("hist-hint");
+  root.classList.add("hist-hint"); on("mode", off);
+  const timer = () => setTimeout(off, 45_000);
+  if (!intro || intro.classList.contains("gone")) timer();
+  else { const mo = new MutationObserver(() => { if (intro.classList.contains("gone")) { mo.disconnect(); timer(); } }); mo.observe(intro, { attributes: true, attributeFilter: ["class"] }); }
+}
 if (/^#quiz\b/.test(location.hash)) void openQuiz();
 window.addEventListener("hashchange", () => { if (/^#quiz\b/.test(location.hash)) void openQuiz(); });
 let prevLens = "terrain";

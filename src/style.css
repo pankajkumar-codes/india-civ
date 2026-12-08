@@ -486,6 +486,19 @@ kbd { background: #fff; border: 1px solid #b8a77a; border-bottom-width: 2px; bor
   #events { top: calc(var(--tb-h, 90px) + 50px); }
 }
 @media (max-width: 1700px) { .top-actions .tl { display: none; } .stat .lbl { display: none; } .stat { padding: 3px 8px; gap: 5px; } }
+/* laptops (#98): there is no room for labels beside the icons, so each top-bar button shows its icon over a
+   short label; the search box gives up a little width for them. Up to 2099 px, so that wider screens, where the chips
+   also show their names, still have room for all of them. From 1000 px: narrower screens keep icons only, so the
+   India-wide chips still fit. Not on touch screens (tablets): they keep icon-only buttons (Share and Help 44 px) */
+@media (min-width: 1000px) and (max-width: 2099px) {
+  html:not(.touch) .search { width: clamp(160px, 12vw, 260px); }
+  html:not(.touch) #topbar { gap: 10px; }
+  /* the search box is narrower here, but its results list keeps a readable width, opening leftwards over the chips */
+  html:not(.touch) #results { left: auto; width: max(100%, 340px); }
+  html:not(.touch) #topbar > .top-actions { gap: 3px; }
+  html:not(.touch) #topbar > .top-actions .btn:not(#btnLayersM) { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 46px; height: 42px; padding: 2px 4px; line-height: 1; font-size: 15px; border-radius: 8px; }
+  html:not(.touch) #topbar > .top-actions .btn .tl, html:not(.touch) #topbar > .top-actions .btn.round .tl { display: block; font-size: 10px; letter-spacing: .01em; white-space: nowrap; font-weight: normal; }
+}
 #hint { bottom: 86px; }
 #legend:not(.open) .cats .cat:nth-child(n+9) { display: none; }
 #legend .cats { max-height: none; overflow: visible; }
@@ -742,6 +755,15 @@ html.phone .mh::before, html.phone #panel .ph::before, html.phone .sh-h::before,
 html.touch:not(.phone) #quickbar { padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px) * .5); }
 @media (max-width: 900px) { html.touch:not(.phone) .top-actions .btn { min-height: 40px; } }
 #btnLayersM { display: none; }
+/* phone header: History and Advisors with a short label under the icon (#98) */
+html.phone #topbar .ph-lbl { flex-direction: column; gap: 1px; width: 50px; font-size: 17px; line-height: 1; }
+.ph-lbl .pl { display: block; font-size: 9.5px; letter-spacing: .01em; color: #d9cba6; }
+.ph-lbl.on .pl { color: inherit; }
+html.phone #btnHistM.on { background: linear-gradient(#b8923f, #7d5f25); color: #1b1206; border-color: var(--gold2); }
+/* first visit without a link: History glows gently once the intro card is gone, until it is opened (#98) */
+@keyframes histglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,224,138,0); } 50% { box-shadow: 0 0 0 3px rgba(255,224,138,.55), 0 0 14px rgba(255,224,138,.6); } }
+html.hist-hint:has(#intro.gone) #btnHistM, html.hist-hint:has(#intro.gone) #quickbar [data-lens="mode:history"] { animation: histglow 2.4s ease-in-out infinite; border-color: var(--gold2); }
+@media (prefers-reduced-motion: reduce) { html.hist-hint:has(#intro.gone) #btnHistM, html.hist-hint:has(#intro.gone) #quickbar [data-lens="mode:history"] { animation: none; box-shadow: 0 0 0 2px rgba(255,224,138,.7); } }
 #menuBody #btnLayersM { display: flex; }
 /* history on phones: the timeline owns the bottom; layers stay reachable from the ☰ menu */
 html.phone #app.hist #layersWrap, html.phone #app.hist #zoomctl { display: none; }

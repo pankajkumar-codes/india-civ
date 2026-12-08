@@ -1,7 +1,7 @@
 // Phone chrome: compact one-row header (search icon + ☰ menu sheet), bottom-docked quick bar, legend pill,
 // layers sheet, drag-to-dismiss bottom sheets, iOS gesture guards and the CSS size variables the layout uses.
-import { app, on } from "../state";
-import { $ } from "./hud";
+import { app, emit, on } from "../state";
+import { $, setLens } from "./hud";
 import { isPhone, isLand, isTouch, applyDeviceClasses } from "./device";
 
 const root = document.documentElement;
@@ -94,6 +94,13 @@ export function initMobile() {
   $("btnSearchClose").addEventListener("click", () => { inp.value = ""; inp.blur(); $("results").classList.remove("open"); closeSearch(); });
   inp.addEventListener("blur", () => setTimeout(() => { if (isPhone() && document.activeElement !== inp) closeSearch(); }, 180));
   $("btnMenu").addEventListener("click", () => (menuOpen ? closeMenu() : openMenu()));
+  // History and Advisors sit in the phone header, one tap away (#98); the menu keeps Advisors too
+  const hist = $("btnHistM");
+  // off goes back to the map with the lens the visitor had (history mode leaves app.lens as it was)
+  hist.addEventListener("click", () => { closeMenu(); if (app.mode === "history") { app.mode = "map"; emit("mode"); } else setLens("mode:history"); });
+  const syncHist = () => { const h = app.mode === "history"; hist.classList.toggle("on", h); hist.setAttribute("aria-pressed", String(h)); };
+  on("mode", syncHist); syncHist();
+  $("btnAdvM").addEventListener("click", () => { closeMenu(); $("btnAdvisors").click(); });
   $("menuClose").addEventListener("click", closeMenu);
   // any action in the menu closes it (after the button's own handler has run)
   $("menuBody").addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("button")) setTimeout(closeMenu, 0); });
