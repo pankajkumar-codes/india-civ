@@ -19,7 +19,7 @@ export function initHometown() {
   box.id = "hometown"; box.hidden = true; box.setAttribute("role", "search"); box.setAttribute("aria-label", "Find your hometown");
   box.innerHTML = `<label for="htInput">${PIN_SVG} Where are you from?</label>
     <div class="ht-row"><input id="htInput" type="text" role="combobox" aria-controls="htList" aria-autocomplete="list" aria-expanded="false" placeholder="Your city or district" autocomplete="off" spellcheck="false" enterkeyhint="go" />
-    <button type="button" class="btn round x" id="htClose" aria-label="Close" title="Close">✕</button></div>
+    <button type="button" class="btn round x" id="htClose" aria-label="Close" title="Close" data-track="hometown-close">✕</button></div>
     <div id="htList" role="listbox" aria-label="Places"></div>`;
   $("app").appendChild(box);
   inp = $<HTMLInputElement>("htInput"); list = $("htList");
@@ -30,7 +30,7 @@ export function initHometown() {
   const render = () => {
     res = findPlaces(inp.value); active = 0;
     const open = inp.value.trim() !== "";
-    list.innerHTML = !open ? "" : res.length ? res.map((r, i) => `<div class="res" data-i="${i}" id="ht-${i}" role="option"><img src="${r.icon()}" alt=""><span class="nm">${esc(r.name)}</span><span class="sub">${esc(r.sub)}</span></div>`).join("")
+    list.innerHTML = !open ? "" : res.length ? res.map((r, i) => `<div class="res" data-i="${i}" id="ht-${i}" role="option" data-track="hometown-pick"><img src="${r.icon()}" alt=""><span class="nm">${esc(r.name)}</span><span class="sub">${esc(r.sub)}</span></div>`).join("")
       : `<div class="res" role="option" aria-disabled="true"><span class="sub" style="margin:0">No city, district or state by that name</span></div>`;
     list.classList.toggle("open", open); inp.setAttribute("aria-expanded", String(open)); mark();
   };

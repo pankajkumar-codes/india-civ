@@ -4,6 +4,8 @@
 // searchable); see docs/MONITORING.md for where to read and count them.
 // Each browser failure report is also written to Workers Analytics Engine (binding FAILURES), which the hourly
 // "Monitor failures" GitHub Action reads to open or update GitHub issues (scripts/monitor/).
+// (2b) POST /e, anonymous visit and feature counts (src/core/track.ts, #94), written only to Workers Analytics
+// Engine (binding EVENTS, dataset indiaciv_events) and read by the weekly "Visitor numbers" Action (scripts/analytics/).
 // (3) Cron triggers (wrangler.jsonc "triggers"): start the repository's scheduled GitHub workflows, because
 // GitHub drops many of its own scheduled runs under load (#79). See scheduled() below.
 
@@ -58,6 +60,64 @@ async function readCapped(request) {
   return new TextDecoder().decode(buf);
 }
 
+// Visit and feature counts (#94). One data point per event. Field order is the contract with
+// scripts/analytics/summary.mjs (BLOBS there). This code logs nothing for /e (Cloudflare's own invocation logs
+// still record each request, as for every Worker request; see docs/MONITORING.md).
+export const EVENT_BLOBS = ["event", "detail", "ref", "utm", "device", "country", "source", "visit", "path"];
+const EVENT_NAME = /^[a-z0-9-]{1,24}$/;
+const tag = (s, n) => (typeof s === "string" ? s.toLowerCase().replace(/[^a-z0-9:._-]+/g, "-").slice(0, n) : "");
+const DEVICES = new Set(["phone", "tablet", "desktop"]);
+
+const MAX_EVENTS = 20; // per request: a real send holds a handful (the page view, or what one visit opened before hiding the tab)
+const ONCE = new Set(["view", "time"]); // at most one of each per request
+
+export async function handleEvents(request, url, env) {
+  if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST" } });
+  const site = request.headers.get("sec-fetch-site");
+  const origin = request.headers.get("origin");
+  if ((site && site !== "same-origin") || (origin && origin !== url.origin)) return new Response(null, { status: 403 });
+  // Scripts that leave out Origin and Sec-Fetch-Site pass the check above, so each address may send only a few
+  // requests a minute. The address is the limiter's key in memory only; it is never written anywhere.
+  if (env.EVENTS_LIMIT) {
+    try {
+      const { success } = await env.EVENTS_LIMIT.limit({ key: request.headers.get("cf-connecting-ip") || "unknown" });
+      if (!success) return new Response(null, { status: 429 });
+    } catch { /* a limiter outage must not stop counting */ }
+  }
+  const text = await readCapped(request);
+  if (text === null) return new Response(null, { status: 413 });
+  let r;
+  try { r = JSON.parse(text); } catch { return new Response(null, { status: 400 }); }
+  if (!r || typeof r !== "object" || !Array.isArray(r.ev)) return new Response(null, { status: 400 });
+  const ua = cut(request.headers.get("user-agent") || "", 200);
+  const common = {
+    ref: tag(r.ref, 60), utm: tag(r.utm, 40), device: DEVICES.has(r.dev) ? r.dev : "",
+    country: cut((request.cf || {}).country, 2) || "", source: trafficSource(ua, request.cf?.asn),
+    visit: typeof r.visit === "string" && /^[a-z0-9]{8,32}$/.test(r.visit) ? r.visit : "",
+    path: r.path === "/" ? "/" : "other", // only the map page sends counts; anything else is noise
+  };
+  const seen = new Set();
+  let n = 0;
+  for (const e of r.ev) {
+    if (n >= MAX_EVENTS) break;
+    if (!Array.isArray(e) || typeof e[0] !== "string" || !EVENT_NAME.test(e[0])) continue;
+    const f = { event: e[0], detail: tag(e[1], 60), ...common };
+    const key = ONCE.has(f.event) ? f.event : f.event + "|" + f.detail;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    try {
+      env.EVENTS?.writeDataPoint({
+        // doubles: window width, height, and the event's value (time: seconds, capped at an hour as the page does)
+        indexes: [f.event],
+        blobs: EVENT_BLOBS.map((k) => f[k] || ""),
+        doubles: [num(r.vw) || 0, num(r.vh) || 0, Number.isFinite(e[2]) ? Math.max(0, Math.min(3600, e[2])) : 0],
+      });
+      n++;
+    } catch { /* counting must never break the response */ }
+  }
+  return new Response(null, { status: n ? 204 : 400 });
+}
+
 async function handleLog(request, url, env) {
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST" } });
   // Only this site's own pages may report (stops other sites filling the request and log quotas).
@@ -100,6 +160,7 @@ const REPO = "pankajkumar-codes/india-civ";
 export const DISPATCH = {
   "17 3 * * *": "refresh-data.yml",     // daily 08:47 IST: monthly data refresh (a no-op once the month is done)
   "23 * * * *": "monitor-failures.yml", // hourly: failure monitor, which also flags an overdue refresh
+  "41 3 * * 1": "visitor-summary.yml",  // Mondays 09:11 IST: last week's visitor numbers (#94)
 };
 
 // Needs the Worker secret GH_DISPATCH_TOKEN: a fine-grained GitHub token for this repository only, with
@@ -134,6 +195,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/log") return handleLog(request, url, env);
+    if (url.pathname === "/e") return handleEvents(request, url, env);
     // No file matched. A miss under /assets/ means a page is asking for a file this deploy does not
     // have (usually an old cached page after a deploy): log it as an error so it can be counted.
     let res = await env.ASSETS.fetch(request);

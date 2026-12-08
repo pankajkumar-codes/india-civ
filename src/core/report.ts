@@ -12,11 +12,11 @@ const REPORT_HOSTS = ["indiaciv.3yp.workers.dev", "localhost", "127.0.0.1"];
 const MAX_PER_PAGE = 10; // a crash loop must not flood the logs
 const sent = new Set<string>();
 // A random ID for this page load only (never stored, not tied to a person or device), so the failure monitor can
-// tell "3 different visits" from "one visit reporting 3 times".
-const visit = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join("") + Date.now().toString(36).slice(-4);
+// tell "3 different visits" from "one visit reporting 3 times". Visit counts (core/track.ts) use the same ID.
+export const visit = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join("") + Date.now().toString(36).slice(-4);
 let count = 0;
 
-const enabled = import.meta.env.MODE === "web" && typeof window !== "undefined" && REPORT_HOSTS.includes(location.hostname);
+export const enabled = import.meta.env.MODE === "web" && typeof window !== "undefined" && REPORT_HOSTS.includes(location.hostname);
 
 const cut = (s: unknown, n: number) => (s == null ? undefined : String(s).slice(0, n));
 
