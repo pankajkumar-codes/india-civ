@@ -162,6 +162,9 @@ async function openAdvisorsPanel(advisorId?: string) {
   catch (e) { console.error("advisors failed", e); report("advisors", e); toast("Advisors could not be opened."); }
 }
 document.getElementById("btnAdvisors")?.addEventListener("click", () => void openAdvisorsPanel());
+// daily district quiz (#100): its code, CSS and the detail fields it needs load on the first open; a link to /#quiz opens it
+const openQuiz = () => import("./ui/quiz").then((m) => m.openQuiz()).catch((e) => { console.error("quiz failed", e); report("data", e, { file: "quiz" }); toast("The quiz could not be opened. Check your connection, or reload the page."); });
+document.getElementById("btnQuiz")?.addEventListener("click", () => void openQuiz());
 // the open advisor rides along in the URL hash (#…&adv=economy) so a shared link reopens it
 window.addEventListener("open-advisor", (e) => void openAdvisorsPanel((e as CustomEvent<string>).detail));
 // only sent while an advisor is open (app.advisor), so the advisors' code is never downloaded just to close nothing
@@ -231,6 +234,8 @@ window.addEventListener("hashchange", () => {
 });
 setTimeout(measureUi, 0);
 initIntro(!hadHash);
+if (/^#quiz\b/.test(location.hash)) void openQuiz();
+window.addEventListener("hashchange", () => { if (/^#quiz\b/.test(location.hash)) void openQuiz(); });
 let prevLens = "terrain";
 window.addEventListener("keydown", (e) => {
   const tgt = e.target as HTMLElement;

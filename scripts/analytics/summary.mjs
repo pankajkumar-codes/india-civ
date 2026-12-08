@@ -34,7 +34,7 @@ const FEATURE = {
   explore: "Closed the intro card", search: "Picked a search result", history: "Opened History mode",
   "3d": "Opened the 3D view", lens: "Lens", select: "Opened a panel", open: "Opened", chip: "Top-bar chip", click: "Clicked",
 };
-const OPEN = { share: "Share", pedia: "Gazetteer", rankings: "Rankings", compare: "Compare", almanac: "Almanac", advisors: "Advisors", gdp: "GDP history", chiphist: "Top-bar history", lenspicker: "All lenses" };
+const OPEN = { share: "Share", pedia: "Gazetteer", rankings: "Rankings", compare: "Compare", almanac: "Almanac", advisors: "Advisors", gdp: "GDP history", chiphist: "Top-bar history", lenspicker: "All lenses", quiz: "Daily quiz" };
 
 function table(head, rows) {
   if (!rows.length) return "_None yet._\n";
