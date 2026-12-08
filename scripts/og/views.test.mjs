@@ -28,6 +28,7 @@ test("cities, districts and wonders use their state's picture", () => {
 test("the key views have their own pictures, other lenses the site's", () => {
   for (const k of ["lens:literacy", "lens:ls2024", "lens:political", "mode:history", "quiz"]) assert.match(views[k].img, /^\/og\/(lens-|history|quiz)/, k);
   assert.equal(views["lens:hz:flood"]?.img ?? "/og.jpg", "/og.jpg");
+  assert.equal(views["lens:literacy"].d.startsWith("Share of people aged 7+"), true); // the lens's own description
   assert.ok(input.lenses.length > 100, "lenses.json lists every lens");
 });
 test("titles and descriptions fit link previews", () => {
@@ -45,7 +46,8 @@ test("people in Indian units", () => {
 });
 test("the Worker picks the most specific card a link names", () => {
   const p = (q) => previewFor(new URL("https://indiaciv.3yp.workers.dev/" + q), views);
-  assert.deepEqual(previewKeys(new URL("https://x/?sel=state:KL&lens=literacy&mode=history&quiz").searchParams), ["state:KL", "lens:literacy", "mode:history", "quiz"]);
+  assert.deepEqual(previewKeys(new URL("https://x/?sel=state:KL&lens=literacy&mode=history&quiz").searchParams), ["state:KL", "mode:history", "lens:literacy", "quiz"]);
+  assert.equal(p("?lens=literacy&mode=history").title, "4,600 years of India on one map"); // an older link with both
   const kl = p("?sel=state%3AKL&lens=literacy&utm_source=whatsapp");
   assert.equal(kl.title, "Kerala on the map");
   assert.equal(kl.image, "https://indiaciv.3yp.workers.dev/og/state-KL.jpg");

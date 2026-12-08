@@ -1,27 +1,33 @@
 [
  {
   "id": "political",
-  "name": "Political map"
+  "name": "Political map",
+  "desc": "States and union territories, each in its own colour."
  },
  {
   "id": "terrain",
-  "name": "Terrain"
+  "name": "Terrain",
+  "desc": "Grassland, farmland, desert, forest, hills and mountains derived from elevation and climate."
  },
  {
   "id": "elevation",
-  "name": "Elevation"
+  "name": "Elevation",
+  "desc": "Height above sea level, hypsometric tints."
  },
  {
   "id": "resources",
-  "name": "Resources"
+  "name": "Resources",
+  "desc": "Strategic, luxury and bonus resources shown at every zoom over a muted map."
  },
  {
   "id": "population",
-  "name": "Population density"
+  "name": "Population density",
+  "desc": "People per km², 2025 projections."
  },
  {
   "id": "d:density",
-  "name": "Population density by district"
+  "name": "Population density by district",
+  "desc": "Census 2011 persons per km², district by district."
  },
  {
   "id": "d:population",
@@ -49,95 +55,118 @@
  },
  {
   "id": "nf:sex_ratio_at_birth",
-  "name": "Sex ratio at birth (last 5 yrs) (district)"
+  "name": "Sex ratio at birth (last 5 yrs) (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:sex_ratio_total",
-  "name": "Sex ratio of population (district)"
+  "name": "Sex ratio of population (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:child_marriage_women_20_24_pct",
-  "name": "Women 20–24 married before 18 (district)"
+  "name": "Women 20–24 married before 18 (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "migration",
-  "name": "Migrants, share of residents (2011)"
+  "name": "Migrants, share of residents (2011)",
+  "desc": "People whose last place of residence was somewhere else (another village, town, district, state or country), as a share of everyone counted there (Census 2011, table D-02)."
  },
  {
   "id": "migration:state",
-  "name": "Migrants, share of residents (2011) by state"
+  "name": "Migrants, share of residents (2011) by state",
+  "desc": "People whose last place of residence was somewhere else (another village, town, district, state or country), as a share of everyone counted there (Census 2011, table D-02)."
  },
  {
   "id": "migration:inter",
-  "name": "Migrants from other states (2011)"
+  "name": "Migrants from other states (2011)",
+  "desc": "People whose last residence was in another Indian state, as a share of everyone counted there (Census 2011, table D-02)."
  },
  {
   "id": "migration:inter:state",
-  "name": "Migrants from other states (2011) by state"
+  "name": "Migrants from other states (2011) by state",
+  "desc": "People whose last residence was in another Indian state, as a share of everyone counted there (Census 2011, table D-02)."
  },
  {
   "id": "ind:population_2011",
-  "name": "Population (2011)"
+  "name": "Population (2011)",
+  "desc": "Census 2011 population (AP/TG and JK/LA re-tabulated to present boundaries; DNH+DD combined)."
  },
  {
   "id": "ind:population_2025_proj",
-  "name": "Population (2025, projected)"
+  "name": "Population (2025, projected)",
+  "desc": "Projected population on 1 March 2025 (approx., rounded; Technical Group projections based on Census 2011). The same values are states.json populationProj2025."
  },
  {
   "id": "ind:density_2011",
-  "name": "Population density (2011)"
+  "name": "Population density (2011)",
+  "desc": "Census 2011 population divided by state geographic area (derived; JK/LA use Indian-administered area)."
  },
  {
   "id": "ind:decadal_growth_2001_11",
-  "name": "Population growth 2001–11"
+  "name": "Population growth 2001–11",
+  "desc": "Decadal population growth rate 2001–2011. JK = undivided J&K; AP, TG and LA omitted (no separate 2001 base published)."
  },
  {
   "id": "ind:urban_pct_2011",
-  "name": "Urban population share"
+  "name": "Urban population share",
+  "desc": "Share of population living in statutory and census towns, Census 2011. JK and LA re-tabulated from 2011 district figures (Leh 34.2%, Kargil 11.6%; approx.)."
  },
  {
   "id": "ind:elderly_pct_2021",
-  "name": "Population aged 60+"
+  "name": "Population aged 60+",
+  "desc": "Share of population aged 60 and above, projected for 2021 (approx., rounded; large states). India 10.1%."
  },
  {
   "id": "ind:tfr",
-  "name": "Total fertility rate"
+  "name": "Total fertility rate",
+  "desc": "Total fertility rate (replacement ≈ 2.1). India 2.0. Manipur was not surveyed in NFHS-6."
  },
  {
   "id": "ind:sex_ratio_2011",
-  "name": "Sex ratio"
+  "name": "Sex ratio",
+  "desc": "Females per 1,000 males, Census 2011. India 943. JK and LA re-tabulated from the 2011 district totals (Leh 690, Kargil 810); DH = DNH + Daman & Diu combined."
  },
  {
   "id": "ind:child_sex_ratio_2011",
-  "name": "Child sex ratio (0–6)"
+  "name": "Child sex ratio (0–6)",
+  "desc": "Girls per 1,000 boys aged 0–6, Census 2011. India 918. JK = undivided J&K; AP/TG/LA/DH omitted (post-2011 boundary changes)."
  },
  {
   "id": "ind:sex_ratio_at_birth",
-  "name": "Sex ratio at birth"
+  "name": "Sex ratio at birth",
+  "desc": "Sex ratio at birth for children born in the 5 years before the survey (approx.; small-UT values are noisy). India 929. The NFHS-6 India and State/UT fact sheets (May 2026) do not report this indicator, so NFHS-5 is the latest state-level release."
  },
  {
   "id": "ls2024",
-  "name": "Lok Sabha 2024: winning party"
+  "name": "Lok Sabha 2024: winning party",
+  "desc": "Party that won each of the 543 parliamentary constituencies in the 2024 general election (ECI results). Hexes are assigned to constituency outlines."
  },
  {
   "id": "ls2024:margin",
-  "name": "Lok Sabha 2024: winning margin"
+  "name": "Lok Sabha 2024: winning margin",
+  "desc": "Winner's lead over the runner-up, in percentage points of all votes cast in the constituency (2024)."
  },
  {
   "id": "ls2024:state",
-  "name": "Lok Sabha 2024: largest party by state"
+  "name": "Lok Sabha 2024: largest party by state",
+  "desc": "Party with the most Lok Sabha seats won in each state or UT in 2024 (ties: the party listed first by national seat count)."
  },
  {
   "id": "elhist:ls",
-  "name": "Lok Sabha 1951–2024: winning party"
+  "name": "Lok Sabha 1951–2024: winning party",
+  "desc": "Every general election since 1951. 2009–2024: the party that won each constituency (today's outlines, 2008 delimitation). 1951–2004: the party with the most seats in each state as it was then."
  },
  {
   "id": "elhist:ae",
-  "name": "State assemblies 1951–2026: largest party"
+  "name": "State assemblies 1951–2026: largest party",
+  "desc": "Largest party (most seats) in each state's most recent assembly election held by the chosen year, from the first elections in 1951-52. Former states are drawn on the states they became."
  },
  {
   "id": "gdp",
-  "name": "Income per person (GSDP per capita)"
+  "name": "Income per person (GSDP per capita)",
+  "desc": "Nominal GSDP per person in US dollars."
  },
  {
   "id": "d:workers",
@@ -145,159 +174,198 @@
  },
  {
   "id": "ind:gsdp_lakh_cr",
-  "name": "GSDP"
+  "name": "GSDP",
+  "desc": "Gross State Domestic Product at current prices, 2024-25 (2011-12 base; latest state estimates, some are advance or quick estimates). Ladakh, Nagaland: 2023-24, the latest year published. No series for DNH&DD or Lakshadweep."
  },
  {
   "id": "ind:gsdp_usd_bn",
-  "name": "GSDP (USD)"
+  "name": "GSDP (USD)",
+  "desc": "GSDP 2024-25 converted at the FY2024-25 average of ₹84.58/USD (RBI Handbook of Statistics on the Indian Economy, Table 133; derived from gsdp_lakh_cr). Ladakh, Nagaland: 2023-24 GSDP at the same rate."
  },
  {
   "id": "ind:gdp_share_pct",
-  "name": "Share of all-state GSDP"
+  "name": "Share of all-state GSDP",
+  "desc": "State GSDP 2024-25 as a share of the sum of GSDP over all states and UTs with a published series (about 341.8 lakh crore, same RBI table and 2011-12 base), so the shares add up to 100%. Ladakh, Nagaland: 2023-24 GSDP, included in the sum. No series for DNH&DD or Lakshadweep. For reference, India's nominal GDP 2024-25 is ₹318.07 lakh cr (RBI Handbook of Statistics on the Indian Economy, Table 1, new 2022-23 base, so not directly comparable)."
  },
  {
   "id": "ind:nsdp_per_capita",
-  "name": "Per-capita income (NSDP)"
+  "name": "Per-capita income (NSDP)",
+  "desc": "Per-capita Net State Domestic Product at current prices, 2024-25 (2011-12 base; rounded to ₹ thousand). Ladakh, Nagaland: 2023-24, the latest year published. No series for DNH&DD or Lakshadweep."
  },
  {
   "id": "ind:merch_exports_usd_bn",
-  "name": "Merchandise exports"
+  "name": "Merchandise exports",
+  "desc": "Merchandise exports by state of origin, FY2023-24 (approx., rounded; only states with widely reported totals). India total ≈ USD 437 bn. Gujarat is the FY2024-25 figure, ₹9.83 trn ≈ USD 116 bn (FIEO via Business Standard, Aug 2025); the earlier USD 125 bn FY24 value exceeded both the FY25 and the FY26 (≈ USD 110 bn) totals. Newer release: DGCI&S state exports FY2025-26 (Gujarat updated to FY2024-25 (₹9.83 trn ≈ USD 116 bn, https://www.business-standard.com/economy/news/gujarat-remains-top-exporting-state-in-fy25-with-9-83-trn-exports-fieo-125080501577_1.html); FY26 ≈ USD 110 bn (IANS). Checked 1 Dec 2026: the DGCI&S Q4 FY2025-26 report gives only the top 10 states for the quarter, and the NIRYAT portal's state table did not load (certificate error), so no full-year state table was read); state values here not yet updated."
  },
  {
   "id": "ind:fdi_equity_usd_bn",
-  "name": "FDI equity inflows"
+  "name": "FDI equity inflows",
+  "desc": "FDI equity inflows, FY2025-26 (April-March), for the ten states DPIIT lists by cumulative inflow; other states are not published in the factsheet. DPIIT attributes inflows to the RBI regional office of the investee's registered office, so HQ states are over-represented."
  },
  {
   "id": "ind:gst_collection_k_cr",
-  "name": "GST collections"
+  "name": "GST collections",
+  "desc": "Gross GST revenue collected in the state (domestic, excluding GST on imports), FY2023-24 (approx.: ~12× the typical monthly figure; rounded)."
  },
  {
   "id": "ind:startups_dpiit",
-  "name": "DPIIT-recognised startups"
+  "name": "DPIIT-recognised startups",
+  "desc": "Cumulative DPIIT-recognised startups by state (approx., rounded to nearest 100; larger states only). India ≈ 1.4 lakh."
  },
  {
   "id": "ind:mpi_headcount_pct",
-  "name": "Multidimensional poverty"
+  "name": "Multidimensional poverty",
+  "desc": "Share of population multidimensionally poor (health, education, living standards; NFHS-5 2019-21 basis). India 14.96%."
  },
  {
   "id": "ind:unemployment_rate",
-  "name": "Unemployment rate"
+  "name": "Unemployment rate",
+  "desc": "Unemployment rate, persons aged 15+, usual status (ps+ss), rural + urban, calendar year 2025 (new PLFS design; small-state estimates have wide sampling error). India 3.1%."
  },
  {
   "id": "ind:female_lfpr",
-  "name": "Female labour force participation"
+  "name": "Female labour force participation",
+  "desc": "Labour force participation rate of women aged 15+, usual status (ps+ss), rural + urban, calendar year 2025 (new PLFS design). India 40.0%."
  },
  {
   "id": "ind:national_highway_km",
-  "name": "National highway length"
+  "name": "National highway length",
+  "desc": "Length of National Highways in the state (approx., rounded; NH network ≈ 1.46 lakh km)."
  },
  {
   "id": "ind:rail_route_km",
-  "name": "Railway route length"
+  "name": "Railway route length",
+  "desc": "Railway route-km by state (approx., rounded, 2022-23). National network: 70,142 broad-gauge route-km (PIB, April 2026); the state values are older and sum lower. Newer release: PIB, April 2026 (70,142 broad-gauge route-km nationally (used in the description); no state table. Checked 1 Dec 2026: the Indian Railways site returned 403 / an empty page, so no newer state-wise route-km table was read); state values here not yet updated."
  },
  {
   "id": "ind:port_cargo_mt",
-  "name": "Port cargo handled"
+  "name": "Port cargo handled",
+  "desc": "Cargo handled at all major ports (port authorities) and non-major ports (State Maritime Boards and Directorates of Ports) in the state, April-March 2025-26 (advance estimates). India 1,667.8 MT: major ports 914.7 MT, non-major 753.1 MT."
  },
  {
   "id": "literacy",
-  "name": "Literacy (2011)"
+  "name": "Literacy (2011)",
+  "desc": "Share of people aged 7+ who can read and write."
  },
  {
   "id": "d:literacy",
-  "name": "Literacy by district"
+  "name": "Literacy by district",
+  "desc": "Census 2011 literacy, aged 7+."
  },
  {
   "id": "nf:women_literate_pct",
-  "name": "Literate women (15–49) (district)"
+  "name": "Literate women (15–49) (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:women_10yr_schooling_pct",
-  "name": "Women with 10+ years of schooling (district)"
+  "name": "Women with 10+ years of schooling (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "ind:literacy_2011",
-  "name": "Literacy rate"
+  "name": "Literacy rate",
+  "desc": "Literacy rate, population aged 7+, Census 2011. India 74.0%. JK, LA and DH are re-tabulated from 2011 district figures (approx., ±0.3 pt)."
  },
  {
   "id": "ind:ger_higher_ed",
-  "name": "Higher-education enrolment (GER)"
+  "name": "Higher-education enrolment (GER)",
+  "desc": "Gross Enrolment Ratio in higher education, ages 18-23, all categories (based on 2011 population projections). India 30%."
  },
  {
   "id": "ind:colleges_per_lakh",
-  "name": "College density"
+  "name": "College density",
+  "desc": "Colleges per lakh population aged 18-23. India 32."
  },
  {
   "id": "ind:iit_count",
-  "name": "IITs"
+  "name": "IITs",
+  "desc": "Indian Institutes of Technology located in the state (23 in total; the newest are IIT (ISM) Dhanbad, IIT Bhilai, IIT Dharwad, IIT Goa, IIT Jammu, since 2016)."
  },
  {
   "id": "ind:iim_count",
-  "name": "IIMs"
+  "name": "IIMs",
+  "desc": "Indian Institutes of Management located in the state (22 in total; the newest is IIM Guwahati, since 2025)."
  },
  {
   "id": "nf:stunted_u5_pct",
-  "name": "Stunted children under 5 (district)"
+  "name": "Stunted children under 5 (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:underweight_u5_pct",
-  "name": "Underweight children under 5 (district)"
+  "name": "Underweight children under 5 (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:wasted_u5_pct",
-  "name": "Wasted children under 5 (district)"
+  "name": "Wasted children under 5 (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:anaemia_children_6_59m_pct",
-  "name": "Anaemic children (6–59 months) (district)"
+  "name": "Anaemic children (6–59 months) (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:anaemia_women_15_49_pct",
-  "name": "Anaemic women (15–49) (district)"
+  "name": "Anaemic women (15–49) (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:institutional_births_pct",
-  "name": "Institutional births (district)"
+  "name": "Institutional births (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:full_immunization_12_23m_pct",
-  "name": "Fully immunised children (12–23 months) (district)"
+  "name": "Fully immunised children (12–23 months) (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:health_insurance_pct",
-  "name": "Households with health insurance (district)"
+  "name": "Households with health insurance (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "pm25",
-  "name": "PM2.5, annual mean 2024"
+  "name": "PM2.5, annual mean 2024",
+  "desc": "Fine particulate matter, satellite-derived annual average (ACAG/WashU SatPM V6.GL.03), averaged over each district's map hexes."
  },
  {
   "id": "ind:aiims_count",
-  "name": "AIIMS"
+  "name": "AIIMS",
+  "desc": "All India Institutes of Medical Sciences that are functional (fully or partially) in the state (approx. 20; sanctioned-only campuses excluded)."
  },
  {
   "id": "ind:imr",
-  "name": "Infant mortality rate"
+  "name": "Infant mortality rate",
+  "desc": "Infant deaths per 1,000 live births, 2024. For Himachal Pradesh, the smaller states and the UTs SRS gives a three-year average (2022-24) because single-year samples are too small. India 24."
  },
  {
   "id": "ind:life_expectancy",
-  "name": "Life expectancy at birth"
+  "name": "Life expectancy at birth",
+  "desc": "Life expectancy at birth, both sexes, 2016-20 (approx., rounded; published for the larger states only). India 70.0."
  },
  {
   "id": "ind:stunting_pct",
-  "name": "Child stunting"
+  "name": "Child stunting",
+  "desc": "Children under 5 who are stunted (height-for-age). India 29.3%. Manipur was not surveyed in NFHS-6."
  },
  {
   "id": "ind:anaemia_women_pct",
-  "name": "Anaemia among women"
+  "name": "Anaemia among women",
+  "desc": "All women aged 15-49 who are anaemic. India 57.0%. The NFHS-6 India and State/UT fact sheets (May 2026) do not report this indicator, so NFHS-5 is the latest state-level release."
  },
  {
   "id": "ind:institutional_births_pct",
-  "name": "Institutional births"
+  "name": "Institutional births",
+  "desc": "Births in a health facility in the 5 years before the survey. India 90.6%. Manipur was not surveyed in NFHS-6."
  },
  {
   "id": "ind:full_immunization_pct",
-  "name": "Full immunisation"
+  "name": "Full immunisation",
+  "desc": "Children aged 12-23 months fully vaccinated (vaccination card or mother's recall). India 82.6%. Manipur was not surveyed in NFHS-6; Chandigarh's value rests on too few cases and is left out."
  },
  {
   "id": "d:households",
@@ -305,202 +373,252 @@
  },
  {
   "id": "nf:clean_cooking_fuel_pct",
-  "name": "Households using clean cooking fuel (district)"
+  "name": "Households using clean cooking fuel (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:electricity_pct",
-  "name": "Households with electricity (district)"
+  "name": "Households with electricity (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:improved_sanitation_pct",
-  "name": "Households with improved sanitation (district)"
+  "name": "Households with improved sanitation (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "nf:improved_water_pct",
-  "name": "Households with improved drinking water (district)"
+  "name": "Households with improved drinking water (district)",
+  "desc": "NFHS-5 district factsheet indicator."
  },
  {
   "id": "dig:men-internet",
-  "name": "Men who have ever used the internet"
+  "name": "Men who have ever used the internet",
+  "desc": "Men aged 15–49 who have ever used the internet (NFHS-5, 2019-21)."
  },
  {
   "id": "dig:gap",
-  "name": "Internet gender gap (men minus women)"
+  "name": "Internet gender gap (men minus women)",
+  "desc": "Percentage-point gap between men and women aged 15–49 who have ever used the internet (NFHS-5)."
  },
  {
   "id": "dig:women-mobile",
-  "name": "Women with a mobile phone they use"
+  "name": "Women with a mobile phone they use",
+  "desc": "Women aged 15–49 having a mobile phone that they themselves use (NFHS-5, 2019-21)."
  },
  {
   "id": "ind:mpce_rural",
-  "name": "Monthly spending per person (rural)"
+  "name": "Monthly spending per person (rural)",
+  "desc": "Average monthly per-capita consumption expenditure, rural households (without imputed values of free items). India ₹4,122."
  },
  {
   "id": "ind:mpce_urban",
-  "name": "Monthly spending per person (urban)"
+  "name": "Monthly spending per person (urban)",
+  "desc": "Average monthly per-capita consumption expenditure, urban households (without imputed values of free items). India ₹6,996."
  },
  {
   "id": "ind:women_bank_account_pct",
-  "name": "Women with own bank account"
+  "name": "Women with own bank account",
+  "desc": "Women aged 15-49 with a bank or savings account they themselves use. India 89.0%. Manipur was not surveyed in NFHS-6."
  },
  {
   "id": "ind:clean_cooking_fuel_pct",
-  "name": "Clean cooking fuel"
+  "name": "Clean cooking fuel",
+  "desc": "Households using clean fuel (LPG, electricity, biogas, natural gas) for cooking (approx. for smaller UTs). India 58.6%. The NFHS-6 India and State/UT fact sheets (May 2026) do not report this indicator, so NFHS-5 is the latest state-level release."
  },
  {
   "id": "ind:rural_tap_water_pct",
-  "name": "Rural tap-water connections"
+  "name": "Rural tap-water connections",
+  "desc": "Rural households with a functional household tap connection under Jal Jeevan Mission (approx., dashboard snapshot; urban Delhi/Chandigarh not covered; Sikkim and Lakshadweep omitted as uncertain). India ≈ 79%."
  },
  {
   "id": "ind:women_internet_use_pct",
-  "name": "Women who have used the internet"
+  "name": "Women who have used the internet",
+  "desc": "Women aged 15-49 who have ever used the internet. India 64.3%. Manipur was not surveyed in NFHS-6. TRAI subscriber data is by telecom circle, not state, so this survey measure is used instead."
  },
  {
   "id": "language",
-  "name": "Primary language"
+  "name": "Primary language",
+  "desc": "The most widely spoken language in each state."
  },
  {
   "id": "d:religion",
-  "name": "Largest religion by district"
+  "name": "Largest religion by district",
+  "desc": "The religion with the largest share in each district (Census 2011); shade = size of that share."
  },
  {
   "id": "mothertongue",
-  "name": "Largest mother tongue by district (2011)"
+  "name": "Largest mother tongue by district (2011)",
+  "desc": "The mother tongue with the most speakers in each district (Census 2011 C-16); deeper shade = larger share."
  },
  {
   "id": "ind:wonders_count",
-  "name": "Wonders on the map"
+  "name": "Wonders on the map",
+  "desc": "Number of indiaciv wonders (data/wonders.json) located in the state (derived; Keoladeo is counted in Rajasthan)."
  },
  {
   "id": "ind:unesco_whs_count",
-  "name": "UNESCO World Heritage Sites"
+  "name": "UNESCO World Heritage Sites",
+  "desc": "UNESCO World Heritage properties with a component in the state (serial/transnational sites counted once in each state they touch: Mountain Railways, Western Ghats, Maratha Military Landscapes)."
  },
  {
   "id": "ind:domestic_tourist_visits_mn",
-  "name": "Domestic tourist visits"
+  "name": "Domestic tourist visits",
+  "desc": "Domestic tourist visits in calendar 2023 (approx., rounded; top states; state-reported counts include pilgrim footfall and repeat visits)."
  },
  {
   "id": "ind:seismic_zone_max",
-  "name": "Highest seismic zone"
+  "name": "Highest seismic zone",
+  "desc": "Highest earthquake zone covering any part of the state (BIS seismic zoning, IS 1893 Part 1: 2016). BIS withdrew the 2025 revised map with its Zone VI in March 2026 (PIB), so the 2016 zones remain the current standard."
  },
  {
   "id": "ind:coastline_km",
-  "name": "Coastline length"
+  "name": "Coastline length",
+  "desc": "Coastline length from the 2023-24 re-measurement (1:250,000 scale, includes islands and creeks; India 11,098.8 km vs. the older 7,516.6 km). Proxy for cyclone/storm-surge exposure."
  },
  {
   "id": "ind:flood_prone_mha",
-  "name": "Flood-prone area"
+  "name": "Flood-prone area",
+  "desc": "Area liable to floods as assessed by the Rashtriya Barh Ayog (AP = undivided Andhra Pradesh; India ≈ 40 Mha)."
  },
  {
   "id": "hz:all",
-  "name": "All natural hazards"
+  "name": "All natural hazards",
+  "desc": "Zones of elevated natural-hazard risk (simplified from official hazard atlases); circles mark notable disasters."
  },
  {
   "id": "hz:earthquake",
-  "name": "Earthquake hazard"
+  "name": "Earthquake hazard",
+  "desc": "Zones of elevated natural-hazard risk (simplified from official hazard atlases); circles mark notable disasters."
  },
  {
   "id": "hz:cyclone",
-  "name": "Cyclone hazard"
+  "name": "Cyclone hazard",
+  "desc": "Zones of elevated natural-hazard risk (simplified from official hazard atlases); circles mark notable disasters."
  },
  {
   "id": "hz:flood",
-  "name": "Flood hazard"
+  "name": "Flood hazard",
+  "desc": "Zones of elevated natural-hazard risk (simplified from official hazard atlases); circles mark notable disasters."
  },
  {
   "id": "hz:drought",
-  "name": "Drought hazard"
+  "name": "Drought hazard",
+  "desc": "Zones of elevated natural-hazard risk (simplified from official hazard atlases); circles mark notable disasters."
  },
  {
   "id": "hz:landslide",
-  "name": "Landslide hazard"
+  "name": "Landslide hazard",
+  "desc": "Zones of elevated natural-hazard risk (simplified from official hazard atlases); circles mark notable disasters."
  },
  {
   "id": "hz:heatwave",
-  "name": "Heatwave hazard"
+  "name": "Heatwave hazard",
+  "desc": "Zones of elevated natural-hazard risk (simplified from official hazard atlases); circles mark notable disasters."
  },
  {
   "id": "rainfall",
-  "name": "Normal annual rainfall"
+  "name": "Normal annual rainfall",
+  "desc": "Long-term normal rainfall."
  },
  {
   "id": "d:area",
-  "name": "District area"
+  "name": "District area",
+  "desc": "Geographic area of each district (km²)."
  },
  {
   "id": "monsoon",
-  "name": "Monsoon 2026: rainfall vs normal"
+  "name": "Monsoon 2026: rainfall vs normal",
+  "desc": "Southwest-monsoon rainfall in each district compared with its normal, in IMD's categories (deficient, normal, excess). Updated monthly."
  },
  {
   "id": "monsoon:state",
-  "name": "Monsoon 2026: state rainfall vs normal"
+  "name": "Monsoon 2026: state rainfall vs normal",
+  "desc": "IMD state-level season-to-date departure from normal (states IMD reports separately)."
  },
  {
   "id": "crops:foodgrain",
-  "name": "Foodgrain production 2022-23"
+  "name": "Foodgrain production 2022-23",
+  "desc": "Foodgrain produced in each district, agricultural year 2022-23 (DES Area-Production-Yield statistics), all seasons."
  },
  {
   "id": "crops:rice",
-  "name": "Rice production 2022-23"
+  "name": "Rice production 2022-23",
+  "desc": "Rice produced in each district, agricultural year 2022-23 (DES Area-Production-Yield statistics), all seasons."
  },
  {
   "id": "crops:wheat",
-  "name": "Wheat production 2022-23"
+  "name": "Wheat production 2022-23",
+  "desc": "Wheat produced in each district, agricultural year 2022-23 (DES Area-Production-Yield statistics), all seasons."
  },
  {
   "id": "groundwater",
-  "name": "Groundwater use 2025: stage of extraction"
+  "name": "Groundwater use 2025: stage of extraction",
+  "desc": "How much of each district's renewable groundwater is pumped out each year (Central Ground Water Board). Over 100% means wells draw more than rain and rivers put back."
  },
  {
   "id": "groundwater:state",
-  "name": "Groundwater use 2025 by state"
+  "name": "Groundwater use 2025 by state",
+  "desc": "State-wide stage of groundwater extraction (CGWB): extraction as a share of the extractable resource."
  },
  {
   "id": "ind:area_km2",
-  "name": "Geographic area"
+  "name": "Geographic area",
+  "desc": "Geographic area (JK/LA: area under Indian administration)."
  },
  {
   "id": "ind:forest_cover_pct",
-  "name": "Forest cover"
+  "name": "Forest cover",
+  "desc": "Forest cover (canopy density above 10%, area above 1 ha) as a share of geographical area, 2023 assessment. J&K and Ladakh: share of the Survey of India digitized boundary area. India 21.76%."
  },
  {
   "id": "ind:net_sown_area_pct",
-  "name": "Net sown area"
+  "name": "Net sown area",
+  "desc": "Net sown area as share of reporting area (approx., rounded; larger states)."
  },
  {
   "id": "ind:net_irrigated_pct",
-  "name": "Irrigated cropland"
+  "name": "Irrigated cropland",
+  "desc": "Net irrigated area as share of net sown area (approx., rounded; larger states). India ≈ 52%."
  },
  {
   "id": "ind:installed_capacity_mw",
-  "name": "Installed power capacity"
+  "name": "Installed power capacity",
+  "desc": "Total installed generating capacity located in the state, all sectors (state, private, central) and sources including renewables, as on 31 Oct 2026 (CEA location-wise table). The capacity-by-source breakdown is for the same date."
  },
  {
   "id": "ind:solar_capacity_mw",
-  "name": "Solar capacity"
+  "name": "Solar capacity",
+  "desc": "Cumulative installed solar capacity located in the state (ground-mounted, rooftop incl. PM-Surya Ghar, hybrid solar component and off-grid incl. PM-KUSUM), as on 31 Oct 2026. India 174,547 MW, of which 45 MW is listed under 'Others' and not assigned to a state."
  },
  {
   "id": "ind:wind_capacity_mw",
-  "name": "Wind capacity"
+  "name": "Wind capacity",
+  "desc": "Cumulative installed wind capacity located in the state, as on 31 Oct 2026. India 59,530 MW."
  },
  {
   "id": "ind:per_capita_electricity_kwh",
-  "name": "Per-capita electricity consumption"
+  "name": "Per-capita electricity consumption",
+  "desc": "Per-capita electricity consumption (gross generation + imports basis, CEA definition), approx., rounded. India 1,331 kWh."
  },
  {
   "id": "ind:coal_production_mt",
-  "name": "Coal production"
+  "name": "Coal production",
+  "desc": "Raw coal production by state (approx., rounded; state figures sum to slightly above the national total). India ≈ 997 MT."
  },
  {
   "id": "ind:cantonments_count",
-  "name": "Cantonment boards"
+  "name": "Cantonment boards",
+  "desc": "Notified cantonments administered by the Directorate General Defence Estates (62 in total before the 2023-24 civil-area excisions began)."
  },
  {
   "id": "ind:military_sites_count",
-  "name": "Major defence establishments"
+  "name": "Major defence establishments",
+  "desc": "Publicly known HQs, bases, academies, labs and defence PSUs in data/military.json located in the state (derived; each site assigned to the state it actually lies in, e.g. Chandimandir → Haryana)."
  },
  {
   "id": "military",
-  "name": "Defence establishments"
+  "name": "Defence establishments",
+  "desc": "Publicly known commands, academies, bases and defence industry."
  }
 ]

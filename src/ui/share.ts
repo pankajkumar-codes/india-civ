@@ -55,8 +55,8 @@ export function viewLink(src = ""): string {
   if (ARTIFACT) return location.href.split("#")[0] + viewHash(); // no public address, no Worker
   const u = new URL(location.origin + location.pathname);
   if (app.selection) u.searchParams.set("sel", `${app.selection.kind}:${app.selection.id}`);
-  if (app.lens !== "terrain") u.searchParams.set("lens", app.lens);
-  if (app.mode !== "map") u.searchParams.set("mode", app.mode);
+  if (app.mode !== "map") u.searchParams.set("mode", app.mode); // the lens stays set behind the history map: it is not what the view shows
+  else if (app.lens !== "terrain") u.searchParams.set("lens", app.lens);
   if (src) u.searchParams.set("utm_source", src);
   return u.toString() + viewHash();
 }

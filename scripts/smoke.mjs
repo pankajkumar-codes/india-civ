@@ -847,6 +847,23 @@ try {
     await page.waitForFunction(() => !!document.querySelector("#panel:not([hidden]) .ph h2"), null, { timeout: 30_000 }).catch(() => {});
     const b = await page.evaluate(() => ({ h2: document.querySelector("#panel:not([hidden]) .ph h2")?.textContent?.trim(), search: location.search }));
     check(b.h2 === "Mumbai" && b.search === "", `with both, the hash's place opens and the query is dropped (${JSON.stringify(b)}, #99)`);
+    // a history view shares as history, not as the lens left set behind it
+    await page.goto(url + "#lens=literacy&mode=history&year=1650", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await page.evaluate(() => document.getElementById("intro")?.remove());
+    await page.click("#btnShare").catch(() => {});
+    const hl = await page.evaluate(() => document.getElementById("shareUrl")?.value ?? "");
+    const hq = (() => { try { return new URL(hl).search; } catch { return ""; } })();
+    check(hq === "?mode=history", `a history view's link names history, not the lens behind it (${hl}, #99)`);
+    // every lens on the map has a preview card: scripts/og/lenses.json must list the lens picker's lenses
+    await page.keyboard.press("Escape");
+    await page.click("#btnLenses").catch(() => {});
+    await page.waitForSelector("#lensPicker .lcard[data-lens]", { timeout: 5_000 }).catch(() => {});
+    const onMap = (await page.$$eval("#lensPicker .lcard[data-lens]", (cs) => cs.map((c) => c.dataset.lens).filter((id) => !id.startsWith("mode:")))).sort();
+    const listed = JSON.parse(readFileSync("scripts/og/lenses.json", "utf8")).map((l) => l.id).sort();
+    const missing = onMap.filter((id) => !listed.includes(id)), gone = listed.filter((id) => !onMap.includes(id));
+    check(onMap.length > 100 && !missing.length && !gone.length,
+      `every lens has a preview card (new: ${missing.join(", ") || "none"}; gone: ${gone.join(", ") || "none"}; after a change run npm run build && node scripts/og/make.mjs --lenses, #99)`);
     await ctx.close();
   }
 

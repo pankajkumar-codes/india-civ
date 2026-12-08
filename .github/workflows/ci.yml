@@ -30,7 +30,7 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - name: Failure monitor, visitor numbers, Worker cron, release-plan, state/city page and daily quiz unit tests (grouping, noise filter, threshold, issue text, visit counts, workflow starts, which release deploys)
+      - name: Failure monitor, visitor numbers, Worker cron, release-plan, state/city page, daily quiz and link-preview unit tests (grouping, noise filter, threshold, issue text, visit counts, workflow starts, which release deploys, preview cards and the Worker's home page)
         run: |
           node --test scripts/monitor/*.test.mjs scripts/analytics/*.test.mjs scripts/release/*.test.mjs scripts/pages/*.test.mjs scripts/quiz.test.mjs scripts/og/*.test.mjs
           FIXTURE=scripts/analytics/fixture.json DRY_RUN=1 node scripts/analytics/run.mjs > /dev/null

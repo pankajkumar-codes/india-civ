@@ -1,7 +1,7 @@
 // Preview cards for shared links (#99): writes og/views.json, the title, description and picture the Worker puts in
 // the page's preview tags for a link to a state, city, district, wonder, lens, the history map or the quiz
 // (worker/preview.js). States and the key views have their own 1200 x 630 picture in public/og/ (made by
-// scripts/og/make.cjs); a city, district or wonder uses its state's picture, and any other view the site's own og.jpg.
+// scripts/og/make.mjs); a city, district or wonder uses its state's picture, and any other view the site's own og.jpg.
 // Run by `npm run build:web` after Vite. Usage: node scripts/og/views.mjs [outDir]
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";

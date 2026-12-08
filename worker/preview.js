@@ -6,12 +6,13 @@
 // page is the same file; a link without those keys, or with an unknown one, gets the page unchanged.
 export const SITE_NAME = "indiaciv";
 
-/** the manifest key for a link, most specific first: the place, else the lens, else the mode, else the quiz */
+/** the manifest key for a link, most specific first: the place, else the mode (a lens left set behind the history map
+ *  is not what it shows), else the lens, else the quiz */
 export function previewKeys(params) {
   const keys = [];
   const sel = params.get("sel"); if (sel) keys.push(sel.slice(0, 80));
-  const lens = params.get("lens"); if (lens && lens !== "terrain") keys.push("lens:" + lens.slice(0, 60));
   const mode = params.get("mode"); if (mode && mode !== "map") keys.push("mode:" + mode.slice(0, 20));
+  const lens = params.get("lens"); if (lens && lens !== "terrain") keys.push("lens:" + lens.slice(0, 60));
   if (params.has("quiz")) keys.push("quiz");
   return keys;
 }
