@@ -1,0 +1,49 @@
+// Unit tests for the daily quiz's rules (#100, src/ui/quizcore.ts). Run: node --test scripts/quiz.test.mjs
+// (Node 22.18+ runs the TypeScript file directly by stripping its types.)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { puzzleNo, msToNext, istDay, answerFor, km, bearing8, square, tone, stats, DIRS } from "../src/ui/quizcore.ts";
+
+const ist = (y, m, d, h = 0, min = 0) => Date.UTC(y, m - 1, d, h, min) - 19_800_000; // a time given in IST
+
+test("a new puzzle at midnight IST, #1 on 8 Dec 2026", () => {
+  assert.equal(puzzleNo(ist(2026, 12, 8, 0, 0)), 1);
+  assert.equal(puzzleNo(ist(2026, 12, 8, 23, 59)), 1);
+  assert.equal(puzzleNo(ist(2026, 12, 9, 0, 0)), 2);
+  assert.equal(puzzleNo(ist(2027, 1, 1, 12)), 25);
+  // 23:59 UTC on 8 Dec is already 9 Dec in India
+  assert.equal(puzzleNo(Date.UTC(2026, 11, 8, 23, 59)), 2);
+  assert.equal(msToNext(ist(2026, 12, 8, 23, 0)), 3_600_000);
+  assert.equal(istDay(ist(2026, 12, 8, 6)) + 1, istDay(ist(2026, 12, 9, 6)));
+});
+
+test("everyone gets the same answer, and no answer repeats until all have come up", () => {
+  const list = Array.from({ length: 50 }, (_, i) => `d${i}`);
+  assert.equal(answerFor(7, list), answerFor(7, [...list]));
+  const first = new Set(Array.from({ length: 50 }, (_, i) => answerFor(i + 1, list)));
+  assert.equal(first.size, 50);
+  const second = new Set(Array.from({ length: 50 }, (_, i) => answerFor(i + 51, list)));
+  assert.equal(second.size, 50);
+  assert.notDeepEqual(Array.from({ length: 50 }, (_, i) => answerFor(i + 1, list)), list, "the order is shuffled");
+});
+
+test("distance and direction from a guess to the answer", () => {
+  const delhi = { lat: 28.61, lon: 77.21 }, mumbai = { lat: 19.08, lon: 72.88 }, kolkata = { lat: 22.57, lon: 88.36 };
+  assert.ok(Math.abs(km(delhi, mumbai) - 1150) < 20, `${km(delhi, mumbai)}`);
+  assert.equal(km(delhi, delhi), 0);
+  assert.equal(DIRS[bearing8(delhi, mumbai)], "south-west");
+  assert.equal(DIRS[bearing8(mumbai, kolkata)], "east");
+  assert.equal(DIRS[bearing8(kolkata, delhi)], "north-west");
+});
+
+test("result squares by distance", () => {
+  assert.deepEqual([0, 149, 150, 399, 400, 2000].map(square).join(""), "🟩🟨🟧🟧🟥🟥");
+  assert.equal(tone(0), "win");
+});
+
+test("streaks count days won in a row, up to today or yesterday", () => {
+  const s = { days: { 10: { g: ["a"], done: true, won: true }, 11: { g: ["a"], done: true, won: true }, 12: { g: [], done: true, won: false }, 13: { g: ["a"], done: true, won: true }, 14: { g: ["a"], done: true, won: true }, 15: { g: ["b"] } } };
+  assert.deepEqual(stats(s, 15), { played: 5, won: 4, cur: 2, best: 2 });
+  assert.equal(stats(s, 16).cur, 0, "a missed day ends the streak");
+  assert.deepEqual(stats({ days: {} }, 1), { played: 0, won: 0, cur: 0, best: 0 });
+});
