@@ -8,6 +8,18 @@ const only = process.argv.slice(3);
 const GPU_NOISE = /GL Driver Message/;
 const url = process.env.SHOT_URL || "file://" + path.join(__dirname, "../dist/index.html");
 
+// SHOT_SERVE=http://localhost:4180/ with SHOT_URL=https://indiaciv.3yp.workers.dev/ serves a local web build under the
+// live address, so links and picture captions in screenshots show the real address. Counts and reports are answered here.
+async function serveLocal(target) {
+  await target.route("**/*", async (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname === "/e" || u.pathname === "/log") return r.fulfill({ status: 204 });
+    if (!process.env.SHOT_SERVE || !r.request().url().startsWith(url.replace(/#.*$/, ""))) return r.continue();
+    const res = await fetch(new URL(u.pathname + u.search, process.env.SHOT_SERVE));
+    return r.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) });
+  });
+}
+
 const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
 const DEVICE = {
   desktop: DESKTOP,
@@ -81,7 +93,7 @@ const STATE = {
   compare: { hash: INDIA, act: (p) => tool(p, "btnCompare") },
   rankings: { hash: INDIA, act: (p) => tool(p, "btnRank") },
   pedia: { hash: INDIA, act: (p) => tool(p, "btnPedia") },
-  share: { hash: INDIA, act: (p) => tool(p, "btnShare") },
+  share: { hash: INDIA, act: async (p) => { await tool(p, "btnShare"); await p.click("#shSnap"); await p.waitForSelector("#share .sh-img"); await p.evaluate(async () => { const i = document.querySelector("#share .sh-img"); await i.decode(); i.scrollIntoView({ block: "end" }); }); } }, // scrolled to the picture's two-line phone caption (#97)
   search: { hash: INDIA, act: async (p) => { await tool(p, "btnSearch"); await p.keyboard.type("pun"); } },
   menu: { hash: INDIA, act: (p) => p.click("#btnMenu") },
   "layers-panel": { hash: INDIA, act: (p) => p.click("#btnLayers") },
@@ -107,6 +119,7 @@ for (const [dev, states] of Object.entries(per)) for (const s of states) views.p
   for (const v of views) {
     if (only.length && !only.some((o) => v.name.includes(o))) continue;
     const ctx = await browser.newContext(v.dev || DESKTOP);
+    if (url.startsWith("http")) await serveLocal(ctx);
     const page = await ctx.newPage();
     page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !GPU_NOISE.test(m.text())) errors.push(`${v.name}: ${m.text()}`); });
     page.on("pageerror", (e) => errors.push(`${v.name}: PAGEERROR ${e.message}`));
