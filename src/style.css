@@ -493,6 +493,8 @@ kbd { background: #fff; border: 1px solid #b8a77a; border-bottom-width: 2px; bor
 @media (min-width: 1000px) and (max-width: 2099px) {
   html:not(.touch) .search { width: clamp(160px, 12vw, 260px); }
   html:not(.touch) #topbar { gap: 10px; }
+  /* the search box is narrower here, but its results list keeps a readable width, opening leftwards over the chips */
+  html:not(.touch) #results { left: auto; width: max(100%, 340px); }
   html:not(.touch) #topbar > .top-actions { gap: 3px; }
   html:not(.touch) #topbar > .top-actions .btn:not(#btnLayersM) { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 46px; height: 42px; padding: 2px 4px; line-height: 1; font-size: 15px; border-radius: 8px; }
   html:not(.touch) #topbar > .top-actions .btn .tl, html:not(.touch) #topbar > .top-actions .btn.round .tl { display: block; font-size: 10px; letter-spacing: .01em; white-space: nowrap; font-weight: normal; }

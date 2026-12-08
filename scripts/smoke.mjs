@@ -905,9 +905,20 @@ try {
       const unlabelled = acts.filter((b) => { const t = b.tl.getBoundingClientRect(); return !b.tl.getClientRects().length || t.width < 10 || t.right > b.r.right + 1 || t.bottom > Math.min(b.r.bottom, tbBottom) + 0.5; }).map((b) => b.id);
       const sorted = bs.sort((a, b) => a.r.left - b.r.left), overlaps = [];
       for (let i = 1; i < sorted.length; i++) if (sorted[i].r.left < sorted[i - 1].r.right - 0.5) overlaps.push(`${sorted[i - 1].id}/${sorted[i].id}`);
-      return { labelled: acts.length, unlabelled, overlaps, offscreen: bs.filter((b) => b.r.right > innerWidth).map((b) => b.id) };
+      return { labelled: acts.map((b) => b.id).sort().join(","), unlabelled, overlaps, offscreen: bs.filter((b) => b.r.right > innerWidth).map((b) => b.id) };
     });
-    check(lb.labelled >= 7 && !lb.unlabelled.length && !lb.overlaps.length && !lb.offscreen.length, `${width} px: every top-bar button shows its label inside the button and the bar, with no overlap between the brand, chips, search and buttons (${JSON.stringify(lb)}, #98)`);
+    check(lb.labelled === "btnAdvisors,btnAlmanac,btnCompare,btnHelp,btnPedia,btnQuiz,btnRank,btnShare" && !lb.unlabelled.length && !lb.overlaps.length && !lb.offscreen.length, `${width} px: every top-bar button shows its label inside the button and the bar, with no overlap between the brand, chips, search and buttons (${JSON.stringify(lb)}, #98)`);
+    // the narrower search box still gets a results list whose rows fit their text
+    const clipped = [];
+    for (const q of ["pune", "thiruvananthapuram", "varanasi airport"]) {
+      await page.fill("#search", q); await page.waitForSelector("#results.open .res", { timeout: 5_000 }).catch(() => {});
+      clipped.push(...await page.evaluate((q) => [...document.querySelectorAll("#results .res")].flatMap((r) => { const rr = r.getBoundingClientRect();
+        return [...r.children].filter((c) => { const cr = c.getBoundingClientRect(); return cr.right > rr.right + 0.5 || c.scrollWidth > c.clientWidth + 1; }).map((c) => `${q}: ${c.textContent}`); }), q));
+      const box = await page.evaluate(() => { const r = document.getElementById("results").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; });
+      if (!box) clipped.push(`${q}: list off screen`);
+    }
+    await page.fill("#search", "");
+    check(!clipped.length, `${width} px: search results fit their rows and the screen with the narrower search box (${clipped.slice(0, 4).join(" | ") || "none clipped"}, #98)`);
     await ctx.close();
   }
   // on a 375 px phone, History and Advisors are one tap away in the header (#98)
