@@ -778,7 +778,11 @@ try {
       apps: Object.fromEntries([...document.querySelectorAll("#share .sh-apps a")].map((a) => [a.id, decodeURIComponent(a.getAttribute("href"))])),
       blank: [...document.querySelectorAll("#share .sh-apps a")].every((a) => a.target === "_blank" && /noopener/.test(a.rel)),
       link: document.getElementById("shareUrl")?.value ?? "",
+      ink: getComputedStyle(document.getElementById("shareUrl")).color,
     }));
+    // the link's text must be dark ink on the cream field, not the dialog's light text (#111)
+    const lum = (c) => { const [r, g, b] = (c.match(/\d+/g) ?? []).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
+    check(lum(sh.ink) < 0.3, `${vp.name}: the share link field's text is dark and readable (${sh.ink}, #111)`);
     const tagged = (id, src) => (sh.apps[id] ?? "").includes(`utm_source=${src}#`) && (sh.apps[id] ?? "").includes("sel=city%3Amumbai");
     check(tagged("sh-whatsapp", "whatsapp") && /^https:\/\/wa\.me\/\?text=Mumbai on indiaciv/.test(sh.apps["sh-whatsapp"]) && tagged("sh-x", "x") && tagged("sh-linkedin", "linkedin") && sh.blank,
       `${vp.name}: a panel's Share opens WhatsApp, X and LinkedIn links to that place, each with its own tag (${JSON.stringify(sh.apps).slice(0, 220)}, #97)`);
