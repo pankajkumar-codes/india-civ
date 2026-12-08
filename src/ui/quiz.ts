@@ -1,8 +1,9 @@
 // Daily "Guess the district" quiz (#100). One district a day, the same for everyone, new at midnight IST. The player
 // sees the district's shape and a first clue, and has six guesses; each wrong guess shows how far off it was and
 // in which direction, marks it on a small map of India and adds a clue. Everything is built from the map's own data
-// (districts.json, world.json). Guesses, progress and the streak stay in this browser; only opening the quiz is
-// counted, like other dialogs (src/core/track.ts, docs/ANALYTICS.md).
+// (districts.json, world.json). Guesses, progress and the streak stay in this browser and are never sent; the visit
+// counts (src/core/track.ts, docs/ANALYTICS.md) see only the Quiz button click (`click` `quiz`), the dialog opening
+// (`open` `quiz`) and, after "Show on the map", a district panel opening (`select` `district`, not which one).
 // This module, its CSS and the detail fields it reads load only when the quiz is first opened.
 import "./quiz.css";
 import { app, emit, showLayerFor } from "../state";
