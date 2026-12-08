@@ -698,8 +698,10 @@ try {
       check(ok && await introGone() && (tile !== "history" || parseInt(year, 10) >= 2400), `${vp.name}: the "${tile}" Start-here tile opens its view and closes the intro (${ok}${year ? `, starts at ${year}` : ""}, #95)`);
       if (tile === "gdp") {
         // visit counts (#94): the tile is counted, the Gold chip it clicks for the visitor is not
-        tileSends.length = 0; await page.evaluate(() => dispatchEvent(new Event("pagehide"))); await page.waitForTimeout(300);
-        const tev = tileSends.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
+        tileSends.length = 0; await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+        const sentEvs = () => tileSends.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
+        for (let k = 0; k < 60 && !sentEvs().some((e) => e.startsWith("time")); k++) await page.waitForTimeout(50);
+        const tev = sentEvs();
         check(tev.includes("click:start-gdp") && tev.includes("open:gdp") && !tev.includes("chip:gold"), `${vp.name}: the GDP tile counts as the tile and the GDP dialog, not a Gold chip click (${tev.join(", ")}, #94)`);
       }
     }
@@ -731,6 +733,15 @@ try {
       await page.keyboard.press("Escape"); await page.waitForTimeout(100);
       const g3 = await page.evaluate(() => document.activeElement?.dataset?.stat ?? "");
       check(g1 && g2 && await introGone() && g3 === "gold", `keyboard: Enter on the GDP tile opens GDP growth and nothing else, and Escape gives focus to the Gold chip (${JSON.stringify({ g1, g2, g3 })}, #95)`);
+      // visit counts (#94): a chip opened with Enter on a fresh page is counted (hud.ts opens it in keydown, no click)
+      await fresh();
+      await page.keyboard.press("Escape"); await page.waitForTimeout(100);
+      await page.focus("[data-stat=pop]"); await page.keyboard.press("Enter"); await page.waitForTimeout(200);
+      await page.keyboard.press("Escape");
+      tileSends.length = 0; await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+      const kev = () => tileSends.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
+      for (let k = 0; k < 60 && !kev().some((e) => e.startsWith("time")); k++) await page.waitForTimeout(50);
+      check(kev().includes("chip:pop"), `keyboard: a chip opened with Enter is counted (${kev().join(", ")}, #94)`);
       // "/" on the card opens search, as its hint says
       await fresh();
       await page.keyboard.press("/");

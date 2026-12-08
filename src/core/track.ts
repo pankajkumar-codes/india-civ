@@ -101,13 +101,15 @@ export function initTracking(applyingLink: () => boolean): void {
       const t = e.target as HTMLElement | null; if (!t?.closest) return;
       if (t.closest("#results .res[data-i]")) track("search");
       if (t.closest("#btnAdvisors")) track("open", "advisors");
-      // trusted clicks only: the GDP Start-here tile clicks the Gold chip itself (Enter or Space on a chip is still trusted)
+      // trusted clicks only: the GDP Start-here tile clicks the Gold chip itself (keyboard use is counted in keydown below)
       const chip = e.isTrusted ? t.closest<HTMLElement>("#stats [data-stat]") : null; if (chip) track("chip", chip.dataset.stat);
       const tagged = t.closest<HTMLElement>("[data-track]"); if (tagged) track("click", tagged.dataset.track);
     }, true);
     document.addEventListener("keydown", (e) => {
       const t = e.target as HTMLElement;
       if (e.key === "Enter" && t.id === "search" && document.querySelector("#results.open .res[data-i]")) track("search");
+      // a chip opened from the keyboard (hud.ts opens it in keydown, no click follows)
+      if ((e.key === "Enter" || e.key === " ") && e.isTrusted) { const chip = t.closest?.<HTMLElement>("#stats [data-stat]"); if (chip) track("chip", chip.dataset.stat); }
       const typing = t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable;
       if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "a" || e.key === "A")) track("open", "advisors");
     }, true);
