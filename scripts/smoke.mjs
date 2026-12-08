@@ -871,16 +871,16 @@ try {
       check(fq.quiz && !fq.prompt && fq.focusIn, `desktop: the Find tile over an open dialog leaves the prompt hidden and focuses the dialog (${JSON.stringify(fq)}, #96)`);
       // the Find tile with a place's panel open (a pasted sel= link): the prompt sits beside the side panel, never over it
       const beside = {};
-      for (const w of [1024, 1440]) {
+      for (const w of [920, 1024, 1440]) {
         await page.setViewportSize({ width: w, height: 800 });
         await fresh(); await page.evaluate(() => { location.hash = "#x=0&y=0&z=2&sel=city:mumbai"; });
         await page.waitForSelector("#panel:not([hidden])", { timeout: 15_000 }).catch(() => {});
         await page.click('[data-start="find"]'); await page.waitForTimeout(200);
         beside[w] = await page.evaluate(() => { const a = document.getElementById("hometown").getBoundingClientRect(), b = document.getElementById("panel").getBoundingClientRect();
-          return !document.getElementById("hometown").hidden && !document.getElementById("panel").hidden && a.right <= b.left && a.left >= 0 && document.activeElement?.id === "htInput"; });
+          return !document.getElementById("hometown").hidden && !document.getElementById("panel").hidden && a.right <= b.left && a.right <= document.getElementById("layersWrap").getBoundingClientRect().left && a.left >= 0 && document.activeElement?.id === "htInput"; });
       }
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      check(beside[1024] && beside[1440], `desktop: the Find tile with a place's panel open puts the prompt beside the panel, not over it (${JSON.stringify(beside)}, #96)`);
+      check(beside[920] && beside[1024] && beside[1440], `desktop: the Find tile with a place's panel open puts the prompt beside the panel and the Layers button, not over them (${JSON.stringify(beside)}, #96)`);
       // Tab order follows the screen: the prompt sits between the top bar and the lens bar
       await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
       await page.keyboard.press("Shift+Tab");

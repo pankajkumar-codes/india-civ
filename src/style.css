@@ -45,6 +45,8 @@ button { font: inherit; color: inherit; }
 #hometown[hidden] { display: none; }
 /* with a place's side panel open (wider than a phone), the prompt centres in the map area left of it, so it never covers it */
 @media (min-width: 641px) { #app:has(> #panel:not([hidden])) > #hometown { left: calc((100% - 394px) / 2); width: min(400px, calc(100% - 394px - 24px)); } }
+/* from 901 px the Layers button moves to the panel's left edge (#layersWrap below), so leave room for it too */
+@media (min-width: 901px) { #app:has(> #panel:not([hidden])) > #hometown { left: calc((100% - 484px) / 2); width: min(400px, calc(100% - 484px - 24px)); } }
 #hometown label { display: flex; align-items: center; gap: 7px; font-family: var(--serif); font-size: 16px; color: var(--gold); margin: 0 0 7px 2px; }
 #hometown .ht-row { display: flex; gap: 6px; align-items: center; }
 #htInput { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bronze); background: #fffaf0; color: var(--ink); font-size: 15px; }
