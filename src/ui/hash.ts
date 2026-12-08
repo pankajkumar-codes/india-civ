@@ -6,6 +6,8 @@ import { clampView } from "../view";
 import { YEAR_MIN, YEAR_MAX } from "./history";
 
 let timer = 0, applying = false;
+/** True while a link's state is being applied (at boot or pasted into the open tab): visit counts skip it (#94). */
+export const applyingLink = () => applying;
 export function writeHashSoon() {
   if (applying) return;
   clearTimeout(timer);
