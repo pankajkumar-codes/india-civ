@@ -4,6 +4,9 @@ import "./style.css";
 import "./ui/device";
 import { initData, setLateLoader, setDetailLoader, loadDetails } from "./core/data";
 import { DETAIL_FILES } from "./core/late";
+import { trackView, initTracking } from "./core/track";
+
+trackView(); // the page view, before any data loads (#94)
 
 const bar = () => document.querySelector<HTMLElement>("#loading .lbar i");
 // Web (hosted) build: a web app manifest + touch icon so "Add to Home Screen" gives a proper app (the single-file build has no sibling files)
@@ -27,6 +30,7 @@ async function boot() {
     if (linkNeedsDetails) await loadDetails();
   }
   await import("./app");
+  initTracking();
 }
 boot().catch((e) => {
   console.error(e);

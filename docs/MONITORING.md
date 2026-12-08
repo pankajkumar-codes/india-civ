@@ -1,5 +1,7 @@
 # Monitoring: finding and counting failures
 
+Visit and feature counts (how many people came and what they used) are separate: see [ANALYTICS.md](ANALYTICS.md).
+
 The live site on Cloudflare (https://indiaciv.3yp.workers.dev/) records failures in **Workers Logs**, with **Traces** on.
 Settings live in `wrangler.jsonc`, so every release deploy keeps them on.
 

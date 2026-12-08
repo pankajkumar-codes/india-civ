@@ -1,0 +1,10 @@
+{
+  "daily": [{ "day": "2026-12-07 00:00:00", "n": "40" }, { "day": "2026-12-08 00:00:00", "n": "60" }],
+  "entry": [{ "k": "home", "n": "80" }, { "k": "link", "n": "20" }],
+  "device": [{ "k": "phone", "n": "70" }, { "k": "desktop", "n": "30" }],
+  "ref": [{ "k": "linkedin.com", "n": "50" }, { "k": "", "n": "40" }, { "k": "com.linkedin.android", "n": "10" }],
+  "utm": [{ "k": "linkedin", "n": "12" }],
+  "country": [{ "k": "IN", "n": "90" }, { "k": "US", "n": "10" }],
+  "features": [{ "e": "explore", "k": "", "n": "55" }, { "e": "lens", "k": "population", "n": "20" }, { "e": "open", "k": "share", "n": "4" }, { "e": "select", "k": "city", "n": "18" }, { "e": "select", "k": "state", "n": "9" }, { "e": "click", "k": "start-history", "n": "7" }],
+  "time": [{ "n": "90", "short": "30", "long": "25", "secs": "4050" }]
+}
