@@ -746,7 +746,7 @@ try {
     const fresh = async () => { await page.goto("about:blank"); await page.goto(url, { waitUntil: "load" }); await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {}); await page.waitForSelector("#btnExplore", { state: "visible", timeout: 10_000 }); };
     const shown = () => page.evaluate(() => !document.getElementById("hometown").hidden);
     await fresh(); await tap("#btnExplore");
-    const s1 = await shown();
+    const s1 = await shown() && await page.evaluate(() => document.activeElement?.id !== "htInput"); // a click or tap leaves it unfocused
     await tap("#htInput"); await page.keyboard.type("pune dis");
     await page.waitForSelector("#htList .res[data-i]", { timeout: 5_000 }).catch(() => {});
     const first = await page.evaluate(() => document.querySelector("#htList .res[data-i] .nm")?.textContent ?? "");
@@ -754,7 +754,7 @@ try {
     const pick = await page.waitForFunction(() => /Pune/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "") && location.hash.includes("sel=district"), null, { timeout: 10_000 }).then(() => true, () => false);
     check(s1 && first === "Pune district" && pick && !(await shown()), `${vp.name}: "Where are you from?" shows after Explore, finds Pune district and opens it on the map (${JSON.stringify({ s1, first, pick })}, #96)`);
     await fresh(); await tap("#btnExplore"); await tap("#htClose");
-    const c1 = !(await shown());
+    const c1 = !(await shown()) && await page.evaluate(() => !["search", "btnSearch"].includes(document.activeElement?.id)); // ✕ by pointer moves no focus
     await fresh(); await tap("#btnExplore");
     const box = await page.locator("#map").boundingBox();
     await (vp.hasTouch ? page.touchscreen.tap(box.x + box.width - 60, box.y + box.height / 2) : page.mouse.click(box.x + box.width - 120, box.y + box.height / 2));

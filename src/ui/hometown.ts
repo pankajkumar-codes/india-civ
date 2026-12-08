@@ -4,11 +4,11 @@
 // (nothing is stored).
 import { app, emit, on, showLayerFor } from "../state";
 import { $, esc } from "./hud";
+import { select } from "./panel";
+import { findPlaces } from "./search";
 
 /** a map pin, drawn rather than an emoji (which some fonts render as a thin stroke) */
 export const PIN_SVG = `<svg class="pin" width="13" height="17" viewBox="0 0 14 18" aria-hidden="true"><path d="M7 1a6 6 0 0 0-6 6c0 4.6 6 10.2 6 10.2S13 11.6 13 7a6 6 0 0 0-6-6z" fill="currentColor"/><circle cx="7" cy="7" r="2.4" fill="#0d1626"/></svg>`;
-import { select } from "./panel";
-import { findPlaces } from "./search";
 
 let box: HTMLElement, inp: HTMLInputElement, list: HTMLElement;
 let shown = false, done = false, picking = false, active = 0;
@@ -50,7 +50,8 @@ export function initHometown() {
   });
   list.addEventListener("pointerdown", (e) => { if ((e.target as HTMLElement).closest(".res[data-i]")) e.preventDefault(); });
   list.addEventListener("click", (e) => { const el = (e.target as HTMLElement).closest<HTMLElement>(".res[data-i]"); if (el) go(+el.dataset.i!); });
-  $("htClose").addEventListener("click", dismiss);
+  // a click or tap on ✕ also focuses it (mousedown), but only a key press on it means "carry on from the keyboard"
+  $("htClose").addEventListener("click", (e) => (e.detail === 0 ? dismiss() : closeHometown()));
   // the visitor went elsewhere: anything touched, clicked or focused outside the prompt (the map, a drag on it, search, a
   // chip, a lens, a menu), or Escape wherever focus is, puts it away for the rest of the visit
   document.addEventListener("pointerdown", (e) => { if (!box.contains(e.target as Node)) closeHometown(); }, true);
