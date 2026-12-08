@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildPages, sitemap, slug, num, stateSvg, shortSource, CITY_MIN, SITE } from "./build.mjs";
+import { buildPages, sitemap, slug, num, withUnit, stateAt, stateSvg, shortSource, CITY_MIN, SITE } from "./build.mjs";
 
 const data = (f) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url), "utf8"));
 const states = data("states.json"), cities = data("cities.json");
@@ -21,11 +21,35 @@ test("slug: plain lowercase words joined by hyphens", () => {
   assert.equal(slug("Puducherry"), "puducherry");
 });
 
-test("num: Indian digit grouping, at most two decimals", () => {
+test("num: Indian digit grouping, the source's precision up to two decimals", () => {
   assert.equal(num(112374333), "11,23,74,333");
   assert.equal(num(4.567), "4.57");
-  assert.equal(num(45.67), "45.7");
+  assert.equal(num(46.22), "46.22");
+  assert.equal(num(321.6), "321.6");
   assert.equal(num(NaN), "");
+});
+
+test("withUnit: money and shares read the way people write them", () => {
+  assert.equal(withUnit(46.22, "₹ lakh crore"), "₹46.22 lakh crore");
+  assert.equal(withUnit(318, "₹ thousand"), "₹3,18,000");
+  assert.equal(withUnit(321.6, "₹ thousand crore"), "₹3,21,600 crore");
+  assert.equal(withUnit(4145, "₹/month"), "₹4,145 a month");
+  assert.equal(withUnit(547.4, "USD bn"), "US$547.4 billion");
+  assert.equal(withUnit(13.52, "%"), "13.52%");
+  assert.equal(withUnit(41.3, "% of households"), "41.3% of households");
+  assert.equal(withUnit(3, "count"), "3");
+  assert.equal(withUnit(4, "zone (II–V)"), "zone IV");
+});
+
+test("wonders: every wonder in India lands on exactly one state page, coastal ones included", () => {
+  const wonders = data("wonders.json");
+  for (const w of wonders) {
+    const st = stateAt(w.lon, w.lat);
+    assert.ok(st, `${w.id} has no state`);
+    const on = pages.filter((p) => p.html.includes(`href="/#sel=wonder:${w.id}"`));
+    assert.equal(on.length, 1, `${w.id} is on ${on.length} state pages`);
+  }
+  assert.equal(stateAt(72.8347, 18.922), "MH"); // Gateway of India, on a sea cell
 });
 
 test("every page: a title search results show whole, a description, its canonical address and a map link", () => {
@@ -33,7 +57,9 @@ test("every page: a title search results show whole, a description, its canonica
     const title = /<title>([^<]*)<\/title>/.exec(p.html)?.[1] ?? "";
     assert.ok(title.length > 0 && title.length <= 70, `${p.path}: title "${title}" (${title.length})`);
     assert.ok(title.endsWith(" | indiaciv"), `${p.path}: title ends with the brand`);
-    assert.match(p.html, /<meta name="description" content="[^"]{60,}">/, `${p.path}: description`);
+    const desc = /<meta name="description" content="([^"]*)">/.exec(p.html)?.[1] ?? "";
+    assert.ok(desc.length >= 60 && desc.length <= 160, `${p.path}: description of ${desc.length} characters: ${desc}`);
+    assert.doesNotMatch(desc, /\b1 districts\b|\b1st largest\b/, `${p.path}: grammar`);
     assert.ok(p.html.includes(`<link rel="canonical" href="${SITE}${p.path}">`), `${p.path}: canonical`);
     assert.match(p.html, /class="cta" href="\/(#sel=(state|city):[\w-]+)?"/, `${p.path}: map link`);
   }

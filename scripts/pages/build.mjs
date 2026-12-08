@@ -17,19 +17,28 @@ const json = (f) => JSON.parse(readFileSync(join(root, "data", f), "utf8"));
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const slug = (s) => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const int = (v) => Math.round(v).toLocaleString("en-IN");
-/** a number as written on the map's panels: Indian digit grouping, at most two decimals */
-export function num(v) {
+/** a number with Indian digit grouping, as precise as the source gives it (up to two decimals) */
+export function num(v, maxDec = 2) {
   if (typeof v !== "number" || !isFinite(v)) return "";
-  const a = Math.abs(v), d = a >= 100 || Number.isInteger(v) ? 0 : a >= 10 ? 1 : 2;
-  return v.toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+  return v.toLocaleString("en-IN", { maximumFractionDigits: maxDec, minimumFractionDigits: 0 });
 }
 const ord = (n) => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
-/** "5 people" style units: a count needs no unit, a share of something reads "41.3%" */
-function withUnit(v, unit) {
+/** a value in words, the way the indicator's unit reads (data/indicators.json units): "₹46.22 lakh crore",
+ *  "US$547 billion", "41.3% of households", "₹4,145 a month". Values keep the source's precision. */
+export function withUnit(v, unit) {
   const n = num(v);
-  if (unit === "count") return n;
+  if (unit === "count" || unit === "persons") return n;
   if (unit === "%" || /^% /.test(unit)) return `${n}%${unit.length > 1 ? " " + unit.slice(2) : ""}`;
-  return `${n} ${unit}`;
+  switch (unit) {
+    case "USD bn": return `US$${n} billion`;
+    case "₹ lakh crore": return `₹${n} lakh crore`;
+    case "₹ thousand": return `₹${num(v * 1000, 0)}`;
+    case "₹ thousand crore": return `₹${num(v * 1000, 0)} crore`;
+    case "₹/month": return `₹${n} a month`;
+    case "kWh/yr": return `${n} kWh a year`;
+    case "zone (II–V)": return `zone ${["", "", "II", "III", "IV", "V"][Math.round(v)] ?? n}`;
+    default: return `${n} ${unit}`;
+  }
 }
 /** the first title that fits in 70 characters with " | indiaciv" (search results cut longer ones) */
 const fit = (...t) => (t.find((x) => x.length + 11 <= 70) ?? t[t.length - 1]) + " | indiaciv";
@@ -52,11 +61,18 @@ function cellAt(x, y) {
   return [rx + (rz - (rz & 1)) / 2, rz];
 }
 const kOf = new Map(world.states.map((s, i) => [s.id, i + 1]));
-/** state id at a point, or "" (offshore or outside India) */
-function stateAt(lon, lat) {
-  const [c, r] = cellAt(...project(lon, lat));
-  if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return "";
-  const k = stateCells[r * COLS + c]; return k ? world.states[k - 1].id : "";
+/** state id at a point: its own cell, else the nearest cell with a state within 3 cells (a coastal landmark such as
+ *  the Gateway of India sits on a cell the grid counts as sea); "" when none is that close (outside India) */
+export function stateAt(lon, lat) {
+  const [x, y] = project(lon, lat), [c0, r0] = cellAt(x, y);
+  let best = "", bd = Infinity;
+  for (let r = r0 - 3; r <= r0 + 3; r++) for (let c = c0 - 3; c <= c0 + 3; c++) {
+    if (c < 0 || r < 0 || c >= COLS || r >= ROWS) continue;
+    const k = stateCells[r * COLS + c]; if (!k) continue;
+    const d = (cellX(c, r) - x) ** 2 + (cellY(r) - y) ** 2;
+    if (d < bd && d <= (3 * HW) ** 2) { bd = d; best = world.states[k - 1].id; }
+  }
+  return best;
 }
 
 /** an SVG of a state's hexes, with its big cities as dots. Each row of the grid becomes a few rectangles (one per run of
@@ -136,9 +152,13 @@ ${body}
 const states = json("states.json"), districts = json("districts.json"), cities = json("cities.json"), wonders = json("wonders.json");
 const sources = json("sources.json"), { indicators } = json("indicators.json");
 const src = (prefix) => sources.find((s) => s.dataset.startsWith(prefix));
-const srcCell = (s, vintage) => { const name = shortSource(s?.source ?? ""); if (vintage && name.includes(vintage)) vintage = ""; return `${s?.url ? `<a href="${esc(s.url)}" rel="nofollow">${esc(name)}</a>` : esc(name)}${vintage ? `, ${esc(vintage)}` : ""}`; };
-/** the first clause of a long source line ("Census of India 2011 (AP/TG ... )" -> "Census of India 2011") */
-export const shortSource = (s) => String(s).split(/ \(|; |\. /)[0].trim();
+const srcCell = (s, vintage) => { const name = shortSource(s?.source ?? ""), yr = /\d{4}/.exec(vintage ?? "")?.[0]; if (vintage && (name.includes(vintage) || (yr && name.includes(yr)))) vintage = ""; return `${s?.url ? `<a href="${esc(s.url)}" rel="nofollow">${esc(name)}</a>` : esc(name)}${vintage ? `, ${esc(vintage)}` : ""}`; };
+/** a source line without its trailing notes in brackets ("Census of India 2011 (AP/TG and J&K/Ladakh splits
+ *  reconstructed)" -> "Census of India 2011"); a bracket that names a survey or a year, "(NFHS-6)" or "(May 2026)", stays */
+export function shortSource(s) {
+  let t = String(s).trim();
+  for (;;) { const m = /\s*\(([^()]*)\)$/.exec(t); if (!m || /\b[A-Z]{3,}|\d{4}/.test(m[1])) return t; t = t.slice(0, m.index); }
+}
 const indById = new Map(indicators.map((i) => [i.id, i]));
 
 /** facts shown on a state page, by theme: indicator ids from data/indicators.json */
@@ -152,7 +172,9 @@ export const STATE_FACTS = [
 /** "3rd of 36": where a state's value falls among the states that have one (highest first) */
 function rankOf(ind, id) {
   const vals = Object.values(ind.values).filter((v) => typeof v === "number").sort((a, b) => b - a), v = ind.values[id];
-  return vals.length > 1 && typeof v === "number" ? `${ord(vals.indexOf(v) + 1)} of ${vals.length}` : "";
+  if (vals.length < 2 || typeof v !== "number") return "";
+  const ties = vals.filter((x) => x === v).length;
+  return `${ties > 1 ? "joint " : ""}${ord(vals.indexOf(v) + 1)} of ${vals.length}`;
 }
 
 const bigCities = cities.filter((c) => c.population >= CITY_MIN).sort((a, b) => b.population - a.population);
@@ -160,6 +182,10 @@ const cityPage = new Set(bigCities.map((c) => c.id));
 const stateSlug = new Map(states.map((s) => [s.id, slug(s.name)]));
 const stateName = new Map(states.map((s) => [s.id, s.name]));
 const popRank = new Map([...cities].sort((a, b) => b.population - a.population).map((c, i) => [c.id, i + 1]));
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const rankWord = (n) => (n === 1 ? "" : ord(n) + " ");
+/** search results show about 155 characters of a description */
+const clip = (t) => (t.length <= 155 ? t : t.slice(0, t.lastIndexOf(" ", 152)).replace(/[,;:]$/, "") + "…");
 const kindWord = (s) => (s.type === "ut" || /union/i.test(s.type ?? "") ? "union territory" : "state");
 
 function statePage(s) {
@@ -175,9 +201,9 @@ function statePage(s) {
     return rows.length ? `<h2>${esc(theme)}</h2><table><thead><tr><th scope="col">Figure</th><th scope="col">Value</th><th scope="col">Rank (highest first)</th><th scope="col">Source and date</th></tr></thead><tbody>${rows.join("")}</tbody></table>` : "";
   }).join("\n");
   const pop = indById.get("population_2011")?.values[s.id] ?? s.population, gsdp = indById.get("gsdp_usd_bn")?.values[s.id];
-  const description = `${s.name}, ${kind} of India: ${int(pop)} people (Census 2011)${gsdp ? `, GSDP US$${num(gsdp)} bn (${indById.get("gsdp_usd_bn").vintage})` : ""}, ${ds.length} districts${cs.length ? `, cities including ${cs.slice(0, 3).map((c) => c.name).join(", ")}` : ""}. Facts with sources, on a hex map.`;
+  const description = clip(`${s.name}, ${kind} of India: ${int(pop)} people (Census 2011)${gsdp ? `, GSDP US$${num(gsdp, 0)} billion (${indById.get("gsdp_usd_bn").vintage})` : ""}, ${plural(ds.length, "district")}${cs.length ? `, cities including ${cs.slice(0, 2).map((c) => c.name).join(" and ")}` : ""}.`);
   const dots = cs.map((c) => ({ lon: c.lon, lat: c.lat, name: c.name, big: cityPage.has(c.id) }));
-  const body = `<p class="lead">${esc(s.motto ?? "")}</p>
+  const body = `${s.motto ? `<p class="lead">${esc(s.motto)} <span class="note">(the map's motto for ${esc(s.name)})</span></p>` : ""}
 <div class="hero">
 <figure>${stateSvg(s.id, dots, `Shape of ${s.name} on the indiaciv hex map, with its cities`)}<figcaption class="note">${esc(s.name)} on the indiaciv hex map; dots are cities on the map, gold ones have their own page.</figcaption></figure>
 <div>
@@ -208,15 +234,15 @@ ${ws.length ? `<h2>Wonders</h2><ul class="cols">${ws.map((w) => `<li><a href="${
   };
 }
 
-const SECTOR_SRC = src("City yields: worker counts"), CITY_POP = src("City populations");
+const SECTOR_SRC = src("City yields: worker counts"), CITY_POP = src("City populations"), LORE = src("History, culture and flavour text");
 function cityPageOf(c) {
   const path = `/india/city/${c.id}/`, st = stateName.get(c.state) ?? c.state;
   const area = c.area?.districts ?? [];
   const sectors = (c.districts ?? []).filter((x) => typeof x.share === "number");
   const peers = (c.peers ?? []).map((p) => cities.find((x) => x.id === p.id)).filter(Boolean);
   const capital = c.capital === "national" ? "National capital" : c.capital === "state" ? `Capital of ${st}` : "";
-  const description = `${c.name}, ${st}: ${int(c.population)} people at the 2011 Census, ${ord(popRank.get(c.id))} largest city on the map. ${c.title ? c.title + "; " : ""}what its workers do, with sources, on a hex map of India.`;
-  const body = `<p class="lead">${esc(c.title ?? "")}${capital ? ` · ${esc(capital)}` : ""}</p>
+  const description = clip(`${c.name}, ${st}: ${int(c.population)} people at the 2011 Census, the ${rankWord(popRank.get(c.id))}largest city on the indiaciv map, and what its workers do.`);
+  const body = `<p class="lead">${[capital, c.title ? `on the map: ${c.title}` : ""].filter(Boolean).map((x, i) => esc(i === 0 ? x.charAt(0).toUpperCase() + x.slice(1) : x)).join(" · ")}</p>
 <div class="hero">
 <figure>${stateSvg(c.state, [{ lon: c.lon, lat: c.lat, name: c.name, big: true }], `Where ${c.name} is in ${st}, on the indiaciv hex map`)}<figcaption class="note">${esc(c.name)} in ${esc(st)} on the indiaciv hex map.</figcaption></figure>
 <div>
@@ -229,7 +255,7 @@ ${area.length ? `<li>Counted from the district${area.length > 1 ? "s" : ""}: <b>
 </ul>
 </div>
 </div>
-${(c.facts ?? []).length ? `<h2>Known for</h2><ul>${c.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+${(c.facts ?? []).length ? `<h2>Known for</h2><ul>${c.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul><p class="note">${srcCell(LORE, "")}.</p>` : ""}
 ${sectors.length ? `<h2>What its workers do</h2>
 <table><thead><tr><th scope="col">Sector</th><th scope="col">Share of workers</th><th scope="col">India</th><th scope="col">Times the national share</th></tr></thead><tbody>
 ${sectors.map((x) => `<tr><td>${esc(x.name)}</td><td class="v">${num(x.share)}%</td><td>${num(x.natShare)}%</td><td>${num(x.lq)}×</td></tr>`).join("")}
