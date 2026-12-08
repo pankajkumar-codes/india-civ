@@ -670,6 +670,8 @@ try {
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(`[${vp.name} intro tiles] ${e.message}`));
     await page.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const tileSends = [];
+    await page.route("**/e", (r) => { try { tileSends.push(JSON.parse(r.request().postData() || "null")); } catch { tileSends.push(null); } return r.fulfill({ status: 204 }); });
     const fresh = async () => {
       await page.goto("about:blank"); await page.goto(url, { waitUntil: "load" });
       const up = await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).then(() => true, () => false);
@@ -694,6 +696,12 @@ try {
       const year = tile === "history" ? await page.waitForFunction(() => /BCE/.test(document.getElementById("tlYear").textContent) && document.getElementById("tlYear").textContent, null, { timeout: 5_000 }).then((h) => h.jsonValue(), () => "") : "";
       const ok = await page.waitForFunction(fn, null, { timeout: tile === "taj3d" ? 30_000 : 10_000, polling: 100 }).then(() => true, () => false);
       check(ok && await introGone() && (tile !== "history" || parseInt(year, 10) >= 2400), `${vp.name}: the "${tile}" Start-here tile opens its view and closes the intro (${ok}${year ? `, starts at ${year}` : ""}, #95)`);
+      if (tile === "gdp") {
+        // visit counts (#94): the tile is counted, the Gold chip it clicks for the visitor is not
+        tileSends.length = 0; await page.evaluate(() => dispatchEvent(new Event("pagehide"))); await page.waitForTimeout(300);
+        const tev = tileSends.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
+        check(tev.includes("click:start-gdp") && tev.includes("open:gdp") && !tev.includes("chip:gold"), `${vp.name}: the GDP tile counts as the tile and the GDP dialog, not a Gold chip click (${tev.join(", ")}, #94)`);
+      }
     }
     if (!vp.hasTouch) {
       // keyboard: the card has focus, the first Tab reaches a tile, and Escape closes it, leaving the map as it was

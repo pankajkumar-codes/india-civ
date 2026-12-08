@@ -27,7 +27,7 @@ was pasted into an open tab) is not counted as the visitor's own choice; only wh
 | `3d` | | The 3D view was opened |
 | `open` | `share`, `pedia`, `rankings`, `compare`, `almanac`, `gdp`, `chiphist`, `lenspicker` | A dialog was opened |
 | `open` | `advisors` | The Advisors button was clicked or the A key pressed |
-| `chip` | `gold`, `pop`, … | A top-bar chip was clicked |
+| `chip` | `gold`, `pop`, … | A top-bar chip was clicked, tapped or opened with Enter (the GDP Start-here tile counts as `click` `start-gdp`, not as a chip) |
 | `click` | the element's `data-track` value | Any element with a `data-track="name"` attribute was clicked |
 | `time` | empty, or `loading` if the map had not finished loading | Seconds the page was visible, counted from opening it, before the visitor first left the tab (the value; capped at an hour) |
 

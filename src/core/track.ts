@@ -101,7 +101,8 @@ export function initTracking(applyingLink: () => boolean): void {
       const t = e.target as HTMLElement | null; if (!t?.closest) return;
       if (t.closest("#results .res[data-i]")) track("search");
       if (t.closest("#btnAdvisors")) track("open", "advisors");
-      const chip = t.closest<HTMLElement>("#stats [data-stat]"); if (chip) track("chip", chip.dataset.stat);
+      // trusted clicks only: the GDP Start-here tile clicks the Gold chip itself (Enter or Space on a chip is still trusted)
+      const chip = e.isTrusted ? t.closest<HTMLElement>("#stats [data-stat]") : null; if (chip) track("chip", chip.dataset.stat);
       const tagged = t.closest<HTMLElement>("[data-track]"); if (tagged) track("click", tagged.dataset.track);
     }, true);
     document.addEventListener("keydown", (e) => {
