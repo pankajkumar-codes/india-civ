@@ -783,6 +783,13 @@ try {
     // the link's text must be dark ink on the cream field, not the dialog's light text (#111)
     const lum = (c) => { const [r, g, b] = (c.match(/\d+/g) ?? []).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
     check(lum(sh.ink) < 0.3, `${vp.name}: the share link field's text is dark and readable (${sh.ink}, #111)`);
+    // keyboard focus: a dark ring on the cream body, the gold ring in the navy header (#113)
+    await page.focus("#shareUrl"); await page.keyboard.press("Tab");
+    const ringBody = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return { id: document.activeElement.id, c: s.outlineColor, w: s.outlineWidth, st: s.outlineStyle }; });
+    await page.focus("#share .mh .x"); await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab");
+    const ringHead = await page.evaluate(() => { const a = document.activeElement; return { x: a.matches("#share .mh .x"), c: getComputedStyle(a).outlineColor }; });
+    check(ringBody.id === "shCopy" && ringBody.st === "solid" && ringBody.w === "2px" && lum(ringBody.c) < 0.3 && ringHead.x && lum(ringHead.c) > 0.7,
+      `${vp.name}: the keyboard focus ring is dark on the cream dialog and gold in its navy header (${JSON.stringify({ ringBody, ringHead })}, #113)`);
     const tagged = (id, src) => (sh.apps[id] ?? "").includes(`utm_source=${src}#`) && (sh.apps[id] ?? "").includes("sel=city%3Amumbai");
     check(tagged("sh-whatsapp", "whatsapp") && /^https:\/\/wa\.me\/\?text=Mumbai on indiaciv/.test(sh.apps["sh-whatsapp"]) && tagged("sh-x", "x") && tagged("sh-linkedin", "linkedin") && sh.blank,
       `${vp.name}: a panel's Share opens WhatsApp, X and LinkedIn links to that place, each with its own tag (${JSON.stringify(sh.apps).slice(0, 220)}, #97)`);
