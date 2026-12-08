@@ -25,7 +25,7 @@ was pasted into an open tab) is not counted as the visitor's own choice; only wh
 | `select` | kind: `city`, `state`, `district`, `wonder`, … | A panel was opened by clicking or searching |
 | `search` | | A search result was picked (click, tap or Enter) |
 | `3d` | | The 3D view was opened |
-| `open` | `share`, `pedia`, `rankings`, `compare`, `almanac`, `gdp`, `chiphist`, `lenspicker` | A dialog was opened |
+| `open` | `share`, `pedia`, `rankings`, `compare`, `almanac`, `gdp`, `chiphist`, `lenspicker`, `quiz` | A dialog was opened |
 | `open` | `advisors` | The Advisors button was clicked or the A key pressed |
 | `chip` | `gold`, `pop`, … | A top-bar chip was clicked, tapped or opened with Enter or Space (the GDP Start-here tile counts as `click` `start-gdp`, not as a chip) |
 | `click` | the element's `data-track` value | Any element with a `data-track="name"` attribute was clicked |
