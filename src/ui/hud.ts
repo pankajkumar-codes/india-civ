@@ -179,7 +179,11 @@ export function initHud(z: { zoomIn: () => void; zoomOut: () => void; home: () =
 let lensReq = 0; // the latest setLens call: a lens waiting for the detail fields gives way to any lens picked after it
 export function setLens(id: string) {
   const req = ++lensReq;
-  if (id === "mode:history") { if (app.mode !== "history") { app.mode = "history"; emit("mode"); } return; }
+  if (id === "mode:history") {
+    // history is drawn on the 2D map: leave 3D first, or the timeline would sit over the 3D controls
+    if (app.view3d) { void import("./view3dctl").then((m) => { m.exit3D(); if (req === lensReq) setLens(id); }); return; }
+    if (app.mode !== "history") { app.mode = "history"; emit("mode"); } return;
+  }
   id = resolveLensId(id);
   if (!hasLens(id)) { console.warn("unknown lens", id); return; }
   // a lens that colours by detail values (census, NFHS-5, election and layer tables) picked before they arrive switches
