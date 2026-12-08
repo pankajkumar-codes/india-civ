@@ -107,9 +107,11 @@ for (const s of states) {
   // tall states and island chains (the grid ends just east of the Andamans) take the side layout, so they fill the height
   const side = SIDE_STATES.has(s.id);
   const f = frame(kOf.get(s.id), side ? { fill: 0.94, left: SIDE } : { fill: s.id === "LD" ? 0.97 : 0.8, bottom: BAND });
-  // the grid ends just east of the Andamans: put them a third of the way across the free part, so the sea, not the
-  // grid's blank edge, fills the rest
-  if (s.id === "AN") f.x += (W - SIDE) / 6 / f.z;
+  // the grid ends just east of the Andamans: put them two thirds of the way across the free part (camera west), so open
+  // sea to their west, not the grid's blank edge, fills the rest
+  if (s.id === "AN") f.x -= (W - SIDE) / 6 / f.z;
+  // Kerala: show Lakshadweep's capital whole rather than half under the caption panel
+  if (s.id === "KL") f.x -= 80 / f.z;
   const nd = districtsOf.get(s.id) ?? 0;
   const sub = [s.type === "state" ? "State" : "Union territory", nd && `${nd} district${nd > 1 ? "s" : ""}`, s.population && `${people(s.population)} people (2011)`, s.literacy && `literacy ${s.literacy}%`].filter(Boolean).join(" · ");
   await shoot(page, `state-${s.id}`, `${cam(f)}&lens=political&sel=state:${s.id}`, s.name, sub, side);
