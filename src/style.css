@@ -863,5 +863,5 @@ html.touch #layers .linfo { width: 30px; height: 30px; font-size: 14px; }
 .gchart .alt { fill: #dcc58a; }
 @media (max-width: 560px) { .cnow { grid-template-columns: 1fr; } .cnow div { grid-row: auto; } }
 /* keyboard focus on parchment (#113): the pale gold ring vanishes on cream, so use dark navy there; the navy headers keep gold */
-:is(#panel, .mbox, .pedia-box, .lp-box, .alm-box, #layers, #results, #htList) :focus-visible { outline-color: #1e3152; }
-:is(#panel .ph, .mh) :focus-visible { outline-color: var(--gold2); }
+:is(#panel, .mbox, .pedia-box, .lp-box, .alm-box, .adv, #layers, #results, #htList) :focus-visible { outline-color: #1e3152; }
+:is(#panel .ph, .mh, .adv .adv-h, .adv .adv-strip) :focus-visible { outline-color: var(--gold2); }
