@@ -1001,14 +1001,17 @@ try {
     await page.tap("#btnAdvM");
     const adv = await page.waitForFunction(() => { const a = document.querySelector(".adv"); return !!a && !a.hidden && a.getClientRects().length > 0; }, null, { timeout: 10_000 }).then(() => true, () => false);
     check(adv, `phone: the Advisors header button opens the advisors in one tap (#98)`);
-    // the Advisors drawer is parchment too: in a briefing, keyboard focus on its controls gets the dark ring (#113)
-    await page.tap(".adv .adv-card"); await page.waitForSelector(".adv select", { timeout: 10_000 }).catch(() => {});
+    // the Advisors drawer is parchment too: in the Economy briefing, keyboard focus gets the dark ring on a Map button and on a Map button in a small-multiples card (#113)
+    await page.tap(".adv .adv-card");
+    const brief = await page.waitForSelector(".adv .mcell .mh .lensbtn", { timeout: 10_000 }).then(() => true, () => false);
     await page.keyboard.press("Shift");
-    const advRing = await page.evaluate(() => {
-      const a = [".adv select", ".adv .lensbtn", ".adv summary", ".adv .kpi", ".adv th[tabindex]"].flatMap((q) => [...document.querySelectorAll(q)]).find((e) => e.getClientRects().length && !e.closest(".adv-h, .adv-strip"));
-      if (!a) return { fv: false, lum: 1 };
-      a.focus(); const [r, g, b] = (getComputedStyle(a).outlineColor.match(/\d+/g) ?? []).map(Number); return { el: a.tagName + "." + a.className, fv: a.matches(":focus-visible"), st: getComputedStyle(a).outlineStyle, lum: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 }; });
-    check(advRing.fv && advRing.st === "solid" && advRing.lum < 0.3, `phone: a focused control in the Advisors drawer gets the dark focus ring (${JSON.stringify(advRing)}, #113)`);
+    const advRing = await page.evaluate(() => [".adv .lensbtn:not(.mcell .lensbtn)", ".adv .mcell .mh .lensbtn"].map((q) => {
+      const a = document.querySelector(q); if (!a) return { q, missing: true };
+      a.scrollIntoView({ block: "center" }); a.focus();
+      const c = getComputedStyle(a); const [r, g, b] = (c.outlineColor.match(/\d+/g) ?? []).map(Number);
+      return { q, fv: a.matches(":focus-visible"), st: c.outlineStyle, lum: Math.round((0.2126 * r + 0.7152 * g + 0.0722 * b) / 2.55) / 100 };
+    }));
+    check(brief && advRing.every((x) => x.fv && x.st === "solid" && x.lum < 0.3), `phone: focused controls in an advisor's briefing get the dark focus ring (${JSON.stringify(advRing)}, #113)`);
     await ctx.close();
     // under reduced motion the glow is a still outline
     const rctx = await browser.newContext({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
