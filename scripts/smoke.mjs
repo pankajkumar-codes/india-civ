@@ -855,6 +855,28 @@ try {
       await page.keyboard.press("Enter"); await page.waitForTimeout(200);
       const q = await page.evaluate(() => ({ quiz: !document.getElementById("quiz").hidden, prompt: !document.getElementById("hometown").hidden, focus: document.activeElement?.id }));
       check(q.quiz && !q.prompt && q.focus === "quizIn", `desktop: Explore does not show the prompt over an open dialog, which gets the focus (${JSON.stringify(q)}, #96)`);
+      // the same for a place's panel or the Advisors drawer that a pasted link opened under the card
+      for (const [hash, sel] of [["#x=0&y=0&z=2&sel=city:mumbai", "#panel"], ["#adv=economy", "aside.adv"]]) {
+        await fresh(); await page.evaluate((h) => { location.hash = h; }, hash);
+        await page.waitForSelector(`${sel}:not([hidden])`, { timeout: 15_000 }).catch(() => {});
+        await page.keyboard.press("Enter"); await page.waitForTimeout(200);
+        const v = await page.evaluate((sel) => ({ view: !!document.querySelector(`${sel}:not([hidden])`), prompt: !document.getElementById("hometown").hidden, focusIn: !!document.activeElement?.closest(sel) }), sel);
+        check(v.view && !v.prompt && v.focusIn, `desktop: Explore over a view a pasted ${hash} link opened leaves the prompt hidden and focuses that view (${JSON.stringify(v)}, #96)`);
+      }
+      // Tab order follows the screen: the prompt sits between the top bar and the lens bar
+      await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
+      await page.keyboard.press("Shift+Tab");
+      const back = await page.evaluate(() => !!document.activeElement?.closest("#topbar"));
+      await page.focus("#htClose"); await page.keyboard.press("Tab");
+      const fwd = await page.evaluate(() => !!document.activeElement?.closest("#quickbar"));
+      check(back && fwd, `keyboard: Shift+Tab from the prompt goes to the top bar, Tab from its ✕ to the lens bar (${JSON.stringify({ back, fwd })}, #96)`);
+    } else {
+      // a tap on Explore over a pasted /#quiz dialog does not focus its text field (no phone keyboard pops up)
+      await fresh(); await page.evaluate(() => { location.hash = "#quiz"; });
+      await page.waitForSelector("#quiz:not([hidden])", { timeout: 15_000 }).catch(() => {});
+      await tap("#btnExplore"); await page.waitForTimeout(200);
+      const q = await page.evaluate(() => ({ quiz: !document.getElementById("quiz").hidden, prompt: !document.getElementById("hometown").hidden, focus: document.activeElement?.tagName + "#" + document.activeElement?.id }));
+      check(q.quiz && !q.prompt && q.focus !== "INPUT#quizIn", `mobile: a tap on Explore over an open dialog keeps the prompt hidden and does not focus its text field (${JSON.stringify(q)}, #96)`);
     }
     await ctx.close();
   }

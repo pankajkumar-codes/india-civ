@@ -11,7 +11,7 @@ import { findPlaces } from "./search";
 export const PIN_SVG = `<svg class="pin" width="13" height="17" viewBox="0 0 14 18" aria-hidden="true"><path d="M7 1a6 6 0 0 0-6 6c0 4.6 6 10.2 6 10.2S13 11.6 13 7a6 6 0 0 0-6-6z" fill="currentColor"/><circle cx="7" cy="7" r="2.4" fill="#0d1626"/></svg>`;
 
 let box: HTMLElement, inp: HTMLInputElement, list: HTMLElement;
-let shown = false, done = false, picking = false, active = 0;
+let shown = false, done = false, active = 0;
 let res: ReturnType<typeof findPlaces> = [];
 
 export function initHometown() {
@@ -21,7 +21,8 @@ export function initHometown() {
     <div class="ht-row"><input id="htInput" type="text" role="combobox" aria-controls="htList" aria-autocomplete="list" aria-expanded="false" placeholder="Your city or district" autocomplete="off" spellcheck="false" enterkeyhint="go" />
     <button type="button" class="btn round x" id="htClose" aria-label="Close" title="Close" data-track="hometown-close">✕</button></div>
     <div id="htList" role="listbox" aria-label="Places"></div>`;
-  $("app").appendChild(box);
+  // right after the top bar in the DOM, where it shows on screen, so Tab and Shift+Tab move to the controls around it
+  $("topbar").after(box);
   inp = $<HTMLInputElement>("htInput"); list = $("htList");
   const mark = () => {
     list.querySelectorAll(".res[data-i]").forEach((el, i) => { el.classList.toggle("active", i === active); el.setAttribute("aria-selected", String(i === active)); });
@@ -36,7 +37,7 @@ export function initHometown() {
   };
   const go = (i: number) => {
     const r = res[i]; if (!r) return;
-    picking = true; closeHometown(); picking = false;
+    closeHometown();
     if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
     showLayerFor(r.sel); select(r.sel); // flies there and opens its panel
   };
@@ -58,14 +59,20 @@ export function initHometown() {
   document.addEventListener("pointerdown", (e) => { if (!box.contains(e.target as Node)) closeHometown(); }, true);
   document.addEventListener("focusin", (e) => { if (e.target !== document.body && !box.contains(e.target as Node)) closeHometown(); });
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHometown(); });
-  on("select", () => { if (!picking && app.selection) closeHometown(); });
+  on("select", () => { if (app.selection) closeHometown(); });
   on("mode", () => closeHometown()); on("lens", () => closeHometown()); on("view3d", () => closeHometown());
+}
+
+/** a view already open on top of the map (a dialog, the Advisors drawer, or a place's panel), e.g. from a pasted link */
+export function openView(): HTMLElement | null {
+  return document.querySelector<HTMLElement>(".modal:not([hidden])") ?? document.querySelector<HTMLElement>("aside.adv:not([hidden])")
+    ?? (app.selection && !$("panel").hidden ? $("panel") : null);
 }
 
 /** show the prompt (once per visit unless asked for by the "Find your district" tile); focus moves into it if asked */
 export function openHometown(focus: boolean, again = false) {
-  // never over an open dialog (a /#quiz link pasted while the intro card was up): it would take focus from it
-  if (!box || (done && !again) || app.view3d || document.querySelector(".modal:not([hidden])")) return;
+  // never over a view a pasted link opened (/#quiz, an advisor, a place's panel): it would cover it and take focus
+  if (!box || (done && !again) || app.view3d || (!again && openView())) return;
   done = false; shown = true; box.hidden = false; inp.value = ""; list.innerHTML = ""; list.classList.remove("open");
   if (focus) inp.focus({ preventScroll: true });
 }

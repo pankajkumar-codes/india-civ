@@ -3,7 +3,7 @@ import { showLayerFor, type Selection } from "../state";
 import { $, setLens } from "./hud";
 import { select } from "./panel";
 import { OFFICIAL_DISTRICTS as OD } from "../core/official";
-import { openHometown, PIN_SVG } from "./hometown";
+import { openHometown, openView, PIN_SVG } from "./hometown";
 
 /** the "Start here" tiles: id, glyph, title, one-line subtitle */
 export const START_TILES: [string, string, string, string][] = [
@@ -62,9 +62,10 @@ export function initIntro(show: boolean) {
   // unfocused, so a phone does not pop up its keyboard uninvited
   const explore = (kb: boolean) => {
     const was = !intro.classList.contains("gone"); close(); if (!was) return;
-    // a dialog opened under the card (a /#quiz link pasted into the tab) gets the focus instead of the prompt
-    const m = document.querySelector<HTMLElement>(".modal:not([hidden])");
-    if (m) (m.querySelector<HTMLElement>("input:not([type=hidden])") ?? m.querySelector<HTMLElement>("button"))?.focus(); else openHometown(kb);
+    // a view a pasted link opened under the card (/#quiz, an advisor, a place's panel) gets the focus instead of the
+    // prompt: its text field from the keyboard, else a button, so a tap does not pop up a phone's keyboard
+    const v = openView(); if (!v) return openHometown(kb);
+    ((kb && v.querySelector<HTMLElement>("input:not([type=hidden])")) || v.querySelector<HTMLElement>("button"))?.focus();
   };
   $("btnExplore").onclick = (e) => explore(e.detail === 0);
   intro.querySelector(".tiles")!.addEventListener("click", (e) => {
