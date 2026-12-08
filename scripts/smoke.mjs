@@ -4,6 +4,8 @@ import { chromium } from "playwright";
 import { preview } from "vite";
 import { readFileSync, existsSync } from "node:fs";
 
+// the single-file build is checked in a sandboxed frame (#97): stop now, not minutes in, if it hasn't been built
+if (!existsSync("dist/index.html")) { console.error("dist/index.html is missing: run npm run build before the smoke test"); process.exit(1); }
 const server = await preview({ build: { outDir: "dist-web" }, preview: { port: 4173, strictPort: true } });
 const url = "http://localhost:4173/";
 const errors = [];
@@ -833,7 +835,6 @@ try {
     const frameErrors = [];
     page.on("pageerror", (e) => frameErrors.push(e.message));
     await page.setContent(`<iframe id="f" sandbox="allow-scripts" style="width:1260px;height:840px;border:0"></iframe>`);
-    if (!existsSync("dist/index.html")) throw new Error("dist/index.html is missing: run npm run build before the smoke test");
     await page.evaluate((html) => { document.getElementById("f").srcdoc = html; }, readFileSync("dist/index.html", "utf8"));
     const fr = page.frameLocator("#f");
     await fr.locator("#btnExplore").click({ timeout: 60_000 }).catch((e) => frameErrors.push("explore: " + e.message));
