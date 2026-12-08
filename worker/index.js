@@ -61,17 +61,29 @@ async function readCapped(request) {
 }
 
 // Visit and feature counts (#94). One data point per event. Field order is the contract with
-// scripts/analytics/summary.mjs (BLOBS there). Not written to Workers Logs: counts only, no request details.
+// scripts/analytics/summary.mjs (BLOBS there). This code logs nothing for /e (Cloudflare's own invocation logs
+// still record each request, as for every Worker request; see docs/MONITORING.md).
 export const EVENT_BLOBS = ["event", "detail", "ref", "utm", "device", "country", "source", "visit", "path"];
 const EVENT_NAME = /^[a-z0-9-]{1,24}$/;
 const tag = (s, n) => (typeof s === "string" ? s.toLowerCase().replace(/[^a-z0-9:._-]+/g, "-").slice(0, n) : "");
 const DEVICES = new Set(["phone", "tablet", "desktop"]);
+
+const MAX_EVENTS = 20; // per request: a real send holds a handful (the page view, or what one visit opened before hiding the tab)
+const ONCE = new Set(["view", "time"]); // at most one of each per request
 
 export async function handleEvents(request, url, env) {
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST" } });
   const site = request.headers.get("sec-fetch-site");
   const origin = request.headers.get("origin");
   if ((site && site !== "same-origin") || (origin && origin !== url.origin)) return new Response(null, { status: 403 });
+  // Scripts that leave out Origin and Sec-Fetch-Site pass the check above, so each address may send only a few
+  // requests a minute. The address is the limiter's key in memory only; it is never written anywhere.
+  if (env.EVENTS_LIMIT) {
+    try {
+      const { success } = await env.EVENTS_LIMIT.limit({ key: request.headers.get("cf-connecting-ip") || "unknown" });
+      if (!success) return new Response(null, { status: 429 });
+    } catch { /* a limiter outage must not stop counting */ }
+  }
   const text = await readCapped(request);
   if (text === null) return new Response(null, { status: 413 });
   let r;
@@ -82,12 +94,17 @@ export async function handleEvents(request, url, env) {
     ref: tag(r.ref, 60), utm: tag(r.utm, 40), device: DEVICES.has(r.dev) ? r.dev : "",
     country: cut((request.cf || {}).country, 2) || "", source: trafficSource(ua, request.cf?.asn),
     visit: typeof r.visit === "string" && /^[a-z0-9]{8,32}$/.test(r.visit) ? r.visit : "",
-    path: cut(typeof r.path === "string" ? r.path : "", 100) || "",
+    path: r.path === "/" ? "/" : "other", // the site is one page; anything else is noise
   };
+  const seen = new Set();
   let n = 0;
-  for (const e of r.ev.slice(0, 60)) {
+  for (const e of r.ev) {
+    if (n >= MAX_EVENTS) break;
     if (!Array.isArray(e) || typeof e[0] !== "string" || !EVENT_NAME.test(e[0])) continue;
     const f = { event: e[0], detail: tag(e[1], 60), ...common };
+    const key = ONCE.has(f.event) ? f.event : f.event + "|" + f.detail;
+    if (seen.has(key)) continue;
+    seen.add(key);
     try {
       env.EVENTS?.writeDataPoint({
         indexes: [f.event],

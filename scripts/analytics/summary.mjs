@@ -7,8 +7,10 @@ export const DATASET = "indiaciv_events";
 const col = (name) => `blob${BLOBS.indexOf(name) + 1}`;
 
 /** The SQL queries for one window of `days`. Only real browsers (source "visitor"); each row is weighted by its sample interval. */
+// Whole UTC days: the `days` days before today (today's partial day is left out).
 export function queries(days) {
-  const where = `timestamp > NOW() - INTERVAL '${Number(days)}' DAY AND ${col("source")} = 'visitor'`;
+  const today = "toStartOfInterval(NOW(), INTERVAL '1' DAY)";
+  const where = `timestamp >= ${today} - INTERVAL '${Number(days)}' DAY AND timestamp < ${today} AND ${col("source")} = 'visitor'`;
   const n = "SUM(_sample_interval) AS n";
   const views = `${where} AND ${col("event")} = 'view'`;
   return {
@@ -19,7 +21,7 @@ export function queries(days) {
     utm: `SELECT ${col("utm")} AS k, ${n} FROM ${DATASET} WHERE ${views} AND ${col("utm")} != '' GROUP BY k ORDER BY n DESC LIMIT 15 FORMAT JSON`,
     country: `SELECT ${col("country")} AS k, ${n} FROM ${DATASET} WHERE ${views} GROUP BY k ORDER BY n DESC LIMIT 10 FORMAT JSON`,
     features: `SELECT ${col("event")} AS e, ${col("detail")} AS k, ${n} FROM ${DATASET} WHERE ${where} AND ${col("event")} NOT IN ('view', 'time') GROUP BY e, k ORDER BY n DESC LIMIT 60 FORMAT JSON`,
-    time: `SELECT ${n}, SUM(_sample_interval * if(double3 < 10, 1, 0)) AS short, SUM(_sample_interval * if(double3 >= 60, 1, 0)) AS long, SUM(_sample_interval * double3) AS secs FROM ${DATASET} WHERE ${where} AND ${col("event")} = 'time' FORMAT JSON`,
+    time: `SELECT ${n}, SUM(_sample_interval * if(double3 < 10, 1, 0)) AS short, SUM(_sample_interval * if(double3 >= 60, 1, 0)) AS long, SUM(_sample_interval * double3) AS secs, SUM(_sample_interval * if(${col("detail")} = 'loading', 1, 0)) AS loading FROM ${DATASET} WHERE ${where} AND ${col("event")} = 'time' FORMAT JSON`,
   };
 }
 
@@ -29,7 +31,7 @@ const fmt = (x) => int(x).toLocaleString("en-IN");
 
 // Names people read in the summary, for event (and detail) keys from src/core/track.ts.
 const FEATURE = {
-  explore: "Closed the intro with Explore", search: "Picked a search result", history: "Opened History mode",
+  explore: "Closed the intro card", search: "Picked a search result", history: "Opened History mode",
   "3d": "Opened the 3D view", lens: "Lens", select: "Opened a panel", open: "Opened", chip: "Top-bar chip", click: "Clicked",
 };
 const OPEN = { share: "Share", pedia: "Gazetteer", rankings: "Rankings", compare: "Compare", almanac: "Almanac", advisors: "Advisors", gdp: "GDP history", chiphist: "Top-bar history", lenspicker: "All lenses" };
@@ -39,6 +41,18 @@ function table(head, rows) {
   return `| ${head.join(" | ")} |\n|${head.map(() => "---").join("|")}|\n` + rows.map((r) => `| ${r.join(" | ")} |`).join("\n") + "\n";
 }
 
+/** First and last day (YYYY-MM-DD, UTC) of the window that ends before `now`'s day. */
+export function windowDays(days, now = new Date()) {
+  const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - 864e5;
+  return [new Date(end - (days - 1) * 864e5).toISOString().slice(0, 10), new Date(end).toISOString().slice(0, 10)];
+}
+
+/** Hidden marker that names one window, so the same week is never posted twice (the Worker cron and GitHub's schedule both start the run). */
+export const marker = (days, now = new Date()) => `<!-- visitor-numbers ${windowDays(days, now).join("..")} -->`;
+
+/** Post unless a recent comment already carries this window's marker (a manual run with force posts anyway). */
+export const shouldPost = (comments, mark, force = false) => force || !comments.some((c) => String(c.body || "").includes(mark));
+
 /** Markdown summary from the query results ({ name: rows[] }). `days` is the window, `now` a Date. */
 export function summarize(res, days, now = new Date()) {
   const views = (res.entry ?? []).reduce((a, r) => a + int(r.n), 0);
@@ -46,15 +60,17 @@ export function summarize(res, days, now = new Date()) {
   const one = (e) => f.filter((x) => x.e === e).reduce((a, x) => a + x.n, 0);
   const t = (res.time ?? [])[0] ?? {};
   const tn = int(t.n);
-  let md = `## indiaciv visitor numbers, last ${days} days (to ${now.toISOString().slice(0, 10)})\n\n`;
-  md += `Real browsers only (bots and cloud networks left out). Each feature count is the number of page loads that used it at least once.\n\n`;
+  const [first, last] = windowDays(days, now);
+  let md = `${marker(days, now)}\n## indiaciv visitor numbers, ${first} to ${last} (${days} whole days, UTC)\n\n`;
+  md += `Real browsers only (bots and cloud networks left out). Each feature count is the number of page loads that used it at least once. Days run midnight to midnight UTC (05:30 to 05:30 IST).\n\n`;
   md += table(["Measure", "Value"], [
     ["Page loads", fmt(views)],
-    ["Closed the intro with Explore", `${fmt(one("explore"))} (${pct(one("explore"), views)})`],
+    ["Closed the intro card", `${fmt(one("explore"))} (${pct(one("explore"), views)})`],
     ["Opened Share", fmt(f.filter((x) => x.e === "open" && x.k === "share").reduce((a, x) => a + x.n, 0))],
     ["Left within 10 seconds", tn ? `${fmt(t.short)} (${pct(int(t.short), tn)})` : "–"],
     ["Stayed a minute or more", tn ? `${fmt(t.long)} (${pct(int(t.long), tn)})` : "–"],
     ["Average time before first leaving the tab", tn ? `${Math.round(Number(t.secs) / tn)} s` : "–"],
+    ["Left before the map finished loading", tn ? `${fmt(t.loading)} (${pct(int(t.loading), tn)})` : "–"],
   ]);
   md += `\n### Page loads per day\n\n` + table(["Day", "Page loads"], (res.daily ?? []).map((r) => [String(r.day).slice(0, 10), fmt(r.n)]));
   md += `\n### How they arrived\n\n` + table(["Opened", "Page loads"], (res.entry ?? []).map((r) => [{ home: "Home page", link: "A shared link to a place, lens or advisor", hash: "A link to a map position" }[r.k] ?? (r.k || "unknown"), fmt(r.n)]));

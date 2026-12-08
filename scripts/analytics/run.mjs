@@ -2,13 +2,15 @@
 // from Workers Analytics Engine, writes the summary to the run page and adds it as a comment on the standing
 // GitHub issue "Visitor numbers" (label visitor-stats), opening that issue the first time.
 // Env: CLOUDFLARE_API_TOKEN (Account Analytics: Read), CLOUDFLARE_ACCOUNT_ID, GITHUB_TOKEN, GITHUB_REPOSITORY,
-// DAYS (default 7), DRY_RUN=1 prints only. FIXTURE=path.json reads { name: rows[] } from a file instead of Cloudflare.
+// DAYS (default 7), DRY_RUN=1 prints only, FORCE=1 posts even if this window was already posted. FIXTURE=path.json reads { name: rows[] } from a file instead of Cloudflare.
 import { readFile, appendFile } from "node:fs/promises";
-import { queries, summarize, DATASET } from "./summary.mjs";
+import { queries, summarize, marker, shouldPost, DATASET } from "./summary.mjs";
+import { datasetListed } from "../monitor/failures.mjs";
 
 const env = process.env;
 const days = Math.max(1, Math.min(90, Number(env.DAYS) || 7));
 const dry = env.DRY_RUN === "1" || env.DRY_RUN === "true";
+const force = env.FORCE === "1" || env.FORCE === "true";
 const TITLE = "Visitor numbers";
 const LABEL = "visitor-stats";
 
@@ -26,7 +28,7 @@ async function load() {
     return text;
   };
   // The dataset appears with the Worker's first write; until then there is nothing to read.
-  if (!new RegExp(`(^|[^A-Za-z0-9_])${DATASET}([^A-Za-z0-9_]|$)`, "m").test(await sql("SHOW TABLES"))) return {};
+  if (!datasetListed(await sql("SHOW TABLES"), DATASET)) return {};
   const out = {};
   for (const [name, q] of Object.entries(queries(days))) out[name] = JSON.parse(await sql(q)).data ?? [];
   return out;
@@ -56,5 +58,8 @@ if (!issue) {
     body: "Weekly visitor numbers for the live site, added as a comment every Monday morning (IST). How they are counted: docs/ANALYTICS.md.",
   }) });
 }
+// the Worker cron and GitHub's schedule both start this run on Mondays: post each window once
+const recent = await gh(`/issues/${issue.number}/comments?per_page=100&sort=created&direction=desc`);
+if (!shouldPost(recent, marker(days), force)) { console.log(`#${issue.number} already has this window; not posting again.`); process.exit(0); }
 await gh(`/issues/${issue.number}/comments`, { method: "POST", body: JSON.stringify({ body: md }) });
 console.log(`Posted to #${issue.number}.`);

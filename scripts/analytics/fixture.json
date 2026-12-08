@@ -6,5 +6,5 @@
   "utm": [{ "k": "linkedin", "n": "12" }],
   "country": [{ "k": "IN", "n": "90" }, { "k": "US", "n": "10" }],
   "features": [{ "e": "explore", "k": "", "n": "55" }, { "e": "lens", "k": "population", "n": "20" }, { "e": "open", "k": "share", "n": "4" }, { "e": "select", "k": "city", "n": "18" }, { "e": "select", "k": "state", "n": "9" }, { "e": "click", "k": "start-history", "n": "7" }],
-  "time": [{ "n": "90", "short": "30", "long": "25", "secs": "4050" }]
+  "time": [{ "n": "90", "short": "30", "long": "25", "secs": "4050", "loading": "9" }]
 }

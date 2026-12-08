@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { queries, summarize, BLOBS } from "./summary.mjs";
+import { queries, summarize, BLOBS, windowDays, marker, shouldPost } from "./summary.mjs";
 import { EVENT_BLOBS } from "../../worker/index.js";
 
 const fx = JSON.parse(readFileSync(new URL("./fixture.json", import.meta.url), "utf8"));
@@ -12,7 +12,7 @@ test("blob order matches what the Worker writes", () => assert.deepEqual(BLOBS, 
 test("queries read only real visitors in the window", () => {
   const q = queries(7);
   for (const [name, sql] of Object.entries(q)) {
-    assert.match(sql, /INTERVAL '7' DAY/, name);
+    assert.match(sql, /timestamp >= toStartOfInterval\(NOW\(\), INTERVAL '1' DAY\) - INTERVAL '7' DAY AND timestamp < toStartOfInterval\(NOW\(\), INTERVAL '1' DAY\)/, name);
     assert.match(sql, /blob7 = 'visitor'/, name);
     assert.match(sql, /FROM indiaciv_events/, name);
   }
@@ -22,9 +22,11 @@ test("queries read only real visitors in the window", () => {
 
 test("summary shows the headline numbers", () => {
   const md = summarize(fx, 7, new Date("2026-12-08T00:00:00Z"));
-  assert.match(md, /last 7 days \(to 2026-12-08\)/);
+  assert.match(md, /2026-12-01 to 2026-12-07 \(7 whole days, UTC\)/);
+  assert.ok(md.startsWith("<!-- visitor-numbers 2026-12-01..2026-12-07 -->"));
+  assert.match(md, /Left before the map finished loading \| 9 \(10%\)/);
   assert.match(md, /\| Page loads \| 100 \|/);
-  assert.match(md, /Closed the intro with Explore \| 55 \(55%\)/);
+  assert.match(md, /Closed the intro card \| 55 \(55%\)/);
   assert.match(md, /Left within 10 seconds \| 30 \(33%\)/);
   assert.match(md, /Average time before first leaving the tab \| 45 s/);
   assert.match(md, /\| linkedin\.com \| 50 \|/);
@@ -38,4 +40,18 @@ test("empty dataset still gives a readable summary", () => {
   const md = summarize({}, 7);
   assert.match(md, /\| Page loads \| 0 \|/);
   assert.match(md, /_None yet\._/);
+});
+
+test("window is the whole days before today", () => {
+  assert.deepEqual(windowDays(7, new Date("2026-12-14T03:41:00Z")), ["2026-12-07", "2026-12-13"]);
+  assert.deepEqual(windowDays(1, new Date("2026-12-14T23:59:00Z")), ["2026-12-13", "2026-12-13"]);
+});
+
+test("a window is posted once unless forced", () => {
+  const now = new Date("2026-12-14T03:41:00Z"), m = marker(7, now);
+  const posted = [{ body: "older" }, { body: `${m}\n## numbers` }];
+  assert.equal(shouldPost([{ body: "older" }], m), true);
+  assert.equal(shouldPost(posted, m), false);
+  assert.equal(shouldPost(posted, m, true), true);
+  assert.equal(shouldPost(posted, marker(7, new Date("2026-12-21T03:41:00Z"))), true);
 });

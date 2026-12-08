@@ -1,10 +1,11 @@
 name: Visitor numbers
 
-# Every Monday morning: last week's visit and feature counts (src/core/track.ts, #94) from Workers Analytics Engine,
+# Every Monday morning: the last 7 whole days' visit and feature counts (src/core/track.ts, #94) from Workers Analytics Engine,
 # shown on the run page and added as a comment on the GitHub issue "Visitor numbers". See docs/ANALYTICS.md.
 # Uses the same read-only secrets as the failure monitor: CLOUDFLARE_API_TOKEN (Account Analytics: Read) and
 # CLOUDFLARE_ACCOUNT_ID. The site's Worker cron trigger also starts it (worker/index.js); the schedule is the backup.
-# Run it by hand (Actions -> Visitor numbers -> Run workflow) for any number of days.
+# Run it by hand (Actions -> Visitor numbers -> Run workflow) for any number of days. Each window is posted once,
+# because the Worker cron and GitHub's schedule both start it (a hidden marker in the comment; force overrides).
 on:
   schedule:
     - cron: "41 3 * * 1"
@@ -15,6 +16,10 @@ on:
         default: "7"
       dry_run:
         description: "Only show the numbers on the run page (no issue comment)"
+        type: boolean
+        default: false
+      force:
+        description: "Post even if these days were already posted"
         type: boolean
         default: false
 
@@ -46,3 +51,4 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           DAYS: ${{ inputs.days || '7' }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          FORCE: ${{ inputs.force && '1' || '0' }}

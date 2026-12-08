@@ -5,7 +5,7 @@
 // uploads versions there (`wrangler versions upload`), so a merge to main does not go live by itself.
 //
 // Static files are served before the Worker runs. worker/index.js only handles POST /log (failure reports
-// from visitors' browsers), paths that match no file, and the cron triggers below. See docs/MONITORING.md for where to read them.
+// from visitors' browsers), POST /e (visit counts, #94), paths that match no file, and the cron triggers below. See docs/MONITORING.md for where to read them.
 {
   "name": "indiaciv",
   "main": "worker/index.js",
@@ -22,6 +22,9 @@
     { "binding": "FAILURES", "dataset": "indiaciv_failures" },
     { "binding": "EVENTS", "dataset": "indiaciv_events" }
   ],
+  // At most 30 visit-count requests a minute per address (per Cloudflare location), so a script cannot flood the
+  // counts or use up the account's Analytics Engine writes, which the failure reports share (#94).
+  "ratelimits": [{ "name": "EVENTS_LIMIT", "namespace_id": "1094", "simple": { "limit": 30, "period": 60 } }],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,

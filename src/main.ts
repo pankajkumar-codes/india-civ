@@ -30,7 +30,7 @@ async function boot() {
     if (linkNeedsDetails) await loadDetails();
   }
   await import("./app");
-  initTracking();
+  try { initTracking((await import("./ui/hash")).applyingLink); } catch { /* counting must never break the page */ }
 }
 boot().catch((e) => {
   console.error(e);

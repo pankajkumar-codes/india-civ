@@ -5,9 +5,11 @@ import worker, { EVENT_BLOBS } from "../../worker/index.js";
 
 const ORIGIN = "https://indiaciv.3yp.workers.dev";
 const UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36";
-function env() { const points = []; return { points, EVENTS: { writeDataPoint: (p) => points.push(p) }, ASSETS: { fetch: async () => new Response("x") } }; }
+function env(limitOk = true) { const points = [], keys = []; return { points, keys, EVENTS: { writeDataPoint: (p) => points.push(p) }, EVENTS_LIMIT: { limit: async ({ key }) => { keys.push(key); return { success: limitOk }; } }, ASSETS: { fetch: async () => new Response("x") } }; }
 function post(body, headers = {}) {
-  const r = new Request(`${ORIGIN}/e`, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "user-agent": UA, "sec-fetch-site": "same-origin", origin: ORIGIN, ...headers } });
+  const h = { "user-agent": UA, "sec-fetch-site": "same-origin", origin: ORIGIN, "cf-connecting-ip": "203.0.113.7", ...headers };
+  for (const k of Object.keys(h)) if (h[k] === null) delete h[k];
+  const r = new Request(`${ORIGIN}/e`, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: h });
   Object.defineProperty(r, "cf", { value: { country: "IN", asn: 55836 } });
   return r;
 }
@@ -47,14 +49,37 @@ test("only POST, size cap and bad bodies are refused", async () => {
   assert.equal(e.points.length, 0);
 });
 
-test("details are cleaned, unknown devices and visit IDs dropped, at most 60 events", async () => {
+test("details are cleaned, unknown devices, visit IDs and paths dropped, at most 20 events", async () => {
   const e = env();
   const ev = Array.from({ length: 80 }, (_, i) => ["lens", `l${i} <script>`, 0]);
-  await worker.fetch(post({ ...good, dev: "fridge", visit: "../../x", ev }), e);
-  assert.equal(e.points.length, 60);
+  await worker.fetch(post({ ...good, dev: "fridge", visit: "../../x", path: "/admin?x=1", ev }), e);
+  assert.equal(e.points.length, 20);
   assert.equal(blob(e.points[0], "detail"), "l0-script-");
   assert.equal(blob(e.points[0], "device"), "");
   assert.equal(blob(e.points[0], "visit"), "");
+  assert.equal(blob(e.points[0], "path"), "other");
+});
+
+test("repeats in one request are written once, with at most one view and one time", async () => {
+  const e = env();
+  const ev = [...Array(30).fill(["view", "home", 0]), ["view", "link", 0], ["time", "", 3], ["time", "loading", 9], ["lens", "gdp", 0], ["lens", "gdp", 0], ["lens", "literacy", 0]];
+  await worker.fetch(post({ ...good, ev }), e);
+  assert.deepEqual(e.points.map((p) => p.indexes[0] + ":" + blob(p, "detail")), ["view:home", "time:", "lens:gdp", "lens:literacy"]);
+});
+
+test("a script without Origin or Sec-Fetch-Site is rate limited by address, which is never stored", async () => {
+  const ok = env();
+  assert.equal((await worker.fetch(post(good, { origin: null, "sec-fetch-site": null }), ok)).status, 204);
+  assert.deepEqual(ok.keys, ["203.0.113.7"]);
+  assert.ok(!JSON.stringify(ok.points).includes("203.0.113.7"));
+  const over = env(false);
+  assert.equal((await worker.fetch(post(good, { origin: null, "sec-fetch-site": null }), over)).status, 429);
+  assert.equal(over.points.length, 0);
+});
+
+test("a limiter failure does not stop counting", async () => {
+  const e = env(); e.EVENTS_LIMIT.limit = async () => { throw new Error("down"); };
+  assert.equal((await worker.fetch(post(good), e)).status, 204);
 });
 
 test("bots are tagged, not dropped", async () => {

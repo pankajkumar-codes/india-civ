@@ -280,6 +280,22 @@ try {
     check(evs[0] === "view:home" && evs.includes("explore") && evs.includes("time") && counts[0]?.dev === (vp.isMobile ? "phone" : "desktop") && /^[a-z0-9]{8,32}$/.test(counts[0]?.visit ?? ""),
       `${vp.name}: visit counted (view, Explore, time on page; ${evs.slice(0, 8).join(", ")})`);
     check(new Set(evs).size === evs.length, `${vp.name}: each event counted once per page load`);
+    check(["chip:gold", "open:gdp", "search"].every((k) => evs.includes(k)), `${vp.name}: Gold chip, GDP dialog and a search pick (Enter) are counted (${evs.filter((k) => /chip:gold|open:gdp|search/.test(k)).join(", ")})`);
+    const sentText = JSON.stringify(counts).toLowerCase();
+    check(!/mumbai|pune|shaniwar/.test(sentText), `${vp.name}: nothing typed into search is sent with the counts`);
+    if (!vp.isMobile) {
+      // #count=off: that browser sends no counts at all (the owner's own visits)
+      const quiet = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+      const qp = await quiet.newPage(); let sent = 0;
+      await quiet.route("**/e", (r) => { sent++; return r.fulfill({ status: 204 }); });
+      await quiet.route("**/log", (r) => r.fulfill({ status: 204 }));
+      await qp.goto(url + "#count=off", { waitUntil: "load" });
+      await qp.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+      await qp.evaluate(() => dispatchEvent(new Event("pagehide"))); await qp.waitForTimeout(300);
+      await qp.goto(url, { waitUntil: "load" }); await qp.waitForTimeout(500);
+      check(sent === 0, `${vp.name}: #count=off stops this browser sending counts, also on later visits (${sent} sent)`);
+      await quiet.close();
+    }
     if (!vp.isMobile) {
       // failure reporting (#37): a normal visit sends nothing; an uncaught error is sent to /log once, with no query string
       check(reports.length === 0, `${vp.name}: a normal visit sends no failure reports (${reports.length} sent)`);

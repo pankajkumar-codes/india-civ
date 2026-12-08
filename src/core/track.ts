@@ -51,63 +51,77 @@ function refHost(): string {
   } catch { return ""; }
 }
 
-/** Send whatever is queued. */
+/** Send whatever is queued, at most 20 events a request (the Worker's cap). */
 export function flush(): void {
-  if (off || !queue.length) return;
+  if (off) return;
   try {
     const q = new URLSearchParams(location.search);
-    const body = JSON.stringify({
-      visit, ev: queue.splice(0, queue.length),
-      dev: device(), vw: innerWidth, vh: innerHeight,
-      ref: refHost(), utm: clean(q.get("utm_source") ?? q.get("src") ?? "", 40),
-      path: location.pathname,
-    });
-    let queued = false;
-    try { queued = !!navigator.sendBeacon?.("/e", new Blob([body], { type: "text/plain" })); } catch { queued = false; }
-    if (!queued) void fetch("/e", { method: "POST", body, headers: { "content-type": "text/plain" }, keepalive: true }).catch(() => {});
+    const base = { visit, dev: device(), vw: innerWidth, vh: innerHeight, ref: refHost(), utm: clean(q.get("utm_source") ?? q.get("src") ?? "", 40), path: location.pathname };
+    while (queue.length) {
+      const body = JSON.stringify({ ...base, ev: queue.splice(0, 20) });
+      let queued = false;
+      try { queued = !!navigator.sendBeacon?.("/e", new Blob([body], { type: "text/plain" })); } catch { queued = false; }
+      if (!queued) void fetch("/e", { method: "POST", body, headers: { "content-type": "text/plain" }, keepalive: true }).catch(() => {});
+    }
   } catch { /* counting must never break the page */ }
 }
 
-/** The page view. Called by main.ts as the page starts, before the data loads, so a visit counts even if the map fails. */
+/** The page view. Called by main.ts as the page starts, before the data loads, so a visit counts even if the map fails.
+ *  The time-on-page clock and the hide listeners start here too, so a visitor who leaves while the map loads still sends `time`. */
 export function trackView(): void {
-  track("view", /[#&](sel|lens|adv|mode)=/.test(location.hash) ? "link" : location.hash.length > 1 ? "hash" : "home");
-  flush();
+  if (off) return;
+  try {
+    track("view", /[#&](sel|lens|adv|mode)=/.test(location.hash) ? "link" : location.hash.length > 1 ? "hash" : "home");
+    flush();
+    // performance.now() counts from the start of navigation, so a page visible from the start is timed from there
+    let active = 0, since = document.visibilityState === "visible" ? 0 : -1, left = false;
+    const hidden = () => {
+      if (since >= 0) { active += performance.now() - since; since = -1; }
+      if (!left) { left = true; track("time", document.getElementById("loading") ? "loading" : "", Math.min(3600, active / 1000)); }
+      flush();
+    };
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") hidden(); else since = performance.now(); });
+    addEventListener("pagehide", hidden);
+  } catch { /* counting must never break the page */ }
 }
 
-/** Feature counts. Called once the map is up (after a shared link's own state is applied, so that is not counted). */
-export function initTracking(): void {
+/** Feature counts. Called once the map is up. State a link applies (at boot or pasted into the open tab) is not counted:
+ *  `applyingLink` (ui/hash.ts) says when that is happening. It is passed in so this module stays out of the app chunk. */
+export function initTracking(applyingLink: () => boolean): void {
   if (off) return;
-  let active = 0, since = document.visibilityState === "visible" ? performance.now() : -1, left = false;
-  const hidden = () => {
-    if (since >= 0) { active += performance.now() - since; since = -1; }
-    if (!left) { left = true; track("time", "", Math.min(3600, active / 1000)); }
-    flush();
-  };
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") hidden(); else since = performance.now(); });
-  addEventListener("pagehide", hidden);
+  try {
+    const mine = (fn: () => void) => () => { if (!applyingLink()) fn(); };
+    on("lens", mine(() => { if (app.mode === "map") track("lens", app.lens); }));
+    on("mode", mine(() => { if (app.mode === "history") track("history"); }));
+    on("select", mine(() => { if (app.selection) track("select", app.selection.kind); }));
 
-  on("lens", () => { if (app.mode === "map") track("lens", app.lens); });
-  on("mode", () => { if (app.mode === "history") track("history"); });
-  on("select", () => { if (app.selection) track("select", app.selection.kind); });
+    document.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement | null; if (!t?.closest) return;
+      if (t.closest("#results .res")) track("search");
+      if (t.closest("#btnAdvisors")) track("open", "advisors");
+      const chip = t.closest<HTMLElement>("#stats [data-stat]"); if (chip) track("chip", chip.dataset.stat);
+      const tagged = t.closest<HTMLElement>("[data-track]"); if (tagged) track("click", tagged.dataset.track);
+    }, true);
+    document.addEventListener("keydown", (e) => {
+      const t = e.target as HTMLElement;
+      if (e.key === "Enter" && t.id === "search" && document.querySelector("#results .res")) track("search");
+      const typing = t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable;
+      if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "a" || e.key === "A")) track("open", "advisors");
+    }, true);
 
-  document.addEventListener("click", (e) => {
-    const t = e.target as HTMLElement | null; if (!t?.closest) return;
-    if (t.closest("#btnExplore")) track("explore");
-    else if (t.closest("#results")) track("search");
-    const chip = t.closest<HTMLElement>("#stats [data-stat]"); if (chip) track("chip", chip.dataset.stat);
-    const tagged = t.closest<HTMLElement>("[data-track]"); if (tagged) track("click", tagged.dataset.track);
-  }, true);
-
-  // Dialogs, the Advisors panel and the 3D view: count each one the first time it opens.
-  const opened = (el: Element) => {
-    if (el.id === "view3d" || el.classList.contains("modal")) return el.id === "view3d" ? "3d" : el.id;
-    return el.classList.contains("adv") ? "advisors" : "";
-  };
-  new MutationObserver((ms) => {
-    for (const m of ms) {
-      const el = m.target as HTMLElement;
-      if (m.type === "attributes" && !el.hidden) { const k = opened(el); if (k) track(k === "3d" ? "3d" : "open", k === "3d" ? "" : k); }
-      for (const n of Array.from(m.addedNodes)) if (n instanceof HTMLElement && !n.hidden) { const k = opened(n); if (k) track("open", k); }
-    }
-  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
+    // The intro card closing (Explore, Enter, Escape, a click outside it or a Start-here tile), each dialog and the
+    // 3D view: counted the first time each opens. The Advisors drawer is counted from its button and the A key above,
+    // because a shared link opens it too.
+    const intro = document.getElementById("intro");
+    const introOpen = !!intro && !intro.classList.contains("gone");
+    new MutationObserver((ms) => {
+      for (const m of ms) {
+        const el = m.target as HTMLElement;
+        if (el === intro) { if (introOpen && intro.classList.contains("gone")) track("explore"); continue; }
+        if (m.attributeName !== "hidden" || el.hidden) continue;
+        if (el.id === "view3d") track("3d");
+        else if (el.classList.contains("modal")) track("open", el.id);
+      }
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["hidden", "class"] });
+  } catch { /* counting must never break the page */ }
 }
