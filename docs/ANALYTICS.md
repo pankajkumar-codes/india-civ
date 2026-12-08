@@ -73,8 +73,8 @@ The Share dialog's WhatsApp, X, LinkedIn and **Share…** buttons tag their link
 `linkedin`, `share`), and the buttons themselves are counted (`click` `share-whatsapp` and so on). The copied link is not
 tagged.
 
-Add `?utm_source=<where>` to links you share, for example `https://indiaciv.3yp.workers.dev/?utm_source=linkedin`.
-The tag shows up under "Campaign tags". Apps often hide the referring site, so tags are the reliable way to tell posts apart.
+For your own posts, add a tag those buttons don't use, so your posts and visitors' shares stay apart under "Campaign
+tags": for example `https://indiaciv.3yp.workers.dev/?utm_source=linkedin-post`. Apps often hide the referring site, so tags are the reliable way to tell posts apart.
 
 ## Not counting your own visits
 

@@ -4,7 +4,7 @@ import { app } from "../state";
 import { lensById } from "../render/lens";
 import { $, esc } from "./hud";
 import { toast } from "./view3dctl";
-import { readHash, applyHashAdvisor } from "./hash";
+import { readHash, applyHashAdvisor, writeHashNow } from "./hash";
 import { dialogFocus } from "./a11y";
 
 let shot = "";
@@ -69,19 +69,20 @@ export const appLinks = (title: string, href = location.href) => ({
   linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(taggedLink("linkedin", href))}`,
 });
 const canShare = () => !ARTIFACT && typeof navigator.share === "function";
+/** The picture as a file, made once when it is taken, so a share needs no await before navigator.share (#97). */
+let shotFile: File | null = null;
+function makeShotFile(dataUrl: string): File | null {
+  if (!canShare() || !dataUrl.startsWith("data:image/png;base64,")) return null;
+  const bin = atob(dataUrl.slice(dataUrl.indexOf(",") + 1)), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const file = new File([bytes], "indiaciv.png", { type: "image/png" });
+  try { return navigator.canShare?.({ files: [file] }) ? file : null; } catch { return null; }
+}
 async function nativeShare(withPicture: boolean) {
-  const title = viewTitle(), url = taggedLink("share");
-  try {
-    const data: ShareData = { title: "indiaciv", text: title, url };
-    if (withPicture && shot) {
-      const file = new File([await (await fetch(shot)).blob()], "indiaciv.png", { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) data.files = [file];
-      else { toast("This browser can't share pictures: sharing the link instead."); }
-    }
-    await navigator.share(data);
-  } catch (e) {
-    if ((e as Error)?.name !== "AbortError") toast("Sharing didn't work here: copy the link instead.");
-  }
+  const data: ShareData = { title: "indiaciv", text: viewTitle(), url: taggedLink("share") };
+  if (withPicture && shotFile) data.files = [shotFile];
+  try { await navigator.share(data); }
+  catch (e) { if ((e as Error)?.name !== "AbortError") toast("Sharing didn't work here: copy the link instead."); }
 }
 
 async function copyText(text: string, okMsg: string) {
@@ -125,7 +126,7 @@ function render() {
     ${ARTIFACT ? "" : appRow()}
     ${codeOnly ? `<p class="muted small">This copy of the map runs inside a sandboxed frame, so it can't make a normal link. The code stores the camera, lens, selection and open advisor: paste one here and press “Go to view”, or add it to the end of the map's own address.</p>` : ""}
     <label class="sh-l">Picture</label>
-    <div class="sh-row"><button class="pbtn" id="shSnap">${shot ? "Retake picture" : "Make a picture of the map"}</button>${shot && canShare() ? `<button class="pbtn" id="shSharePic" data-track="share-picture">Share picture</button>` : ""}${shot ? `<button class="pbtn" id="shCopyImg">Copy image</button>` : ""}${dl}</div>
+    <div class="sh-row"><button class="pbtn" id="shSnap">${shot ? "Retake picture" : "Make a picture of the map"}</button>${shotFile ? `<button class="pbtn" id="shSharePic" data-track="share-picture">Share picture</button>` : ""}${shot ? `<button class="pbtn" id="shCopyImg">Copy image</button>` : ""}${dl}</div>
     ${shot ? `<p class="muted small">${ARTIFACT ? "Downloads are blocked in this copy: use “Copy image”, or right-click (or long-press) the picture and choose “Save image”." : "If the download is blocked, right-click (or long-press) the picture and choose “Save image”."}</p><img class="sh-img" src="${shot}" alt="Picture of the current map view">` : ""}
   </div></div>`;
   if (back) document.getElementById(back)?.focus();
@@ -133,7 +134,7 @@ function render() {
 export function initShare() {
   const m = $("share");
   m.addEventListener("keydown", (e) => { if (e.key === "Enter" && codeOnly && (e.target as HTMLElement).id === "shareUrl") goToCode(); });
-  $("btnShare").onclick = () => { shot = ""; m.hidden = false; render(); };
+  $("btnShare").onclick = () => { writeHashNow(); shot = ""; shotFile = null; m.hidden = false; render(); };
   dialogFocus(m);
   m.addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
@@ -143,6 +144,6 @@ export function initShare() {
     if (t.closest("#shCopyImg")) { void copyImage(); return; }
     if (t.closest("#shNative")) { void nativeShare(false); return; }
     if (t.closest("#shSharePic")) { void nativeShare(true); return; }
-    if (t.closest("#shSnap")) { app.dirty = true; requestAnimationFrame(() => requestAnimationFrame(() => { shot = picture(); render(); })); }
+    if (t.closest("#shSnap")) { app.dirty = true; requestAnimationFrame(() => requestAnimationFrame(() => { shot = picture(); shotFile = makeShotFile(shot); render(); })); }
   });
 }

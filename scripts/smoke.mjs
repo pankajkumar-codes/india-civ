@@ -756,6 +756,15 @@ try {
   for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
     await ctx.route("**/e", (r) => r.fulfill({ status: 204 })); await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
+    // a stand-in share sheet records what it was given; window.__shareError makes it fail with that error name
+    await ctx.addInitScript(() => {
+      window.__shared = null;
+      navigator.share = async (d) => {
+        window.__shared = { url: d.url, text: d.text, files: d.files?.length ?? 0, types: (d.files ?? []).map((f) => f.type) };
+        if (window.__shareError) { const e = new Error("stub"); e.name = window.__shareError; throw e; }
+      };
+      navigator.canShare = (d) => !d?.files || d.files.every((f) => f.type === "image/png");
+    });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(`[${vp.name} share] ${e.message}`));
     await page.goto(url + "?utm_source=linkedin#sel=city:mumbai", { waitUntil: "load" });
@@ -783,6 +792,36 @@ try {
     // the caption bar is one line (34 px) when it fits and two (54 px) on a narrow phone picture, so the address never overlaps the credits
     const want = vp.isMobile ? 54 : 34;
     check(!!pic && pic.w === pic.mapW && Math.abs(pic.extra - want * pic.dpr) <= 1, `${vp.name}: the picture has a ${want} px caption bar with the address (${JSON.stringify(pic)}, #97)`);
+    if (!vp.isMobile) {
+      // the stubbed share sheet: Share… sends the tagged link, Share picture sends one PNG, cancelling shows no message
+      const shared = async (sel) => {
+        await page.evaluate(() => { window.__shared = null; const t = document.getElementById("toast"); t.hidden = true; t.textContent = ""; });
+        await page.click(sel);
+        await page.waitForFunction(() => window.__shared !== null, null, { timeout: 3_000 }).catch(() => {});
+        return page.evaluate(() => window.__shared);
+      };
+      const toastText = () => page.evaluate(() => { const t = document.getElementById("toast"); return t.hidden ? "" : t.textContent; });
+      const nat = await shared("#shNative");
+      check(!!nat && nat.url.includes("utm_source=share#") && nat.url.includes("sel=city%3Amumbai") && nat.files === 0,
+        `desktop: Share… hands the share sheet the place's link tagged utm_source=share (${JSON.stringify(nat)}, #97)`);
+      const pi = await shared("#shSharePic");
+      check(!!pi && pi.files === 1 && pi.types[0] === "image/png", `desktop: Share picture hands the share sheet one PNG (${JSON.stringify(pi)}, #97)`);
+      await page.evaluate(() => { window.__shareError = "AbortError"; });
+      await shared("#shNative"); await page.waitForTimeout(200);
+      const t1 = await toastText();
+      await page.evaluate(() => { window.__shareError = "NotAllowedError"; });
+      await shared("#shNative"); await page.waitForTimeout(200);
+      const t2 = await toastText();
+      check(!/Sharing didn't work/.test(t1) && /Sharing didn't work/.test(t2), `desktop: cancelling the share sheet says nothing, a failure says so ("${t1}" / "${t2}", #97)`);
+      // picking another place and sharing at once shares that place, not the one before (the address is written at once)
+      await page.click("#share .x");
+      await page.click('#panel .ph a[data-sel^="state:"]');
+      await page.waitForFunction(() => /Maharashtra/.test(document.querySelector("#panel .ph h2")?.textContent ?? ""), null, { timeout: 5_000 }).catch(() => {});
+      await page.click("#panel .pshare");
+      const now = await page.evaluate(() => ({ link: document.getElementById("shareUrl")?.value ?? "", wa: decodeURIComponent(document.getElementById("sh-whatsapp")?.getAttribute("href") ?? "") }));
+      check(now.link.includes("sel=state%3AMH") && now.wa.includes("sel=state%3AMH") && /Maharashtra on indiaciv/.test(now.wa),
+        `desktop: sharing right after picking another place shares that place (${now.link}, #97)`);
+    }
     await ctx.close();
   }
 

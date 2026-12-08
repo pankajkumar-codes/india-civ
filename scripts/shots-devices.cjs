@@ -92,7 +92,7 @@ const STATE = {
   compare: { hash: INDIA, act: (p) => tool(p, "btnCompare") },
   rankings: { hash: INDIA, act: (p) => tool(p, "btnRank") },
   pedia: { hash: INDIA, act: (p) => tool(p, "btnPedia") },
-  share: { hash: INDIA, act: (p) => tool(p, "btnShare") },
+  share: { hash: INDIA, act: async (p) => { await tool(p, "btnShare"); await p.click("#shSnap"); await p.waitForSelector("#share .sh-img"); await p.evaluate(async () => { const i = document.querySelector("#share .sh-img"); await i.decode(); i.scrollIntoView({ block: "end" }); }); } }, // scrolled to the picture's two-line phone caption (#97)
   search: { hash: INDIA, act: async (p) => { await tool(p, "btnSearch"); await p.keyboard.type("pun"); } },
   menu: { hash: INDIA, act: (p) => p.click("#btnMenu") },
   "layers-panel": { hash: INDIA, act: (p) => p.click("#btnLayers") },
