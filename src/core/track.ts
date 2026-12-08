@@ -1,7 +1,7 @@
 // Visit and feature counts (#94), web build on the Cloudflare site only. Sends anonymous counts to the site's own
 // /e endpoint (worker/index.js), which writes them to Workers Analytics Engine; nothing goes to another company.
 // What is sent: which features a page load opened (lens names, panel kinds, 3D, history, share and so on), the
-// referring site's host name, a utm_source tag, phone/tablet/desktop, the window size, the seconds until the
+// referring site's host name (or "site-pages" when it was our own state and city pages), a utm_source tag, phone/tablet/desktop, the window size, the seconds until the
 // visitor first left the tab, and the same random per-page-load visit ID the failure reporter uses. No cookies,
 // no stored IDs, no IP address, nothing the visitor typed. See docs/ANALYTICS.md.
 //

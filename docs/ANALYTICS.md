@@ -31,8 +31,8 @@ was pasted into an open tab) is not counted as the visitor's own choice; only wh
 | `click` | the element's `data-track` value | Any element with a `data-track="name"` attribute was clicked |
 | `time` | empty, or `loading` if the map had not finished loading | Seconds the page was visible, counted from opening it, before the visitor first left the tab (the value; capped at an hour) |
 
-Each send also carries: the referring site's host name (only when the visitor came from another site; for example
-`linkedin.com` or `com.linkedin.android`), a `utm_source` (or `src`) tag from the address if there is one, `phone`,
+Each send also carries: the referring site's host name when the visitor came from another site (for example
+`linkedin.com` or `com.linkedin.android`), or `site-pages` when they came from our own state and city pages (below), a `utm_source` (or `src`) tag from the address if there is one, `phone`,
 `tablet` or `desktop`, the window size, the page path (no query string or hash), and the same random per-page-load
 visit ID the failure reporter uses. The Worker keeps the path only as `/` or `other`, adds the country and tags the
 traffic `visitor`, `bot` or `cloud` (worker/source.js).
@@ -46,8 +46,8 @@ each `/e` request like every other Worker request, which may include the IP addr
 
 The state and city pages (under `/india/`, #101) are plain HTML without the map's code and send nothing.
 A visit that reaches the map from one of them shows the referring site `site-pages`, with detail `link` for a place
-link ("Open on the map", districts, wonders, smaller cities) or `home` for the header, footer and "Open the map of
-India" links.
+link (the "Open … on the map" button, districts, wonders, smaller cities, similar cities) or `home` for the links to
+the map's home page (the header, the breadcrumb's first "indiaciv", the footer and "Open the map of India").
 
 To add a count for a new button, give it `data-track="short-name"` (letters, digits, `-`); nothing else is needed.
 
