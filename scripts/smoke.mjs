@@ -672,12 +672,16 @@ try {
       // keyboard: the card has focus, the first Tab reaches a tile, and Escape closes it, leaving the map as it was
       await fresh();
       const k1 = await page.evaluate(() => document.activeElement?.classList.contains("card"));
+      // the map's shortcuts do nothing behind the card: L (lens), A (Advisors), arrows and + (camera)
+      for (const key of ["l", "a", "ArrowLeft", "+"]) await page.keyboard.press(key);
+      await page.waitForTimeout(600);
+      const k0 = await page.evaluate(() => ({ hash: location.hash, adv: !!document.querySelector(".adv:not([hidden])") }));
       await page.keyboard.press("Tab");
       const k2 = await page.evaluate(() => document.activeElement?.dataset?.start ?? document.activeElement?.id ?? "");
       await page.keyboard.press("Escape"); await page.waitForTimeout(100);
       const k3 = await page.evaluate(() => ({ hash: location.hash, timeline: !document.getElementById("timeline").hidden }));
-      check(k1 && k2 === "history" && await introGone() && !k3.hash.includes("lens=") && !k3.timeline,
-        `keyboard: the intro card takes focus, Tab reaches the first tile, Escape closes the card and changes nothing (${JSON.stringify({ k1, k2, ...k3 })}, #95)`);
+      check(k1 && k0.hash === "" && !k0.adv && k2 === "history" && await introGone() && !k3.hash.includes("lens=") && !k3.timeline,
+        `keyboard: the intro card takes focus, map shortcuts do nothing behind it, Tab reaches the first tile, Escape closes the card and changes nothing (${JSON.stringify({ k1, k0, k2, ...k3 })}, #95)`);
       // Enter on a focused tile runs that tile only; closing what it opened gives focus to that view's own control
       await fresh();
       await page.focus("#intro [data-start=gdp]"); await page.keyboard.press("Enter");
