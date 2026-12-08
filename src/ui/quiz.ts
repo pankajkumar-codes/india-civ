@@ -245,7 +245,7 @@ function say(t: string) { const el = document.getElementById("quizLive"); if (!e
 function shareText(n: number) {
   const a = answer!, sq = rec.g.map((id) => { const d = districtById.get(id); return d ? square(id === a.id ? 0 : km(d, a)) : ""; }).join("");
   const base = import.meta.env.MODE === "web" ? location.origin + "/" : "https://indiaciv.3yp.workers.dev/";
-  return `indiaciv daily district #${n}: ${rec.won ? `${rec.g.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`}\n${sq}\n${base}#quiz`;
+  return `indiaciv daily district #${n}: ${rec.won ? `${rec.g.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`}\n${sq}\n${base}?quiz#quiz`; // ?quiz: the quiz's own preview card (#99)
 }
 const fmtLeft = (ms: number) => { const m = Math.max(0, Math.ceil(ms / 60000)); return `${Math.floor(m / 60)} h ${m % 60} min`; };
 

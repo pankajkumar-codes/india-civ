@@ -48,25 +48,32 @@ const ARTIFACT = import.meta.env.MODE !== "web";
 const framed = (() => { try { return window.top !== window.self; } catch { return true; } })();
 const codeOnly = ARTIFACT && framed;
 const viewCode = () => viewHash(); // from state: a srcdoc frame has no address to read (#97)
-/** This view's address without a visitor's own utm_source/src tag (that tag says where *they* came from). */
-const plainHref = () => { const u = new URL(location.href); u.searchParams.delete("utm_source"); u.searchParams.delete("src"); return u.toString(); };
-const shareText = () => (codeOnly ? viewCode() : plainHref());
+/** The link to this view (#99): the place, lens and mode also ride in the query, where the Worker reads them to give the
+ *  link its own preview card (worker/preview.js), and the full view stays in the hash. A visitor's own utm_source/src tag
+ *  is dropped (it says where *they* came from); `src` tags the link for the app it is sent to (#97). */
+export function viewLink(src = ""): string {
+  if (ARTIFACT) return location.href.split("#")[0] + viewHash(); // no public address, no Worker
+  const u = new URL(location.origin + location.pathname);
+  if (app.selection) u.searchParams.set("sel", `${app.selection.kind}:${app.selection.id}`);
+  if (app.mode !== "map") u.searchParams.set("mode", app.mode); // the lens stays set behind the history map: it is not what the view shows
+  else if (app.lens !== "terrain") u.searchParams.set("lens", app.lens);
+  if (src) u.searchParams.set("utm_source", src);
+  return u.toString() + viewHash();
+}
+const shareText = () => (codeOnly ? viewCode() : viewLink());
 
 // Sharing to apps (#97). Each app gets the link with its own utm_source tag, so the weekly visitor numbers show which
-// app people arrive from (docs/ANALYTICS.md). The tag goes before the "#", which holds the view.
-export function taggedLink(src: string, href = location.href): string {
-  const u = new URL(href); u.searchParams.delete("src"); u.searchParams.set("utm_source", src); return u.toString();
-}
+// app people arrive from (docs/ANALYTICS.md).
 /** One line saying what the view shows: the open panel's title, else the lens or history year. */
 function viewTitle(): string {
   const h = document.querySelector("#panel:not([hidden]) .ph h2")?.textContent?.trim();
   const what = h || (app.mode === "history" ? `India in ${app.year < 0 ? -app.year + " BCE" : app.year + " CE"}` : `India: ${lensById(app.lens).name}`);
   return `${what} on indiaciv, India as a strategy map, from real data`;
 }
-export const appLinks = (title: string, href = location.href) => ({
-  whatsapp: `https://wa.me/?text=${encodeURIComponent(`${title}\n${taggedLink("whatsapp", href)}`)}`,
-  x: `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(taggedLink("x", href))}`,
-  linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(taggedLink("linkedin", href))}`,
+export const appLinks = (title: string) => ({
+  whatsapp: `https://wa.me/?text=${encodeURIComponent(`${title}\n${viewLink("whatsapp")}`)}`,
+  x: `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(viewLink("x"))}`,
+  linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(viewLink("linkedin"))}`,
 });
 const canShare = () => !ARTIFACT && typeof navigator.share === "function";
 /** The picture as a file, made once when it is taken, so a share needs no await before navigator.share (#97). */
@@ -79,7 +86,7 @@ function makeShotFile(dataUrl: string): File | null {
   try { return navigator.canShare?.({ files: [file] }) ? file : null; } catch { return null; }
 }
 async function nativeShare(withPicture: boolean) {
-  const data: ShareData = { title: "indiaciv", text: viewTitle(), url: taggedLink("share") };
+  const data: ShareData = { title: "indiaciv", text: viewTitle(), url: viewLink("share") };
   if (withPicture && shotFile) data.files = [shotFile];
   try { await navigator.share(data); }
   catch (e) { if ((e as Error)?.name !== "AbortError") toast("Sharing didn't work here: copy the link instead."); }
