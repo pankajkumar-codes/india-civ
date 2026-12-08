@@ -107,9 +107,10 @@ export async function handleEvents(request, url, env) {
     seen.add(key);
     try {
       env.EVENTS?.writeDataPoint({
+        // doubles: window width, height, and the event's value (time: seconds, capped at an hour as the page does)
         indexes: [f.event],
         blobs: EVENT_BLOBS.map((k) => f[k] || ""),
-        doubles: [num(r.vw) || 0, num(r.vh) || 0, Number.isFinite(e[2]) ? Math.max(0, Math.min(3600, e[2])) : 0 // time: capped at an hour, as the page does],
+        doubles: [num(r.vw) || 0, num(r.vh) || 0, Number.isFinite(e[2]) ? Math.max(0, Math.min(3600, e[2])) : 0],
       });
       n++;
     } catch { /* counting must never break the response */ }
