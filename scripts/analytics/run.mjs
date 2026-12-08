@@ -4,7 +4,7 @@
 // Env: CLOUDFLARE_API_TOKEN (Account Analytics: Read), CLOUDFLARE_ACCOUNT_ID, GITHUB_TOKEN, GITHUB_REPOSITORY,
 // DAYS (default 7), DRY_RUN=1 prints only, FORCE=1 posts even if this window was already posted. FIXTURE=path.json reads { name: rows[] } from a file instead of Cloudflare.
 import { readFile, appendFile } from "node:fs/promises";
-import { queries, summarize, marker, shouldPost, DATASET } from "./summary.mjs";
+import { queries, summarize, marker, shouldPost, commentsSince, DATASET } from "./summary.mjs";
 import { datasetListed } from "../monitor/failures.mjs";
 
 const env = process.env;
@@ -58,8 +58,9 @@ if (!issue) {
     body: "Weekly visitor numbers for the live site, added as a comment every Monday morning (IST). How they are counted: docs/ANALYTICS.md.",
   }) });
 }
-// the Worker cron and GitHub's schedule both start this run on Mondays: post each window once
-const recent = await gh(`/issues/${issue.number}/comments?per_page=100&sort=created&direction=desc`);
+// the Worker cron and GitHub's schedule both start this run on Mondays: post each window once. This endpoint lists
+// comments oldest first and ignores sort, so read only those since shortly before the window (a handful).
+const recent = await gh(`/issues/${issue.number}/comments?since=${encodeURIComponent(commentsSince(days))}&per_page=100`);
 if (!shouldPost(recent, marker(days), force)) { console.log(`#${issue.number} already has this window; not posting again.`); process.exit(0); }
 await gh(`/issues/${issue.number}/comments`, { method: "POST", body: JSON.stringify({ body: md }) });
 console.log(`Posted to #${issue.number}.`);

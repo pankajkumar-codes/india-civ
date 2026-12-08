@@ -50,6 +50,12 @@ export function windowDays(days, now = new Date()) {
 /** Hidden marker that names one window, so the same week is never posted twice (the Worker cron and GitHub's schedule both start the run). */
 export const marker = (days, now = new Date()) => `<!-- visitor-numbers ${windowDays(days, now).join("..")} -->`;
 
+/** `since` for reading the issue's comments: from 2 days before the window's first day, so this week's earlier post is
+ *  always in the reply (that endpoint lists oldest first and ignores sort, so without it a long issue would hide it). */
+export function commentsSince(days, now = new Date()) {
+  return new Date(Date.parse(windowDays(days, now)[0] + "T00:00:00Z") - 2 * 864e5).toISOString();
+}
+
 /** Post unless a recent comment already carries this window's marker (a manual run with force posts anyway). */
 export const shouldPost = (comments, mark, force = false) => force || !comments.some((c) => String(c.body || "").includes(mark));
 

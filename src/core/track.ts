@@ -77,7 +77,7 @@ export function trackView(): void {
     let active = 0, since = document.visibilityState === "visible" ? 0 : -1, left = false;
     const hidden = () => {
       if (since >= 0) { active += performance.now() - since; since = -1; }
-      if (!left) { left = true; track("time", document.getElementById("loading") ? "loading" : "", Math.min(3600, active / 1000)); }
+      if (!left) { left = true; track("time", document.querySelector("#loading:not(.gone)") ? "loading" : "", Math.min(3600, active / 1000)); }
       flush();
     };
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") hidden(); else since = performance.now(); });
@@ -97,14 +97,14 @@ export function initTracking(applyingLink: () => boolean): void {
 
     document.addEventListener("click", (e) => {
       const t = e.target as HTMLElement | null; if (!t?.closest) return;
-      if (t.closest("#results .res")) track("search");
+      if (t.closest("#results .res[data-i]")) track("search");
       if (t.closest("#btnAdvisors")) track("open", "advisors");
       const chip = t.closest<HTMLElement>("#stats [data-stat]"); if (chip) track("chip", chip.dataset.stat);
       const tagged = t.closest<HTMLElement>("[data-track]"); if (tagged) track("click", tagged.dataset.track);
     }, true);
     document.addEventListener("keydown", (e) => {
       const t = e.target as HTMLElement;
-      if (e.key === "Enter" && t.id === "search" && document.querySelector("#results .res")) track("search");
+      if (e.key === "Enter" && t.id === "search" && document.querySelector("#results.open .res[data-i]")) track("search");
       const typing = t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable;
       if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "a" || e.key === "A")) track("open", "advisors");
     }, true);

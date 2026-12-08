@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { queries, summarize, BLOBS, windowDays, marker, shouldPost } from "./summary.mjs";
+import { queries, summarize, BLOBS, windowDays, marker, shouldPost, commentsSince } from "./summary.mjs";
 import { EVENT_BLOBS } from "../../worker/index.js";
 
 const fx = JSON.parse(readFileSync(new URL("./fixture.json", import.meta.url), "utf8"));
@@ -54,4 +54,9 @@ test("a window is posted once unless forced", () => {
   assert.equal(shouldPost(posted, m), false);
   assert.equal(shouldPost(posted, m, true), true);
   assert.equal(shouldPost(posted, marker(7, new Date("2026-12-21T03:41:00Z"))), true);
+});
+
+test("comments are read from 2 days before the window, so this week's post is always included", () => {
+  assert.equal(commentsSince(7, new Date("2026-12-14T03:41:00Z")), "2026-12-05T00:00:00.000Z");
+  assert.ok(Date.parse(commentsSince(30, new Date("2026-12-14T03:41:00Z"))) < Date.parse("2026-11-14T00:00:00Z"));
 });

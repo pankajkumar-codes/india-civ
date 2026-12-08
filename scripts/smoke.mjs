@@ -275,10 +275,10 @@ try {
     }
     // visit counts (#94): the page view is sent at once; features opened so far go when the tab is hidden, each once
     await page.evaluate(() => dispatchEvent(new Event("pagehide")));
-    for (let k = 0; k < 40 && !counted().includes("explore"); k++) await page.waitForTimeout(50);
+    for (let k = 0; k < 60 && !counted().some((e) => e === "time" || e === "time:loading"); k++) await page.waitForTimeout(50);
     const evs = counted();
     check(evs[0] === "view:home" && evs.includes("explore") && evs.includes("time") && counts[0]?.dev === (vp.isMobile ? "phone" : "desktop") && /^[a-z0-9]{8,32}$/.test(counts[0]?.visit ?? ""),
-      `${vp.name}: visit counted (view, Explore, time on page; ${evs.slice(0, 8).join(", ")})`);
+      `${vp.name}: visit counted (view, Explore, time on page; ${evs.join(", ")}; dev ${counts[0]?.dev})`);
     check(new Set(evs).size === evs.length, `${vp.name}: each event counted once per page load`);
     check(["chip:gold", "open:gdp", "search"].every((k) => evs.includes(k)), `${vp.name}: Gold chip, GDP dialog and a search pick (Enter) are counted (${evs.filter((k) => /chip:gold|open:gdp|search/.test(k)).join(", ")})`);
     const sentText = JSON.stringify(counts).toLowerCase();
