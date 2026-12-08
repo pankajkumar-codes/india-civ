@@ -913,7 +913,8 @@ try {
   }
 
   // search-friendly pages (#101): built with the site, listed in sitemap.xml, plain text facts with sources, and a link
-  // that opens the same place on the map; robots.txt points to the sitemap
+  // that opens the same place on the map; robots.txt allows crawling and points to the sitemap, and the home page keeps
+  // Google Search Console's verification tag (#115)
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     // the map link opens the map, which sends a page view (#94) and could send a failure report: the preview server has neither endpoint
