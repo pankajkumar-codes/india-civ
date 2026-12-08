@@ -79,7 +79,7 @@ export const ALIASES: Record<string, string[]> = {
   bharuch: ["broach"], kachchh: ["kutch"], tiruchirappalli: ["trichy", "trichinopoly"], thoothukudi: ["tuticorin"], baleshwar: ["balasore"],
   kendujhar: ["keonjhar"], anugul: ["angul"], sambhajinagar: ["aurangabad"], dharashiv: ["osmanabad"], ahilyanagar: ["ahmednagar", "ahmadnagar"],
   narmadapuram: ["hoshangabad"], kanniyakumari: ["kanyakumari"], kancheepuram: ["kanchipuram"], varanasi: ["banaras", "benares", "kashi"],
-  thanjavur: ["tanjore"], tirunelveli: ["tinnevelly"], kadapa: ["cuddapah"], nellore: ["nellur"], visakhapatnam: ["vizag", "waltair"],
+  thanjavur: ["tanjore"], tirunelveli: ["tinnevelly"], kadapa: ["cuddapah"], nellore: ["nellur"], visakhapatnam: ["vizag", "waltair"], rupnagar: ["ropar"], patna: ["pataliputra"],
 };
 /** a word without a plural "s" or a common place-name ending, so that "Bhagalpur" also finds "Bhagalpuri" and "Nainital" finds "Naini" */
 const stem = (w: string) => { const t = w.replace(/s$/, "").replace(/(puram|pur|garh|kot|tal|wada|nagar|abad|bad|ganj)$/, ""); return t.length >= 4 ? t : w; };
