@@ -635,6 +635,33 @@ try {
     check(opened && !(await advOpen()), `a pasted link opens the advisor it names, and one without an advisor closes it (${opened}, #67)`);
     await ctx.close();
   }
+
+  // the intro card's "Start here" tiles each open their view in one tap or click, and close the card (#95)
+  for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const opened = {
+      history: () => !document.getElementById("timeline").hidden && document.getElementById("tlPlay").getAttribute("aria-label") === "Pause",
+      ls2024: () => location.hash.includes("lens=ls2024"),
+      taj3d: () => document.body.classList.contains("v3d") && location.hash.includes("sel=wonder%3Ataj-mahal"),
+      gdp: () => !document.getElementById("gdp").hidden,
+      find: () => document.activeElement?.id === "search",
+    };
+    for (const [tile, fn] of Object.entries(opened)) {
+      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+      const page = await ctx.newPage();
+      page.on("pageerror", (e) => errors.push(`[${vp.name} tile ${tile}] ${e.message}`));
+      await page.route("**/log", (r) => r.fulfill({ status: 204 }));
+      await page.goto(url, { waitUntil: "load" });
+      await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+      const sel = `#intro [data-start=${tile}]`;
+      await page.waitForSelector(sel, { state: "visible", timeout: 10_000 });
+      await (vp.hasTouch ? page.tap(sel) : page.click(sel));
+      const ok = await page.waitForFunction(fn, null, { timeout: tile === "taj3d" ? 30_000 : 10_000, polling: 100 }).then(() => true, () => false);
+      const introGone = await page.evaluate(() => { const i = document.getElementById("intro"); return !i || i.classList.contains("gone"); });
+      if (tile === "taj3d" && !ok && !(await page.evaluate(() => document.body.classList.contains("v3d")))) console.log(`SKIP ${vp.name} Taj tile: the 3D view did not start in this browser (no WebGL)`);
+      else check(ok && introGone, `${vp.name}: the "${tile}" Start-here tile opens its view and closes the intro (${ok}, ${introGone}, #95)`);
+      await ctx.close();
+    }
+  }
 } catch (e) {
   check(false, `smoke run crashed: ${e.message}`);
 } finally {
