@@ -94,7 +94,7 @@ export async function handleEvents(request, url, env) {
     ref: tag(r.ref, 60), utm: tag(r.utm, 40), device: DEVICES.has(r.dev) ? r.dev : "",
     country: cut((request.cf || {}).country, 2) || "", source: trafficSource(ua, request.cf?.asn),
     visit: typeof r.visit === "string" && /^[a-z0-9]{8,32}$/.test(r.visit) ? r.visit : "",
-    path: r.path === "/" ? "/" : "other", // the site is one page; anything else is noise
+    path: r.path === "/" ? "/" : "other", // only the map page sends counts; anything else is noise
   };
   const seen = new Set();
   let n = 0;

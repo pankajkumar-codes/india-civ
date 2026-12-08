@@ -44,6 +44,9 @@ limiter (below) uses the visitor's address as its key in memory only. Cloudflare
 each `/e` request like every other Worker request, which may include the IP address and request headers: see
 [MONITORING.md](MONITORING.md#what-is-recorded).
 
+The state and city pages (under `/india/`, #101) are plain HTML without the map's code and send nothing.
+A visit that reaches the map from one of them counts as a `view` with detail `link` and no referring site.
+
 To add a count for a new button, give it `data-track="short-name"` (letters, digits, `-`); nothing else is needed.
 
 ## Reading the numbers
