@@ -60,7 +60,12 @@ export function initIntro(show: boolean) {
   // Explore (the button, or Enter) goes on to ask where the visitor is from (#96); Escape and a click outside do not
   // From the keyboard (Enter, or the button pressed with a key) focus goes into its field; a click or tap leaves it
   // unfocused, so a phone does not pop up its keyboard uninvited
-  const explore = (kb: boolean) => { const was = !intro.classList.contains("gone"); close(); if (was) openHometown(kb); };
+  const explore = (kb: boolean) => {
+    const was = !intro.classList.contains("gone"); close(); if (!was) return;
+    // a dialog opened under the card (a /#quiz link pasted into the tab) gets the focus instead of the prompt
+    const m = document.querySelector<HTMLElement>(".modal:not([hidden])");
+    if (m) (m.querySelector<HTMLElement>("input:not([type=hidden])") ?? m.querySelector<HTMLElement>("button"))?.focus(); else openHometown(kb);
+  };
   $("btnExplore").onclick = (e) => explore(e.detail === 0);
   intro.querySelector(".tiles")!.addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-start]"); if (!b) return;

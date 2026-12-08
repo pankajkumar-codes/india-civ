@@ -849,6 +849,12 @@ try {
         chip: await after(async () => { await page.click("[data-stat=gold]"); await page.keyboard.press("Escape"); }),
       };
       check(Object.values(o).every(Boolean), `desktop: Escape on the page, search, History and a top-bar chip each put the prompt away (${JSON.stringify(o)}, #96)`);
+      // a dialog opened while the intro card was up (a /#quiz link pasted into the tab): Explore does not put the prompt over it
+      await fresh(); await page.evaluate(() => { location.hash = "#quiz"; });
+      await page.waitForSelector("#quiz:not([hidden])", { timeout: 15_000 }).catch(() => {});
+      await page.keyboard.press("Enter"); await page.waitForTimeout(200);
+      const q = await page.evaluate(() => ({ quiz: !document.getElementById("quiz").hidden, prompt: !document.getElementById("hometown").hidden, focus: document.activeElement?.id }));
+      check(q.quiz && !q.prompt && q.focus === "quizIn", `desktop: Explore does not show the prompt over an open dialog, which gets the focus (${JSON.stringify(q)}, #96)`);
     }
     await ctx.close();
   }

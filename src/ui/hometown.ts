@@ -64,7 +64,8 @@ export function initHometown() {
 
 /** show the prompt (once per visit unless asked for by the "Find your district" tile); focus moves into it if asked */
 export function openHometown(focus: boolean, again = false) {
-  if (!box || (done && !again) || app.view3d) return;
+  // never over an open dialog (a /#quiz link pasted while the intro card was up): it would take focus from it
+  if (!box || (done && !again) || app.view3d || document.querySelector(".modal:not([hidden])")) return;
   done = false; shown = true; box.hidden = false; inp.value = ""; list.innerHTML = ""; list.classList.remove("open");
   if (focus) inp.focus({ preventScroll: true });
 }
