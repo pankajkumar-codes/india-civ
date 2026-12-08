@@ -31,6 +31,7 @@ const views = [
   { name: "10-close-delhi", hash: "#x=-542&y=-731&z=9" },
   { name: "11-mobile-city", hash: "#x=-440&y=900&z=2.5&sel=city:bengaluru" },
   { name: "12-intro", hash: "", noclick: true },
+  { name: "93-hometown", hash: "", hometown: true, act: async (p) => { await p.click("#htInput"); await p.keyboard.type("pune"); await p.waitForTimeout(300); } }, // #96
   { name: "13-compare", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#btnCompare"); } },
   { name: "14-language", hash: "#x=0&y=-50&z=0.32&lens=language" },
   { name: "15-search", hash: "#x=0&y=-50&z=0.32", act: async (p) => { await p.click("#search"); await p.keyboard.type("var"); } },
@@ -154,7 +155,12 @@ async function open3D(p) {
     await page.goto(url + (v.query ?? "") + v.hash);
     if (v.early) { await page.waitForTimeout(60); await page.screenshot({ path: path.join(out, v.name + ".png") }); await page.close(); continue; }
     try {
-      if (!v.hash && !v.noclick) { await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 }); }
+      if (!v.hash && !v.noclick) {
+        await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 });
+        // "Where are you from?" (#96) shows after Explore and has its own shot; every other view closes it
+        await page.waitForSelector("#hometown:not([hidden])", { timeout: 5000 }).catch(() => { throw new Error("the Where are you from? prompt did not show after Explore"); });
+        if (!v.hometown) await page.click("#htClose");
+      }
       await page.waitForTimeout(2500);
       await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => { throw new Error("loading screen still up"); });
       await page.waitForTimeout(300);

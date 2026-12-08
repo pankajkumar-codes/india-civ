@@ -2,8 +2,8 @@
 import { showLayerFor, type Selection } from "../state";
 import { $, setLens } from "./hud";
 import { select } from "./panel";
-import { isPhone } from "./device";
 import { OFFICIAL_DISTRICTS as OD } from "../core/official";
+import { focusView, openHometown, openView, PIN_SVG } from "./hometown";
 
 /** the "Start here" tiles: id, glyph, title, one-line subtitle */
 export const START_TILES: [string, string, string, string][] = [
@@ -11,7 +11,7 @@ export const START_TILES: [string, string, string, string][] = [
   ["ls2024", "🗳&#xFE0E;", "Lok Sabha 2024", "Who won every seat"],
   ["taj3d", "3D", "Taj Mahal in 3D", "Fly over it"],
   ["gdp", "📈&#xFE0E;", "India's GDP since 1950", "Growth, year by year"],
-  ["find", "📍&#xFE0E;", "Find your district", "Search your hometown"],
+  ["find", PIN_SVG, "Find your district", "Search your hometown"],
 ];
 
 const visible = (el: Element | null): el is HTMLElement => !!el && (el as HTMLElement).getClientRects().length > 0;
@@ -36,7 +36,9 @@ const START: Record<string, () => void> = {
   },
   // the Gold chip already opens GDP growth (#80); focused first, so closing the panel gives focus back to it
   gdp: () => { const g = document.querySelector<HTMLElement>('#stats [data-stat="gold"]'); g?.focus({ preventScroll: true }); g?.click(); },
-  find: () => { if (isPhone()) $("btnSearch").click(); else $("search").focus(); },
+  // "Where are you from?" (#96), with focus in its field
+  // over a dialog or the Advisors drawer a pasted link opened, that view keeps the focus instead
+  find: () => { if (!openHometown(true, true)) { const v = openView(false); if (v) focusView(v, true); } },
 };
 
 export function initIntro(show: boolean) {
@@ -56,7 +58,15 @@ export function initIntro(show: boolean) {
     intro.classList.add("gone"); behind().forEach((el) => (el.inert = false));
     setTimeout(() => (intro.style.display = "none"), 550);
   };
-  $("btnExplore").onclick = close;
+  // Explore (the button, or Enter) goes on to ask where the visitor is from (#96); Escape and a click outside do not
+  // From the keyboard (Enter, or the button pressed with a key) focus goes into its field; a click or tap leaves it
+  // unfocused, so a phone does not pop up its keyboard uninvited
+  const explore = (kb: boolean) => {
+    const was = !intro.classList.contains("gone"); close(); if (!was) return;
+    // a view a pasted link opened under the card (/#quiz, an advisor, a place's panel) gets the focus instead of the prompt
+    const v = openView(); if (v) focusView(v, kb); else openHometown(kb);
+  };
+  $("btnExplore").onclick = (e) => explore(e.detail === 0);
   intro.querySelector(".tiles")!.addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-start]"); if (!b) return;
     close(); START[b.dataset.start!]?.();
@@ -65,7 +75,8 @@ export function initIntro(show: boolean) {
   window.addEventListener("keydown", (e) => {
     if (intro.classList.contains("gone")) return;
     // Enter on a tile is that tile's click; anywhere else it is Explore
-    if (e.key === "Escape" || (e.key === "Enter" && !(e.target as HTMLElement).closest?.("[data-start]"))) close();
+    if (e.key === "Escape") close();
+    else if (e.key === "Enter" && !(e.target as HTMLElement).closest?.("[data-start]")) { e.preventDefault(); explore(true); }
   });
   // While the card is up, the map's shortcuts (L, A, R, arrows, +/-) must not change the view behind it, wherever focus
   // is (a click on the loading screen leaves it on the page): stop every key but Escape, Enter and Tab before any other
@@ -73,7 +84,7 @@ export function initIntro(show: boolean) {
   window.addEventListener("keydown", (e) => {
     if (intro.classList.contains("gone") || e.key === "Escape" || e.key === "Enter" || e.key === "Tab") return;
     e.stopPropagation();
-    if (e.key === "/") { e.preventDefault(); close(); START.find(); }
+    if (e.key === "/") { e.preventDefault(); close(); $("search").getClientRects().length ? $("search").focus() : $("btnSearch").click(); }
   }, true);
   // Tab and Shift+Tab wrap inside the card
   card.addEventListener("keydown", (e) => {

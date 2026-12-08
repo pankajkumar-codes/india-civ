@@ -687,7 +687,7 @@ try {
       ls2024: () => location.hash.includes("lens=ls2024"),
       taj3d: () => document.body.classList.contains("v3d") && location.hash.includes("sel=wonder%3Ataj-mahal"),
       gdp: () => !document.getElementById("gdp").hidden,
-      find: () => document.activeElement?.id === "search",
+      find: () => document.activeElement?.id === "htInput" && !document.getElementById("hometown").hidden, // "Where are you from?" (#96)
     };
     for (const [tile, fn] of Object.entries(opened)) {
       if (tile === "taj3d" && !webgl) { console.log(`SKIP ${vp.name} Taj tile: this browser has no WebGL`); continue; }
@@ -938,6 +938,117 @@ try {
     check(ct.h1 === "Mumbai" && ct.rows >= 3 && ct.state === "/india/maharashtra/" && ct.cta === "/#sel=city:mumbai", `pages: the Mumbai page has its sectors and links to its state and the map (${JSON.stringify(ct)}, #101)`);
     await ctx.close();
   }
+  // "Where are you from?" (#96): shown after Explore, finds a city or district and flies there with its panel open; put
+  // away by ✕ or a tap on the map, and not shown after Escape
+  for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[${vp.name} hometown] ${e.message}`));
+    await page.route("**/log", (r) => r.fulfill({ status: 204 }));
+    // visit counts (#94): what this page load sent, once the tab is hidden
+    const sends = [];
+    await page.route("**/e", (r) => { try { sends.push(JSON.parse(r.request().postData() || "null")); } catch { sends.push(null); } return r.fulfill({ status: 204 }); });
+    const sent = async () => {
+      const evs = () => sends.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
+      await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+      for (let k = 0; k < 60 && !evs().some((e) => e.startsWith("time")); k++) await page.waitForTimeout(50);
+      return evs();
+    };
+    const tap = (s) => (vp.hasTouch ? page.tap(s) : page.click(s));
+    const fresh = async () => { sends.length = 0; await page.goto("about:blank"); await page.goto(url, { waitUntil: "load" }); await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {}); await page.waitForSelector("#btnExplore", { state: "visible", timeout: 10_000 }); };
+    const shown = () => page.evaluate(() => !document.getElementById("hometown").hidden);
+    await fresh(); await tap("#btnExplore");
+    const s1 = await shown() && await page.evaluate(() => document.activeElement?.id !== "htInput"); // a click or tap leaves it unfocused
+    await tap("#htInput"); await page.keyboard.type("pune dis");
+    await page.waitForSelector("#htList .res[data-i]", { timeout: 5_000 }).catch(() => {});
+    const first = await page.evaluate(() => document.querySelector("#htList .res[data-i] .nm")?.textContent ?? "");
+    await tap("#htList .res[data-i]");
+    const pick = await page.waitForFunction(() => /Pune/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "") && location.hash.includes("sel=district"), null, { timeout: 10_000 }).then(() => true, () => false);
+    check(s1 && first === "Pune district" && pick && !(await shown()), `${vp.name}: "Where are you from?" shows after Explore, finds Pune district and opens it on the map (${JSON.stringify({ s1, first, pick })}, #96)`);
+    const ev1 = await sent();
+    check(ev1.includes("click:hometown-pick") && !ev1.includes("search"), `${vp.name}: a pick from the prompt counts as hometown-pick, not as a search (${ev1.join(", ")}, #94, #96)`);
+    await fresh(); await tap("#btnExplore"); await tap("#htClose");
+    const c1 = !(await shown()) && await page.evaluate(() => !["search", "btnSearch"].includes(document.activeElement?.id)); // ✕ by pointer moves no focus
+    const ev2 = await sent();
+    check(ev2.includes("click:hometown-close"), `${vp.name}: ✕ on the prompt counts as hometown-close (${ev2.join(", ")}, #94, #96)`);
+    await fresh(); await tap("#btnExplore");
+    const box = await page.locator("#map").boundingBox();
+    await (vp.hasTouch ? page.touchscreen.tap(box.x + box.width - 60, box.y + box.height / 2) : page.mouse.click(box.x + box.width - 120, box.y + box.height / 2));
+    const c2 = !(await shown());
+    await fresh(); await page.keyboard.press("Escape"); await page.waitForTimeout(100);
+    const c3 = !(await shown());
+    check(c1 && c2 && c3, `${vp.name}: the prompt goes with ✕ or a tap on the map, and is not shown after Escape (${JSON.stringify({ c1, c2, c3 })}, #96)`);
+    if (!vp.hasTouch) {
+      // keyboard: Enter on the card is Explore; arrows and Enter pick a place; Escape puts the prompt away and moves to search
+      await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
+      const k0 = await page.evaluate(() => document.activeElement?.id);
+      await page.keyboard.type("jaipur"); await page.keyboard.press("Enter");
+      const k1 = await page.waitForFunction(() => /Jaipur/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? ""), null, { timeout: 10_000 }).then(() => true, () => false);
+      const kev = await sent();
+      check(kev.includes("click:hometown-pick") && !kev.includes("search"), `keyboard: a pick with Enter counts as hometown-pick too (${kev.join(", ")}, #94, #96)`);
+      await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
+      await page.keyboard.press("Escape");
+      const k2 = await page.evaluate(() => ({ gone: document.getElementById("hometown").hidden, focus: document.activeElement?.id, panel: !document.getElementById("panel").hidden }));
+      check(k0 === "htInput" && k1 && k2.gone && k2.focus === "search" && !k2.panel, `keyboard: Enter on the intro card puts focus in the prompt, Enter picks a place, Escape puts it away and focuses search (${JSON.stringify({ k0, k1, ...k2 })}, #96)`);
+      // anything else the visitor turns to puts it away: Escape with focus on the page, search, the History lens, a chip
+      const after = async (act) => { await fresh(); await page.click("#btnExplore"); const s0 = await shown(); await act(); await page.waitForTimeout(150); return s0 && !(await shown()); };
+      const o = {
+        escape: await after(() => page.keyboard.press("Escape")),
+        search: await after(() => page.click("#search")),
+        history: await after(() => page.click('#quickbar [data-lens="mode:history"]')),
+        chip: await after(async () => { await page.click("[data-stat=gold]"); await page.keyboard.press("Escape"); }),
+      };
+      check(Object.values(o).every(Boolean), `desktop: Escape on the page, search, History and a top-bar chip each put the prompt away (${JSON.stringify(o)}, #96)`);
+      // a dialog opened while the intro card was up (a /#quiz link pasted into the tab): Explore does not put the prompt over it
+      await fresh(); await page.evaluate(() => { location.hash = "#quiz"; });
+      await page.waitForSelector("#quiz:not([hidden])", { timeout: 15_000 }).catch(() => {});
+      await page.keyboard.press("Enter"); await page.waitForTimeout(200);
+      const q = await page.evaluate(() => ({ quiz: !document.getElementById("quiz").hidden, prompt: !document.getElementById("hometown").hidden, focus: document.activeElement?.id }));
+      check(q.quiz && !q.prompt && q.focus === "quizIn", `desktop: Explore does not show the prompt over an open dialog, which gets the focus (${JSON.stringify(q)}, #96)`);
+      // the same for a place's panel or the Advisors drawer that a pasted link opened under the card
+      for (const [hash, sel] of [["#x=0&y=0&z=2&sel=city:mumbai", "#panel"], ["#adv=economy", "aside.adv"]]) {
+        await fresh(); await page.evaluate((h) => { location.hash = h; }, hash);
+        await page.waitForSelector(`${sel}:not([hidden])`, { timeout: 15_000 }).catch(() => {});
+        await page.keyboard.press("Enter"); await page.waitForTimeout(200);
+        const v = await page.evaluate((sel) => ({ view: !!document.querySelector(`${sel}:not([hidden])`), prompt: !document.getElementById("hometown").hidden, focusIn: !!document.activeElement?.closest(sel) }), sel);
+        check(v.view && !v.prompt && v.focusIn, `desktop: Explore over a view a pasted ${hash} link opened leaves the prompt hidden and focuses that view (${JSON.stringify(v)}, #96)`);
+      }
+      // the "Find your district" tile over a pasted /#quiz: the quiz keeps the focus, the prompt stays hidden
+      await fresh(); await page.evaluate(() => { location.hash = "#quiz"; });
+      await page.waitForSelector("#quiz:not([hidden])", { timeout: 15_000 }).catch(() => {});
+      await page.click('[data-start="find"]'); await page.waitForTimeout(200);
+      const fq = await page.evaluate(() => ({ quiz: !document.getElementById("quiz").hidden, prompt: !document.getElementById("hometown").hidden, focusIn: !!document.activeElement?.closest("#quiz") }));
+      check(fq.quiz && !fq.prompt && fq.focusIn, `desktop: the Find tile over an open dialog leaves the prompt hidden and focuses the dialog (${JSON.stringify(fq)}, #96)`);
+      // the Find tile with a place's panel open (a pasted sel= link): the prompt sits beside the side panel, never over it
+      const beside = {};
+      for (const w of [920, 1024, 1440]) {
+        await page.setViewportSize({ width: w, height: 800 });
+        await fresh(); await page.evaluate(() => { location.hash = "#x=0&y=0&z=2&sel=city:mumbai"; });
+        await page.waitForSelector("#panel:not([hidden])", { timeout: 15_000 }).catch(() => {});
+        await page.click('[data-start="find"]'); await page.waitForTimeout(200);
+        beside[w] = await page.evaluate(() => { const a = document.getElementById("hometown").getBoundingClientRect(), b = document.getElementById("panel").getBoundingClientRect();
+          return !document.getElementById("hometown").hidden && !document.getElementById("panel").hidden && a.right <= b.left && a.right <= document.getElementById("layersWrap").getBoundingClientRect().left && a.left >= 0 && document.activeElement?.id === "htInput"; });
+      }
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      check(beside[920] && beside[1024] && beside[1440], `desktop: the Find tile with a place's panel open puts the prompt beside the panel and the Layers button, not over them (${JSON.stringify(beside)}, #96)`);
+      // Tab order follows the screen: the prompt sits between the top bar and the lens bar
+      await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
+      await page.keyboard.press("Shift+Tab");
+      const back = await page.evaluate(() => !!document.activeElement?.closest("#topbar"));
+      await page.focus("#htClose"); await page.keyboard.press("Tab");
+      const fwd = await page.evaluate(() => !!document.activeElement?.closest("#quickbar"));
+      check(back && fwd, `keyboard: Shift+Tab from the prompt goes to the top bar, Tab from its ✕ to the lens bar (${JSON.stringify({ back, fwd })}, #96)`);
+    } else {
+      // a tap on Explore over a pasted /#quiz dialog does not focus its text field (no phone keyboard pops up)
+      await fresh(); await page.evaluate(() => { location.hash = "#quiz"; });
+      await page.waitForSelector("#quiz:not([hidden])", { timeout: 15_000 }).catch(() => {});
+      await tap("#btnExplore"); await page.waitForTimeout(200);
+      const q = await page.evaluate(() => ({ quiz: !document.getElementById("quiz").hidden, prompt: !document.getElementById("hometown").hidden, focus: document.activeElement?.tagName + "#" + document.activeElement?.id }));
+      check(q.quiz && !q.prompt && q.focus !== "INPUT#quizIn", `mobile: a tap on Explore over an open dialog keeps the prompt hidden and does not focus its text field (${JSON.stringify(q)}, #96)`);
+    }
+    await ctx.close();
+  }
+
   // daily "Guess the district" quiz (#100): nothing of it loads before it is opened; a wrong guess shows its distance and
   // direction and adds a clue; the right one ends the game with a spoiler-free result to share; the result stays after a
   // reload; "Show on the map" opens the district; a /#quiz link opens it straight away. ?debug exposes today's answer.
