@@ -751,6 +751,41 @@ try {
     await ctx.close();
   }
 
+  // sharing (#97): a panel's Share button opens the dialog for that place; WhatsApp, X and LinkedIn links carry the view
+  // and their own utm_source; the copied link drops the visitor's own tag; a picture of a narrow window still fits its caption
+  for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+    await ctx.route("**/e", (r) => r.fulfill({ status: 204 })); await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[${vp.name} share] ${e.message}`));
+    await page.goto(url + "?utm_source=linkedin#sel=city:mumbai", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await page.waitForSelector("#panel:not([hidden]) .pshare", { timeout: 30_000 });
+    await (vp.hasTouch ? page.tap("#panel .pshare") : page.click("#panel .pshare"));
+    await page.waitForSelector("#share:not([hidden]) .sh-apps a", { timeout: 5_000 }).catch(() => {});
+    const sh = await page.evaluate(() => ({
+      apps: Object.fromEntries([...document.querySelectorAll("#share .sh-apps a")].map((a) => [a.id, decodeURIComponent(a.getAttribute("href"))])),
+      blank: [...document.querySelectorAll("#share .sh-apps a")].every((a) => a.target === "_blank" && /noopener/.test(a.rel)),
+      link: document.getElementById("shareUrl")?.value ?? "",
+    }));
+    const tagged = (id, src) => (sh.apps[id] ?? "").includes(`utm_source=${src}#`) && (sh.apps[id] ?? "").includes("sel=city%3Amumbai");
+    check(tagged("sh-whatsapp", "whatsapp") && /^https:\/\/wa\.me\/\?text=Mumbai on indiaciv/.test(sh.apps["sh-whatsapp"]) && tagged("sh-x", "x") && tagged("sh-linkedin", "linkedin") && sh.blank,
+      `${vp.name}: a panel's Share opens WhatsApp, X and LinkedIn links to that place, each with its own tag (${JSON.stringify(sh.apps).slice(0, 220)}, #97)`);
+    check(!sh.link.includes("utm_source") && sh.link.includes("sel=city%3Amumbai"), `${vp.name}: the copied link names the place and drops the visitor's own tag (${sh.link}, #97)`);
+    await page.click("#shSnap");
+    await page.waitForSelector("#share .sh-img", { timeout: 10_000 }).catch(() => {});
+    const pic = await page.evaluate(async () => {
+      const img = document.querySelector("#share .sh-img"); if (!img) return null;
+      await img.decode().catch(() => {});
+      const map = document.getElementById("map");
+      return { extra: img.naturalHeight - map.height, w: img.naturalWidth, mapW: map.width, dpr: devicePixelRatio };
+    });
+    // the caption bar is one line (34 px) when it fits and two (54 px) on a narrow phone picture, so the address never overlaps the credits
+    const want = vp.isMobile ? 54 : 34;
+    check(!!pic && pic.w === pic.mapW && Math.abs(pic.extra - want * pic.dpr) <= 1, `${vp.name}: the picture has a ${want} px caption bar with the address (${JSON.stringify(pic)}, #97)`);
+    await ctx.close();
+  }
+
   // search-friendly pages (#101): built with the site, listed in sitemap.xml, plain text facts with sources, and a link
   // that opens the same place on the map; robots.txt points to the sitemap
   {

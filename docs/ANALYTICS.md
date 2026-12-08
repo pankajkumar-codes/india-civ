@@ -69,6 +69,10 @@ It uses the failure monitor's read-only secrets `CLOUDFLARE_API_TOKEN` (Account 
 
 ## Tagging links you post
 
+The Share dialog's WhatsApp, X, LinkedIn and **Share…** buttons tag their links for you (`utm_source=whatsapp`, `x`,
+`linkedin`, `share`), and the buttons themselves are counted (`click` `share-whatsapp` and so on). The copied link is not
+tagged.
+
 Add `?utm_source=<where>` to links you share, for example `https://indiaciv.3yp.workers.dev/?utm_source=linkedin`.
 The tag shows up under "Campaign tags". Apps often hide the referring site, so tags are the reliable way to tell posts apart.
 

@@ -8,6 +8,18 @@ const only = process.argv.slice(3);
 const GPU_NOISE = /GL Driver Message/;
 const url = process.env.SHOT_URL || "file://" + path.join(__dirname, "../dist/index.html");
 
+// SHOT_SERVE=http://localhost:4180/ with SHOT_URL=https://indiaciv.3yp.workers.dev/ serves a local web build under the
+// live address, so links and picture captions in screenshots show the real address. Counts and reports are answered here.
+async function serveLocal(target) {
+  await target.route("**/*", async (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname === "/e" || u.pathname === "/log") return r.fulfill({ status: 204 });
+    if (!process.env.SHOT_SERVE || !r.request().url().startsWith(url.replace(/#.*$/, ""))) return r.continue();
+    const res = await fetch(new URL(u.pathname + u.search, process.env.SHOT_SERVE));
+    return r.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) });
+  });
+}
+
 const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
 const DEVICE = {
   desktop: DESKTOP,
@@ -106,6 +118,7 @@ for (const [dev, states] of Object.entries(per)) for (const s of states) views.p
   for (const v of views) {
     if (only.length && !only.some((o) => v.name.includes(o))) continue;
     const ctx = await browser.newContext(v.dev || DESKTOP);
+    if (url.startsWith("http")) await serveLocal(ctx);
     const page = await ctx.newPage();
     page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !GPU_NOISE.test(m.text())) errors.push(`${v.name}: ${m.text()}`); });
     page.on("pageerror", (e) => errors.push(`${v.name}: PAGEERROR ${e.message}`));
