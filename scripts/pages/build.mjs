@@ -156,9 +156,10 @@ export const srcCell = (s, vintage) => { const name = shortSource(s?.source ?? "
 /** a source line without its trailing notes in brackets ("Census of India 2011 (AP/TG and J&K/Ladakh splits
  *  reconstructed)" -> "Census of India 2011"); a bracket that names a survey or a year, "(NFHS-6)" or "(May 2026)", stays */
 export function shortSource(s) {
+  // (a bracket that is a repository path or a file name goes too: the link already points there)
   // a cross-reference to the Almanac's list ("(above)") or a pipeline note after the first sentence means nothing here
   let t = String(s).replace(/\s*\(above\)/g, "").replace(/\. City = .*$/, "").replace(/; same values as [\w.]+ [\w]+$/, "").trim();
-  for (;;) { const m = /\s*\(([^()]*)\)$/.exec(t); if (!m || /\b[A-Z]{3,}|\d{4}/.test(m[1])) return t; t = t.slice(0, m.index); }
+  for (;;) { const m = /\s*\(([^()]*)\)$/.exec(t); if (!m || (!/[\w-]+\/[\w-]+|\.(csv|json|py)\b/.test(m[1]) && /\b[A-Z]{3,}|\d{4}/.test(m[1]))) return t; t = t.slice(0, m.index); }
 }
 const indById = new Map(indicators.map((i) => [i.id, i]));
 

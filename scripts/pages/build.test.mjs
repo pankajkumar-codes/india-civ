@@ -65,6 +65,8 @@ test("srcCell: no year twice, and no Almanac cross-references or pipeline notes"
   assert.equal(srcCell({ source: "Ministry of Tourism" }, "2023"), "Ministry of Tourism, 2023");
   assert.equal(srcCell({ source: "OSM district set (above), state gazettes" }, ""), "OSM district set, state gazettes");
   assert.equal(srcCell({ source: "Census 2011 B-series tables. City = its home district(s), see pipeline/city_area.py" }, ""), "Census 2011 B-series tables");
+  const workers = data("sources.json").find((x) => x.dataset.startsWith("City yields: worker counts"));
+  assert.match(srcCell(workers, ""), /as collated by Mint Research<\/a>$/);
 });
 
 test("every page: a title search results show whole, a description, its canonical address and a map link", () => {
