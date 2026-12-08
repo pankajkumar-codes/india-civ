@@ -46,6 +46,11 @@ jobs:
           name: dist-web
           path: dist-web
           retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-single
+          path: dist/index.html
+          retention-days: 3
 
   data-validation:
     name: data-validation
@@ -82,6 +87,10 @@ jobs:
         with:
           name: dist-web
           path: dist-web
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-single
+          path: dist
       - id: img
         run: echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4

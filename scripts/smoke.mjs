@@ -1,9 +1,11 @@
-// CI smoke test: serve dist-web, open the site in headless Chromium at desktop and phone sizes and check that the main
-// flows load and work without page errors (see README, "Continuous integration"). Usage: npm run build:web && node scripts/smoke.mjs
+// CI smoke test: serve dist-web (and load the single-file dist/index.html in a sandboxed frame), open the site in headless Chromium at desktop and phone sizes and check that the main
+// flows load and work without page errors (see README, "Continuous integration"). Usage: npm run build:web && npm run build && node scripts/smoke.mjs
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 
+// the single-file build is checked in a sandboxed frame (#97): stop now, not minutes in, if it hasn't been built
+if (!existsSync("dist/index.html")) { console.error("dist/index.html is missing: run npm run build before the smoke test"); process.exit(1); }
 const server = await preview({ build: { outDir: "dist-web" }, preview: { port: 4173, strictPort: true } });
 const url = "http://localhost:4173/";
 const errors = [];
@@ -748,6 +750,107 @@ try {
       const sl = await page.waitForFunction(() => document.activeElement?.id === "search", null, { timeout: 3_000 }).then(() => true, () => false);
       check(sl && await introGone(), `keyboard: "/" on the intro card closes it and focuses search (${sl}, #95)`);
     }
+    await ctx.close();
+  }
+
+  // sharing (#97): a panel's Share button opens the dialog for that place; WhatsApp, X and LinkedIn links carry the view
+  // and their own utm_source; the copied link drops the visitor's own tag; a picture of a narrow window still fits its caption
+  for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+    await ctx.route("**/e", (r) => r.fulfill({ status: 204 })); await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
+    // a stand-in share sheet records what it was given; window.__shareError makes it fail with that error name
+    await ctx.addInitScript(() => {
+      window.__shared = null;
+      navigator.share = async (d) => {
+        window.__shared = { url: d.url, text: d.text, files: d.files?.length ?? 0, types: (d.files ?? []).map((f) => f.type) };
+        if (window.__shareError) { const e = new Error("stub"); e.name = window.__shareError; throw e; }
+      };
+      navigator.canShare = (d) => !d?.files || d.files.every((f) => f.type === "image/png");
+    });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[${vp.name} share] ${e.message}`));
+    await page.goto(url + "?utm_source=linkedin#sel=city:mumbai", { waitUntil: "load" });
+    await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+    await page.waitForSelector("#panel:not([hidden]) .pshare", { timeout: 30_000 });
+    await (vp.hasTouch ? page.tap("#panel .pshare") : page.click("#panel .pshare"));
+    await page.waitForSelector("#share:not([hidden]) .sh-apps a", { timeout: 5_000 }).catch(() => {});
+    const sh = await page.evaluate(() => ({
+      apps: Object.fromEntries([...document.querySelectorAll("#share .sh-apps a")].map((a) => [a.id, decodeURIComponent(a.getAttribute("href"))])),
+      blank: [...document.querySelectorAll("#share .sh-apps a")].every((a) => a.target === "_blank" && /noopener/.test(a.rel)),
+      link: document.getElementById("shareUrl")?.value ?? "",
+    }));
+    const tagged = (id, src) => (sh.apps[id] ?? "").includes(`utm_source=${src}#`) && (sh.apps[id] ?? "").includes("sel=city%3Amumbai");
+    check(tagged("sh-whatsapp", "whatsapp") && /^https:\/\/wa\.me\/\?text=Mumbai on indiaciv/.test(sh.apps["sh-whatsapp"]) && tagged("sh-x", "x") && tagged("sh-linkedin", "linkedin") && sh.blank,
+      `${vp.name}: a panel's Share opens WhatsApp, X and LinkedIn links to that place, each with its own tag (${JSON.stringify(sh.apps).slice(0, 220)}, #97)`);
+    check(!sh.link.includes("utm_source") && sh.link.includes("sel=city%3Amumbai"), `${vp.name}: the copied link names the place and drops the visitor's own tag (${sh.link}, #97)`);
+    await page.click("#shSnap");
+    await page.waitForSelector("#share .sh-img", { timeout: 10_000 }).catch(() => {});
+    const pic = await page.evaluate(async () => {
+      const img = document.querySelector("#share .sh-img"); if (!img) return null;
+      await img.decode().catch(() => {});
+      const map = document.getElementById("map");
+      return { extra: img.naturalHeight - map.height, w: img.naturalWidth, mapW: map.width, dpr: devicePixelRatio };
+    });
+    // the caption bar is one line (34 px) when it fits and two (54 px) on a narrow phone picture, so the address never overlaps the credits
+    const want = vp.isMobile ? 54 : 34;
+    check(!!pic && pic.w === pic.mapW && Math.abs(pic.extra - want * pic.dpr) <= 1, `${vp.name}: the picture has a ${want} px caption bar with the address (${JSON.stringify(pic)}, #97)`);
+    if (!vp.isMobile) {
+      // the stubbed share sheet: Share… sends the tagged link, Share picture sends one PNG, cancelling shows no message
+      const shared = async (sel) => {
+        await page.evaluate(() => { window.__shared = null; const t = document.getElementById("toast"); t.hidden = true; t.textContent = ""; });
+        await page.click(sel);
+        await page.waitForFunction(() => window.__shared !== null, null, { timeout: 3_000 }).catch(() => {});
+        return page.evaluate(() => window.__shared);
+      };
+      const toastText = () => page.evaluate(() => { const t = document.getElementById("toast"); return t.hidden ? "" : t.textContent; });
+      const nat = await shared("#shNative");
+      check(!!nat && nat.url.includes("utm_source=share#") && nat.url.includes("sel=city%3Amumbai") && nat.files === 0,
+        `desktop: Share… hands the share sheet the place's link tagged utm_source=share (${JSON.stringify(nat)}, #97)`);
+      const pi = await shared("#shSharePic");
+      check(!!pi && pi.files === 1 && pi.types[0] === "image/png", `desktop: Share picture hands the share sheet one PNG (${JSON.stringify(pi)}, #97)`);
+      await page.evaluate(() => { window.__shareError = "AbortError"; });
+      await shared("#shNative"); await page.waitForTimeout(200);
+      const t1 = await toastText();
+      await page.evaluate(() => { window.__shareError = "NotAllowedError"; });
+      await shared("#shNative"); await page.waitForTimeout(200);
+      const t2 = await toastText();
+      check(!/Sharing didn't work/.test(t1) && /Sharing didn't work/.test(t2), `desktop: cancelling the share sheet says nothing, a failure says so ("${t1}" / "${t2}", #97)`);
+      // picking another place and sharing at once shares that place, not the one before (the address is written at once)
+      await page.click("#share .x");
+      await page.click('#panel .ph a[data-sel^="state:"]');
+      await page.waitForFunction(() => /Maharashtra/.test(document.querySelector("#panel .ph h2")?.textContent ?? ""), null, { timeout: 5_000 }).catch(() => {});
+      await page.click("#panel .pshare");
+      const now = await page.evaluate(() => ({ link: document.getElementById("shareUrl")?.value ?? "", wa: decodeURIComponent(document.getElementById("sh-whatsapp")?.getAttribute("href") ?? "") }));
+      check(now.link.includes("sel=state%3AMH") && now.wa.includes("sel=state%3AMH") && /Maharashtra on indiaciv/.test(now.wa),
+        `desktop: sharing right after picking another place shares that place (${now.link}, #97)`);
+    }
+    await ctx.close();
+  }
+
+  // the single-file build inside a sandboxed srcdoc frame (as in a chat): its address can't be rewritten, yet Share opens
+  // and gives a view code built from the map's own state (#97)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+    const page = await ctx.newPage();
+    const frameErrors = [];
+    page.on("pageerror", (e) => frameErrors.push(e.message));
+    await page.setContent(`<iframe id="f" sandbox="allow-scripts" style="width:1260px;height:840px;border:0"></iframe>`);
+    await page.evaluate((html) => { document.getElementById("f").srcdoc = html; }, readFileSync("dist/index.html", "utf8"));
+    const fr = page.frameLocator("#f");
+    await fr.locator("#btnExplore").click({ timeout: 60_000 }).catch((e) => frameErrors.push("explore: " + e.message));
+    await fr.locator("#btnShare").click({ timeout: 10_000 }).catch((e) => frameErrors.push("share: " + e.message));
+    const st = await fr.locator("#share").evaluate((m) => ({ hidden: m.hidden, code: document.getElementById("shareUrl")?.value ?? "" }), null, { timeout: 5_000 }).catch(() => null);
+    check(!!st && !st.hidden && /^#x=-?\d/.test(st.code) && frameErrors.length === 0,
+      `single file in a sandboxed frame: Share opens with a view code and no errors (${JSON.stringify(st)} ${frameErrors.join(" | ").slice(0, 200)}, #97)`);
+    // a place picked in the frame stays in the code (the frame has no address to read it from), and there are no app buttons
+    await fr.locator("#share .x").click({ timeout: 5_000 }).catch(() => {});
+    await fr.locator("#search").fill("Mumbai").catch(() => {});
+    await fr.locator("#results .res[data-i]").first().waitFor({ timeout: 10_000 }).catch(() => {});
+    await fr.locator("#search").press("Enter").catch(() => {});
+    await fr.locator("#panel:not([hidden]) .pshare").click({ timeout: 10_000 }).catch((e) => frameErrors.push("pshare: " + e.message));
+    const ps = await fr.locator("#share").evaluate((m) => ({ hidden: m.hidden, code: document.getElementById("shareUrl")?.value ?? "", apps: !!m.querySelector(".sh-apps") }), null, { timeout: 5_000 }).catch(() => null);
+    check(!!ps && !ps.hidden && ps.code.includes("sel=city%3Amumbai") && !ps.apps && frameErrors.length === 0,
+      `single file in a sandboxed frame: a panel's Share gives a code naming the place, with no app buttons (${JSON.stringify(ps)} ${frameErrors.join(" | ").slice(0, 200)}, #97)`);
     await ctx.close();
   }
 
