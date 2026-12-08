@@ -1,8 +1,8 @@
-// CI smoke test: serve dist-web, open the site in headless Chromium at desktop and phone sizes and check that the main
-// flows load and work without page errors (see README, "Continuous integration"). Usage: npm run build:web && node scripts/smoke.mjs
+// CI smoke test: serve dist-web (and load the single-file dist/index.html in a sandboxed frame), open the site in headless Chromium at desktop and phone sizes and check that the main
+// flows load and work without page errors (see README, "Continuous integration"). Usage: npm run build:web && npm run build && node scripts/smoke.mjs
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 
 const server = await preview({ build: { outDir: "dist-web" }, preview: { port: 4173, strictPort: true } });
 const url = "http://localhost:4173/";
@@ -833,14 +833,23 @@ try {
     const frameErrors = [];
     page.on("pageerror", (e) => frameErrors.push(e.message));
     await page.setContent(`<iframe id="f" sandbox="allow-scripts" style="width:1260px;height:840px;border:0"></iframe>`);
+    if (!existsSync("dist/index.html")) throw new Error("dist/index.html is missing: run npm run build before the smoke test");
     await page.evaluate((html) => { document.getElementById("f").srcdoc = html; }, readFileSync("dist/index.html", "utf8"));
     const fr = page.frameLocator("#f");
-    await fr.locator("#loading").waitFor({ state: "detached", timeout: 60_000 }).catch(() => {});
-    await fr.locator("#intro").evaluate((e) => e.remove()).catch(() => {});
-    await fr.locator("#btnShare").evaluate((b) => b.click(), null, { timeout: 10_000 }).catch((e) => frameErrors.push("click: " + e.message));
+    await fr.locator("#btnExplore").click({ timeout: 60_000 }).catch((e) => frameErrors.push("explore: " + e.message));
+    await fr.locator("#btnShare").click({ timeout: 10_000 }).catch((e) => frameErrors.push("share: " + e.message));
     const st = await fr.locator("#share").evaluate((m) => ({ hidden: m.hidden, code: document.getElementById("shareUrl")?.value ?? "" }), null, { timeout: 5_000 }).catch(() => null);
     check(!!st && !st.hidden && /^#x=-?\d/.test(st.code) && frameErrors.length === 0,
       `single file in a sandboxed frame: Share opens with a view code and no errors (${JSON.stringify(st)} ${frameErrors.join(" | ").slice(0, 200)}, #97)`);
+    // a place picked in the frame stays in the code (the frame has no address to read it from), and there are no app buttons
+    await fr.locator("#share .x").click({ timeout: 5_000 }).catch(() => {});
+    await fr.locator("#search").fill("Mumbai").catch(() => {});
+    await fr.locator("#results .res[data-i]").first().waitFor({ timeout: 10_000 }).catch(() => {});
+    await fr.locator("#search").press("Enter").catch(() => {});
+    await fr.locator("#panel:not([hidden]) .pshare").click({ timeout: 10_000 }).catch((e) => frameErrors.push("pshare: " + e.message));
+    const ps = await fr.locator("#share").evaluate((m) => ({ hidden: m.hidden, code: document.getElementById("shareUrl")?.value ?? "", apps: !!m.querySelector(".sh-apps") }), null, { timeout: 5_000 }).catch(() => null);
+    check(!!ps && !ps.hidden && ps.code.includes("sel=city%3Amumbai") && !ps.apps && frameErrors.length === 0,
+      `single file in a sandboxed frame: a panel's Share gives a code naming the place, with no app buttons (${JSON.stringify(ps)} ${frameErrors.join(" | ").slice(0, 200)}, #97)`);
     await ctx.close();
   }
 
