@@ -32,6 +32,10 @@ try {
     // failure reports to /log (src/core/report.ts); the preview server has no /log, so answer them here
     const reports = [];
     await page.route("**/log", (r) => { try { reports.push(JSON.parse(r.request().postData() || "null")); } catch { reports.push(null); } return r.fulfill({ status: 204 }); });
+    // visit and feature counts to /e (src/core/track.ts, #94); answered here too
+    const counts = [];
+    await page.route("**/e", (r) => { try { counts.push(JSON.parse(r.request().postData() || "null")); } catch { counts.push(null); } return r.fulfill({ status: 204 }); });
+    const counted = () => counts.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
     // Any console error fails the run. The site loads nothing external at runtime today; if that
     // changes, list known-harmless messages here with a comment saying why.
     const IGNORE = [];
@@ -268,6 +272,29 @@ try {
         await page.tap("#panel .close").catch(() => {}); await page.waitForTimeout(400);
         check(selOn && !(await selShown()), `${vp.name}: a selected place is named in 3D, and the name goes with the selection`);
       }
+    }
+    // visit counts (#94): the page view is sent at once; features opened so far go when the tab is hidden, each once
+    await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+    for (let k = 0; k < 60 && !counted().some((e) => e === "time" || e === "time:loading"); k++) await page.waitForTimeout(50);
+    const evs = counted();
+    check(evs[0] === "view:home" && evs.includes("explore") && evs.includes("time") && counts[0]?.dev === (vp.isMobile ? "phone" : "desktop") && /^[a-z0-9]{8,32}$/.test(counts[0]?.visit ?? ""),
+      `${vp.name}: visit counted (view, Explore, time on page; ${evs.join(", ")}; dev ${counts[0]?.dev})`);
+    check(new Set(evs).size === evs.length, `${vp.name}: each event counted once per page load`);
+    check(["chip:gold", "open:gdp", "search"].every((k) => evs.includes(k)), `${vp.name}: Gold chip, GDP dialog and a search pick (Enter) are counted (${evs.filter((k) => /chip:gold|open:gdp|search/.test(k)).join(", ")})`);
+    const sentText = JSON.stringify(counts).toLowerCase();
+    check(!/mumbai|pune|shaniwar/.test(sentText), `${vp.name}: nothing typed into search is sent with the counts`);
+    if (!vp.isMobile) {
+      // #count=off: that browser sends no counts at all (the owner's own visits)
+      const quiet = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+      const qp = await quiet.newPage(); let sent = 0;
+      await quiet.route("**/e", (r) => { sent++; return r.fulfill({ status: 204 }); });
+      await quiet.route("**/log", (r) => r.fulfill({ status: 204 }));
+      await qp.goto(url + "#count=off", { waitUntil: "load" });
+      await qp.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+      await qp.evaluate(() => dispatchEvent(new Event("pagehide"))); await qp.waitForTimeout(300);
+      await qp.goto(url, { waitUntil: "load" }); await qp.waitForTimeout(500);
+      check(sent === 0, `${vp.name}: #count=off stops this browser sending counts, also on later visits (${sent} sent)`);
+      await quiet.close();
     }
     if (!vp.isMobile) {
       // failure reporting (#37): a normal visit sends nothing; an uncaught error is sent to /log once, with no query string
@@ -643,6 +670,8 @@ try {
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(`[${vp.name} intro tiles] ${e.message}`));
     await page.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const tileSends = [];
+    await page.route("**/e", (r) => { try { tileSends.push(JSON.parse(r.request().postData() || "null")); } catch { tileSends.push(null); } return r.fulfill({ status: 204 }); });
     const fresh = async () => {
       await page.goto("about:blank"); await page.goto(url, { waitUntil: "load" });
       const up = await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).then(() => true, () => false);
@@ -667,6 +696,14 @@ try {
       const year = tile === "history" ? await page.waitForFunction(() => /BCE/.test(document.getElementById("tlYear").textContent) && document.getElementById("tlYear").textContent, null, { timeout: 5_000 }).then((h) => h.jsonValue(), () => "") : "";
       const ok = await page.waitForFunction(fn, null, { timeout: tile === "taj3d" ? 30_000 : 10_000, polling: 100 }).then(() => true, () => false);
       check(ok && await introGone() && (tile !== "history" || parseInt(year, 10) >= 2400), `${vp.name}: the "${tile}" Start-here tile opens its view and closes the intro (${ok}${year ? `, starts at ${year}` : ""}, #95)`);
+      if (tile === "gdp") {
+        // visit counts (#94): the tile is counted, the Gold chip it clicks for the visitor is not
+        tileSends.length = 0; await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+        const sentEvs = () => tileSends.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
+        for (let k = 0; k < 60 && !sentEvs().some((e) => e.startsWith("time")); k++) await page.waitForTimeout(50);
+        const tev = sentEvs();
+        check(tev.includes("click:start-gdp") && tev.includes("open:gdp") && !tev.includes("chip:gold"), `${vp.name}: the GDP tile counts as the tile and the GDP dialog, not a Gold chip click (${tev.join(", ")}, #94)`);
+      }
     }
     if (!vp.hasTouch) {
       // keyboard: the card has focus, the first Tab reaches a tile, and Escape closes it, leaving the map as it was
@@ -696,6 +733,15 @@ try {
       await page.keyboard.press("Escape"); await page.waitForTimeout(100);
       const g3 = await page.evaluate(() => document.activeElement?.dataset?.stat ?? "");
       check(g1 && g2 && await introGone() && g3 === "gold", `keyboard: Enter on the GDP tile opens GDP growth and nothing else, and Escape gives focus to the Gold chip (${JSON.stringify({ g1, g2, g3 })}, #95)`);
+      // visit counts (#94): a chip opened with Enter on a fresh page is counted (hud.ts opens it in keydown, no click)
+      await fresh();
+      await page.keyboard.press("Escape"); await page.waitForTimeout(100);
+      await page.focus("[data-stat=pop]"); await page.keyboard.press("Enter"); await page.waitForTimeout(200);
+      await page.keyboard.press("Escape");
+      tileSends.length = 0; await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+      const kev = () => tileSends.flatMap((b) => (b?.ev ?? []).map((e) => e[0] + (e[1] ? ":" + e[1] : "")));
+      for (let k = 0; k < 60 && !kev().some((e) => e.startsWith("time")); k++) await page.waitForTimeout(50);
+      check(kev().includes("chip:pop"), `keyboard: a chip opened with Enter is counted (${kev().join(", ")}, #94)`);
       // "/" on the card opens search, as its hint says
       await fresh();
       await page.keyboard.press("/");
@@ -709,6 +755,10 @@ try {
   // that opens the same place on the map; robots.txt points to the sitemap
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    // the map link opens the map, which sends a page view (#94) and could send a failure report: the preview server has neither endpoint
+    const sends = [];
+    await ctx.route("**/e", (r) => { try { sends.push(JSON.parse(r.request().postData() || "null")); } catch { sends.push(null); } return r.fulfill({ status: 204 }); });
+    await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(`[pages] ${e.message}`));
     page.on("console", (m) => { if (m.type() === "error") errors.push(`[pages] console: ${m.text()}`); });
@@ -730,6 +780,9 @@ try {
     await page.waitForFunction(() => /Maharashtra/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? ""), null, { timeout: 30_000 }).catch(() => {});
     const opened = await page.evaluate(() => ({ panel: document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "", intro: !!document.querySelector("#intro .card") && !document.getElementById("intro").classList.contains("gone") }));
     check(/Maharashtra/.test(opened.panel) && !opened.intro, `pages: "Open on the map" opens Maharashtra's panel on the map (${JSON.stringify(opened)}, #101)`);
+    const fromPages = sends.find((b) => b?.ev?.some((e) => e[0] === "view"));
+    check(fromPages?.ref === "site-pages" && fromPages.ev.some((e) => e[0] === "view" && e[1] === "link"),
+      `pages: the map opened from a state page counts as a link view from site-pages (${JSON.stringify(fromPages ? { ref: fromPages.ref, ev: fromPages.ev } : null)}, #94)`);
     await page.goto(url + "india/city/mumbai/", { waitUntil: "load" });
     const ct = await page.evaluate(() => ({ h1: document.querySelector("h1")?.textContent, rows: document.querySelectorAll("table tbody tr").length, state: document.querySelector(".key a")?.getAttribute("href"), cta: document.querySelector("a.cta")?.getAttribute("href") }));
     check(ct.h1 === "Mumbai" && ct.rows >= 3 && ct.state === "/india/maharashtra/" && ct.cta === "/#sel=city:mumbai", `pages: the Mumbai page has its sectors and links to its state and the map (${JSON.stringify(ct)}, #101)`);
@@ -741,6 +794,8 @@ try {
   for (const vp of [{ name: "desktop", width: 1280, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
     await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: url.replace(/\/$/, "") }).catch(() => {});
+    await ctx.route("**/e", (r) => r.fulfill({ status: 204 })); // visit counts (#94) have no endpoint on the local server
+    await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(`[quiz ${vp.name}] ${e.message}`));
     page.on("console", (m) => { if (m.type() === "error") errors.push(`[quiz ${vp.name}] console: ${m.text()}`); });

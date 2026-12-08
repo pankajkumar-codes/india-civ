@@ -5,18 +5,26 @@
 // uploads versions there (`wrangler versions upload`), so a merge to main does not go live by itself.
 //
 // Static files are served before the Worker runs. worker/index.js only handles POST /log (failure reports
-// from visitors' browsers), paths that match no file, and the cron triggers below. See docs/MONITORING.md for where to read them.
+// from visitors' browsers), POST /e (visit counts, #94), paths that match no file, and the cron triggers below. See docs/MONITORING.md for where to read them.
 {
   "name": "indiaciv",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./dist-web", "binding": "ASSETS" },
   // Cron triggers (UTC) that start the scheduled GitHub workflows, since GitHub drops many of its own scheduled
-  // runs (#79): daily 08:47 IST data refresh, hourly failure monitor. worker/index.js maps each to its workflow.
+  // runs (#79): daily 08:47 IST data refresh, hourly failure monitor, weekly visitor numbers on Mondays 09:11 IST (#94).
+  // worker/index.js maps each to its workflow.
   // Needs the GH_DISPATCH_TOKEN Worker secret (see refresh/README.md).
-  "triggers": { "crons": ["17 3 * * *", "23 * * * *"] },
+  "triggers": { "crons": ["17 3 * * *", "23 * * * *", "41 3 * * 1"] },
   // Failure counts for the hourly "Monitor failures" GitHub Action (scripts/monitor/). Created on first write.
-  "analytics_engine_datasets": [{ "binding": "FAILURES", "dataset": "indiaciv_failures" }],
+  // Visit and feature counts from src/core/track.ts (#94), read by the weekly "Visitor numbers" Action (scripts/analytics/).
+  "analytics_engine_datasets": [
+    { "binding": "FAILURES", "dataset": "indiaciv_failures" },
+    { "binding": "EVENTS", "dataset": "indiaciv_events" }
+  ],
+  // At most 30 visit-count requests a minute per address (per Cloudflare location), so a script cannot flood the
+  // counts or use up the account's Analytics Engine writes, which the failure reports share (#94).
+  "ratelimits": [{ "name": "EVENTS_LIMIT", "namespace_id": "1094", "simple": { "limit": 30, "period": 60 } }],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
