@@ -636,8 +636,21 @@ try {
     await ctx.close();
   }
 
-  // the intro card's "Start here" tiles each open their view in one tap or click, and close the card (#95)
+  // the intro card's "Start here" tiles each open their view in one click or tap and close the card, and the card works
+  // from the keyboard (#95). One context per size; each tile gets a fresh load of the page.
   for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[${vp.name} intro tiles] ${e.message}`));
+    await page.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const fresh = async () => {
+      await page.goto("about:blank"); await page.goto(url, { waitUntil: "load" });
+      const up = await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).then(() => true, () => false);
+      check(up, `${vp.name}: the loading screen clears under the intro card`);
+      await page.waitForSelector("#intro [data-start]", { state: "visible", timeout: 10_000 });
+    };
+    const introGone = () => page.evaluate(() => { const i = document.getElementById("intro"); return !i || i.classList.contains("gone"); });
+    const webgl = await page.evaluate(() => { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); });
     const opened = {
       history: () => !document.getElementById("timeline").hidden && document.getElementById("tlPlay").getAttribute("aria-label") === "Pause",
       ls2024: () => location.hash.includes("lens=ls2024"),
@@ -646,21 +659,35 @@ try {
       find: () => document.activeElement?.id === "search",
     };
     for (const [tile, fn] of Object.entries(opened)) {
-      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
-      const page = await ctx.newPage();
-      page.on("pageerror", (e) => errors.push(`[${vp.name} tile ${tile}] ${e.message}`));
-      await page.route("**/log", (r) => r.fulfill({ status: 204 }));
-      await page.goto(url, { waitUntil: "load" });
-      await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {});
+      if (tile === "taj3d" && !webgl) { console.log(`SKIP ${vp.name} Taj tile: this browser has no WebGL`); continue; }
+      await fresh();
       const sel = `#intro [data-start=${tile}]`;
-      await page.waitForSelector(sel, { state: "visible", timeout: 10_000 });
       await (vp.hasTouch ? page.tap(sel) : page.click(sel));
+      // history plays from the first year: read the year as soon as it starts
+      const year = tile === "history" ? await page.waitForFunction(() => /BCE/.test(document.getElementById("tlYear").textContent) && document.getElementById("tlYear").textContent, null, { timeout: 5_000 }).then((h) => h.jsonValue(), () => "") : "";
       const ok = await page.waitForFunction(fn, null, { timeout: tile === "taj3d" ? 30_000 : 10_000, polling: 100 }).then(() => true, () => false);
-      const introGone = await page.evaluate(() => { const i = document.getElementById("intro"); return !i || i.classList.contains("gone"); });
-      if (tile === "taj3d" && !ok && !(await page.evaluate(() => document.body.classList.contains("v3d")))) console.log(`SKIP ${vp.name} Taj tile: the 3D view did not start in this browser (no WebGL)`);
-      else check(ok && introGone, `${vp.name}: the "${tile}" Start-here tile opens its view and closes the intro (${ok}, ${introGone}, #95)`);
-      await ctx.close();
+      check(ok && await introGone() && (tile !== "history" || parseInt(year, 10) >= 2400), `${vp.name}: the "${tile}" Start-here tile opens its view and closes the intro (${ok}${year ? `, starts at ${year}` : ""}, #95)`);
     }
+    if (!vp.hasTouch) {
+      // keyboard: the card has focus, the first Tab reaches a tile, and Escape closes it, leaving the map as it was
+      await fresh();
+      const k1 = await page.evaluate(() => document.activeElement?.classList.contains("card"));
+      await page.keyboard.press("Tab");
+      const k2 = await page.evaluate(() => document.activeElement?.dataset?.start ?? document.activeElement?.id ?? "");
+      await page.keyboard.press("Escape"); await page.waitForTimeout(100);
+      const k3 = await page.evaluate(() => ({ hash: location.hash, timeline: !document.getElementById("timeline").hidden }));
+      check(k1 && k2 === "history" && await introGone() && !k3.hash.includes("lens=") && !k3.timeline,
+        `keyboard: the intro card takes focus, Tab reaches the first tile, Escape closes the card and changes nothing (${JSON.stringify({ k1, k2, ...k3 })}, #95)`);
+      // Enter on a focused tile runs that tile only; closing what it opened gives focus to that view's own control
+      await fresh();
+      await page.focus("#intro [data-start=gdp]"); await page.keyboard.press("Enter");
+      const g1 = await page.waitForFunction(() => !document.getElementById("gdp").hidden, null, { timeout: 10_000 }).then(() => true, () => false);
+      const g2 = await page.evaluate(() => document.getElementById("timeline").hidden && !location.hash.includes("lens="));
+      await page.keyboard.press("Escape"); await page.waitForTimeout(100);
+      const g3 = await page.evaluate(() => document.activeElement?.dataset?.stat ?? "");
+      check(g1 && g2 && await introGone() && g3 === "gold", `keyboard: Enter on the GDP tile opens GDP growth and nothing else, and Escape gives focus to the Gold chip (${JSON.stringify({ g1, g2, g3 })}, #95)`);
+    }
+    await ctx.close();
   }
 } catch (e) {
   check(false, `smoke run crashed: ${e.message}`);

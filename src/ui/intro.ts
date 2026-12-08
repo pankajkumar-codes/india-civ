@@ -14,32 +14,48 @@ export const START_TILES: [string, string, string, string][] = [
   ["find", "📍&#xFE0E;", "Find your district", "Search your hometown"],
 ];
 
-/** what each tile opens, run once the card has started to fade */
+const visible = (el: Element | null): el is HTMLElement => !!el && (el as HTMLElement).getClientRects().length > 0;
+/** keyboard focus goes to the first shown control of the view a tile opened, once it exists (up to 5 s) */
+function focusWhenShown(selectors: string[], t0 = performance.now()) {
+  const el = selectors.map((s) => document.querySelector(s)).find(visible);
+  if (el) el.focus({ preventScroll: true });
+  else if (performance.now() - t0 < 5000) requestAnimationFrame(() => focusWhenShown(selectors, t0));
+}
+
+/** what each tile opens. Each one also moves focus to that view's own control, so keyboard users carry on from there */
 const START: Record<string, () => void> = {
   // play from the first year (the timeline starts at 2600 BCE until the visitor moves it)
-  history: () => { setLens("mode:history"); setTimeout(() => $("tlPlay").click(), 120); },
-  ls2024: () => setLens("ls2024"),
+  history: () => { setLens("mode:history"); const p = $("tlPlay"); p.focus({ preventScroll: true }); p.click(); },
+  // the lens waits for the election details if they are still loading; its quick-bar button appears when it switches
+  ls2024: () => { setLens("ls2024"); focusWhenShown(['#quickbar [data-lens="ls2024"]']); },
   // select first, so the 3D view opens on the Taj (it flies to the selected wonder)
   taj3d: () => {
     const sel: Selection = { kind: "wonder", id: "taj-mahal" };
     showLayerFor(sel); select(sel);
-    void import("./view3dctl").then((m) => m.enter3D());
+    void import("./view3dctl").then((m) => m.enter3D()).then(() => focusWhenShown(["#btn3d", "#view3d .v3d-exit"]));
   },
-  // the Gold chip already opens GDP growth with its source note (#80)
-  gdp: () => document.querySelector<HTMLElement>('#stats [data-stat="gold"]')?.click(),
+  // the Gold chip already opens GDP growth (#80); focused first, so closing the panel gives focus back to it
+  gdp: () => { const g = document.querySelector<HTMLElement>('#stats [data-stat="gold"]'); g?.focus({ preventScroll: true }); g?.click(); },
   find: () => { if (isPhone()) $("btnSearch").click(); else $("search").focus(); },
 };
 
 export function initIntro(show: boolean) {
   const intro = $("intro");
-  intro.innerHTML = `<div class="card"><div class="sub kicker">A view-and-explore atlas</div>
-    <div class="big">indiaciv</div><div class="sub">India as a strategy map, from real data</div><div class="rule"></div>
-    <p>All ${OD.count} districts on a hex map, with real data. Pick a place to start:</p>
+  intro.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="introTitle" tabindex="-1"><div class="sub kicker">A view-and-explore atlas</div>
+    <div class="big" id="introTitle">indiaciv</div><div class="sub">India as a strategy map, from real data</div><div class="rule"></div>
+    <p>All ${OD.count} districts on a hex map, with real data. Start here:</p>
     <div class="tiles">${START_TILES.map(([id, ic, t, s]) => `<button type="button" class="tile" data-start="${id}" data-track="start-${id}"><span class="ti" aria-hidden="true">${ic}</span><span class="tt">${t}</span><span class="ts">${s}</span></button>`).join("")}</div>
     <button class="btn go" id="btnExplore">Explore</button>
     <div class="hint">Drag to pan · scroll or pinch to zoom · click anything · press / to search</div>
     <div class="credits">Data: Census of India 2011, NFHS-5, MoSPI/RBI, IMD, Natural Earth, DataMeet, © OpenStreetMap contributors (ODbL), SRTM &amp; others — vintages in the Almanac. Inspired by Karpathy's USA map; original code &amp; art.</div></div>`;
-  const close = () => { if (intro.classList.contains("gone")) return; intro.classList.add("gone"); setTimeout(() => (intro.style.display = "none"), 550); };
+  const card = intro.querySelector<HTMLElement>(".card")!;
+  // while the card is up, the app behind it is out of the Tab order and hidden from screen readers
+  const behind = () => Array.from($("app").children).filter((el) => el !== intro && el.id !== "loading") as HTMLElement[];
+  const close = () => {
+    if (intro.classList.contains("gone")) return;
+    intro.classList.add("gone"); behind().forEach((el) => (el.inert = false));
+    setTimeout(() => (intro.style.display = "none"), 550);
+  };
   $("btnExplore").onclick = close;
   intro.querySelector(".tiles")!.addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-start]"); if (!b) return;
@@ -51,5 +67,15 @@ export function initIntro(show: boolean) {
     // Enter on a tile is that tile's click; anywhere else it is Explore
     if (e.key === "Escape" || (e.key === "Enter" && !(e.target as HTMLElement).closest?.("[data-start]"))) close();
   });
-  if (!show) { intro.classList.add("gone"); intro.style.display = "none"; }
+  // Tab and Shift+Tab wrap inside the card
+  card.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const els = Array.from(card.querySelectorAll<HTMLElement>("button")), first = els[0], last = els[els.length - 1], a = document.activeElement;
+    if (e.shiftKey && (a === first || a === card)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  });
+  if (!show) { intro.classList.add("gone"); intro.style.display = "none"; return; }
+  behind().forEach((el) => (el.inert = true));
+  // the card itself takes focus: the first Tab reaches the first tile, and Enter is still Explore
+  card.focus({ preventScroll: true });
 }
