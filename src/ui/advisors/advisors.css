@@ -79,7 +79,7 @@
 .adv .seg button:last-child { border-right: 0; }
 .adv .seg button:hover { background: rgba(176,141,87,.2); }
 .adv .seg button.on { background: #1e3152; color: var(--a-gold2); }
-.adv .seg button:focus-visible, .adv .lensbtn:focus-visible, .adv .more:focus-visible, .adv .chip:focus-visible { outline: 2px solid var(--a-hot); outline-offset: 1px; }
+.adv .seg button:focus-visible, .adv .lensbtn:focus-visible, .adv .more:focus-visible, .adv .chip:focus-visible { outline: 2px solid #1e3152; outline-offset: 1px; }
 .adv .selc { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--a-ink2); }
 .adv .selc select, .adv .selc input, .adv .xp select, .adv .xp input[type=search] { font: inherit; font-size: 12.5px; color: var(--a-ink); background: rgba(255,255,255,.6); border: 1px solid rgba(106,74,34,.45); border-radius: 5px; padding: 3px 5px; max-width: 210px; }
 .adv .selc input[type=number] { width: 56px; }
