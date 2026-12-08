@@ -28,7 +28,7 @@ was pasted into an open tab) is not counted as the visitor's own choice; only wh
 | `open` | `share`, `pedia`, `rankings`, `compare`, `almanac`, `gdp`, `chiphist`, `lenspicker`, `quiz` | A dialog was opened |
 | `open` | `advisors` | The Advisors button was clicked or the A key pressed |
 | `chip` | `gold`, `pop`, … | A top-bar chip was clicked, tapped or opened with Enter or Space (the GDP Start-here tile counts as `click` `start-gdp`, not as a chip) |
-| `click` | the element's `data-track` value | Any element with a `data-track="name"` attribute was clicked |
+| `click` | the element's `data-track` value | Any element with a `data-track="name"` attribute was clicked: the Start-here tiles (`start-history`, `start-ls2024`, `start-taj3d`, `start-gdp`, `start-find`) and the "Where are you from?" prompt's results (`hometown-pick`, by click, tap or Enter; such a pick is not counted as `search`) and its ✕ button (`hometown-close`; Escape or moving on puts the prompt away without a count) |
 | `time` | empty, or `loading` if the map had not finished loading | Seconds the page was visible, counted from opening it, before the visitor first left the tab (the value; capped at an hour) |
 
 Each send also carries: the referring site's host name when the visitor came from another site (for example
