@@ -152,11 +152,12 @@ ${body}
 const states = json("states.json"), districts = json("districts.json"), cities = json("cities.json"), wonders = json("wonders.json");
 const sources = json("sources.json"), { indicators } = json("indicators.json");
 const src = (prefix) => sources.find((s) => s.dataset.startsWith(prefix));
-const srcCell = (s, vintage) => { const name = shortSource(s?.source ?? ""), yr = /\d{4}/.exec(vintage ?? "")?.[0]; if (vintage && (name.includes(vintage) || (yr && name.includes(yr)))) vintage = ""; return `${s?.url ? `<a href="${esc(s.url)}" rel="nofollow">${esc(name)}</a>` : esc(name)}${vintage ? `, ${esc(vintage)}` : ""}`; };
+export const srcCell = (s, vintage) => { const name = shortSource(s?.source ?? ""), yr = /\d{4}/.exec(vintage ?? "")?.[0]; if (vintage && (name.includes(vintage) || (yr && name.includes(yr)))) vintage = ""; return `${s?.url ? `<a href="${esc(s.url)}" rel="nofollow">${esc(name)}</a>` : esc(name)}${vintage ? `, ${esc(vintage)}` : ""}`; };
 /** a source line without its trailing notes in brackets ("Census of India 2011 (AP/TG and J&K/Ladakh splits
  *  reconstructed)" -> "Census of India 2011"); a bracket that names a survey or a year, "(NFHS-6)" or "(May 2026)", stays */
 export function shortSource(s) {
-  let t = String(s).trim();
+  // a cross-reference to the Almanac's list ("(above)") or a pipeline note after the first sentence means nothing here
+  let t = String(s).replace(/\s*\(above\)/g, "").replace(/\. City = .*$/, "").replace(/; same values as [\w.]+ [\w]+$/, "").trim();
   for (;;) { const m = /\s*\(([^()]*)\)$/.exec(t); if (!m || /\b[A-Z]{3,}|\d{4}/.test(m[1])) return t; t = t.slice(0, m.index); }
 }
 const indById = new Map(indicators.map((i) => [i.id, i]));
@@ -170,7 +171,7 @@ export const STATE_FACTS = [
 ];
 
 /** "3rd of 36": where a state's value falls among the states that have one (highest first) */
-function rankOf(ind, id) {
+export function rankOf(ind, id) {
   const vals = Object.values(ind.values).filter((v) => typeof v === "number").sort((a, b) => b - a), v = ind.values[id];
   if (vals.length < 2 || typeof v !== "number") return "";
   const ties = vals.filter((x) => x === v).length;
@@ -182,6 +183,9 @@ const cityPage = new Set(bigCities.map((c) => c.id));
 const stateSlug = new Map(states.map((s) => [s.id, slug(s.name)]));
 const stateName = new Map(states.map((s) => [s.id, s.name]));
 const popRank = new Map([...cities].sort((a, b) => b.population - a.population).map((c, i) => [c.id, i + 1]));
+/** wonders whose own hex the grid gives to another state: Chandigarh is a single hex, and the Capitol Complex's cell is Haryana's */
+export const WONDER_STATE = { "capitol-complex": "CH" };
+export const wonderState = (w) => WONDER_STATE[w.id] ?? stateAt(w.lon, w.lat);
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const rankWord = (n) => (n === 1 ? "" : ord(n) + " ");
 /** search results show about 155 characters of a description */
@@ -192,7 +196,7 @@ function statePage(s) {
   const path = `/india/${stateSlug.get(s.id)}/`;
   const ds = districts.filter((d) => d.state === s.id).sort((a, b) => a.name.localeCompare(b.name));
   const cs = cities.filter((c) => c.state === s.id).sort((a, b) => b.population - a.population);
-  const ws = wonders.filter((w) => typeof w.lat === "number" && stateAt(w.lon, w.lat) === s.id);
+  const ws = wonders.filter((w) => typeof w.lat === "number" && wonderState(w) === s.id);
   const kind = kindWord(s);
   const census = src("State population, literacy"), langs = src("Languages (states");
   const facts = STATE_FACTS.map(([theme, ids]) => {
@@ -201,7 +205,9 @@ function statePage(s) {
     return rows.length ? `<h2>${esc(theme)}</h2><table><thead><tr><th scope="col">Figure</th><th scope="col">Value</th><th scope="col">Rank (highest first)</th><th scope="col">Source and date</th></tr></thead><tbody>${rows.join("")}</tbody></table>` : "";
   }).join("\n");
   const pop = indById.get("population_2011")?.values[s.id] ?? s.population, gsdp = indById.get("gsdp_usd_bn")?.values[s.id];
-  const description = clip(`${s.name}, ${kind} of India: ${int(pop)} people (Census 2011)${gsdp ? `, GSDP US$${num(gsdp, 0)} billion (${indById.get("gsdp_usd_bn").vintage})` : ""}, ${plural(ds.length, "district")}${cs.length ? `, cities including ${cs.slice(0, 2).map((c) => c.name).join(" and ")}` : ""}.`);
+  const head = `${s.name}, ${kind} of India: ${int(pop)} people (Census 2011)${gsdp ? `, GSDP US$${num(gsdp)} billion (${indById.get("gsdp_usd_bn").vintage})` : ""}, ${plural(ds.length, "district")}`;
+  // the longest that fits: two cities, one, or none (never cut in the middle of a name)
+  const description = [cs.slice(0, 2), cs.slice(0, 1), []].map((l) => `${head}${l.length ? `, cities including ${l.map((c) => c.name).join(" and ")}` : ""}.`).find((t) => t.length <= 155) ?? clip(head + ".");
   const dots = cs.map((c) => ({ lon: c.lon, lat: c.lat, name: c.name, big: cityPage.has(c.id) }));
   const body = `${s.motto ? `<p class="lead">${esc(s.motto)} <span class="note">(the map's motto for ${esc(s.name)})</span></p>` : ""}
 <div class="hero">
@@ -216,7 +222,7 @@ ${s.areaKm2 ? `<li>Area: <b>${int(s.areaKm2)} km²</b></li>` : ""}
 ${s.languages?.length ? `<li>Main languages: <b>${esc(s.languages.join(", "))}</b> (${srcCell(langs, "")})</li>` : ""}
 ${ws.length ? `<li>Wonders on the map: <b>${ws.length}</b></li>` : ""}
 </ul>
-<p class="note">Population, literacy and sex ratio: ${srcCell(census, census?.vintage)}.</p>
+<p class="note">Population (2011): ${srcCell(census, census?.vintage)}${s.areaKm2 && indById.get("area_km2") ? `; area: ${srcCell({ source: indById.get("area_km2").source, url: indById.get("area_km2").sourceUrl }, indById.get("area_km2").vintage)}` : ""}${s.populationProj2025 ? `; 2025 projection: ${srcCell(src("State population projections"), "")}` : ""}.</p>
 </div>
 </div>
 ${facts}

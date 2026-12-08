@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildPages, sitemap, slug, num, withUnit, stateAt, stateSvg, shortSource, CITY_MIN, SITE } from "./build.mjs";
+import { buildPages, sitemap, slug, num, withUnit, stateAt, wonderState, rankOf, srcCell, stateSvg, shortSource, CITY_MIN, SITE } from "./build.mjs";
 
 const data = (f) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url), "utf8"));
 const states = data("states.json"), cities = data("cities.json");
@@ -50,6 +50,21 @@ test("wonders: every wonder in India lands on exactly one state page, coastal on
     assert.equal(on.length, 1, `${w.id} is on ${on.length} state pages`);
   }
   assert.equal(stateAt(72.8347, 18.922), "MH"); // Gateway of India, on a sea cell
+  assert.equal(wonderState(wonders.find((w) => w.id === "capitol-complex")), "CH"); // its own hex is Haryana's
+});
+
+test("rankOf: ties say joint", () => {
+  const ind = { values: { A: 3, B: 1, C: 1, D: 0 } };
+  assert.equal(rankOf(ind, "A"), "1st of 4");
+  assert.equal(rankOf(ind, "B"), "joint 2nd of 4");
+  assert.equal(rankOf(ind, "D"), "4th of 4");
+});
+
+test("srcCell: no year twice, and no Almanac cross-references or pipeline notes", () => {
+  assert.equal(srcCell({ source: "Census of India 2011 (AP/TG splits reconstructed)" }, "Census 2011"), "Census of India 2011");
+  assert.equal(srcCell({ source: "Ministry of Tourism" }, "2023"), "Ministry of Tourism, 2023");
+  assert.equal(srcCell({ source: "OSM district set (above), state gazettes" }, ""), "OSM district set, state gazettes");
+  assert.equal(srcCell({ source: "Census 2011 B-series tables. City = its home district(s), see pipeline/city_area.py" }, ""), "Census 2011 B-series tables");
 });
 
 test("every page: a title search results show whole, a description, its canonical address and a map link", () => {
@@ -78,6 +93,8 @@ test("state pages: every state's shape is drawn and every facts row names a sour
 
 test("shortSource keeps the first clause of a long source line", () => {
   assert.equal(shortSource("Census of India 2011 (AP/TG and J&K/Ladakh splits reconstructed)"), "Census of India 2011");
+  assert.equal(shortSource("MoHFW/IIPS — National Family Health Survey (NFHS-6) India and State/UT fact sheets (May 2026)"), "MoHFW/IIPS — National Family Health Survey (NFHS-6) India and State/UT fact sheets (May 2026)");
+  assert.equal(shortSource("MoHFW — Report of the Technical Group on Population Projections 2011-2036 (2020)"), "MoHFW — Report of the Technical Group on Population Projections 2011-2036 (2020)");
 });
 
 test("sitemap: the map's home page and every page, on the live address", () => {
