@@ -656,7 +656,7 @@ try {
       ls2024: () => location.hash.includes("lens=ls2024"),
       taj3d: () => document.body.classList.contains("v3d") && location.hash.includes("sel=wonder%3Ataj-mahal"),
       gdp: () => !document.getElementById("gdp").hidden,
-      find: () => document.activeElement?.id === "search",
+      find: () => document.activeElement?.id === "htInput" && !document.getElementById("hometown").hidden, // "Where are you from?" (#96)
     };
     for (const [tile, fn] of Object.entries(opened)) {
       if (tile === "taj3d" && !webgl) { console.log(`SKIP ${vp.name} Taj tile: this browser has no WebGL`); continue; }
@@ -733,6 +733,45 @@ try {
     await page.goto(url + "india/city/mumbai/", { waitUntil: "load" });
     const ct = await page.evaluate(() => ({ h1: document.querySelector("h1")?.textContent, rows: document.querySelectorAll("table tbody tr").length, state: document.querySelector(".key a")?.getAttribute("href"), cta: document.querySelector("a.cta")?.getAttribute("href") }));
     check(ct.h1 === "Mumbai" && ct.rows >= 3 && ct.state === "/india/maharashtra/" && ct.cta === "/#sel=city:mumbai", `pages: the Mumbai page has its sectors and links to its state and the map (${JSON.stringify(ct)}, #101)`);
+    await ctx.close();
+  }
+  // "Where are you from?" (#96): shown after Explore, finds a city or district and flies there with its panel open; put
+  // away by ✕ or a tap on the map, and not shown after Escape
+  for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`[${vp.name} hometown] ${e.message}`));
+    await page.route("**/log", (r) => r.fulfill({ status: 204 }));
+    const tap = (s) => (vp.hasTouch ? page.tap(s) : page.click(s));
+    const fresh = async () => { await page.goto("about:blank"); await page.goto(url, { waitUntil: "load" }); await page.waitForSelector("#loading", { state: "detached", timeout: 30_000 }).catch(() => {}); await page.waitForSelector("#btnExplore", { state: "visible", timeout: 10_000 }); };
+    const shown = () => page.evaluate(() => !document.getElementById("hometown").hidden);
+    await fresh(); await tap("#btnExplore");
+    const s1 = await shown();
+    await tap("#htInput"); await page.keyboard.type("pune dis");
+    await page.waitForSelector("#htList .res[data-i]", { timeout: 5_000 }).catch(() => {});
+    const first = await page.evaluate(() => document.querySelector("#htList .res[data-i] .nm")?.textContent ?? "");
+    await tap("#htList .res[data-i]");
+    const pick = await page.waitForFunction(() => /Pune/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "") && location.hash.includes("sel=district"), null, { timeout: 10_000 }).then(() => true, () => false);
+    check(s1 && first === "Pune district" && pick && !(await shown()), `${vp.name}: "Where are you from?" shows after Explore, finds Pune district and opens it on the map (${JSON.stringify({ s1, first, pick })}, #96)`);
+    await fresh(); await tap("#btnExplore"); await tap("#htClose");
+    const c1 = !(await shown());
+    await fresh(); await tap("#btnExplore");
+    const box = await page.locator("#map").boundingBox();
+    await (vp.hasTouch ? page.touchscreen.tap(box.x + box.width - 60, box.y + box.height / 2) : page.mouse.click(box.x + box.width - 120, box.y + box.height / 2));
+    const c2 = !(await shown());
+    await fresh(); await page.keyboard.press("Escape"); await page.waitForTimeout(100);
+    const c3 = !(await shown());
+    check(c1 && c2 && c3, `${vp.name}: the prompt goes with ✕ or a tap on the map, and is not shown after Escape (${JSON.stringify({ c1, c2, c3 })}, #96)`);
+    if (!vp.hasTouch) {
+      // keyboard: Enter on the card is Explore; arrows and Enter pick a place; Escape puts the prompt away and moves to search
+      await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
+      await page.focus("#htInput"); await page.keyboard.type("jaipur"); await page.keyboard.press("Enter");
+      const k1 = await page.waitForFunction(() => /Jaipur/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? ""), null, { timeout: 10_000 }).then(() => true, () => false);
+      await fresh(); await page.keyboard.press("Enter"); await page.waitForTimeout(100);
+      await page.focus("#htInput"); await page.keyboard.press("Escape");
+      const k2 = await page.evaluate(() => ({ gone: document.getElementById("hometown").hidden, focus: document.activeElement?.id, panel: !document.getElementById("panel").hidden }));
+      check(k1 && k2.gone && k2.focus === "search" && !k2.panel, `keyboard: Enter on the intro card leads to the prompt, Enter picks a place, Escape puts it away and focuses search (${JSON.stringify({ k1, ...k2 })}, #96)`);
+    }
     await ctx.close();
   }
 } catch (e) {

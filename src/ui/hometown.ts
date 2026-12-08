@@ -1,0 +1,66 @@
+// "Where are you from?" (#96): a small prompt that finds a visitor's city, district or state and flies there with its
+// panel open. Shown once the intro card is closed with Explore, and from the intro's "Find your district" tile. It is
+// not a dialog: tapping the map, picking anything else or ✕ puts it away for the rest of the visit (nothing is stored).
+import { app, emit, on, showLayerFor } from "../state";
+import { $, esc } from "./hud";
+import { select } from "./panel";
+import { findPlaces } from "./search";
+
+let box: HTMLElement, inp: HTMLInputElement, list: HTMLElement;
+let shown = false, done = false, picking = false, active = 0;
+let res: ReturnType<typeof findPlaces> = [];
+
+export function initHometown() {
+  box = document.createElement("div");
+  box.id = "hometown"; box.hidden = true; box.setAttribute("role", "search"); box.setAttribute("aria-label", "Find your hometown");
+  box.innerHTML = `<label for="htInput"><span aria-hidden="true">📍&#xFE0E;</span> Where are you from?</label>
+    <div class="ht-row"><input id="htInput" type="text" role="combobox" aria-controls="htList" aria-autocomplete="list" aria-expanded="false" placeholder="Your city or district" autocomplete="off" spellcheck="false" enterkeyhint="go" />
+    <button type="button" class="btn round x" id="htClose" aria-label="Close" title="Close">✕</button></div>
+    <div id="htList" role="listbox" aria-label="Places"></div>`;
+  $("app").appendChild(box);
+  inp = $<HTMLInputElement>("htInput"); list = $("htList");
+  const mark = () => {
+    list.querySelectorAll(".res[data-i]").forEach((el, i) => { el.classList.toggle("active", i === active); el.setAttribute("aria-selected", String(i === active)); });
+    if (res.length) inp.setAttribute("aria-activedescendant", `ht-${active}`); else inp.removeAttribute("aria-activedescendant");
+  };
+  const render = () => {
+    res = findPlaces(inp.value); active = 0;
+    const open = inp.value.trim() !== "";
+    list.innerHTML = !open ? "" : res.length ? res.map((r, i) => `<div class="res" data-i="${i}" id="ht-${i}" role="option"><img src="${r.icon()}" alt=""><span class="nm">${esc(r.name)}</span><span class="sub">${esc(r.sub)}</span></div>`).join("")
+      : `<div class="res" role="option" aria-disabled="true"><span class="sub" style="margin:0">No city, district or state by that name</span></div>`;
+    list.classList.toggle("open", open); inp.setAttribute("aria-expanded", String(open)); mark();
+  };
+  const go = (i: number) => {
+    const r = res[i]; if (!r) return;
+    picking = true; closeHometown(); picking = false;
+    if (app.mode !== "map") { app.mode = "map"; emit("mode"); }
+    showLayerFor(r.sel); select(r.sel); // flies there and opens its panel
+  };
+  // closed by the visitor from the prompt itself: keyboard focus goes on to search, the next way to find a place
+  const dismiss = () => { const had = box.contains(document.activeElement); closeHometown(); if (had) { const s = $("search"); (s.getClientRects().length ? s : $("btnSearch")).focus(); } };
+  inp.addEventListener("input", render);
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (res.length) { active = (active + (e.key === "ArrowDown" ? 1 : res.length - 1)) % res.length; mark(); } }
+    else if (e.key === "Enter") { e.preventDefault(); go(active); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); dismiss(); }
+  });
+  list.addEventListener("pointerdown", (e) => { if ((e.target as HTMLElement).closest(".res[data-i]")) e.preventDefault(); });
+  list.addEventListener("click", (e) => { const el = (e.target as HTMLElement).closest<HTMLElement>(".res[data-i]"); if (el) go(+el.dataset.i!); });
+  $("htClose").addEventListener("click", dismiss);
+  // the visitor went elsewhere: the prompt goes for the rest of the visit
+  $("map").addEventListener("pointerdown", () => closeHometown());
+  on("select", () => { if (!picking && app.selection) closeHometown(); });
+  on("mode", () => closeHometown()); on("view3d", () => closeHometown());
+}
+
+/** show the prompt (once per visit unless asked for by the "Find your district" tile); focus moves into it if asked */
+export function openHometown(focus: boolean, again = false) {
+  if (!box || (done && !again) || app.view3d) return;
+  done = false; shown = true; box.hidden = false; inp.value = ""; list.innerHTML = ""; list.classList.remove("open");
+  if (focus) inp.focus({ preventScroll: true });
+}
+export function closeHometown() {
+  if (!shown) return;
+  shown = false; done = true; box.hidden = true; list.classList.remove("open"); inp.setAttribute("aria-expanded", "false");
+  if (box.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+}

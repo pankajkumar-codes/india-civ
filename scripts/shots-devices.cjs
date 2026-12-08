@@ -61,11 +61,12 @@ const per = {
   land: ["map", "tap-city", "history", "menu"],
   pixel7: ["map", "district", "3d", "lens-picker"],
   se: ["map", "city", "3d", "history", "menu"],
-  iphone14: ["intro", "map", "city", "district", "3d", "3d-lenses", "history", "history-open", "advisors", "advisor-econ", "almanac", "compare", "rankings", "pedia", "share", "search", "menu", "layers-panel", "legend", "lens-picker", "gdp", "pop-history"],
+  iphone14: ["intro", "hometown", "map", "city", "district", "3d", "3d-lenses", "history", "history-open", "advisors", "advisor-econ", "almanac", "compare", "rankings", "pedia", "share", "search", "menu", "layers-panel", "legend", "lens-picker", "gdp", "pop-history"],
 };
 const STATE = {
   map: { hash: "" },
   intro: { hash: "", intro: true }, // the opening card with its Start-here tiles (#95)
+  hometown: { hash: "", hometown: true, act: async (p) => { await p.click("#htInput"); await p.keyboard.type("pune"); await p.waitForTimeout(300); } }, // #96
   city: { hash: "#x=-440&y=900&z=2.5&sel=city:bengaluru" },
   // city labels are drawn on the canvas, so there is nothing to tap by selector: open the same panel through the URL
   "tap-city": { hash: "#x=-440&y=900&z=2.5&sel=city:bengaluru" },
@@ -111,7 +112,10 @@ for (const [dev, states] of Object.entries(per)) for (const s of states) views.p
     page.on("pageerror", (e) => errors.push(`${v.name}: PAGEERROR ${e.message}`));
     await page.goto(url + (v.query || "") + v.hash); // ?debug exposes window.__hooks (3D fly-to)
     try {
-      if (!v.hash && !v.intro) { await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 }); }
+      if (!v.hash && !v.intro) {
+        await page.waitForTimeout(1200); await page.click("#btnExplore", { timeout: 10000 });
+        if (!v.hometown) await page.click("#htClose", { timeout: 3000 }).catch(() => {}); // "Where are you from?" (#96) has its own shot
+      }
       await page.waitForTimeout(2500);
       await page.waitForSelector("#loading", { state: "detached", timeout: 10000 }).catch(() => { throw new Error("loading screen still up"); });
       await page.waitForTimeout(300);

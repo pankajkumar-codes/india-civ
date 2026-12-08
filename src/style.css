@@ -40,6 +40,14 @@ button { font: inherit; color: inherit; }
 #search:focus { border-color: var(--gold2); box-shadow: 0 0 0 2px rgba(232,195,106,.25); }
 #results { position: absolute; top: 40px; left: 0; right: 0; background: var(--parch); color: var(--ink); border: 1px solid var(--bronze); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); overflow: hidden; display: none; max-height: 60vh; overflow-y: auto; }
 #results.open { display: block; }
+/* "Where are you from?" (#96): a small floating prompt under the top bar, not a dialog */
+#hometown { position: absolute; z-index: 12; top: calc(var(--tb-h, 52px) + 16px); left: 50%; transform: translateX(-50%); width: min(400px, calc(100% - 24px)); padding: 10px 12px 12px; border: 1px solid var(--bronze); border-radius: 12px; background: linear-gradient(#1a2b48f2, #0d1626f5); box-shadow: 0 10px 30px rgba(0,0,0,.6); color: var(--parch); }
+#hometown[hidden] { display: none; }
+#hometown label { display: block; font-family: var(--serif); font-size: 16px; color: var(--gold); margin: 0 0 7px 2px; }
+#hometown .ht-row { display: flex; gap: 6px; align-items: center; }
+#htInput { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bronze); background: #fffaf0; color: var(--ink); font-size: 15px; }
+#htList { display: none; margin-top: 6px; background: var(--parch); color: var(--ink); border: 1px solid var(--bronze); border-radius: 8px; overflow: hidden; max-height: 50vh; overflow-y: auto; }
+#htList.open { display: block; }
 .res { display: flex; align-items: center; gap: 8px; padding: 7px 10px; cursor: pointer; border-bottom: 1px solid rgba(90,70,48,.15); }
 .res:last-child { border-bottom: 0; }
 .res.active, .res:hover { background: #e2cf9e; }
@@ -573,6 +581,9 @@ html.phone .mh::before, html.phone #panel .ph::before, html.phone .sh-h::before,
   html.phone.searching #search { flex: 1; min-width: 0; height: 44px; font-size: 16px; padding: 8px 12px 8px 32px; }
   html.phone.searching #btnSearchClose { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; }
   html.phone #results { position: fixed; top: var(--tb-h, 54px); left: 0; right: 0; max-height: calc(100vh - var(--tb-h, 54px) - 40px); max-height: calc(100dvh - var(--tb-h, 54px) - 40px); border-radius: 0 0 12px 12px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; z-index: 30; }
+  html.phone #hometown { top: calc(var(--tb-h, 54px) + 10px); }
+  html.phone #htInput { font-size: 16px; min-height: 44px; }
+  html.phone #hometown .x { width: 44px; height: 44px; }
   html.phone .res { min-height: 48px; font-size: 15px; padding: 8px 12px; }
   html.phone .res .sub { font-size: 12.5px; max-width: 48%; }
   html.phone #toast { top: calc(var(--tb-h, 54px) + 8px); max-width: calc(100% - 24px); text-align: center; }
