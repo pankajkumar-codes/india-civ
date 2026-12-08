@@ -67,10 +67,16 @@ export function initIntro(show: boolean) {
     // Enter on a tile is that tile's click; anywhere else it is Explore
     if (e.key === "Escape" || (e.key === "Enter" && !(e.target as HTMLElement).closest?.("[data-start]"))) close();
   });
-  // Tab and Shift+Tab wrap inside the card. Every other key but Escape and Enter stays in the card, so the map's
-  // shortcuts (L, A, R, arrows, +/-, /) cannot change the view behind it
+  // While the card is up, the map's shortcuts (L, A, R, arrows, +/-) must not change the view behind it, wherever focus
+  // is (a click on the loading screen leaves it on the page): stop every key but Escape, Enter and Tab before any other
+  // handler sees it. "/" opens search, as the card's hint says.
+  window.addEventListener("keydown", (e) => {
+    if (intro.classList.contains("gone") || e.key === "Escape" || e.key === "Enter" || e.key === "Tab") return;
+    e.stopPropagation();
+    if (e.key === "/") { e.preventDefault(); close(); START.find(); }
+  }, true);
+  // Tab and Shift+Tab wrap inside the card
   card.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" && e.key !== "Enter") e.stopPropagation();
     if (e.key !== "Tab") return;
     const els = Array.from(card.querySelectorAll<HTMLElement>("button")), first = els[0], last = els[els.length - 1], a = document.activeElement;
     if (e.shiftKey && (a === first || a === card)) { e.preventDefault(); last.focus(); }
