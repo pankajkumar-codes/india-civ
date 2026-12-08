@@ -667,7 +667,8 @@ try {
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     // the map link opens the map, which sends a page view (#94) and could send a failure report: the preview server has neither endpoint
-    await ctx.route("**/e", (r) => r.fulfill({ status: 204 }));
+    const sends = [];
+    await ctx.route("**/e", (r) => { try { sends.push(JSON.parse(r.request().postData() || "null")); } catch { sends.push(null); } return r.fulfill({ status: 204 }); });
     await ctx.route("**/log", (r) => r.fulfill({ status: 204 }));
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(`[pages] ${e.message}`));
@@ -690,6 +691,9 @@ try {
     await page.waitForFunction(() => /Maharashtra/.test(document.querySelector("#panel:not([hidden]) h2")?.textContent ?? ""), null, { timeout: 30_000 }).catch(() => {});
     const opened = await page.evaluate(() => ({ panel: document.querySelector("#panel:not([hidden]) h2")?.textContent ?? "", intro: !!document.querySelector("#intro .card") && !document.getElementById("intro").classList.contains("gone") }));
     check(/Maharashtra/.test(opened.panel) && !opened.intro, `pages: "Open on the map" opens Maharashtra's panel on the map (${JSON.stringify(opened)}, #101)`);
+    const fromPages = sends.find((b) => b?.ev?.some((e) => e[0] === "view"));
+    check(fromPages?.ref === "site-pages" && fromPages.ev.some((e) => e[0] === "view" && e[1] === "link"),
+      `pages: the map opened from a state page counts as a link view from site-pages (${JSON.stringify(fromPages ? { ref: fromPages.ref, ev: fromPages.ev } : null)}, #94)`);
     await page.goto(url + "india/city/mumbai/", { waitUntil: "load" });
     const ct = await page.evaluate(() => ({ h1: document.querySelector("h1")?.textContent, rows: document.querySelectorAll("table tbody tr").length, state: document.querySelector(".key a")?.getAttribute("href"), cta: document.querySelector("a.cta")?.getAttribute("href") }));
     check(ct.h1 === "Mumbai" && ct.rows >= 3 && ct.state === "/india/maharashtra/" && ct.cta === "/#sel=city:mumbai", `pages: the Mumbai page has its sectors and links to its state and the map (${JSON.stringify(ct)}, #101)`);

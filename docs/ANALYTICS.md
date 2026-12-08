@@ -45,7 +45,9 @@ each `/e` request like every other Worker request, which may include the IP addr
 [MONITORING.md](MONITORING.md#what-is-recorded).
 
 The state and city pages (under `/india/`, #101) are plain HTML without the map's code and send nothing.
-A visit that reaches the map from one of them counts as a `view` with detail `link` and no referring site.
+A visit that reaches the map from one of them shows the referring site `site-pages`, with detail `link` for a place
+link ("Open on the map", districts, wonders, smaller cities) or `home` for the header, footer and "Open the map of
+India" links.
 
 To add a count for a new button, give it `data-track="short-name"` (letters, digits, `-`); nothing else is needed.
 

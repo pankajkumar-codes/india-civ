@@ -46,8 +46,10 @@ function device(): string {
 function refHost(): string {
   try {
     if (!document.referrer) return "";
-    const h = new URL(document.referrer).hostname.replace(/^www\./, "");
-    return h === location.hostname ? "" : clean(h, 60);
+    const r = new URL(document.referrer), h = r.hostname.replace(/^www\./, "");
+    // from our own state and city pages (#101): name them, so those arrivals are not mistaken for direct visits
+    if (r.hostname === location.hostname) return r.pathname.startsWith("/india/") ? "site-pages" : "";
+    return clean(h, 60);
   } catch { return ""; }
 }
 
