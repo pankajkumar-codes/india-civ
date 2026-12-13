@@ -244,7 +244,7 @@ export function plan(groups, issues, now = Date.now(), opts = DEFAULTS) {
     const again = qualifyingVisits(g, closedAt, opts);
     if (again > 0) {
       actions.push({ type: "reopen", fp: g.fp, number: issue.number, body: mergeBody(issue.body, body),
-        comment: `This failure came back: ${again} different visits from real visitors hit it since this issue was closed (${ist(closedAt)}), the latest at ${ist(g.last)}. Reopened by the hourly failure monitor.` });
+        comment: `This failure came back: ${again} different visits from real visitors hit it since this issue was closed (${ist(closedAt)}), the latest at ${ist(g.last)}. Reopened by the Hourly site check.` });
     }
   }
   // Open issues with no events left in the history window: show zero recent events instead of stale counts.
