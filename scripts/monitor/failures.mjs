@@ -1,4 +1,4 @@
-// Pure logic for the "Monitor failures" GitHub Action: turn failure data points from Workers Analytics
+// Pure logic for the "Hourly site check" GitHub Action: turn failure data points from Workers Analytics
 // Engine into grouped failures, decide which deserve a GitHub issue, and write the issue text.
 // No network here; scripts/monitor/run.mjs does the fetching and the GitHub calls.
 import { createHash } from "node:crypto";
@@ -180,7 +180,7 @@ export function issueBody(g, now = Date.now(), opts = DEFAULTS) {
   const parts = [
     MARKER(g.fp),
     START,
-    `Filed automatically by the hourly **Monitor failures** check from real visitors' failure reports on https://indiaciv.3yp.workers.dev/: it hit at least ${g.kind === "boot" ? opts.minVisitsBoot : opts.minVisits} different visits spread over at least an hour (bots, automated clients, cloud networks, test errors and stale files in the hour after a deploy are left out). Counts are updated on each run; see [docs/MONITORING.md](https://github.com/pankajkumar-codes/india-civ/blob/main/docs/MONITORING.md).`,
+    `Filed automatically by the **Hourly site check** from real visitors' failure reports on https://indiaciv.3yp.workers.dev/: it hit at least ${g.kind === "boot" ? opts.minVisitsBoot : opts.minVisits} different visits spread over at least an hour (bots, automated clients, cloud networks, test errors and stale files in the hour after a deploy are left out). Counts are updated on each run; see [docs/MONITORING.md](https://github.com/pankajkumar-codes/india-civ/blob/main/docs/MONITORING.md).`,
     "",
     "| | |",
     "|---|---|",
@@ -244,7 +244,7 @@ export function plan(groups, issues, now = Date.now(), opts = DEFAULTS) {
     const again = qualifyingVisits(g, closedAt, opts);
     if (again > 0) {
       actions.push({ type: "reopen", fp: g.fp, number: issue.number, body: mergeBody(issue.body, body),
-        comment: `This failure came back: ${again} different visits from real visitors hit it since this issue was closed (${ist(closedAt)}), the latest at ${ist(g.last)}. Reopened by the hourly failure monitor.` });
+        comment: `This failure came back: ${again} different visits from real visitors hit it since this issue was closed (${ist(closedAt)}), the latest at ${ist(g.last)}. Reopened by the Hourly site check.` });
     }
   }
   // Open issues with no events left in the history window: show zero recent events instead of stale counts.

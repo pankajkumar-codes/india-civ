@@ -17,7 +17,7 @@
   // worker/index.js maps each to its workflow.
   // Needs the GH_DISPATCH_TOKEN Worker secret (see refresh/README.md).
   "triggers": { "crons": ["17 3 * * *", "23 * * * *", "41 3 * * 1"] },
-  // Failure counts for the hourly "Monitor failures" GitHub Action (scripts/monitor/). Created on first write.
+  // Failure counts for the "Hourly site check" GitHub Action (scripts/monitor/). Created on first write.
   // Visit and feature counts from src/core/track.ts (#94), read by the weekly "Visitor numbers" Action (scripts/analytics/).
   "analytics_engine_datasets": [
     { "binding": "FAILURES", "dataset": "indiaciv_failures" },

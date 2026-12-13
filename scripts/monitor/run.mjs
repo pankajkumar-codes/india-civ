@@ -1,4 +1,4 @@
-// Hourly failure monitor (.github/workflows/monitor-failures.yml).
+// Hourly site check (.github/workflows/monitor-failures.yml).
 // Reads real-visitor failures from Workers Analytics Engine, groups them, and opens, updates or reopens
 // GitHub issues labelled reported-by-monitoring. Logic lives in failures.mjs; this file only does I/O.
 //

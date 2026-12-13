@@ -12,7 +12,7 @@ The site is static. Fresh data reaches it through a scheduled GitHub Action in t
 
 **Worker secret `GH_DISPATCH_TOKEN`** (owner, once): on GitHub, Settings → Developer settings → Fine-grained tokens → Generate: repository access *Only select repositories* → `india-civ`; permissions → Repository → **Actions: Read and write** (nothing else); pick an expiry and note it. In Cloudflare: Workers & Pages → indiaciv → Settings → Variables and Secrets → Add → type *Secret*, name `GH_DISPATCH_TOKEN`, then Deploy. Use the first *Variables and Secrets* section (the running Worker's), not the one under *Build*: build variables are not visible to the Worker, which then logs `no GH_DISPATCH_TOKEN secret`. Each start is logged in Workers Logs as `refresh_dispatch` (status 204 = started). When the token expires, starts fail with 401 there and the overdue issue below appears; make a new token and replace the secret.
 
-**Overdue alert:** from the 3rd of a month with no successful refresh, the hourly **Monitor failures** workflow (`refresh/schedule.py overdue`) opens one issue labelled `data-refresh-overdue`; it closes itself once the month's refresh succeeds.
+**Overdue alert:** from the 3rd of a month with no successful refresh, the **Hourly site check** workflow (`refresh/schedule.py overdue`) opens one issue labelled `data-refresh-overdue`; it closes itself once the month's refresh succeeds.
 
 Anyone can see the workflow and its runs, because the repository is public; only people with write access can run it. API keys live in **Settings → Secrets and variables → Actions** and never ship to the site.
 

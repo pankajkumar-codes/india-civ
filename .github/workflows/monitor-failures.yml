@@ -1,4 +1,4 @@
-name: Monitor failures
+name: Hourly site check
 
 # Every hour: read real visitors' failure reports from Cloudflare (Workers Analytics Engine), group them,
 # and open, update or reopen GitHub issues labelled reported-by-monitoring. See docs/MONITORING.md.
@@ -31,10 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - name: Group failures and file GitHub issues

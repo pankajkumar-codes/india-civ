@@ -72,7 +72,7 @@ For "files missing after a deploy", filter `event` equals `not_found` and `path`
 
 ## Automatic GitHub issues
 
-You do not need to read the logs to find real problems. Every hour (started by the Worker's cron trigger, with GitHub's own schedule as a backup, because GitHub drops many scheduled runs; see #79) the **Monitor failures** GitHub Action
+You do not need to read the logs to find real problems. Every hour (started by the Worker's cron trigger, with GitHub's own schedule as a backup, because GitHub drops many scheduled runs; see #79) the **Hourly site check** GitHub Action
 (`.github/workflows/monitor-failures.yml`, code in `scripts/monitor/`) does it:
 
 1. The Worker writes each browser failure report to **Workers Analytics Engine** (dataset `indiaciv_failures`), tagged with where it
@@ -123,7 +123,7 @@ changes nothing.
    **Actions** → **New repository secret**:
    - `CLOUDFLARE_API_TOKEN`: the token from step 1
    - `CLOUDFLARE_ACCOUNT_ID`: the ID from step 2
-4. **Check it.** GitHub → **Actions** → **Monitor failures** → **Run workflow**, tick **Only print what would
+4. **Check it.** GitHub → **Actions** → **Hourly site check** → **Run workflow**, tick **Only print what would
    change**, run. The log lists how many failures it read and which issues it would open.
 
 The dataset appears in Cloudflare after the first failure is recorded; until then the Action reports nothing to do.
@@ -131,7 +131,7 @@ Analytics Engine must be turned on once per Cloudflare account before the Worker
 30 Nov 2026 from **Storage & databases → Analytics Engine**; the example binding that page shows is not needed, the
 Worker's own binding is in `wrangler.jsonc`). Until it is on, Workers Builds fails and the previous version stays live.
 GitHub pauses scheduled workflows in a public repository after 60 days without commits; if **Actions** shows
-**Monitor failures** as disabled, click **Enable workflow**.
+**Hourly site check** as disabled, click **Enable workflow**.
 Analytics Engine is included in the Workers Free plan (100,000 data points written and 10,000 queries a day; the
 Action makes 24 to 48 queries a day, as both the Worker and GitHub's schedule may start it in an hour).
 
