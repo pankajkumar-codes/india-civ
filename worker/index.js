@@ -2,7 +2,7 @@
 // runs for (1) POST /log, failure reports from visitors' browsers (src/core/report.ts), and
 // (2) paths that match no file (a person gets public/404.html). Both are written to Workers Logs as structured objects (each field is
 // searchable); see docs/MONITORING.md for where to read and count them.
-// Each browser failure report is also written to Workers Analytics Engine (binding FAILURES), which the hourly
+// Each browser failure report is also written to Workers Analytics Engine (binding FAILURES), which the
 // "Hourly site check" GitHub Action reads to open or update GitHub issues (scripts/monitor/).
 // (2b) POST /e, anonymous visit and feature counts (src/core/track.ts, #94), written only to Workers Analytics
 // Engine (binding EVENTS, dataset indiaciv_events) and read by the weekly "Visitor numbers" Action (scripts/analytics/).
