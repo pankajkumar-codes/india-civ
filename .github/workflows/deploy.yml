@@ -43,7 +43,7 @@ jobs:
     outputs:
       tag: ${{ steps.pick.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: main
           fetch-depth: 0
@@ -71,7 +71,7 @@ jobs:
       name: production
       url: https://indiaciv.3yp.workers.dev/
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: refs/tags/${{ needs.plan.outputs.tag }}
           fetch-depth: 0
@@ -85,7 +85,7 @@ jobs:
             echo "::error::$TAG is not on main. Only commits that passed the main branch checks are deployed."
             exit 1
           fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm

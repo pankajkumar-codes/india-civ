@@ -8,7 +8,7 @@ run-name: ${{ inputs.feeds && format('Refresh data ({0})', inputs.feeds) || 'Ref
 # this workflow's only run on 1 Dec 2026), so it is started every morning at 08:47 IST by two independent
 # clocks: the site's Cloudflare Worker cron trigger (worker/index.js, workflow_dispatch) and, as a backup,
 # the schedule below. The `due` job stops every start after the month's first successful refresh, so the
-# refresh itself runs on the 1st, or the next day a start gets through. The hourly "Monitor failures"
+# refresh itself runs on the 1st, or the next day a start gets through. The "Hourly site check"
 # workflow opens an issue from the 3rd if the month still has no successful refresh (refresh/schedule.py).
 on:
   schedule:
@@ -43,7 +43,7 @@ jobs:
     outputs:
       due: ${{ steps.check.outputs.due }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: main
           persist-credentials: false
@@ -65,14 +65,14 @@ jobs:
       # The token is not stored in git config, so install scripts (pip, npm) cannot pick it up;
       # it is handed only to the final step. ref: main means every run, re-runs included, starts
       # from the latest main, so the tree that is validated and built is exactly the one pushed.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
