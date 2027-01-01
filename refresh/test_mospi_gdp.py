@@ -11,7 +11,7 @@ def fy(start):
 
 
 def row(year, v, rev="Final Estimates", quarter=None):
-    d = {"indicator": "Gross Domestic Product", "year": year, "constant_price": str(v), "revision": rev}
+    d = {"base_year": "2022-23", "indicator": "Gross Domestic Product", "year": year, "constant_price": str(v), "revision": rev}
     if quarter:
         d["quarter"] = quarter
     return d
@@ -73,8 +73,16 @@ class Build(unittest.TestCase):
     def test_withdrawn_series_is_refused(self):
         r = raw()  # what the API returns for a series it no longer has (#121)
         r["back_2022_23"] = {"data": [], "msg": "No Data Found", "statusCode": True}
-        with self.assertRaisesRegex(ValueError, "back_2022_23: no data in the response .No Data Found."):
+        with self.assertRaisesRegex(ValueError, r"back_2022_23: no data in the response \(No Data Found\); .*base year"):
             M.build(r)
+
+    def test_another_base_year_in_a_response_is_refused(self):
+        for key in M.QUERIES:
+            for base in ("2011-12", "2026-27", None):
+                r = raw()
+                r[key]["data"][0]["base_year"] = base
+                with self.assertRaisesRegex(ValueError, f"{key}: rows with base year {base}, expected 2022-23"):
+                    M.build(r)
 
     def test_more_than_one_page_is_refused(self):
         r = raw()
@@ -120,7 +128,7 @@ class Validate(unittest.TestCase):
         r["q_2022_23"]["meta_data"]["totalRecords"] -= 1
         self.assertIn("quarterly series has gaps", M.validate(M.build(r), None))
 
-    def test_another_price_base_is_an_error(self):
+    def test_another_price_base_in_the_file_is_an_error(self):
         d = M.build(raw())
         d["annual"][10]["base"] = "2011-12"
         self.assertIn("1960-61: not at 2022-23 prices", M.validate(d, None))

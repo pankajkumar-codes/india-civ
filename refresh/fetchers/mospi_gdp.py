@@ -10,6 +10,9 @@ Three queries (QUERIES below), all at 2022-23 prices:
   a_2022_23     annual series, 2022-23 onwards, with each year's revision status
   q_2022_23     quarterly series, Q1 2022-23 onwards (the latest quarter's press note adds a row)
 
+The API answers a withdrawn base year with success and no rows. BASE is fixed on purpose: a new base year rewrites
+past growth rates, so the refresh fails and keeps the last good file until someone has looked at the new series.
+
 A year in both annual series is taken from a_2022_23, which MoSPI keeps revising. Quarterly growth is year on year (a
 quarter against the same quarter a year earlier), as MoSPI reports it. Growth is computed from the levels and rounded
 to one decimal, which matches the published rates.
@@ -51,13 +54,17 @@ def build(raw):
     def rows(key):
         r = raw[key]
         if not isinstance(r, dict) or r.get("statusCode") is not True or not isinstance(r.get("data"), list) or not r["data"]:
-            raise ValueError(f"{key}: no data in the response ({(r or {}).get('msg') if isinstance(r, dict) else type(r).__name__})")
+            raise ValueError(f"{key}: no data in the response ({(r or {}).get('msg') if isinstance(r, dict) else type(r).__name__}); "
+                             f"if this repeats, check whether MoSPI replaced the {BASE} base year")
         meta = r.get("meta_data") or {}
         total, pages = meta.get("totalRecords"), meta.get("totalPages", 1)
         if not isinstance(total, int):
             raise ValueError(f"{key}: the response does not say how many records there are")
         if total > len(r["data"]) or pages != 1:
             raise ValueError(f"{key}: {total} records on {pages} pages but only {len(r['data'])} returned")
+        other = {d.get("base_year") for d in r["data"]} - {BASE}
+        if other:  # levels at another year's prices must never be mixed in or labelled as BASE prices
+            raise ValueError(f"{key}: rows with base year {', '.join(sorted(map(str, other)))}, expected {BASE}")
         out = [d for d in r["data"] if d.get("indicator") == "Gross Domestic Product" and d.get("constant_price") not in (None, "")]
         if not out:
             raise ValueError(f"{key}: no GDP rows")
@@ -136,7 +143,7 @@ def validate(new, old):
     qs = [fy_start(r["fy"]) * 4 + int(r["q"][1]) - 1 for r in q]
     if qs and qs != list(range(qs[0], qs[0] + len(qs))):  # one quarter after another, Q4 rolling over to the next Q1
         errs.append("quarterly series has gaps")
-    for r in a:  # one price base throughout, so every level and growth rate can be compared
+    for r in a:  # also checks the committed file (data/validate.py); build() checks the API's own base_year
         if r["base"] != BASE:
             errs.append(f"{r['fy']}: not at {BASE} prices")
     for r in a + q:
