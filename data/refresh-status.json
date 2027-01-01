@@ -3,37 +3,38 @@
   "dataset": "National headline indicators (population, GDP, GDP per capita, life expectancy, literacy, electricity access, internet users, forest area)",
   "status": "updated",
   "message": "10 items",
-  "lastChecked": "2026-12-02T03:17:33+00:00",
-  "lastUpdated": "2026-12-02T03:17:36+00:00"
+  "lastChecked": "2027-01-01T12:54:00+00:00",
+  "lastUpdated": "2027-01-01T12:54:00+00:00"
  },
  "mospi-gdp": {
   "dataset": "India GDP growth: annual since 1950-51 and quarterly (MoSPI national accounts)",
   "status": "unchanged",
   "message": "source has no new data",
-  "lastChecked": "2026-12-02T03:17:36+00:00"
+  "lastChecked": "2027-01-01T12:54:00+00:00"
  },
  "datagovin-resources": {
   "dataset": "State-level tables published on data.gov.in (Open Government Data Platform India)",
   "status": "disabled",
   "message": "Enable after adding the DATA_GOV_IN_API_KEY repository secret and filling resources below with data.gov.in resource ids.",
-  "lastChecked": "2026-12-02T03:18:16+00:00"
+  "lastChecked": "2027-01-01T12:54:07+00:00"
  },
  "imd-monsoon-districts": {
   "dataset": "Southwest monsoon rainfall departure from normal by district (IMD District Rainfall Distribution, season to date)",
-  "lastChecked": "2026-12-02T03:18:16+00:00",
+  "lastChecked": "2027-01-01T12:54:07+00:00",
   "status": "unchanged",
   "message": "source has no new data"
  },
  "worldbank-history": {
-  "status": "unchanged",
+  "status": "updated",
   "dataset": "India population, farm output and industry output for every year since 1960 (top bar Population, Food and Production panels)",
-  "message": "source has no new data",
-  "lastChecked": "2026-12-02T03:17:44+00:00"
+  "message": "66 years, 1960 to 2025; agri to 2025, ind to 2025",
+  "lastChecked": "2027-01-01T12:54:06+00:00",
+  "lastUpdated": "2027-01-01T12:54:06+00:00"
  },
  "unesco-whs": {
   "status": "unchanged",
   "dataset": "India's UNESCO World Heritage properties by year inscribed (top bar Heritage sites panel and count)",
   "message": "source has no new data",
-  "lastChecked": "2026-12-02T03:18:16+00:00"
+  "lastChecked": "2027-01-01T12:54:06+00:00"
  }
 }

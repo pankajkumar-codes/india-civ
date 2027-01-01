@@ -494,7 +494,7 @@
  {
   "dataset": "India population, farm output and industry output by year since 1960 (history/national.json)",
   "source": "World Bank, World Development Indicators: Population, total (SP.POP.TOTL); Agriculture, forestry, and fishing, value added (NV.AGR.TOTL.CD); Industry (including construction), value added (NV.IND.TOTL.CD)",
-  "vintage": "1960 to 2025 (population to 2025), World Bank update of 2026-11-11; refreshed monthly",
+  "vintage": "1960 to 2025 (population to 2025), World Bank update of 2026-12-16; refreshed monthly",
   "url": "https://data.worldbank.org/country/india",
   "license": "CC BY 4.0"
  },

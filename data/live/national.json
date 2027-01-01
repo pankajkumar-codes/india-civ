@@ -1,6 +1,6 @@
 {
  "feed": "worldbank-national",
- "fetchedAt": "2026-12-02T03:17:36+00:00",
+ "fetchedAt": "2027-01-01T12:54:00+00:00",
  "data": {
   "population": {
    "value": 1463865525,
@@ -9,19 +9,19 @@
    "source": "World Bank, World Development Indicators"
   },
   "gdp_usd": {
-   "value": 3956067115771.63,
+   "value": 3908963178796.46,
    "year": "2025",
    "code": "NY.GDP.MKTP.CD",
    "source": "World Bank, World Development Indicators"
   },
   "gdp_per_capita_usd": {
-   "value": 2702.47987141553,
+   "value": 2670.30209540351,
    "year": "2025",
    "code": "NY.GDP.PCAP.CD",
    "source": "World Bank, World Development Indicators"
   },
   "gdp_growth_pct": {
-   "value": 7.56666179284244,
+   "value": 7.81882437165595,
    "year": "2025",
    "code": "NY.GDP.MKTP.KD.ZG",
    "source": "World Bank, World Development Indicators"
@@ -33,8 +33,8 @@
    "source": "World Bank, World Development Indicators"
   },
   "literacy_adult_pct": {
-   "value": 78.1625330351403,
-   "year": "2024",
+   "value": 78.1665420532227,
+   "year": "2025",
    "code": "SE.ADT.LITR.ZS",
    "source": "World Bank, World Development Indicators"
   },
