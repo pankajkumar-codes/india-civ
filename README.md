@@ -190,7 +190,7 @@ A monthly GitHub Action re-fetches open feeds (World Bank national figures and t
 | Population, farm output and industry output every year since 1960 (top bar panels, monthly refresh) | World Bank World Development Indicators (SP.POP.TOTL, NV.AGR.TOTL.CD, NV.IND.TOTL.CD) | **CC BY 4.0** |
 | UNESCO World Heritage properties by year inscribed (Heritage sites panel and count, monthly refresh) | UNESCO World Heritage Centre, World Heritage List via the UNESCO open data platform (dataset whc001) | UNESCO open data (CC BY-SA 3.0 IGO) |
 | IITs and IIMs by founding year and the year each became an IIT or IIM | Wikipedia lists "Indian Institutes of Technology" and "Indian Institutes of Management" (fixed revisions, Dec 2026) | **CC BY-SA 4.0** |
-| India GDP growth since 1950-51, annual and quarterly (monthly refresh) | MoSPI, National Statistics Office: National Accounts Statistics via the eSankhyiki NAS API; GDP at constant prices (2011-12 prices to 2022-23, 2022-23 prices after) | Government of India open data (no licence stated; attribute MoSPI) |
+| India GDP growth since 1950-51, annual and quarterly (monthly refresh) | MoSPI, National Statistics Office: National Accounts Statistics via the eSankhyiki NAS API; GDP at constant 2022-23 prices | Government of India open data (no licence stated; attribute MoSPI) |
 | Air routes | OpenFlights route database (frozen June 2014) plus hand-curated additions (marked `src: "curated"`) | ODbL 1.0 / DbCL (OpenFlights); not DGCA data |
 | District HQ points | datta07/INDIAN-SHAPEFILES | MIT |
 | District formation years | FLAME University "India State Stories" tables via yashveeeeeeer/india-geodata | CC BY 4.0 repository; source terms unverified |

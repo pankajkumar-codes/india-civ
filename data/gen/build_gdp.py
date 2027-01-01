@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
-"""First build of data/gdp.json (India's real GDP growth, annual since 1950-51 and quarterly; #80).
+"""Build data/gdp.json from saved API responses (India's real GDP growth, annual since 1950-51 and quarterly; #80).
 
 The monthly refresh (feed "mospi-gdp", refresh/fetchers/mospi_gdp.py) keeps data/gdp.json up to date by calling MoSPI's
-eSankhyiki NAS API itself. This script makes the same file from saved copies of the four API responses, with the same
+eSankhyiki NAS API itself. This script makes the same file from saved copies of the API responses, with the same
 code, and records each response's URL, retrieval date, size and SHA-256 in data/provenance/gdp.json.
 
-Indian government hosts are not reachable from the build machine, so on 1 Dec 2026 the responses were downloaded on a
-desktop PC with curl (the URLs are refresh/fetchers/mospi_gdp.url(key)) and copied here byte for byte. Nothing was
-typed in. The values were cross-checked: the 2011-12-price levels for 1950-51 to 2022-23 match the Economic Survey
-2025-26 Statistical Appendix Table 1.7 to within 0.0002%, and the quarterly growth rates match NAS 2026 Statement
-8.18.1 and the press note on Q2 2026-27 GDP (30 Nov 2026: 7.9%).
+The responses are saved with curl (the URLs are refresh/fetchers/mospi_gdp.url(key)); nothing is typed in. Rebuilt on
+1 Jan 2027 when MoSPI replaced the 2011-12-price series with a back series at 2022-23 prices (#121).
 
-Run: python3 data/gen/build_gdp.py <dir with back_2011_12.json a_2011_12.json a_2022_23.json q_2022_23.json> [YYYY-MM-DD]
+Run: python3 data/gen/build_gdp.py <dir with back_2022_23.json a_2022_23.json q_2022_23.json> [YYYY-MM-DD]
 Then: python3 pipeline/provenance.py
 """
 import datetime, hashlib, json, os, sys
@@ -39,7 +36,7 @@ def main(src, retrieved):
     with open(os.path.join(ROOT, "data", "gdp.json"), "w") as f:
         json.dump({"feed": "mospi-gdp", "fetchedAt": retrieved + "T00:00:00+00:00", "data": data}, f, indent=1, ensure_ascii=False)
     with open(os.path.join(ROOT, "data", "provenance", "gdp.json"), "w") as f:
-        json.dump({"_doc": "Raw MoSPI API responses behind the first data/gdp.json (data/gen/build_gdp.py). Later monthly refreshes "
+        json.dump({"_doc": "Raw MoSPI API responses behind data/gdp.json as built by data/gen/build_gdp.py. Later monthly refreshes "
                            "call the same URLs (refresh/fetchers/mospi_gdp.py).", "entries": recs}, f, indent=1, ensure_ascii=False)
         f.write("\n")
     upsert_source([M.source_entry(data)])
