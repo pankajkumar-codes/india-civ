@@ -12,7 +12,8 @@ Three queries (QUERIES below), all at 2022-23 prices:
 
 The API answers a withdrawn base year with success and no rows. BASE is fixed on purpose, because a new base year
 rewrites past growth rates: when MoSPI withdraws this one, the refresh fails and keeps the last good file until someone
-has looked at the new series. While MoSPI serves both, the feed stays on BASE without an error.
+has looked at the new series. While MoSPI serves both, the feed stays on BASE without an error, and base_year.py opens
+an issue.
 
 A year in both annual series is taken from a_2022_23, which MoSPI keeps revising. Quarterly growth is year on year (a
 quarter against the same quarter a year earlier), as MoSPI reports it. Growth is computed from the levels and rounded
