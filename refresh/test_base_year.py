@@ -51,7 +51,15 @@ class Find(unittest.TestCase):
         out = io.StringIO()
         with mock.patch.object(B, "fetch_rows", side_effect=ValueError("down")), redirect_stdout(out), self.assertRaises(ValueError):
             B.main([])
-        self.assertIn("::warning::Could not check MoSPI for a newer GDP base year: ValueError: down", out.getvalue())
+        self.assertIn("::warning::The check for a newer GDP base year failed: ValueError: down", out.getvalue())
+
+    def test_a_new_base_year_is_named_even_if_the_issue_cannot_be_opened(self):
+        out = io.StringIO()
+        with mock.patch.object(B, "fetch_rows", lambda: rows(("2026-27", "Annual", "Current"))), \
+                mock.patch.object(B.schedule, "gh", side_effect=OSError("403")), \
+                mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}), redirect_stdout(out), self.assertRaises(OSError):
+            B.main([])
+        self.assertIn("::warning::MoSPI has GDP at a newer base year (2026-27) but its issue could not be updated: OSError: 403", out.getvalue())
 
     def test_empty_response_is_an_error_not_all_clear(self):
         with mock.patch.object(B, "get_json", lambda url, **kw: {"statusCode": True, "data": [], "msg": "No Data Found"}):

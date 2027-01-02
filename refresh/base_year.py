@@ -105,14 +105,16 @@ def sync(repo, found):
 def main(argv):
     if argv not in ([], ["--dry-run"]):
         sys.exit(__doc__)
+    found = {}
     try:
         found = newer_bases(fetch_rows())
+        print(f"The site uses base year {M.BASE}. Newer at MoSPI: " + ("; ".join(f"{b} ({', '.join(s)})" for b, s in found.items()) or "none"))
+        if not argv:
+            sync(os.environ["GITHUB_REPOSITORY"], found)
     except Exception as e:
-        print(f"::warning::Could not check MoSPI for a newer GDP base year: {type(e).__name__}: {e}")
+        what = f"MoSPI has GDP at a newer base year ({', '.join(found)}) but its issue could not be updated" if found else "The check for a newer GDP base year failed"
+        print(f"::warning::{what}: {type(e).__name__}: {e}")
         raise
-    print(f"The site uses base year {M.BASE}. Newer at MoSPI: " + ("; ".join(f"{b} ({', '.join(s)})" for b, s in found.items()) or "none"))
-    if not argv:
-        sync(os.environ["GITHUB_REPOSITORY"], found)
 
 
 if __name__ == "__main__":
