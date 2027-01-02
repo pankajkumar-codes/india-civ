@@ -15,7 +15,7 @@ Run: python3 refresh/base_year.py   (add --dry-run to print what it finds and ch
 Started by its own job in .github/workflows/refresh-data.yml. Needs GITHUB_TOKEN (issues: write) and
 GITHUB_REPOSITORY unless --dry-run. Standard library only.
 """
-import os, sys, urllib.error, urllib.parse
+import os, re, sys, urllib.error, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import schedule  # noqa: E402
@@ -25,6 +25,8 @@ from fetchers.common import get_json  # noqa: E402
 LABEL = "gdp-new-base-year"
 TITLE = "MoSPI has GDP at a new base year: "
 SERIES = "Series available: "
+# at most 5 pages of 2 tries of 20 s each, well inside the job's timeout: a job GitHub cancels would spoil the refresh run
+MAX_PAGES, TIMEOUT, TRIES = 5, 20, 2
 
 
 def fetch_rows():
@@ -32,21 +34,31 @@ def fetch_rows():
     rows, page, pages = [], 1, 1
     while page <= pages:
         q = {"indicator_code": 5, "account_code": 1, "page": page, "limit": 200}
-        r = get_json(M.API + "?" + urllib.parse.urlencode(q), timeout=60)
+        r = get_json(M.API + "?" + urllib.parse.urlencode(q), timeout=TIMEOUT, retries=TRIES)
         if not isinstance(r, dict) or r.get("statusCode") is not True or not r.get("data"):
             raise ValueError(f"page {page}: no data in the response")
         rows += r["data"]
         pages = r["meta_data"]["totalPages"]
+        if pages > MAX_PAGES:
+            raise ValueError(f"{pages} pages of GDP rows, more than the {MAX_PAGES} expected")
         page += 1
     return rows
 
 
+def is_newer(base):
+    return M.fy_start(base) > M.fy_start(M.BASE)
+
+
 def newer_bases(rows):
     """{base year newer than BASE: sorted series names, e.g. ["Annual Back", "Quarterly Current"]}"""
-    out = {}
+    out, odd = {}, set()
     for d in rows:
-        if M.fy_start(d["base_year"]) > M.fy_start(M.BASE):
-            out.setdefault(d["base_year"], set()).add(f"{d['frequency']} {d['series']}")
+        if not re.match(r"\d{4}\b", str(d.get("base_year"))):
+            odd.add(str(d.get("base_year")))  # an unreadable label must not hide a readable new one
+        elif is_newer(d["base_year"]):
+            out.setdefault(d["base_year"], set()).add(f"{d.get('frequency')} {d.get('series')}")
+    if odd:
+        print(f"::warning::MoSPI rows with an unreadable base year were skipped: {', '.join(sorted(odd))}")
     return {b: sorted(s) for b, s in out.items()}
 
 
@@ -68,7 +80,8 @@ def sync(repo, found):
     issues = {i["title"]: i for i in gh("GET", f"/repos/{repo}/issues?{q}") if "pull_request" not in i}
     wanted = {TITLE + b: b for b in found}
     for title, i in issues.items():
-        if i["state"] == "open" and title not in wanted:
+        # only when the feed has switched: a base year missing from one response must not close its issue
+        if i["state"] == "open" and title.startswith(TITLE) and not is_newer(title[len(TITLE):]):
             gh("PATCH", f"/repos/{repo}/issues/{i['number']}", {"state": "closed", "state_reason": "completed"})
             print(f"Closed #{i['number']} ({title})")
     for title, base in wanted.items():
@@ -92,7 +105,11 @@ def sync(repo, found):
 def main(argv):
     if argv not in ([], ["--dry-run"]):
         sys.exit(__doc__)
-    found = newer_bases(fetch_rows())
+    try:
+        found = newer_bases(fetch_rows())
+    except Exception as e:
+        print(f"::warning::Could not check MoSPI for a newer GDP base year: {type(e).__name__}: {e}")
+        raise
     print(f"The site uses base year {M.BASE}. Newer at MoSPI: " + ("; ".join(f"{b} ({', '.join(s)})" for b, s in found.items()) or "none"))
     if not argv:
         sync(os.environ["GITHUB_REPOSITORY"], found)

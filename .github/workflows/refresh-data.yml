@@ -58,9 +58,10 @@ jobs:
 
   # On every start, not only the monthly one: opens an issue if MoSPI has GDP at a newer base year than the site
   # uses (refresh/base_year.py). continue-on-error: a problem here must never make the month's refresh count as failed.
+  # The script's own limits end it long before timeout-minutes, because a job GitHub cancels is not covered by that.
   gdp-base-year:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     continue-on-error: true
     permissions:
       contents: read

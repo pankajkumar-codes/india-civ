@@ -14,7 +14,7 @@ The site is static. Fresh data reaches it through a scheduled GitHub Action in t
 
 **Overdue alert:** from the 3rd of a month with no successful refresh, the **Hourly site check** workflow (`refresh/schedule.py overdue`) opens one issue labelled `data-refresh-overdue`; it closes itself once the month's refresh succeeds.
 
-**New GDP base year alert:** the GDP feed is fixed to one base year, because a new one rewrites past growth rates. Every start of the refresh workflow also asks MoSPI for GDP at all base years (`refresh/base_year.py`). If one is newer than the feed's, it opens one issue labelled `gdp-new-base-year` that lists the series available, and comments when more arrive. The issue closes itself once the feed uses the new base year; if you close it yourself, it stays closed. This check never fails the refresh.
+**New GDP base year alert:** the GDP feed is fixed to one base year, because a new one rewrites past growth rates. Every start of the refresh workflow also asks MoSPI for GDP at all base years (`refresh/base_year.py`). If one is newer than the feed's, it opens one issue labelled `gdp-new-base-year` that lists the series available, and comments when more arrive. The issue closes itself once the feed uses the new base year; if you close it yourself, it stays closed. If the check itself fails, the run shows a warning but still counts as the month's refresh.
 
 Anyone can see the workflow and its runs, because the repository is public; only people with write access can run it. API keys live in **Settings → Secrets and variables → Actions** and never ship to the site.
 

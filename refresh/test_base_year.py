@@ -28,14 +28,33 @@ class Find(unittest.TestCase):
 
     def test_reads_every_page(self):
         pages = {1: OURS, 2: rows(("2026-27", "Annual", "Current"))}
-        def get(url, timeout):
+        def get(url, **kw):
             n = int(url.split("page=")[1].split("&")[0])
             return {"statusCode": True, "data": pages[n], "meta_data": {"totalPages": 2}}
         with mock.patch.object(B, "get_json", get):
             self.assertEqual(B.newer_bases(B.fetch_rows()), {"2026-27": ["Annual Current"]})
 
+    def test_unreadable_base_year_is_skipped_with_a_warning(self):
+        bad = [{"base_year": b, "frequency": "Annual", "series": "Back"} for b in ("FY2026-27", "", None)] + [{"series": "Back"}]
+        out = io.StringIO()
+        with redirect_stdout(out):
+            found = B.newer_bases(bad + rows(("2026-27", "Annual", "Current")))
+        self.assertEqual(found, {"2026-27": ["Annual Current"]})
+        self.assertIn("::warning::MoSPI rows with an unreadable base year were skipped: , FY2026-27, None", out.getvalue())
+
+    def test_too_many_pages_is_an_error(self):
+        with mock.patch.object(B, "get_json", lambda url, **kw: {"statusCode": True, "data": OURS, "meta_data": {"totalPages": 6}}):
+            with self.assertRaisesRegex(ValueError, "6 pages"):
+                B.fetch_rows()
+
+    def test_a_failed_check_shows_a_warning(self):
+        out = io.StringIO()
+        with mock.patch.object(B, "fetch_rows", side_effect=ValueError("down")), redirect_stdout(out), self.assertRaises(ValueError):
+            B.main([])
+        self.assertIn("::warning::Could not check MoSPI for a newer GDP base year: ValueError: down", out.getvalue())
+
     def test_empty_response_is_an_error_not_all_clear(self):
-        with mock.patch.object(B, "get_json", lambda url, timeout: {"statusCode": True, "data": [], "msg": "No Data Found"}):
+        with mock.patch.object(B, "get_json", lambda url, **kw: {"statusCode": True, "data": [], "msg": "No Data Found"}):
             with self.assertRaises(ValueError):
                 B.fetch_rows()
 
@@ -74,8 +93,12 @@ class Sync(unittest.TestCase):
         self.assertIn("Annual Back", writes[0][2]["body"])
         self.assertIn("The annual back series is out", writes[1][2]["body"])
 
+    def test_stays_open_if_the_base_year_goes_missing_from_a_response(self):
+        self.assertEqual(self.sync({}, [self.issue()]), [])
+
     def test_closes_once_the_feed_has_switched(self):
-        writes = self.sync({}, [self.issue()])
+        with mock.patch.object(B.M, "BASE", "2026-27"):
+            writes = self.sync({}, [self.issue()])
         self.assertEqual([(m, p, b["state"]) for m, p, b in writes], [("PATCH", "/repos/o/r/issues/5", "closed")])
 
 
