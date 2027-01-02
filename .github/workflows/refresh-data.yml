@@ -56,6 +56,27 @@ jobs:
           FORCE: ${{ inputs.force && 'true' || 'false' }}
         run: python3 refresh/schedule.py due
 
+  # On every start, not only the monthly one: opens an issue if MoSPI has GDP at a newer base year than the site
+  # uses (refresh/base_year.py). continue-on-error: a problem here must never make the month's refresh count as failed.
+  gdp-base-year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: refresh
+      - name: Does MoSPI have GDP at a newer base year?
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 refresh/base_year.py
+
   refresh:
     needs: due
     if: needs.due.outputs.due == 'true'
